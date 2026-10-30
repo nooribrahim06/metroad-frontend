@@ -1,0 +1,59 @@
+import { ArrowRight, Clock3, Globe2, Info, Users } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Badge, EmptyState, PageContainer, StatCard } from '../../shared/components';
+import { getCareerLine } from '../career-lines';
+import { formatNumber, formatSalary, observationLabel, visibleSalary } from './format';
+import { useSalaryInsights } from './hooks';
+import { CareerLineLinks, DatasetNotice, SalaryFilters, SalaryNavigation, SalaryRequestState, ScopeLine, SourceNote } from './components/SalaryPrimitives';
+import './salaries.css';
+
+export function CareerInsights({ careerSlug }) {
+  const career = getCareerLine(careerSlug);
+  const query = useSalaryInsights();
+  const navigate = useNavigate();
+  if (!career) return <PageContainer className="salary-page"><EmptyState title="Career path not found" explanation="Choose one of the four DevAtlas career paths." action={<Link className="button button--primary" to="/salaries/backend">Explore Backend</Link>} /></PageContainer>;
+  const observation = query.data?.observations.find((row) => row.careerSlug === career.slug);
+  const available = observation?.status === 'AVAILABLE';
+  const status = observationLabel(observation);
+
+  return <PageContainer className="salary-page">
+    <SalaryNavigation careerSlug={career.slug} search={query.search} />
+    <header className="salary-header" style={{ '--route-color': career.color }}>
+      <div><p className="salary-eyebrow"><span /> CAREER INSIGHTS / LINE {career.number}</p>
+        <h1>{career.name},<br /><em>in perspective.</em></h1>
+        <p className="salary-intro">{career.description} Explore the compensation and experience behind this career path.</p>
+      </div>
+      <aside className="salary-route-card" aria-label={`${career.name} career overview`}>
+        <span className="salary-route-card__number">{career.number}</span>
+        <div><span className="salary-eyebrow">YOUR CAREER LINE</span><strong>{career.role}</strong><p>{career.focus}</p></div>
+      </aside>
+    </header>
+    <SalaryFilters query={query} careerSlug={career.slug} onCareerChange={(slug) => navigate(`/salaries/${slug}${query.search}`)} />
+    <SalaryRequestState query={query}>
+      {query.data && <>
+        <DatasetNotice data={query.data} />
+        <section className="salary-observations" aria-labelledby="snapshot-title">
+          <div className="salary-section-heading"><h2 id="snapshot-title">The career snapshot</h2><ScopeLine data={query.data} /></div>
+          <div className="salary-stat-grid">
+            <StatCard className="salary-stat-primary" label="Median annual compensation" value={available ? formatSalary(visibleSalary(observation)) : status}
+              unit={available && visibleSalary(observation) !== null ? 'USD / year' : undefined}
+              supportingText={available ? `${formatNumber(observation.salaryRespondentCount)} respondents in this salary group` : observation?.reason ?? 'No published observation is available for this group.'}
+              status={<Badge tone={available ? 'success' : status === 'Insufficient data' ? 'warning' : 'neutral'}>{status}</Badge>} />
+            <StatCard label="Mean professional experience" value={available ? formatNumber(observation.meanProfessionalYears) : status}
+              unit={available && observation.meanProfessionalYears !== null ? 'years' : undefined} icon={Clock3}
+              supportingText={available ? `${formatNumber(observation.experienceRespondentCount)} respondents. Descriptive, not a job requirement.` : 'Experience is unavailable for this selection.'} />
+            <StatCard label="Respondents in analysis" value={formatNumber(observation?.respondentCount)} icon={Users}
+              supportingText="Sample size describes this group, not the entire developer population." />
+          </div>
+          <SourceNote data={query.data} />
+        </section>
+        <section className="salary-reading-notes" aria-label="Understanding this snapshot">
+          <div><Globe2 size={20} aria-hidden="true" /><h3>Keep the context in view.</h3><p>{query.data.geographyLabel === 'Global' ? 'Global figures combine respondents across countries. They do not describe local or junior salaries.' : 'This view describes the selected geography and respondent group only.'}</p></div>
+          <div><Info size={20} aria-hidden="true" /><h3>A median is a midpoint.</h3><p>Half the reported compensation values lie on each side of the median. It is not a personal salary estimate.</p></div>
+          <Link className="salary-context-link" to={`/salaries/compare${query.search}`}><span>See the wider picture<strong>Compare all four careers</strong></span><ArrowRight size={22} aria-hidden="true" /></Link>
+        </section>
+      </>}
+    </SalaryRequestState>
+    <section className="salary-other-lines"><p className="salary-eyebrow">FOUR WAYS FORWARD</p><CareerLineLinks selectedSlug={career.slug} search={query.search} /></section>
+  </PageContainer>;
+}
