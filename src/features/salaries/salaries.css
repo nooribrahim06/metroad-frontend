@@ -1,0 +1,121 @@
+.salary-page { padding-block: var(--space-6) var(--space-16); animation: enter var(--motion-entrance) var(--ease-standard) both; }
+.salary-navigation { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); border-bottom: var(--border-width) solid var(--color-border); }
+.salary-navigation a { display: flex; align-items: center; min-height: var(--target-min-size); padding-bottom: var(--space-3); border-bottom: 2px solid transparent; text-decoration: none; font-size: var(--text-sm); color: var(--color-text-muted); }
+.salary-navigation a.active { border-color: var(--color-primary); color: var(--color-primary); font-weight: var(--font-weight-semibold); }
+.salary-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-8); padding-block: var(--space-12) var(--space-8); }
+.salary-header > div { min-width: 0; }
+.salary-header h1 { font-size: var(--text-page-title); line-height: var(--line-height-heading); letter-spacing: var(--tracking-heading); }
+.salary-header h1 em { color: var(--color-primary); font-family: var(--font-serif); font-weight: var(--font-weight-medium); }
+.salary-eyebrow { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-5); font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--tracking-eyebrow); font-weight: var(--font-weight-medium); color: var(--color-primary); }
+.salary-eyebrow > span:empty { display: inline-block; width: var(--space-6); height: 1px; background: currentColor; }
+.salary-intro { max-width: 54ch; margin: var(--space-5) 0 0; color: var(--color-text-muted); font-size: var(--text-base); }
+.salary-route-card { display: none; flex-shrink: 0; gap: var(--space-5); align-items: center; padding: var(--space-6); border-left: 3px solid var(--route-color); max-width: 24rem; }
+.salary-route-card__number { font-family: var(--font-serif); color: var(--route-color); font-style: italic; font-size: var(--text-4xl); }
+.salary-route-card .salary-eyebrow { font-size: var(--text-xs); margin-bottom: var(--space-2); }
+.salary-route-card strong { display: block; margin-bottom: var(--space-2); font-size: var(--text-lg); }
+.salary-route-card p { font-size: var(--text-sm); color: var(--color-text-muted); margin: 0; }
+.salary-filter-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-5); border-block: var(--border-width) solid var(--color-border); padding-block: var(--space-6); margin-bottom: var(--space-6); }
+.salary-filters { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-5); width: 100%; }
+.salary-filters .field { flex: 1; min-width: min(100%, 10rem); }
+.salary-filter-note { display: none; margin: 0; font-size: var(--text-xs); color: var(--color-text-muted); gap: var(--space-2); align-items: center; }
+.salary-demo-notice { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4) var(--space-5); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-muted); color: var(--color-text-muted); margin-bottom: var(--space-8); }
+.salary-demo-notice svg { margin-top: 2px; }
+.salary-demo-notice p { margin: 0; font-size: var(--text-sm); }
+.salary-demo-notice strong { color: var(--color-text); }
+.salary-section-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-bottom: var(--space-6); }
+.salary-section-heading h2 { font-size: var(--text-xl); }
+.salary-scope { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; color: var(--color-text-muted); font-size: var(--text-xs); }
+.salary-scope > span + span { border-left: var(--border-width) solid var(--color-border-strong); padding-left: var(--space-3); }
+.salary-stat-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
+.salary-stat-primary { border-top: 3px solid var(--color-primary); }
+.salary-stat-primary .stat-card__value { color: var(--color-primary); }
+.salary-source-note { margin-top: var(--space-5); color: var(--color-text-muted); font-size: var(--text-sm); }
+.salary-source-note p { margin-bottom: var(--space-2); }
+.salary-source-note a { overflow-wrap: anywhere; }
+.salary-source-note a svg { margin-left: var(--space-1); vertical-align: middle; }
+.salary-reading-notes { display: grid; gap: var(--space-6); border-block: var(--border-width) solid var(--color-border); padding-block: var(--space-8); margin-block: var(--space-8); }
+.salary-reading-notes > div > svg { color: var(--color-primary); margin-bottom: var(--space-3); }
+.salary-reading-notes h3 { font-size: var(--text-base); margin-bottom: var(--space-2); }
+.salary-reading-notes p { color: var(--color-text-muted); font-size: var(--text-sm); margin: 0; }
+.salary-context-link { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); padding: var(--space-6); border-radius: var(--radius-sm); background: var(--color-accent-soft); text-decoration: none; font-size: var(--text-sm); }
+.salary-context-link strong { display: block; font-size: var(--text-base); margin-top: var(--space-2); }
+.salary-career-directory { display: grid; gap: var(--space-4); }
+.salary-career-link { display: flex; gap: var(--space-4); align-items: center; padding: var(--space-4); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); text-decoration: none; color: var(--color-text); transition: border-color var(--motion-fast); }
+.salary-career-link:hover, .salary-career-link.is-selected { border-color: var(--route-color); }
+.salary-career-link > svg { margin-left: auto; color: var(--route-color); }
+.salary-route-number { color: var(--route-color); font-family: var(--font-mono); font-size: var(--text-sm); }
+.salary-career-link strong { font-size: var(--text-sm); }
+.salary-career-link__subtitle { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+.salary-selection-note { font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: var(--space-4); }
+.salary-compare-mark { display: none; gap: var(--space-4); }
+.salary-compare-mark span { width: 52px; height: 52px; border: 2px solid currentColor; border-radius: var(--radius-pill); display: grid; place-items: center; font-family: var(--font-mono); font-size: var(--text-lg); }
+.salary-compare-mark span:nth-child(1) { color: var(--career-backend); }
+.salary-compare-mark span:nth-child(2) { color: var(--career-frontend); }
+.salary-compare-mark span:nth-child(3) { color: var(--career-devops); }
+.salary-compare-mark span:nth-child(4) { color: var(--career-ai); }
+.salary-comparison-panel { min-width: 0; }
+.salary-chart { margin: 0 0 var(--space-8); padding: var(--space-5); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); }
+.salary-chart figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); font-weight: var(--font-weight-semibold); font-size: var(--text-sm); }
+.salary-chart figcaption > span + span { font-weight: var(--font-weight-normal); color: var(--color-text-muted); }
+.salary-chart-canvas { min-width: 0; width: 100%; }
+.salary-chart-note { font-size: var(--text-sm); color: var(--color-text-muted); margin: var(--space-4) 0 0; }
+.salary-chart-tooltip { display: grid; gap: var(--space-1); padding: var(--space-4); background: var(--color-surface); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-md); font-size: var(--text-sm); }
+.salary-table-scroll { overflow-x: auto; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.salary-table { width: 100%; border-collapse: collapse; text-align: left; font-size: var(--text-sm); }
+.salary-table caption { text-align: left; padding: var(--space-4) var(--space-5); color: var(--color-text-muted); font-size: var(--text-sm); }
+.salary-table th, .salary-table td { padding: var(--space-5); border-top: var(--border-width) solid var(--color-border); vertical-align: middle; }
+.salary-table th { font-weight: var(--font-weight-semibold); }
+.salary-table thead { background: var(--color-surface-muted); }
+.salary-table thead th { white-space: normal; min-width: 8rem; }
+.salary-table thead th > span { font-weight: var(--font-weight-normal); }
+.salary-table tbody th a { color: var(--color-text); display: inline-flex; align-items: center; gap: var(--space-2); text-decoration-thickness: 1px; white-space: nowrap; }
+.salary-table-route { width: 8px; height: 8px; display: inline-block; border-radius: var(--radius-pill); margin-right: var(--space-1); }
+.salary-table-number { font-variant-numeric: tabular-nums; font-weight: var(--font-weight-semibold); }
+.salary-comparison-footnote { display: flex; flex-direction: column; gap: var(--space-5); border-top: var(--border-width) solid var(--color-border); margin-top: var(--space-8); padding-top: var(--space-6); }
+.salary-comparison-footnote h3 { font-size: var(--text-lg); margin-bottom: var(--space-3); }
+.salary-comparison-footnote p { color: var(--color-text-muted); font-size: var(--text-sm); max-width: var(--prose-max-width); margin: 0; }
+.salary-comparison-footnote > a { display: inline-flex; gap: var(--space-2); align-items: center; align-self: flex-start; font-size: var(--text-sm); }
+.salary-source-mark { display: none; color: var(--color-primary); }
+.salary-source-layout { display: grid; gap: var(--space-8); }
+.salary-source-index { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-content: start; }
+.salary-source-index .salary-eyebrow { width: 100%; margin: 0; }
+.salary-source-index a { font-size: var(--text-sm); color: var(--color-text-muted); min-height: var(--target-min-size); display: flex; align-items: center; }
+.salary-source-content { min-width: 0; max-width: var(--prose-max-width); }
+.salary-source-content section { scroll-margin-top: var(--space-6); padding-bottom: var(--space-10); margin-bottom: var(--space-10); border-bottom: var(--border-width) solid var(--color-border); }
+.salary-source-content section:last-child { border: 0; margin: 0; padding: 0; }
+.salary-source-content h2 { margin-bottom: var(--space-5); }
+.salary-source-content .salary-scope { margin-bottom: var(--space-5); }
+.salary-source-content p { color: var(--color-text-muted); }
+.salary-reference-box { display: flex; gap: var(--space-4); padding: var(--space-5); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); margin-top: var(--space-6); }
+.salary-reference-box > svg { color: var(--color-primary); }
+.salary-reference-box h3 { font-size: var(--text-base); margin-bottom: var(--space-2); }
+.salary-reference-box p, .salary-reference-box a { font-size: var(--text-sm); }
+.salary-reference-box a svg { vertical-align: middle; }
+.salary-definition-list { margin: 0; }
+.salary-definition-list > div { margin-top: var(--space-6); }
+.salary-definition-list dt { font-weight: var(--font-weight-semibold); margin-bottom: var(--space-2); }
+.salary-definition-list dd { margin: 0; color: var(--color-text-muted); }
+.salary-limitations { padding-left: var(--space-5); color: var(--color-text-muted); }
+.salary-limitations li { padding-left: var(--space-2); margin-bottom: var(--space-3); }
+.salary-attribution { display: flex; gap: var(--space-3); padding: var(--space-5); background: var(--color-surface-muted); border-radius: var(--radius-sm); font-size: var(--text-sm); margin-top: var(--space-6); }
+@media (min-width: 640px) {
+  .salary-filters { width: auto; flex: 1; max-width: 45rem; }
+  .salary-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .salary-stat-primary { grid-column: 1 / -1; }
+  .salary-career-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .salary-compare-mark { display: flex; }
+  .salary-chart { padding: var(--space-6); }
+}
+@media (min-width: 1024px) {
+  .salary-header { padding-block: var(--space-12); }
+  .salary-route-card { display: flex; }
+  .salary-filter-note { display: flex; }
+  .salary-stat-grid { grid-template-columns: 1.2fr 1fr 1fr; }
+  .salary-stat-primary { grid-column: auto; }
+  .salary-reading-notes { grid-template-columns: 1fr 1fr 1fr; align-items: center; }
+  .salary-career-directory { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .salary-comparison-footnote { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+  .salary-source-layout { grid-template-columns: 15rem 1fr; gap: var(--space-16); }
+  .salary-source-index { flex-direction: column; position: sticky; top: var(--space-6); align-self: start; }
+  .salary-source-mark { display: block; margin-right: var(--space-12); }
+}

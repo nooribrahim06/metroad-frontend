@@ -1,0 +1,116 @@
+/* Design source: docs/phases/phase-01-design-decisions.md. Light theme only. */
+:root {
+  color-scheme: light;
+
+  --color-primary: #a32143;
+  --color-primary-hover: #891b38;
+  --color-primary-pressed: #70162e;
+  --color-on-primary: #ffffff;
+  --color-secondary: #ffffff;
+  --color-page: #f7f4f2;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f0e9e7;
+  --color-accent-soft: #f9e8ed;
+  --color-text: #24151b;
+  --color-text-muted: #65565e;
+  --color-border: #ddd3d6;
+  --color-border-strong: #8c737d;
+  --color-link: #a32143;
+  --color-focus: #a32143;
+  --color-disabled-bg: #ece7e9;
+  --color-disabled-text: #75666e;
+
+  --color-success: #166044;
+  --color-success-soft: #e8f3ec;
+  --color-info: #285e8e;
+  --color-info-soft: #eaf1f8;
+  --color-warning: #854b0a;
+  --color-warning-soft: #fff1da;
+  --color-error: #b02b30;
+  --color-error-soft: #fcebed;
+
+  --career-backend: #a32143;
+  --career-frontend: #247c78;
+  --career-devops: #b84b2b;
+  --career-ai: #5151a6;
+
+  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 3rem;
+  --text-display: clamp(2.5rem, 5vw, 4.5rem);
+  --text-page-title: clamp(2rem, 3vw, 3rem);
+  --text-section: clamp(1.5rem, 2.2vw, 2rem);
+  --text-stat: clamp(2rem, 4vw, 3rem);
+  --line-height-display: 1.05;
+  --line-height-heading: 1.12;
+  --line-height-section: 1.2;
+  --line-height-card: 1.3;
+  --line-height-label: 1.4;
+  --line-height-small: 1.5;
+  --line-height-body: 1.6;
+  --tracking-heading: -0.03em;
+  --tracking-section: -0.02em;
+  --tracking-eyebrow: 0.08em;
+
+  /* Number suffix = 4px steps, based on a default 16px root size. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 0.75rem;
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --shadow-sm: 0 2px 8px rgb(36 21 27 / 0.04);
+  --shadow-md: 0 12px 32px rgb(36 21 27 / 0.1);
+  --page-max-width: 75rem;
+  --prose-max-width: 65ch;
+  --page-gutter: var(--space-5);
+  --control-height: 3rem;
+  --target-min-size: 2.75rem;
+  --header-height: 4rem;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  --motion-press: 100ms;
+  --motion-fast: 140ms;
+  --motion-normal: 180ms;
+  --motion-slow: 220ms;
+  --motion-entrance: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Agreed mobile-first thresholds; custom properties cannot drive media queries. */
+@media (min-width: 640px) {
+  :root { --page-gutter: var(--space-8); }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-gutter: var(--space-10);
+    --header-height: 4.5rem;
+  }
+}

@@ -1,0 +1,108 @@
+.showcase-page {
+  padding-block: var(--space-12) var(--space-20, 5rem);
+}
+
+.showcase-intro {
+  max-width: 52rem;
+  margin-bottom: var(--space-12);
+}
+
+.showcase-intro h1 {
+  margin-block: var(--space-4) var(--space-5);
+  font-size: var(--text-page-title, clamp(2rem, 3vw, 3rem));
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.showcase-intro h1 em {
+  color: var(--color-primary);
+  font-family: var(--font-serif);
+  font-weight: 500;
+}
+
+.showcase-intro > p:last-child,
+.showcase-section__heading p,
+.showcase-caption {
+  color: var(--color-text-muted);
+}
+
+.showcase-section {
+  padding-block: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+
+.showcase-section__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.showcase-index {
+  color: var(--color-primary);
+  padding-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.showcase-section__heading h2,
+.showcase-section__heading p,
+.showcase-grid h3 {
+  margin: 0;
+}
+
+.showcase-section__heading h2 {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-semibold, 600);
+  letter-spacing: -0.02em;
+}
+
+.showcase-section__heading p {
+  margin-top: var(--space-2);
+}
+
+.showcase-actions,
+.showcase-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.showcase-feedback {
+  margin-block: var(--space-5) var(--space-2);
+}
+
+.showcase-caption {
+  margin-bottom: 0;
+  font-size: var(--text-sm);
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.showcase-badges,
+.showcase-tabs,
+.showcase-grid--two {
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .showcase-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .showcase-grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
