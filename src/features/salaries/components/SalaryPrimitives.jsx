@@ -24,11 +24,11 @@ export function SalaryFilters({ query, careerSlug, onCareerChange }) {
   if (!query.filters || query.noFilters) return null;
   return <div className="salary-filter-strip">
     <div className="salary-filters">
-      {onCareerChange && <Select label="Career path" value={careerSlug} onChange={(event) => onCareerChange(event.target.value)}
+      {onCareerChange && <Select label="Career path" value={careerSlug} onChange={onCareerChange}
         options={careerLines.map((career) => ({ value: career.slug, label: career.name }))} />}
-      <Select label="Survey year" value={query.year ?? ''} onChange={(event) => query.setFilter('year', event.target.value)}
+      <Select label="Survey year" value={query.year ?? ''} onChange={(value) => query.setFilter('year', String(value))}
         options={query.filters.years.map((year) => ({ value: year, label: String(year) }))} />
-      <Select label="Geography" value={query.geography ?? ''} onChange={(event) => query.setFilter('geography', event.target.value)}
+      <Select label="Geography" value={query.geography ?? ''} onChange={(value) => query.setFilter('geography', value)}
         options={query.filters.geographies} helperText="Only supported groups are listed." />
     </div>
     <p className="salary-filter-note"><Route size={16} aria-hidden="true" /> A career is more than a number.</p>

@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "build:demo": "vite build --mode demo",
+    "preview:demo": "npm run build:demo && vite preview",
     "test": "vitest run",
     "test:watch": "vitest"
   },

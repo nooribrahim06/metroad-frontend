@@ -50,11 +50,14 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Close navigation' }).getAttribute('aria-expanded'), 'true');
   await page.keyboard.press('Escape');
   assert.equal(await page.getByRole('button', { name: 'Open navigation' }).getAttribute('aria-expanded'), 'false');
-  await page.getByLabel('Career path', { exact: true }).selectOption('frontend');
+  await page.getByRole('combobox', { name: 'Career path', exact: true }).click();
+  await page.getByRole('option', { name: 'Frontend', exact: true }).click();
   await page.getByRole('heading', { name: /Frontend/, level: 1 }).waitFor();
-  await page.getByLabel('Survey year').selectOption('2025');
+  await page.getByRole('combobox', { name: 'Survey year', exact: true }).click();
+  await page.getByRole('option', { name: '2025', exact: true }).click();
   await page.getByText('$69,000', { exact: true }).waitFor();
-  await page.getByLabel('Career path', { exact: true }).selectOption('ai');
+  await page.getByRole('combobox', { name: 'Career path', exact: true }).click();
+  await page.getByRole('option', { name: 'AI / ML', exact: true }).click();
   await page.getByText('Insufficient data', { exact: true }).first().waitFor();
   assert.equal(await page.getByText('$0', { exact: true }).count(), 0);
   await page.reload();

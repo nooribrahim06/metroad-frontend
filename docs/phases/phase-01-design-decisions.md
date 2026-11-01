@@ -195,7 +195,7 @@ Default cards have no shadow. Static cards do not lift or show a pointer cursor;
 | Card | White, thin border, 12px radius | Children; optional elevation; no generic hover lift for static cards |
 | StatCard | Muted label, dominant tabular value, visible unit | Optional support text/icon/status; no salary business rules |
 | Tabs | Text with burgundy active underline | Content tabs: arrows/Home/End, linked panels, proper tab order; route navigation: links and aria-current instead |
-| Select | Labelled native select with strong border | Default/selected/disabled/error; unique ID; helper/error association; aria-invalid |
+| Select | Shared soft-surface select with inset label and active underline | Default/selected/disabled/error; unique ID; helper/error association; aria-invalid |
 | Filters | Labelled group, no pill enclosure | Wrap desktop, stack mobile; supported API options only |
 | Badge | Semantic text on soft background | Neutral/success/information/warning/error; never color alone |
 | Tooltip | Optional white small-radius panel | Later enhancement; focus/hover access, Escape dismissal; essential information visible elsewhere |
@@ -278,7 +278,7 @@ Implemented Stage 2 screens follow these specifications, with clearly marked sam
 ### Career Insights
 
 - Header: short mono section index, clear career heading, and career-colored route marker.
-- Selector: labelled native career select; selected career reflected in `/salaries/:careerSlug`.
+- Selector: shared labelled career select; selected career reflected in `/salaries/:careerSlug`.
 - Cards: median annual compensation first and most prominent; mean professional experience second; sample size third.
 - Labels: Median annual compensation + USD/year; Mean professional experience of respondents + years.
 - Explain experience as descriptive survey information, not an employment requirement.

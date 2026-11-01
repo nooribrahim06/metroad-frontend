@@ -17,6 +17,7 @@ Useful commands:
 - `npm run build` — create a production build in `dist/`.
 - `npm run build:demo` — build an explicitly mocked demo.
 - `npm run preview` — inspect the latest build locally.
+- `npm run preview:demo` — rebuild and preview with labelled sample data, without requiring a backend. Use this for design reviews; ordinary `npm run build` expects a live API and can produce HTTP 404 errors when no backend is connected.
 - `npm run lint` — check JavaScript/JSX for code issues.
 - `npm run test` — run component tests.
 - `npm run test:watch` — run tests while developing.

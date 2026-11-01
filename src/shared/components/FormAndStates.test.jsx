@@ -12,11 +12,12 @@ describe('Select', () => {
   it('has a visible label and passes the chosen value to its handler', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Select label="Choose a view" options={options} onChange={(event) => onChange(event.target.value)} />);
+    render(<Select label="Choose a view" options={options} onChange={onChange} />);
     const select = screen.getByRole('combobox', { name: 'Choose a view' });
-    await user.selectOptions(select, 'two');
+    await user.click(select);
+    await user.click(screen.getByRole('option', { name: 'Second' }));
     expect(onChange).toHaveBeenCalledWith('two');
-    expect(select).toHaveValue('two');
+    expect(select).toHaveTextContent('Second');
   });
 
   it('creates distinct IDs for repeated labels and connects helpful/error text', () => {

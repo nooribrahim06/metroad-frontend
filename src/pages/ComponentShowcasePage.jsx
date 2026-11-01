@@ -71,12 +71,12 @@ export function ComponentShowcasePage() {
       <section className="showcase-section" aria-labelledby="showcase-inputs">
         <div className="showcase-section__heading">
           <span className="showcase-index">03</span>
-          <div><h2 id="showcase-inputs">Choices</h2><p>Native inputs with visible labels and helpful context.</p></div>
+          <div><h2 id="showcase-inputs">Choices</h2><p>Soft surfaces, underlined controls, and consistent keyboard access.</p></div>
         </div>
         <Card className="showcase-grid">
-          <Select label="Example view" value={selection} onChange={(event) => setSelection(event.target.value)} options={exampleOptions} helperText={`Selected: ${selection}.`} />
+          <Select label="Example view" value={selection} onChange={setSelection} options={exampleOptions} helperText={`Selected: ${selection}.`} />
           <Select label="Disabled view" value="overview" disabled options={exampleOptions} helperText="Unavailable until another step is complete." />
-          <Select label="View with an error" value={errorSelection} onChange={(event) => setErrorSelection(event.target.value)} options={[{ value: '', label: 'Choose a view', disabled: true }, ...exampleOptions]} error={errorSelection ? undefined : 'Select a view before continuing.'} />
+          <Select label="View with an error" value={errorSelection} onChange={setErrorSelection} options={[{ value: '', label: 'Choose a view', disabled: true }, ...exampleOptions]} error={errorSelection ? undefined : 'Select a view before continuing.'} />
         </Card>
         <Card className="showcase-tabs">
           <Tabs
