@@ -46,7 +46,8 @@ describe('salary data meaning', () => {
   it('changes the displayed dataset when the year changes', async () => {
     renderWithProviders(<CareerInsights careerSlug="backend" />);
     await screen.findByText('$84,000');
-    await userEvent.selectOptions(screen.getByLabelText('Survey year'), '2025');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Survey year' }));
+    await userEvent.click(screen.getByRole('option', { name: '2025' }));
     expect(await screen.findByText('$81,000')).toBeInTheDocument();
     expect(screen.queryByText('$84,000')).not.toBeInTheDocument();
   });
@@ -78,7 +79,7 @@ describe('salary data meaning', () => {
     renderWithProviders(<CareerInsights careerSlug="backend" />, { initialEntries: ['/salaries/backend?year=1900&geography=EG'] });
     await screen.findByText('$84,000');
     expect(screen.getByRole('status')).toHaveTextContent("That filter isn't available");
-    expect(screen.getByLabelText('Geography')).toHaveValue('GLOBAL');
+    expect(screen.getByRole('combobox', { name: 'Geography' })).toHaveTextContent('Global');
   });
 
   it('distinguishes demo data from the planned external survey source', async () => {
