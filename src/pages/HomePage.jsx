@@ -51,7 +51,7 @@ export function HomePage() {
           <h1 id="home-heading">A clear route<br />to your <em>next<br className="hero-break" /> chapter.</em></h1>
           <p className="home-hero__description">Explore developer careers with a little more context. Find the path that fits your curiosity.</p>
           <div className="home-actions">
-            <Link className="button button--primary" to="/salaries/backend">Explore careers <ArrowUpRight size={18} aria-hidden="true" /></Link>
+          <Link className="button button--primary" to="/salaries/analytics">Explore careers <ArrowUpRight size={18} aria-hidden="true" /></Link>
             <Link className="home-text-link" to="/salaries/compare">Compare careers <ArrowRight size={18} aria-hidden="true" /></Link>
           </div>
           <div className="home-note"><Compass size={18} aria-hidden="true" /><p>Four directions. Your next step.</p></div>

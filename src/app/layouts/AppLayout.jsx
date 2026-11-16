@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { PageContainer } from '../../shared/components/PageContainer';
-import { careerLines } from '../../features/career-lines';
 import './AppLayout.css';
 
 function BrandMark() {
@@ -20,7 +19,6 @@ function BrandMark() {
 export function AppLayout() {
   const [menuPath, setMenuPath] = useState(null);
   const location = useLocation();
-  const activeCareer = careerLines.find((career) => location.pathname === `/salaries/${career.slug}`);
   const locationKey = location.pathname + location.search;
   const menuOpen = menuPath === locationKey;
   const menuButton = useRef(null);
@@ -53,11 +51,11 @@ export function AppLayout() {
           </button>
           <nav id="primary-navigation" className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Primary navigation">
             <NavLink to="/" end onClick={() => setMenuPath(null)}>Overview</NavLink>
-            <NavLink to={`/salaries/${activeCareer?.slug ?? 'backend'}`} onClick={() => setMenuPath(null)}>Career insights</NavLink>
+            <NavLink to="/salaries/analytics" onClick={() => setMenuPath(null)}>Career insights</NavLink>
             <NavLink to="/salaries/compare" onClick={() => setMenuPath(null)}>Compare careers</NavLink>
             <NavLink to="/salaries/sources" onClick={() => setMenuPath(null)}>Sources</NavLink>
           </nav>
-          <Link className="header-action" to="/salaries/compare">Find your direction <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link className="header-action" to="/salaries/analytics">Explore insights <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </PageContainer>
       </header>
       <main id="main-content" ref={mainRef} tabIndex={-1}><Outlet /></main>
