@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse } from 'msw';
-import { makeSalaryResponse, salaryFilters } from './fixtures';
+import { insightFilterOptions, makeSalaryResponse, salaryFilters } from './fixtures';
 
 const demoDistribution = {
   sampleSize: 184, currency: 'USD', period: 'year', p25: 12000, median: 18000, p75: 28000, suppressed: false,
@@ -31,6 +31,10 @@ const demoTechnologies = {
 };
 
 export const salaryHandlers = [
+  http.get('*/api/v1/insights/filters', async () => {
+    await delay(160);
+    return HttpResponse.json(insightFilterOptions);
+  }),
   http.get('*/api/v1/insights/salary-distribution', async ({ request }) => {
     await delay(220);
     const search = new URL(request.url).searchParams;

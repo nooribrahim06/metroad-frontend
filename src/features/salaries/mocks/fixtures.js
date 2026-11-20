@@ -5,6 +5,29 @@ export const salaryFilters = {
   defaults: { year: 2026, geography: 'GLOBAL' },
 };
 
+// Illustrative options returned by GET /api/v1/insights/filters.
+export const insightFilterOptions = {
+  years: [2024, 2025, 2026],
+  countries: [
+    { code: 'EGY', name: 'Egypt' },
+    { code: 'USA', name: 'United States' },
+  ],
+  roles: [
+    { slug: 'backend', name: 'Backend Developer' },
+    { slug: 'frontend', name: 'Frontend Developer' },
+    { slug: 'devops', name: 'DevOps Engineer' },
+    { slug: 'ai', name: 'AI / ML Engineer' },
+  ],
+  technologies: [
+    { id: 47, name: 'Python' },
+    { id: 61, name: 'PostgreSQL' },
+    { id: 23, name: 'JavaScript' },
+    { id: 76, name: 'Docker' },
+    { id: 88, name: 'React' },
+  ],
+  orgSizes: [{ id: 3, label: '20-99 employees' }],
+};
+
 const sampleRows = {
   2026: [
     ['backend', 84000, 12.4, 1200],

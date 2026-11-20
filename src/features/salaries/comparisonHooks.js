@@ -7,7 +7,7 @@ const FILTER_KEYS = ['year', 'country'];
 export function useCareerComparison() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = {
-    year: searchParams.get('year') ?? '2026',
+    year: searchParams.get('year') ?? '',
     country: searchParams.get('country') ?? '',
   };
   const query = useQuery({

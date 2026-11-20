@@ -8,39 +8,30 @@ import { ExperienceComparisonChart } from './components/ExperienceComparisonChar
 import { SalaryChart } from './components/SalaryChart';
 import { SalaryNavigation } from './components/SalaryPrimitives';
 import { useCareerComparison } from './comparisonHooks';
+import { useInsightFilters } from './insightFiltersHooks';
+import { makeInsightFilterOptions } from './insightFiltersApi';
 import './salaries.css';
 import './salary-comparison.css';
 
-const filterOptions = {
-  year: [
-    { value: '2026', label: '2026' },
-    { value: '2025', label: '2025' },
-  ],
-  country: [
-    { value: '', label: 'All countries' },
-    { value: 'EGY', label: 'Egypt' },
-  ],
-};
-
-function ComparisonFilters({ filters, onApply }) {
+function ComparisonFilters({ filters, options, onApply }) {
   const [draft, setDraft] = useState(filters);
   return <form className="comparison-filters" onSubmit={(event) => { event.preventDefault(); onApply(draft); }}>
     <div className="comparison-filters__fields">
-      <Select label="Survey year" value={draft.year} options={filterOptions.year}
+      <Select label="Survey year" value={draft.year} options={options.year}
         onChange={(year) => setDraft((current) => ({ ...current, year }))} />
-      <Select label="Country" value={draft.country} options={filterOptions.country}
+      <Select label="Country" value={draft.country} options={options.country}
         onChange={(country) => setDraft((current) => ({ ...current, country }))} />
     </div>
     <button type="submit">Apply filters</button>
   </form>;
 }
 
-function ComparisonResults({ query }) {
+function ComparisonResults({ query, filterData }) {
   if (query.isPending) return <LoadingState message="Comparing salary distributions…" />;
   if (query.error) return <ErrorState title="The comparison could not be loaded" message={query.error.message} onRetry={() => query.refetch()} />;
   if (!query.data?.length) return null;
 
-  const scope = query.filters.country ? 'Egypt' : 'All countries';
+  const scope = filterData.countries.find((country) => country.code === query.filters.country)?.name ?? 'All countries';
   return <>
     {apiConfig.useMocks && <aside className="salary-demo-notice comparison-preview-notice" aria-label="Sample data notice">
       <Info size={18} aria-hidden="true" /><p><strong>Sample data.</strong> These figures are illustrative, not verified results for the selected filters.</p>
@@ -50,7 +41,7 @@ function ComparisonResults({ query }) {
         <div><p className="salary-eyebrow"><span /> CAREER COMPARISON / ANNUAL USD</p>
           <h2 id="comparison-title">Four careers, one shared scale.</h2>
           <p>Compare the median and available salary percentiles for each career group.</p></div>
-        <div className="salary-scope"><span>{query.filters.year} survey</span><span>{scope}</span><span>USD / year</span></div>
+        <div className="salary-scope"><span>{query.filters.year || 'All years'} survey</span><span>{scope}</span><span>USD / year</span></div>
       </div>
       <SalaryChart data={query.data} />
       {apiConfig.useMocks
@@ -67,6 +58,8 @@ function ComparisonResults({ query }) {
 
 export function CompareCareers() {
   const query = useCareerComparison();
+  const filterQuery = useInsightFilters();
+  const filterOptions = filterQuery.data ? makeInsightFilterOptions(filterQuery.data) : null;
   return <PageContainer className="salary-page salary-comparison-page">
     <SalaryNavigation search={query.search} />
     <header className="salary-header salary-header--compare">
@@ -76,9 +69,11 @@ export function CompareCareers() {
       </div>
       <div className="salary-compare-mark" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span></div>
     </header>
-    <ComparisonFilters key={JSON.stringify(query.filters)} filters={query.filters} onApply={query.applyFilters} />
+    {filterQuery.isPending && <LoadingState message="Loading available filters…" />}
+    {filterQuery.error && <ErrorState title="Filter options could not be loaded" message={filterQuery.error.message} onRetry={() => filterQuery.refetch()} />}
+    {filterOptions && <ComparisonFilters key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={query.applyFilters} />}
     {query.isFetching && !query.isPending && <p role="status" className="comparison-refreshing">Updating comparison…</p>}
-    <ComparisonResults query={query} />
+    {filterQuery.data && <ComparisonResults query={query} filterData={filterQuery.data} />}
     <div className="comparison-legend-note"><Layers3 size={16} aria-hidden="true" /><span>Bar colors identify the career path. The chart compares medians; the table shows P25, median, P75, and respondent count when provided.</span></div>
   </PageContainer>;
 }
