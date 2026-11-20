@@ -4,6 +4,24 @@ This is the contract implemented by the frontend and its MSW handlers. It is a p
 
 Base URL: `VITE_API_BASE_URL`, default `/api`. Requests use GET and accept JSON. No authentication contract has been supplied. React calls the server; it never connects directly to PostgreSQL.
 
+## Salary & Career Analytics filter options
+
+`GET /v1/insights/filters`
+
+This endpoint supplies the options for the analytics and career comparison dropdowns:
+
+```json
+{
+  "years": [2024, 2025, 2026],
+  "countries": [{ "code": "EGY", "name": "Egypt" }],
+  "roles": [{ "slug": "backend", "name": "Backend Developer" }],
+  "technologies": [{ "id": 47, "name": "Python" }],
+  "orgSizes": [{ "id": 3, "label": "20-99 employees" }]
+}
+```
+
+Each dropdown is single-select and includes an “All” choice. The frontend displays names/labels and sends the selected year, country code, role slug, technology ID, or organization-size ID to the analytics endpoints. Selecting “All” omits that query parameter. The endpoint example is illustrative; the backend response is the source of available choices. The older `/careers/insights/filters` contract below belongs to the legacy career overview and is separate.
+
 ## Supported filters
 
 `GET /careers/insights/filters`

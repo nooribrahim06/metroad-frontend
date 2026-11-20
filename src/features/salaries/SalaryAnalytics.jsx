@@ -5,43 +5,18 @@ import {
   Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
-import { ApiError } from '../../shared/api/client';
 import { EmptyState, ErrorState, LoadingState, PageContainer, Select } from '../../shared/components';
 import { apiConfig } from '../../shared/api/config';
 import { formatNumber, formatSalary } from './format';
 import { useSalaryAnalytics } from './analyticsHooks';
+import { useInsightFilters } from './insightFiltersHooks';
+import { makeInsightFilterOptions } from './insightFiltersApi';
 import './salary-analytics.css';
 
-const yearOptions = [
-  { value: '', label: 'All years' },
-  { value: '2024', label: '2024' },
-  { value: '2025', label: '2025' },
-  { value: '2026', label: '2026' },
-];
-const trendYearOptions = [{ value: '', label: 'All available years' }, ...yearOptions.slice(1)];
 const shortSalary = (value) => typeof value !== 'number' || !Number.isFinite(value) ? ''
   : value === 0 ? '$0' : `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(value / 1000)}k`;
-const filterOptions = {
-  country: [{ value: '', label: 'All countries' }, { value: 'EGY', label: 'Egypt' }],
-  role: [
-    { value: '', label: 'All career roles' },
-    { value: 'backend', label: 'Backend' },
-    { value: 'frontend', label: 'Frontend' },
-    { value: 'devops', label: 'DevOps' },
-    { value: 'ai', label: 'AI / ML' },
-  ],
-  technology: [
-    { value: '', label: 'All technologies' },
-    { value: '47', label: 'Python' },
-    { value: '61', label: 'PostgreSQL' },
-  ],
-  orgSize: [
-    { value: '', label: 'All organization sizes' },
-    { value: '3', label: 'Organization size group 3 · temporary' },
-  ],
-};
 
-function FilterPanel({ filters, onApply }) {
+function FilterPanel({ filters, options, onApply }) {
   const [draft, setDraft] = useState(filters);
   function changeFilter(key, value) {
     setDraft((current) => {
@@ -51,14 +26,14 @@ function FilterPanel({ filters, onApply }) {
       return next;
     });
   }
-  const fromOptions = trendYearOptions.filter((option) => !option.value || !draft.toYear || Number(option.value) <= Number(draft.toYear));
-  const toOptions = trendYearOptions.filter((option) => !option.value || !draft.fromYear || Number(option.value) >= Number(draft.fromYear));
+  const fromOptions = options.fromYear.filter((option) => !option.value || !draft.toYear || Number(option.value) <= Number(draft.toYear));
+  const toOptions = options.toYear.filter((option) => !option.value || !draft.fromYear || Number(option.value) >= Number(draft.fromYear));
   const selectFields = [
-    { key: 'year', label: 'Survey year', options: yearOptions },
-    { key: 'country', label: 'Country', options: filterOptions.country },
-    { key: 'role', label: 'Career role', options: filterOptions.role },
-    { key: 'technology', label: 'Technology', options: filterOptions.technology },
-    { key: 'orgSize', label: 'Organization size', options: filterOptions.orgSize },
+    { key: 'year', label: 'Survey year', options: options.year },
+    { key: 'country', label: 'Country', options: options.country },
+    { key: 'role', label: 'Career role', options: options.role },
+    { key: 'technology', label: 'Technology', options: options.technology },
+    { key: 'orgSize', label: 'Organization size', options: options.orgSize },
     { key: 'fromYear', label: 'Trend from', options: fromOptions },
     { key: 'toYear', label: 'Trend to', options: toOptions },
   ];
@@ -68,7 +43,7 @@ function FilterPanel({ filters, onApply }) {
       {selectFields.map(({ key, label, options }) => <Select key={key} className="analytics-filter-select"
         label={label} value={draft[key]} options={options} onChange={(value) => changeFilter(key, value)} />)}
     </div>
-    <div className="analytics-filter-actions"><span>Some filter choices are examples for this preview; available options may change with the survey data.</span><button type="submit">Apply filters</button></div>
+    <div className="analytics-filter-actions"><span>Choose “All” to include every available option for that filter.</span><button type="submit">Apply filters</button></div>
   </form>;
 }
 
@@ -210,6 +185,8 @@ function AnalyticsState({ query }) {
 
 export function SalaryAnalytics() {
   const query = useSalaryAnalytics();
+  const filterQuery = useInsightFilters();
+  const filterOptions = filterQuery.data ? makeInsightFilterOptions(filterQuery.data) : null;
   return <PageContainer className="salary-analytics-page">
     <nav className="analytics-navigation" aria-label="Salary pages">
       <NavLink to={`/salaries/analytics${query.search}`}>Career insights</NavLink>
@@ -223,7 +200,9 @@ export function SalaryAnalytics() {
       <div className="analytics-context"><span><CircleDollarSign size={16} /> Annual compensation in USD</span><span><Users size={16} /> Sample size shown with every result</span><span>Technology means “have worked with”</span></div>
     </header>
     {apiConfig.useMocks && <aside className="analytics-demo-notice"><strong>Sample data preview</strong><span>Figures below are illustrative mock responses, not published survey results.</span></aside>}
-    <FilterPanel key={JSON.stringify(query.filters)} filters={query.filters} onApply={query.applyFilters} />
+    {filterQuery.isPending && <LoadingState message="Loading available filters…" />}
+    {filterQuery.error && <ErrorState title="Filter options could not be loaded" message={filterQuery.error.message} onRetry={() => filterQuery.refetch()} />}
+    {filterOptions && <FilterPanel key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={query.applyFilters} />}
     {query.isFetching && !query.isPending && <p className="analytics-refreshing" role="status">Updating analytics…</p>}
     <AnalyticsState query={query} />
     <p className="analytics-footnote">Survey statistics describe groups of respondents; they are not salary guarantees. Suppressed values remain hidden, and missing values are never shown as zero.</p>
