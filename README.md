@@ -2,7 +2,7 @@
 
 DevAtlas uses **React + Vite + JavaScript** with a feature-first structure. The approved light editorial/metro design is implemented across the homepage, shared components, and Salaries screens. The user authorized Stage 2 alongside the foundation work.
 
-Salary figures are **fictional development examples**, visibly labelled Sample data. No verified survey or backend database has been connected.
+Salary and career analytics pages read their data from the DevAtlas API. The API must be running and connected to its database for those pages to load; the frontend does not fall back to demo data.
 
 ## Run locally
 
@@ -15,14 +15,12 @@ Useful commands:
 
 - `npm run dev` — start the development server.
 - `npm run build` — create a production build in `dist/`.
-- `npm run build:demo` — build an explicitly mocked demo.
 - `npm run preview` — inspect the latest build locally.
-- `npm run preview:demo` — rebuild and preview with labelled sample data, without requiring a backend. Use this for design reviews; ordinary `npm run build` expects a live API and can produce HTTP 404 errors when no backend is connected.
 - `npm run lint` — check JavaScript/JSX for code issues.
 - `npm run test` — run component tests.
 - `npm run test:watch` — run tests while developing.
 
-Development enables mock responses by default. Ordinary production builds use the live API unless an environment file explicitly enables mocks. See the development guide before switching modes.
+Development and production both use API responses. During local development Vite forwards `/api` requests to `http://localhost:3000`; start DevAtlas-api first. MSW fixtures remain available to automated frontend tests only.
 
 ## Screens to try
 
