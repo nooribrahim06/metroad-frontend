@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { ArrowUpRight, Info, Layers3 } from 'lucide-react';
+import { ArrowUpRight, Layers3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorState, LoadingState, PageContainer, Select } from '../../shared/components';
-import { apiConfig } from '../../shared/api/config';
 import { CareerComparisonTable } from './components/CareerComparisonTable';
 import { ExperienceComparisonChart } from './components/ExperienceComparisonChart';
 import { SalaryChart } from './components/SalaryChart';
@@ -18,9 +17,9 @@ function ComparisonFilters({ filters, options, onApply }) {
   return <form className="comparison-filters" onSubmit={(event) => { event.preventDefault(); onApply(draft); }}>
     <div className="comparison-filters__fields">
       <Select label="Survey year" value={draft.year} options={options.year}
-        onChange={(year) => setDraft((current) => ({ ...current, year }))} />
+        searchable onChange={(year) => setDraft((current) => ({ ...current, year }))} />
       <Select label="Country" value={draft.country} options={options.country}
-        onChange={(country) => setDraft((current) => ({ ...current, country }))} />
+        searchable onChange={(country) => setDraft((current) => ({ ...current, country }))} />
     </div>
     <button type="submit">Apply filters</button>
   </form>;
@@ -33,9 +32,6 @@ function ComparisonResults({ query, filterData }) {
 
   const scope = filterData.countries.find((country) => country.code === query.filters.country)?.name ?? 'All countries';
   return <>
-    {apiConfig.useMocks && <aside className="salary-demo-notice comparison-preview-notice" aria-label="Sample data notice">
-      <Info size={18} aria-hidden="true" /><p><strong>Sample data.</strong> These figures are illustrative, not verified results for the selected filters.</p>
-    </aside>}
     <section className="comparison-results" aria-labelledby="comparison-title">
       <div className="comparison-results__heading">
         <div><p className="salary-eyebrow"><span /> CAREER COMPARISON / ANNUAL USD</p>
@@ -44,9 +40,7 @@ function ComparisonResults({ query, filterData }) {
         <div className="salary-scope"><span>{query.filters.year || 'All years'} survey</span><span>{scope}</span><span>USD / year</span></div>
       </div>
       <SalaryChart data={query.data} />
-      {apiConfig.useMocks
-        ? <aside className="comparison-experience-preview"><strong>Experience comparison preview.</strong> The local sample data has no separate experience breakdown for each career. This chart will use each role’s salary-by-experience response when the service is connected.</aside>
-        : <ExperienceComparisonChart data={query.data} />}
+      <ExperienceComparisonChart data={query.data} />
       <CareerComparisonTable data={query.data} search={query.search} />
       <p className="comparison-context">Each career represents a different group of survey respondents. Differences in sample size and experience can affect the comparison; these figures are not individual salary predictions.</p>
     </section>

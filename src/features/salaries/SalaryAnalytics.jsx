@@ -6,11 +6,12 @@ import {
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { EmptyState, ErrorState, LoadingState, PageContainer, Select } from '../../shared/components';
-import { apiConfig } from '../../shared/api/config';
 import { formatNumber, formatSalary } from './format';
 import { useSalaryAnalytics } from './analyticsHooks';
 import { useInsightFilters } from './insightFiltersHooks';
 import { makeInsightFilterOptions } from './insightFiltersApi';
+import { TechnologyIcon } from './components/TechnologyIcon';
+import { technologyIconUrl } from './components/technologyIconRegistry';
 import './salary-analytics.css';
 
 const shortSalary = (value) => typeof value !== 'number' || !Number.isFinite(value) ? ''
@@ -19,29 +20,20 @@ const shortSalary = (value) => typeof value !== 'number' || !Number.isFinite(val
 function FilterPanel({ filters, options, onApply }) {
   const [draft, setDraft] = useState(filters);
   function changeFilter(key, value) {
-    setDraft((current) => {
-      const next = { ...current, [key]: value };
-      if (key === 'fromYear' && value && current.toYear && Number(current.toYear) < Number(value)) next.toYear = value;
-      if (key === 'toYear' && value && current.fromYear && Number(current.fromYear) > Number(value)) next.fromYear = value;
-      return next;
-    });
+    setDraft((current) => ({ ...current, [key]: value }));
   }
-  const fromOptions = options.fromYear.filter((option) => !option.value || !draft.toYear || Number(option.value) <= Number(draft.toYear));
-  const toOptions = options.toYear.filter((option) => !option.value || !draft.fromYear || Number(option.value) >= Number(draft.fromYear));
   const selectFields = [
     { key: 'year', label: 'Survey year', options: options.year },
     { key: 'country', label: 'Country', options: options.country },
     { key: 'role', label: 'Career role', options: options.role },
     { key: 'technology', label: 'Technology', options: options.technology },
     { key: 'orgSize', label: 'Organization size', options: options.orgSize },
-    { key: 'fromYear', label: 'Trend from', options: fromOptions },
-    { key: 'toYear', label: 'Trend to', options: toOptions },
   ];
   return <form className="analytics-filters" onSubmit={(event) => { event.preventDefault(); onApply(draft); }}>
     <div className="analytics-filters__heading"><SlidersHorizontal size={18} aria-hidden="true" /><div><h2>Choose a cohort</h2><p>Combine any of these choices to focus on a group of survey respondents.</p></div></div>
     <div className="analytics-filter-grid">
       {selectFields.map(({ key, label, options }) => <Select key={key} className="analytics-filter-select"
-        label={label} value={draft[key]} options={options} onChange={(value) => changeFilter(key, value)} />)}
+        label={label} value={draft[key]} options={options} searchable onChange={(value) => changeFilter(key, value)} />)}
     </div>
     <div className="analytics-filter-actions"><span>Choose “All” to include every available option for that filter.</span><button type="submit">Apply filters</button></div>
   </form>;
@@ -146,13 +138,24 @@ function TrendPanel({ data }) {
 
 function TechnologiesPanel({ data }) {
   const rows = data.technologies;
+  const TechnologyTick = ({ x, y, payload }) => {
+    const row = rows.find((item) => item.techName === payload.value);
+    const iconUrl = technologyIconUrl(row?.slug, payload.value);
+    return <g transform={`translate(${x},${y})`}>
+      {iconUrl ? <image href={iconUrl} x={-140} y={-9} width={16} height={16} /> : <>
+        <circle cx={-132} cy={0} r={8} fill="var(--color-accent-soft)" />
+        <text x={-132} y={4} textAnchor="middle" fill="var(--color-primary)" fontSize={10}>{String(payload.value).slice(0, 1)}</text>
+      </>}
+      <text x={-118} y={4} textAnchor="start" fill="var(--color-text)" fontSize={12}>{payload.value}</text>
+    </g>;
+  };
   return <Panel title="Top technologies" subtitle="Respondents who have worked with each technology" icon={Layers3} className="analytics-panel--wide">
     {rows.length ? <div className="analytics-chart analytics-chart--tech">
       <ResponsiveContainer width="100%" height={Math.max(240, rows.length * 42)}>
         <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 52, left: 12, bottom: 0 }}>
           <CartesianGrid horizontal={false} stroke="var(--color-border)" strokeDasharray="3 5" />
           <XAxis type="number" domain={[0, 'dataMax']} tickFormatter={(value) => `${value}%`} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
-          <YAxis type="category" dataKey="techName" width={116} tick={{ fill: 'var(--color-text)', fontSize: 12 }} axisLine={false} tickLine={false} />
+          <YAxis type="category" dataKey="techName" width={144} tick={<TechnologyTick />} axisLine={false} tickLine={false} />
           <Tooltip content={<TechnologyTooltip />} />
           <Bar dataKey="percentage" fill="var(--color-primary)" radius={[0, 5, 5, 0]} isAnimationActive={false}>
             <LabelList dataKey="percentage" position="right" formatter={(value) => `${value}%`} fill="var(--color-text)" fontSize={11} />
@@ -161,7 +164,7 @@ function TechnologiesPanel({ data }) {
       </ResponsiveContainer>
     </div> : <ChartEmpty>No technologies match this cohort.</ChartEmpty>}
     {rows.length > 0 && <div className="analytics-tech-counts" aria-label="Technology respondent counts">
-      {rows.map((item) => <div key={item.techId}><span>{item.techName}</span><span>{formatNumber(item.respondents)} / {formatNumber(item.denominator)} respondents</span></div>)}
+      {rows.map((item) => <div key={item.techId}><span className="analytics-tech-name"><TechnologyIcon slug={item.slug} name={item.techName} />{item.techName}</span><span>{formatNumber(item.respondents)} / {formatNumber(item.denominator)} respondents</span></div>)}
     </div>}
     <p className="analytics-caption"><strong>{formatNumber(data.cohortSize)}</strong> respondents in cohort. Percentages use category-specific denominators; respondents may use multiple technologies.</p>
   </Panel>;
@@ -199,7 +202,6 @@ export function SalaryAnalytics() {
       <p>Explore annual compensation and technology trends for surveyed developers. Figures describe respondents in the selected cohort.</p>
       <div className="analytics-context"><span><CircleDollarSign size={16} /> Annual compensation in USD</span><span><Users size={16} /> Sample size shown with every result</span><span>Technology means “have worked with”</span></div>
     </header>
-    {apiConfig.useMocks && <aside className="analytics-demo-notice"><strong>Sample data preview</strong><span>Figures below are illustrative mock responses, not published survey results.</span></aside>}
     {filterQuery.isPending && <LoadingState message="Loading available filters…" />}
     {filterQuery.error && <ErrorState title="Filter options could not be loaded" message={filterQuery.error.message} onRetry={() => filterQuery.refetch()} />}
     {filterOptions && <FilterPanel key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={query.applyFilters} />}

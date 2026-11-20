@@ -1,6 +1,6 @@
 # Salaries API contract — frontend proposal
 
-This is the contract implemented by the frontend and its MSW handlers. It is a proposal for backend coordination, not confirmation of an existing server or imported survey. All current fixtures are fictional.
+This is the API contract consumed by the frontend. The application displays API responses; MSW fixtures are reserved for automated tests.
 
 Base URL: `VITE_API_BASE_URL`, default `/api`. Requests use GET and accept JSON. No authentication contract has been supplied. React calls the server; it never connects directly to PostgreSQL.
 
@@ -92,7 +92,6 @@ Set these values locally and restart Vite:
 
 ```env
 VITE_API_BASE_URL=http://localhost:3000/api
-VITE_ENABLE_MOCKS=false
 ```
 
 The server must allow the frontend origin through CORS. Verify its contract, source metadata, role mapping, sample thresholds, and filter scope before presenting real observations.

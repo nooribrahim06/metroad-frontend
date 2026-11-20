@@ -14,7 +14,7 @@ DevAtlas-frontend/
     │   └── salaries/     # Phase 1 Salaries & Demographics feature
     ├── shared/           # Reusable API, UI, hooks, and utilities
     ├── styles/           # Global tokens, themes, and base styles
-    ├── mocks/            # Development-only API mocks and fixtures
+    ├── mocks/            # Test-only API handlers and fixtures
     ├── assets/           # Images, fonts, and other bundled assets
     └── tests/            # Shared test setup and test helpers
 ```

@@ -27,12 +27,12 @@ async function get(path, params, signal) {
 }
 
 export async function getSalaryAnalytics(filters, { signal } = {}) {
-  const { year, fromYear, toYear, country, role, technology, orgSize } = filters;
+  const { year, country, role, technology, orgSize } = filters;
   const cohort = { year, country, role, technology, orgSize };
   const [distribution, experience, trend, technologies] = await Promise.all([
     get('salary-distribution', cohort, signal),
     get('salary-by-experience', cohort, signal),
-    get('salary-trend', { fromYear, toYear, country, role, technology, orgSize }, signal),
+    get('salary-trend', { country, role, technology, orgSize }, signal),
     get('top-technologies', { ...cohort, limit: 10 }, signal),
   ]);
 
@@ -51,7 +51,7 @@ export async function getSalaryAnalytics(filters, { signal } = {}) {
       && validValue(point.medianSalary) && typeof point.suppressed === 'boolean');
   const validTechnologies = technologies && Number.isInteger(technologies.cohortSize)
     && Array.isArray(technologies.technologies) && technologies.technologies.every((item) => item
-      && Number.isInteger(item.techId) && typeof item.techName === 'string'
+      && Number.isInteger(item.techId) && typeof item.techName === 'string' && typeof item.slug === 'string'
       && Number.isInteger(item.respondents) && Number.isInteger(item.denominator)
       && hasNumber(item.percentage));
 

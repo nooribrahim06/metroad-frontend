@@ -82,10 +82,11 @@ describe('salary data meaning', () => {
     expect(screen.getByRole('combobox', { name: 'Geography' })).toHaveTextContent('Global');
   });
 
-  it('distinguishes demo data from the planned external survey source', async () => {
+  it('shows survey scope returned by the analytics API', async () => {
     renderWithProviders(<DataSources />);
-    expect(await screen.findByRole('heading', { name: 'DevAtlas illustrative dataset' })).toBeInTheDocument();
-    expect(screen.getByText(/intentionally fictional figures/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Survey analytics' })).toBeInTheDocument();
+    expect(screen.getByText('2024')).toBeInTheDocument();
+    expect(screen.getByText('Egypt')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Explore the official survey/ })).toHaveAttribute('href', 'https://survey.stackoverflow.co/');
   });
 });

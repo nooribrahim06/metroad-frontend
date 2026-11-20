@@ -1,5 +1,4 @@
 import { apiClient, ApiError } from '../../shared/api/client';
-import { apiConfig } from '../../shared/api/config';
 import { careerLines } from '../career-lines';
 import { hasNumber } from './format';
 
@@ -34,7 +33,7 @@ export async function getCareerComparison(filters, { signal } = {}) {
     const roleFilters = { ...filters, role: career.slug };
     const [distribution, experience] = await Promise.all([
       getInsight('salary-distribution', roleFilters, signal),
-      apiConfig.useMocks ? Promise.resolve(null) : getInsight('salary-by-experience', roleFilters, signal),
+      getInsight('salary-by-experience', roleFilters, signal),
     ]);
     const valid = distribution && Number.isInteger(distribution.sampleSize) && distribution.sampleSize >= 0
       && distribution.currency === 'USD' && distribution.period === 'year'

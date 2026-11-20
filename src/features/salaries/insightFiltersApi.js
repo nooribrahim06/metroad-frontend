@@ -1,4 +1,7 @@
+import { createElement } from 'react';
 import { apiClient, ApiError } from '../../shared/api/client';
+import { CountryFlag } from './components/CountryFlag';
+import { TechnologyIcon } from './components/TechnologyIcon';
 
 function invalidResponse() {
   throw new ApiError('The insights service returned unexpected filter options.', { code: 'INVALID_RESPONSE' });
@@ -20,9 +23,9 @@ export async function getInsightFilters({ signal } = {}) {
   return data;
 }
 
-const asOptions = (items, valueKey, labelKey = 'name', allLabel) => [
+const asOptions = (items, valueKey, labelKey = 'name', allLabel, prefixForItem) => [
   { value: '', label: allLabel },
-  ...items.map((item) => ({ value: String(item[valueKey]), label: item[labelKey] })),
+  ...items.map((item) => ({ value: String(item[valueKey]), label: item[labelKey], prefix: prefixForItem?.(item) })),
 ];
 
 export function makeInsightFilterOptions(filters) {
@@ -31,18 +34,11 @@ export function makeInsightFilterOptions(filters) {
     { value: '', label: 'All years' },
     ...years.map((year) => ({ value: String(year), label: String(year) })),
   ];
-  const trendYearOptions = [
-    { value: '', label: 'All available years' },
-    ...years.map((year) => ({ value: String(year), label: String(year) })),
-  ];
-
   return {
     year: yearOptions,
-    country: asOptions(filters.countries, 'code', 'name', 'All countries'),
+    country: asOptions(filters.countries, 'code', 'name', 'All countries', (item) => createElement(CountryFlag, { code: item.code })),
     role: asOptions(filters.roles, 'slug', 'name', 'All career roles'),
-    technology: asOptions(filters.technologies, 'id', 'name', 'All technologies'),
+    technology: asOptions(filters.technologies, 'id', 'name', 'All technologies', (item) => createElement(TechnologyIcon, { name: item.name })),
     orgSize: asOptions(filters.orgSizes, 'id', 'label', 'All organization sizes'),
-    fromYear: trendYearOptions,
-    toYear: trendYearOptions,
   };
 }

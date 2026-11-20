@@ -1,21 +1,20 @@
 # Local API and test infrastructure
 
-## Mocked development and live API
+## Live API
 
-`npm run dev` defaults to MSW demo responses when `VITE_ENABLE_MOCKS` is absent. Each mocked salary response is explicitly marked `isDemo`; feature screens must show Sample data and must not call these values verified survey findings.
+The application always requests live API responses. It does not start the browser mock worker or fall back to demo fixtures.
 
-The browser mock worker starts before React renders. Its generated file is `public/mockServiceWorker.js`; regenerate it with `npx msw init public --save` after an MSW upgrade. Unrelated browser requests pass through to the network.
+In local development Vite proxies `/api` to `http://localhost:3000`. Start DevAtlas-api and make sure it is connected to its database before opening analytics pages.
 
 Use `.env.local` or `.env` to select a real API:
 
 ```env
 VITE_API_BASE_URL=http://localhost:3000/api
-VITE_ENABLE_MOCKS=false
 ```
 
-Restart Vite after environment changes. The backend must allow the frontend origin through CORS when they use different origins. Nothing connects the React browser directly to PostgreSQL.
+The default `VITE_API_BASE_URL=/api` uses the Vite proxy, so no local environment file is needed unless you are targeting another API host. Restart Vite after environment changes. The backend must allow the frontend origin through CORS when they use different origins. Nothing connects the React browser directly to PostgreSQL.
 
-Production builds use live requests by default; setting `VITE_ENABLE_MOCKS=true` during the build creates an intentional demo build. Do not deploy an accidental demo as a live-data site. Environment values prefixed `VITE_` are public.
+Environment values prefixed `VITE_` are public.
 
 ## Shared HTTP client
 
@@ -27,7 +26,7 @@ The shared QueryClient retries transient failures once; it does not retry 4xx er
 
 ## Tests
 
-The test setup starts MSW with unexpected requests treated as errors, resets handlers after every test, and closes the server at the end. Use `server.use(...)` for per-test response overrides.
+MSW fixtures are used only by automated tests. The test setup starts the MSW server with unexpected requests treated as errors, resets handlers after every test, and closes the server at the end. Use `server.use(...)` for per-test response overrides.
 
 `renderWithProviders(ui, { initialEntries: ['/desired/path'] })` gives each render a fresh QueryClient and MemoryRouter. Queries do not retry in tests. Do not wrap this helper in another router. Route-dependent pages can be rendered inside `Routes`/`Route` elements passed to the helper.
 

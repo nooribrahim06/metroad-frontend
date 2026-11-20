@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { getSalaryAnalytics } from './analyticsApi';
 
-const FILTER_KEYS = ['year', 'country', 'role', 'technology', 'orgSize', 'fromYear', 'toYear'];
+const FILTER_KEYS = ['year', 'country', 'role', 'technology', 'orgSize'];
 
 export function useSalaryAnalytics() {
   const [searchParams, setSearchParams] = useSearchParams();
