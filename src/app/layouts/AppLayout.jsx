@@ -54,6 +54,7 @@ export function AppLayout() {
             <NavLink to="/salaries/analytics" onClick={() => setMenuPath(null)}>Career insights</NavLink>
             <NavLink to="/salaries/compare" onClick={() => setMenuPath(null)}>Compare careers</NavLink>
             <NavLink to="/salaries/sources" onClick={() => setMenuPath(null)}>Sources</NavLink>
+            <NavLink to="/profile" onClick={() => setMenuPath(null)}>My profile</NavLink>
           </nav>
           <Link className="header-action" to="/salaries/analytics">Explore insights <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </PageContainer>

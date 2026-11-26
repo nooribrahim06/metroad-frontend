@@ -1,0 +1,140 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { server } from '../../mocks/server';
+import { renderWithProviders } from '../../tests/renderWithProviders';
+import { MyProfile } from './MyProfile';
+
+const STORAGE_KEY = 'devatlas:mock-profile';
+const profile = {
+  profileId: '8dd41096-51ad-4db4-9cf8-00ca1a08c3f9',
+  fullName: 'Ahmed Hamdy',
+  major: null,
+  headline: null,
+  bio: 'Hello',
+  avatarUrl: null,
+  experienceLevel: null,
+  yearsOfExperience: 5,
+  githubUrl: null,
+  linkedinUrl: null,
+  portfolioUrl: null,
+  updatedAt: '2026-11-26T16:30:00.000Z',
+};
+
+beforeEach(() => {
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+});
+
+afterEach(() => {
+  window.localStorage.removeItem(STORAGE_KEY);
+});
+
+describe('MyProfile form feedback', () => {
+  it('creates a profile with a trimmed name and omits blank optional values', async () => {
+    const user = userEvent.setup();
+    let submittedBody;
+    window.localStorage.removeItem(STORAGE_KEY);
+    const createdProfile = { ...profile, fullName: 'Ahmed Hamdy' };
+    server.use(http.post('*/api/v1/users/me/profile', async ({ request }) => {
+      submittedBody = await request.json();
+      return HttpResponse.json({ profile: createdProfile }, { status: 201 });
+    }));
+    renderWithProviders(<MyProfile />);
+
+    await screen.findByRole('heading', { name: 'Set up your profile' });
+    await user.type(screen.getByRole('textbox', { name: 'Full name' }), '  Ahmed Hamdy  ');
+    await user.click(screen.getByRole('button', { name: 'Create profile' }));
+
+    expect(await screen.findByRole('heading', { name: 'My profile' })).toBeInTheDocument();
+    expect(submittedBody).toEqual({ fullName: 'Ahmed Hamdy' });
+  });
+
+  it('patches only edited fields and sends null when clearing an optional field', async () => {
+    const user = userEvent.setup();
+    let patchBody;
+    server.use(http.patch('*/api/v1/users/me/profile', async ({ request }) => {
+      patchBody = await request.json();
+      return HttpResponse.json({ profile: { ...profile, ...patchBody, updatedAt: '2026-11-27T10:00:00.000Z' } });
+    }));
+    renderWithProviders(<MyProfile />);
+
+    await screen.findByRole('heading', { name: 'My profile' });
+    await user.click(screen.getByRole('button', { name: 'Edit profile' }));
+    await user.clear(screen.getByRole('textbox', { name: 'About you' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByRole('heading', { name: 'My profile' })).toBeInTheDocument();
+    expect(patchBody).toEqual({ bio: null });
+    expect(screen.queryByText('Hello')).not.toBeInTheDocument();
+  });
+
+  it('shows and focuses the required name error when saving a blank name', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<MyProfile />);
+
+    await screen.findByRole('heading', { name: 'My profile' });
+    await user.click(screen.getByRole('button', { name: 'Edit profile' }));
+    const fullName = screen.getByRole('textbox', { name: 'Full name' });
+    await user.clear(fullName);
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Full name is required.');
+    expect(fullName).toHaveAttribute('aria-invalid', 'true');
+    await waitFor(() => expect(fullName).toHaveFocus());
+  });
+
+  it('rejects unsupported URL schemes and more than one decimal place', async () => {
+    const user = userEvent.setup();
+    let patchCalls = 0;
+    server.use(http.patch('*/api/v1/users/me/profile', () => {
+      patchCalls += 1;
+      return HttpResponse.json({ profile });
+    }));
+    renderWithProviders(<MyProfile />);
+
+    await screen.findByRole('heading', { name: 'My profile' });
+    await user.click(screen.getByRole('button', { name: 'Edit profile' }));
+    const years = screen.getByRole('spinbutton', { name: 'Years of experience' });
+    await user.clear(years);
+    await user.type(years, '1.25');
+    await user.type(screen.getByRole('textbox', { name: 'Avatar image URL' }), 'ftp://images.example/photo.jpg');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText(/at most one decimal place/)).toBeInTheDocument();
+    expect(screen.getByText('Avatar image URL must start with http:// or https://.')).toBeInTheDocument();
+    expect(patchCalls).toBe(0);
+  });
+
+  it('returns to profile view without sending PATCH when nothing changed', async () => {
+    const user = userEvent.setup();
+    let patchCalls = 0;
+    server.use(http.patch('*/api/v1/users/me/profile', async ({ request }) => {
+      patchCalls += 1;
+      return HttpResponse.json({ profile: { ...profile, ...(await request.json()) } });
+    }));
+    renderWithProviders(<MyProfile />);
+
+    await screen.findByRole('heading', { name: 'My profile' });
+    await user.click(screen.getByRole('button', { name: 'Edit profile' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByRole('heading', { name: 'My profile' })).toBeInTheDocument();
+    expect(patchCalls).toBe(0);
+  });
+
+  it('deletes only after confirmation and returns to profile setup', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<MyProfile />);
+
+    await screen.findByRole('heading', { name: 'My profile' });
+    await user.click(screen.getByRole('button', { name: 'Delete profile' }));
+    const confirmation = screen.getByRole('group', { name: 'Confirm profile deletion' });
+    expect(window.localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+    await user.click(within(confirmation).getByRole('button', { name: 'Delete profile' }));
+
+    expect(await screen.findByRole('heading', { name: 'Set up your profile' })).toBeInTheDocument();
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+});
+

@@ -8,6 +8,7 @@ import { SalaryAnalyticsPage } from '../pages/SalaryAnalyticsPage';
 import { CompareCareersPage } from '../pages/CompareCareersPage';
 import { DataSourcesPage } from '../pages/DataSourcesPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { MyProfilePage } from '../pages/MyProfilePage';
 
 export function AppRouter() {
   return (
@@ -21,6 +22,7 @@ export function AppRouter() {
           <Route path="/salaries/:careerSlug" element={<CareerInsightsPage />} />
           <Route path="/showcase" element={<ComponentShowcasePage />} />
           <Route path="/learning-playground" element={<LearningPlaygroundPage />} />
+          <Route path="/profile" element={<MyProfilePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
