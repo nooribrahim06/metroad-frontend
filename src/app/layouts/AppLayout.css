@@ -1,17 +1,21 @@
 .app-shell { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
 .app-shell > main { min-width: 0; }
+.app-shell--map { grid-template-rows: auto 1fr; }
+
 .site-header { border-bottom: var(--border-width) solid var(--color-border); background: var(--color-page); position: relative; z-index: 10; }
 .site-header__content { min-height: var(--header-height); display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }
 .brand { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--color-text); font-weight: var(--font-weight-bold); font-size: var(--text-xl); text-decoration: none; letter-spacing: var(--tracking-section); flex-shrink: 0; }
 .brand svg { color: var(--color-primary); }
 .site-nav { display: none; }
-.site-nav a { min-height: var(--target-min-size); display: inline-flex; align-items: center; padding-block: var(--space-3); color: var(--color-text-muted); text-decoration: none; font-size: var(--text-sm); position: relative; }
-.site-nav a:hover, .site-nav a.active { color: var(--color-primary); }
-.site-nav a.active::after { content: ''; position: absolute; bottom: var(--space-1); left: 0; right: 0; height: 2px; background: currentColor; }
+.site-nav a { min-height: var(--target-min-size); display: inline-flex; align-items: center; padding-block: var(--space-3); color: var(--color-text-muted); text-decoration: none; font-size: var(--text-sm); position: relative; transition: color var(--motion-fast); }
+.site-nav a:is(:hover, :focus-visible, .active) { color: var(--color-primary); }
+.site-nav a::after { content: ''; position: absolute; bottom: var(--space-1); inset-inline: 0; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--motion-normal) var(--ease-standard); }
+.site-nav a:is(:focus-visible, .active)::after { transform: scaleX(1); }
 .site-nav.is-open { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; padding: var(--space-4) var(--page-gutter); background: var(--color-page); border-bottom: var(--border-width) solid var(--color-border); box-shadow: var(--shadow-sm); }
 .header-action { display: none; text-decoration: none; font-size: var(--text-sm); color: var(--color-on-primary); background: var(--color-primary); border-radius: var(--radius-sm); min-height: var(--target-min-size); padding-inline: var(--space-4); align-items: center; gap: var(--space-2); transition: background var(--motion-fast); }
 .header-action:hover { background: var(--color-primary-hover); }
 .menu-toggle { display: inline-flex; justify-content: center; align-items: center; width: var(--target-min-size); min-height: var(--target-min-size); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--color-text); cursor: pointer; }
+.menu-toggle:is(:hover, :focus-visible, [aria-expanded='true']) { background: var(--color-accent-soft); color: var(--color-primary); }
 .site-footer { border-top: var(--border-width) solid var(--color-border); padding-block: var(--space-8); color: var(--color-text-muted); font-size: var(--text-sm); }
 .site-footer__content { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5) var(--space-8); }
 .site-footer p { margin: 0; }
@@ -22,6 +26,13 @@
 .skip-link { position: fixed; top: var(--space-2); left: var(--space-2); z-index: 100; padding: var(--space-3) var(--space-4); background: var(--color-surface); border: 2px solid var(--color-focus); border-radius: var(--radius-sm); transform: translateY(-180%); }
 .skip-link:focus { transform: none; }
 #main-content:focus { outline: none; }
+@media (max-width: 1023px) {
+  .site-nav.is-open { animation: nav-open var(--motion-normal) var(--ease-standard) backwards; }
+}
+@keyframes nav-open {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
 @media (min-width: 1024px) {
   .site-nav { display: flex; gap: var(--space-6); }
   .site-nav.is-open { position: static; padding: 0; border: 0; flex-direction: row; background: transparent; box-shadow: none; }

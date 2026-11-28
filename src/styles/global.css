@@ -34,7 +34,47 @@ em.editorial { font-family: var(--font-serif); font-style: italic; font-weight: 
 .eyebrow { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--font-weight-medium); text-transform: uppercase; letter-spacing: var(--tracking-eyebrow); color: var(--color-primary); }
 .eyebrow::before { content: ''; width: var(--space-6); height: 1px; background: currentColor; }
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.page-enter { animation: enter var(--motion-entrance) var(--ease-standard) both; }
+.page-enter { animation: enter var(--motion-entrance) var(--ease-standard) backwards; }
+
+.intro-reveal__line {
+  display: inline-block;
+  max-inline-size: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro-reveal > :first-child,
+  .intro-reveal > h1 ~ * {
+    animation: enter 400ms var(--ease-standard) backwards;
+  }
+
+  .intro-reveal__line {
+    animation: intro-line-in 560ms var(--ease-standard) 80ms backwards;
+  }
+
+  .intro-reveal__line ~ .intro-reveal__line { animation-delay: 160ms; }
+  .intro-reveal__line ~ .intro-reveal__line ~ .intro-reveal__line { animation-delay: 240ms; }
+  .intro-reveal > h1 ~ * { animation-delay: 300ms; }
+  .intro-reveal > h1 ~ :nth-child(4) { animation-delay: 370ms; }
+  .intro-reveal > h1 ~ :nth-child(5) { animation-delay: 440ms; }
+  .intro-reveal > h1 ~ :focus-within {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@keyframes intro-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.36em);
+    clip-path: inset(-0.12em -0.12em 100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(-0.12em -0.12em -0.22em);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }

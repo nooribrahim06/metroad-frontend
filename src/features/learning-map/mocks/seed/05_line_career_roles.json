@@ -1,0 +1,42 @@
+[
+  {
+    "line_id": "frontend",
+    "career_line_slug": "frontend"
+  },
+  {
+    "line_id": "mobile",
+    "career_line_slug": "developer-mobile"
+  },
+  {
+    "line_id": "qa-automation",
+    "career_line_slug": "developer-qa-or-test"
+  },
+  {
+    "line_id": "backend",
+    "career_line_slug": "backend"
+  },
+  {
+    "line_id": "devops",
+    "career_line_slug": "devops"
+  },
+  {
+    "line_id": "cybersecurity",
+    "career_line_slug": "cybersecurity"
+  },
+  {
+    "line_id": "data-engineer",
+    "career_line_slug": "data-engineer"
+  },
+  {
+    "line_id": "data-analyst",
+    "career_line_slug": "data-or-business-analyst"
+  },
+  {
+    "line_id": "ml-engineer",
+    "career_line_slug": "ai-ml"
+  },
+  {
+    "line_id": "ai-engineer",
+    "career_line_slug": "developer-ai-apps-or-physical-ai"
+  }
+]

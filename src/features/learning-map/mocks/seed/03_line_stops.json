@@ -1,0 +1,734 @@
+[
+  {
+    "line_id": "frontend",
+    "station_id": "frontend-start",
+    "position": 1,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "frontend",
+    "station_id": "web-fundamentals",
+    "position": 2,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "frontend",
+    "station_id": "git",
+    "position": 3,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "frontend",
+    "station_id": "http-web",
+    "position": 4,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "frontend",
+    "station_id": "html",
+    "position": 5,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "frontend",
+    "station_id": "css",
+    "position": 6,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "frontend",
+    "station_id": "javascript",
+    "position": 7,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "frontend",
+    "station_id": "typescript",
+    "position": 8,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "frontend",
+    "station_id": "frontend-framework",
+    "position": 9,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "frontend",
+    "station_id": "component-architecture",
+    "position": 10,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "frontend",
+    "station_id": "api-integration",
+    "position": 11,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "frontend",
+    "station_id": "authentication-authorization",
+    "position": 12,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "frontend",
+    "station_id": "design-systems",
+    "position": 13,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "mobile",
+    "station_id": "mobile-start",
+    "position": 1,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "mobile",
+    "station_id": "mobile-foundations",
+    "position": 2,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "mobile",
+    "station_id": "git",
+    "position": 3,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "mobile",
+    "station_id": "http-web",
+    "position": 4,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "mobile",
+    "station_id": "mobile-language",
+    "position": 5,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "mobile",
+    "station_id": "mobile-ui",
+    "position": 6,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "mobile",
+    "station_id": "mobile-platform",
+    "position": 7,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "mobile",
+    "station_id": "api-integration",
+    "position": 8,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "mobile",
+    "station_id": "authentication-authorization",
+    "position": 9,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "mobile",
+    "station_id": "local-storage",
+    "position": 10,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "mobile",
+    "station_id": "device-apis",
+    "position": 11,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "mobile",
+    "station_id": "mobile-architecture",
+    "position": 12,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "qa-automation",
+    "station_id": "qa-start",
+    "position": 1,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "qa-automation",
+    "station_id": "qa-fundamentals",
+    "position": 2,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "qa-automation",
+    "station_id": "git",
+    "position": 3,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "qa-automation",
+    "station_id": "http-web",
+    "position": 4,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "qa-automation",
+    "station_id": "automation-language",
+    "position": 5,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "qa-automation",
+    "station_id": "test-design",
+    "position": 6,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "qa-automation",
+    "station_id": "api-testing",
+    "position": 7,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "qa-automation",
+    "station_id": "ui-automation",
+    "position": 8,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "qa-automation",
+    "station_id": "ci-cd",
+    "position": 9,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "qa-automation",
+    "station_id": "performance-testing",
+    "position": 10,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "qa-automation",
+    "station_id": "qa-automation-practice",
+    "position": 11,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "backend-start",
+    "position": 1,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "programming-foundations",
+    "position": 2,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "git",
+    "position": 3,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "linux",
+    "position": 4,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "backend-language",
+    "position": 5,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "http-web",
+    "position": 6,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "databases",
+    "position": 7,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "sql",
+    "position": 8,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "javascript",
+    "position": 9,
+    "is_mandatory": false
+  },
+  {
+    "line_id": "backend",
+    "station_id": "nodejs",
+    "position": 10,
+    "is_mandatory": false
+  },
+  {
+    "line_id": "backend",
+    "station_id": "api-design",
+    "position": 11,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "authentication-authorization",
+    "position": 12,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "docker",
+    "position": 13,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "caching",
+    "position": 14,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "message-brokers",
+    "position": 15,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "backend",
+    "station_id": "distributed-systems",
+    "position": 16,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "devops-start",
+    "position": 1,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "operating-systems",
+    "position": 2,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "git",
+    "position": 3,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "linux",
+    "position": 4,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "networking",
+    "position": 5,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "shell-scripting",
+    "position": 6,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "containers",
+    "position": 7,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "docker",
+    "position": 8,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "ci-cd",
+    "position": 9,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "cloud-platforms",
+    "position": 10,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "infrastructure-as-code",
+    "position": 11,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "kubernetes",
+    "position": 12,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "devops",
+    "station_id": "observability",
+    "position": 13,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "cybersecurity",
+    "station_id": "cybersecurity-start",
+    "position": 1,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "cybersecurity",
+    "station_id": "security-foundations",
+    "position": 2,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "cybersecurity",
+    "station_id": "linux",
+    "position": 3,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "cybersecurity",
+    "station_id": "networking",
+    "position": 4,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "cybersecurity",
+    "station_id": "http-web",
+    "position": 5,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "cybersecurity",
+    "station_id": "cryptography",
+    "position": 6,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "cybersecurity",
+    "station_id": "authentication-authorization",
+    "position": 7,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "cybersecurity",
+    "station_id": "application-security",
+    "position": 8,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "cybersecurity",
+    "station_id": "cloud-platforms",
+    "position": 9,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "cybersecurity",
+    "station_id": "security-monitoring",
+    "position": 10,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "cybersecurity",
+    "station_id": "incident-response",
+    "position": 11,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "data-engineer-start",
+    "position": 1,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "data-engineering-foundations",
+    "position": 2,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "linux",
+    "position": 3,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "sql",
+    "position": 4,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "python",
+    "position": 5,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "data-modeling",
+    "position": 6,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "etl-elt",
+    "position": 7,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "data-pipelines",
+    "position": 8,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "data-warehouse",
+    "position": 9,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "distributed-processing",
+    "position": 10,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "docker",
+    "position": 11,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "cloud-platforms",
+    "position": 12,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-engineer",
+    "station_id": "data-platforms",
+    "position": 13,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-analyst",
+    "station_id": "data-analyst-start",
+    "position": 1,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-analyst",
+    "station_id": "data-literacy",
+    "position": 2,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-analyst",
+    "station_id": "spreadsheets",
+    "position": 3,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-analyst",
+    "station_id": "sql",
+    "position": 4,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-analyst",
+    "station_id": "statistics",
+    "position": 5,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-analyst",
+    "station_id": "python",
+    "position": 6,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-analyst",
+    "station_id": "data-cleaning",
+    "position": 7,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-analyst",
+    "station_id": "data-visualization",
+    "position": 8,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-analyst",
+    "station_id": "bi-tools",
+    "position": 9,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "data-analyst",
+    "station_id": "business-insights",
+    "position": 10,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ml-engineer",
+    "station_id": "ml-engineer-start",
+    "position": 1,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ml-engineer",
+    "station_id": "math-foundations",
+    "position": 2,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ml-engineer",
+    "station_id": "statistics",
+    "position": 3,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ml-engineer",
+    "station_id": "python",
+    "position": 4,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ml-engineer",
+    "station_id": "numpy-pandas",
+    "position": 5,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ml-engineer",
+    "station_id": "data-preparation",
+    "position": 6,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ml-engineer",
+    "station_id": "ml-fundamentals",
+    "position": 7,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ml-engineer",
+    "station_id": "model-training",
+    "position": 8,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ml-engineer",
+    "station_id": "model-evaluation",
+    "position": 9,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ml-engineer",
+    "station_id": "docker",
+    "position": 10,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ml-engineer",
+    "station_id": "model-serving",
+    "position": 11,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ml-engineer",
+    "station_id": "ml-monitoring",
+    "position": 12,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ai-engineer",
+    "station_id": "ai-engineer-start",
+    "position": 1,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ai-engineer",
+    "station_id": "ai-foundations",
+    "position": 2,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ai-engineer",
+    "station_id": "python",
+    "position": 3,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ai-engineer",
+    "station_id": "llm-fundamentals",
+    "position": 4,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ai-engineer",
+    "station_id": "prompt-context-engineering",
+    "position": 5,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ai-engineer",
+    "station_id": "embeddings",
+    "position": 6,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ai-engineer",
+    "station_id": "vector-databases",
+    "position": 7,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ai-engineer",
+    "station_id": "rag",
+    "position": 8,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ai-engineer",
+    "station_id": "agent-systems",
+    "position": 9,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ai-engineer",
+    "station_id": "model-serving",
+    "position": 10,
+    "is_mandatory": true
+  },
+  {
+    "line_id": "ai-engineer",
+    "station_id": "ai-application-architecture",
+    "position": 11,
+    "is_mandatory": true
+  }
+]

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Compass, Database, GitBranch, Layers } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { careerLines } from '../features/career-lines';
+import { careerLines, getCareerLine } from '../features/career-lines';
 import { PageContainer } from '../shared/components';
+import { CareerPathFinder } from './CareerPathFinder';
 import './pages.css';
 
 const routeShapes = {
@@ -12,28 +13,29 @@ const routeShapes = {
   ai: { path: 'M300 360 H440 L540 260 V110', stations: [[350,360], [440,360], [540,260], [540,110]], labels: ['Python', 'Data', 'Models', 'AI / ML'] },
 };
 
-function CareerMap({ selected, onSelect }) {
-  const career = careerLines.find((line) => line.slug === selected);
+function CareerMap({ career, onSelect }) {
   return <div className="career-map" style={{ '--selected-route': career.color }}>
-    <div className="career-map__top"><span>THE CAREER NETWORK</span><span>01 — 04</span></div>
+    <div className="career-map__top">The career network</div>
     <svg className="career-map__drawing" viewBox="0 0 600 420" aria-hidden="true">
       {careerLines.map((line) => {
         const route = routeShapes[line.slug];
-        return <g key={line.slug} style={{ color: line.color, opacity: selected === line.slug ? 1 : 0.28 }}>
-          <path d={route.path} fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
+        const active = career.slug === line.slug;
+        return <g key={line.slug} className="career-map__route" data-active={active} style={{ color: line.color }}>
+          <path className="career-map__track" d={route.path} />
+          {active && <path className="career-map__trace" d={route.path} pathLength="1" />}
           {route.stations.map(([x,y], index) => <g key={route.labels[index]}>
             <circle cx={x} cy={y} r="7" fill="var(--color-page)" stroke="currentColor" strokeWidth="3" />
-            {selected === line.slug && <text x={x} y={y + 26} textAnchor="middle">{route.labels[index]}</text>}
+            {active && <text x={x} y={y + 26} textAnchor="middle">{route.labels[index]}</text>}
           </g>)}
         </g>;
       })}
     </svg>
     <div className="career-map__detail" aria-live="polite">
-      <div><span className="career-map__index">LINE {career.number}</span><h2>{career.name}</h2></div>
+      <div className="career-map__name" key={career.slug}><span className="career-map__index">LINE {career.number}</span><h2>{career.name}</h2></div>
       <Link to={'/salaries/' + career.slug}>Explore career <ArrowUpRight size={18} aria-hidden="true" /></Link>
     </div>
     <div className="career-map__legend" aria-label="Choose a career to preview">
-      {careerLines.map((line) => <button key={line.slug} type="button" aria-pressed={selected === line.slug} style={{ '--route-color': line.color }} onClick={() => onSelect(line.slug)}>
+      {careerLines.map((line) => <button key={line.slug} type="button" aria-pressed={career.slug === line.slug} style={{ '--route-color': line.color }} onClick={() => onSelect(line.slug)}>
         <span aria-hidden="true" />{line.name}
       </button>)}
     </div>
@@ -43,31 +45,27 @@ function CareerMap({ selected, onSelect }) {
 
 export function HomePage() {
   const [selected, setSelected] = useState('backend');
-  return <div className="home-page page-enter">
+  const career = getCareerLine(selected);
+  return <div className="home-page">
     <PageContainer>
       <section className="home-hero" aria-labelledby="home-heading">
-        <div className="home-hero__copy">
-          <p className="eyebrow">01 / Find your direction</p>
-          <h1 id="home-heading">A clear route<br />to your <em>next<br className="hero-break" /> chapter.</em></h1>
+        <div className="home-hero__copy intro-reveal">
+          <p className="eyebrow">Developer career paths</p>
+          <h1 id="home-heading">
+            <span className="intro-reveal__line">A clear route</span><br />
+            <span className="intro-reveal__line">to your <em>next</em></span><br className="hero-break" />{' '}
+            <em className="intro-reveal__line">chapter.</em>
+          </h1>
           <p className="home-hero__description">Explore developer careers with a little more context. Find the path that fits your curiosity.</p>
           <div className="home-actions">
-            <Link className="button button--primary" to="/salaries/backend">Explore careers <ArrowUpRight size={18} aria-hidden="true" /></Link>
+            <a className="button button--primary" href="#path-finder">Find your path <ArrowRight size={18} aria-hidden="true" /></a>
             <Link className="home-text-link" to="/salaries/compare">Compare careers <ArrowRight size={18} aria-hidden="true" /></Link>
           </div>
           <div className="home-note"><Compass size={18} aria-hidden="true" /><p>Four directions. Your next step.</p></div>
         </div>
-        <CareerMap selected={selected} onSelect={setSelected} />
+        <CareerMap career={career} onSelect={setSelected} />
       </section>
-      <section className="career-directory" aria-labelledby="directory-heading">
-        <div className="section-rule"><h2 id="directory-heading" className="eyebrow">Four ways forward</h2><span /></div>
-        <div className="career-directory__grid">
-          {careerLines.map((line) => <Link key={line.slug} className="career-directory__item" to={'/salaries/' + line.slug} style={{ '--route-color': line.color }}>
-            <span className="career-directory__number">{line.number}</span>
-            <div><h3>{line.name}</h3><p>{line.description}</p></div>
-            <ArrowRight size={18} aria-hidden="true" />
-          </Link>)}
-        </div>
-      </section>
+      <CareerPathFinder career={career} onSelect={setSelected} />
     </PageContainer>
     <section className="home-perspective" aria-labelledby="perspective-heading">
       <PageContainer className="home-perspective__grid">

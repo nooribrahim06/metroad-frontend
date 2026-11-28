@@ -15,13 +15,25 @@ VITE_ENABLE_MOCKS=false
 
 Restart Vite after environment changes. The backend must allow the frontend origin through CORS when they use different origins. Nothing connects the React browser directly to PostgreSQL.
 
-Production builds use live requests by default; setting `VITE_ENABLE_MOCKS=true` during the build creates an intentional demo build. Do not deploy an accidental demo as a live-data site. Environment values prefixed `VITE_` are public.
+Production builds use live requests by default and exclude the mock bundle. Setting `VITE_ENABLE_MOCKS=true` during the build creates a demo build with public fixture data. Environment values prefixed `VITE_` are public.
+
+The Learning Map uses `/v1/map` relative to this base URL. Full map data loads first. Station details, the prerequisite roadmap (`/v1/map/stations/:stationId/prerequisites-map`), and quiz questions load on demand. The quiz submission returns a pass/fail result for the current form. The demo uses the same HTTP contract.
+
+To run just the live Metro Map through Vite's same-origin proxy, set these values in `.env.local`:
+
+```env
+VITE_API_BASE_URL=/api
+VITE_ENABLE_MOCKS=false
+DEVATLAS_MAP_API_PROXY=http://127.0.0.1:3000
+```
+
+The proxy forwards `/api/v1/map` requests to the running DevAtlas API. It applies only to the Vite development server. Serve the production app and API behind the same origin or configure the API to allow the frontend origin.
 
 ## Shared HTTP client
 
 Feature endpoint functions call `apiClient(path, options)` from `src/shared/api/client.js`. Paths are relative to the configured base. Plain objects and arrays in `body` are serialized as JSON. Raw strings, FormData, and other fetch body types pass through. Successful JSON becomes a JavaScript value; successful text stays a string; empty responses including 204/205 become `null`.
 
-`ApiError` gives every failure a `message`, `code`, `status`, and `details`. Codes are `HTTP_ERROR`, `NETWORK_ERROR`, `INVALID_RESPONSE`, `INVALID_REQUEST`, and `ABORTED`. HTTP failures retain their status even when the error body is malformed. Pass TanStack Query's `signal` through to cancel obsolete requests.
+`ApiError` gives every failure a `message`, `code`, `status`, and `details`. Structured API errors in `{ error: { code, message, details } }` retain their server code. Standard client codes include `HTTP_ERROR`, `NETWORK_ERROR`, `INVALID_RESPONSE`, `INVALID_REQUEST`, and `ABORTED`. HTTP failures retain their status even when the error body is malformed. Pass TanStack Query's `signal` through to cancel obsolete requests.
 
 The shared QueryClient retries transient failures once; it does not retry 4xx errors, cancellations, or malformed successful JSON. Error details are for diagnostics; display a concise message, not raw server HTML.
 

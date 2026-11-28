@@ -61,6 +61,10 @@ export async function apiClient(path, options = {}) {
   }
 
   if (!response.ok) {
+    const error = payload?.error;
+    if (typeof error?.code === 'string' && typeof error.message === 'string') {
+      throw new ApiError(error.message, { status: response.status, code: error.code, details: error.details ?? null });
+    }
     const message = typeof payload?.message === 'string'
       ? payload.message
       : `The request could not be completed (HTTP ${response.status}).`;

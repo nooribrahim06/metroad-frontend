@@ -1,0 +1,45 @@
+{
+  "schema_version": "2.1.0",
+  "source_file": "DevAtlas_Career_Metro_Graph_Final_Enriched.json",
+  "generated_at": "2026-11-20T07:46:16.279Z",
+  "load_order": [
+    "01_lines.json",
+    "02_stations.json",
+    "03_line_stops.json",
+    "04_station_prerequisites.json",
+    "05_line_career_roles.json",
+    "06_learning_outcomes.json",
+    "07_station_resources.json",
+    "08_station_questions.json",
+    "09_question_options.json",
+    "10_station_topics.json"
+  ],
+  "counts": {
+    "lines": 10,
+    "stations": 92,
+    "line_stops": 122,
+    "station_prerequisites": 107,
+    "line_career_roles": 10,
+    "learning_outcomes": 184,
+    "station_resources": 242,
+    "station_questions": 380,
+    "question_options": 1520,
+    "station_topics": 462
+  },
+  "unresolved_fields": {
+    "career_role_id": "Resolve career_line_slug against career_role.career_line_slug during seeding.",
+    "submitted_by": "No submitting user in source map; kept null.",
+    "reviewed_by": "Resources were content-reviewed, but no database user ID is available; kept null."
+  },
+  "notes": {
+    "station_learning_metadata": "Difficulty and estimated time are curated curriculum metadata validated for all stations using scope, prerequisite depth, outcomes, resources, and line position.",
+    "branch_handling": "Alternative stations are represented by is_mandatory=false; branch_id is not stored in the current database schema.",
+    "prerequisite_direction": "Each connection source becomes prerequisite_station_id; target becomes station_id.",
+    "quiz_validation": "Every eligible learning station has exactly five questions; every question has four options and exactly one correct option.",
+    "grid_encoding": "Source grid coordinates are multiplied by 10 to preserve fractional geometry in integer database columns."
+  },
+  "validation": {
+    "status": "passed",
+    "errors": []
+  }
+}
