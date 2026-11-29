@@ -1,15 +1,71 @@
 .salary-comparison-page { padding-block: var(--space-6) var(--space-16); }
-.comparison-filters { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-5); flex-wrap: wrap; padding: var(--space-5); margin-bottom: var(--space-6); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); }
-.comparison-filters__fields { display: grid; grid-template-columns: repeat(2, minmax(11rem, 1fr)); gap: var(--space-4); flex: 1; max-width: 42rem; }
-.comparison-filters > button[type="submit"] { min-height: var(--target-min-size); padding-inline: var(--space-5); border: 0; border-radius: var(--radius-sm); background: var(--color-primary); color: var(--color-on-primary); font-weight: var(--font-weight-semibold); cursor: pointer; }
-.comparison-filters > button[type="submit"]:hover { background: var(--color-primary-hover); }
+.comparison-hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(22rem, .88fr); min-height: 15.5rem; align-items: center; gap: clamp(1.2rem, 2.5vw, 2.4rem); overflow: hidden; margin-block: .25rem 1.15rem; padding: clamp(1.2rem, 2.2vw, 1.8rem); border: 1px solid #ecd8de; border-radius: 1.15rem; background: radial-gradient(ellipse at 71% 42%, rgba(224, 137, 161, .24), transparent 40%), linear-gradient(112deg, #fffafa 0%, #fbedf1 58%, #f6e1e7 100%); box-shadow: 0 12px 34px rgba(67, 25, 40, .06); }
+.comparison-hero::before { position: absolute; inset: 0 16% 0 36%; z-index: -1; background-image: linear-gradient(rgba(166, 32, 72, .026) 1px, transparent 1px), linear-gradient(90deg, rgba(166, 32, 72, .026) 1px, transparent 1px); background-size: 2.5rem 2.5rem; content: ''; mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent); }
+.comparison-hero::after { position: absolute; inset: 0 0 0 auto; z-index: -1; width: 31%; background: linear-gradient(145deg, #b63e61 0%, #9d2b4e 35%, #71203e 70%, #4a172d 100%); clip-path: polygon(44% 0, 100% 0, 100% 100%, 0 100%); content: ''; }
+.comparison-hero__metro { position: absolute; z-index: 0; right: 35%; bottom: 0; width: min(31%, 27rem); height: 91%; opacity: .48; pointer-events: none; mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 82%, transparent 100%); }
+.comparison-hero__copy { position: relative; z-index: 1; min-width: 0; transform: translateY(.65rem); }
+.comparison-hero__copy .salary-eyebrow { gap: .65rem; margin-bottom: .7rem; transform: translateY(-.35rem); }
+.comparison-hero__copy .salary-eyebrow > span:empty { display: inline-block; width: 1.4rem; height: 2px; background: currentColor; }
+.comparison-hero h1 { margin: 0; color: #24151d; font-size: clamp(2.15rem, 3.1vw, 3.1rem); line-height: 1; letter-spacing: -.055em; transform: translateY(-1rem); }
+.comparison-hero h1 em { color: var(--color-primary); font-family: var(--font-serif); font-weight: var(--font-weight-medium); }
+.comparison-hero__description { max-width: 55ch; margin: .8rem 0 .95rem; color: #65535b; font-size: clamp(.9rem, 1.15vw, 1.04rem); line-height: 1.48; }
+.comparison-hero__description > span { display: block; }
+.comparison-hero__description .comparison-hero__description-lower { margin-top: 0; }
+.comparison-hero__context { display: flex; flex-wrap: wrap; gap: .45rem .85rem; margin-top: 1rem; color: var(--color-text-muted); font-size: .73rem; }
+.comparison-hero__context span { display: inline-flex; align-items: center; gap: .4rem; }
+.comparison-hero__context svg { color: var(--color-primary); }
+.comparison-hero__visual { position: relative; z-index: 1; display: grid; min-width: 0; place-items: center end; }
+.comparison-hero__card { width: min(100%, 24rem); padding: 1rem 1.1rem; border: 1px solid rgba(255,255,255,.95); border-radius: .9rem; background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(255,250,251,.94)); box-shadow: 0 16px 40px rgba(68, 24, 41, .2); }
+.comparison-hero__card-heading { display: flex; align-items: center; gap: .75rem; margin-bottom: .9rem; }
+.comparison-hero__icon { display: grid; width: 2.5rem; height: 2.5rem; flex: 0 0 auto; place-items: center; border-radius: .7rem; background: #fae8ed; color: var(--color-primary); }
+.comparison-hero__card-heading > div { display: grid; gap: .16rem; }
+.comparison-hero__card-heading small { color: #92707d; font-size: .62rem; font-weight: 700; letter-spacing: .13em; }
+.comparison-hero__card-heading strong { color: #2b1720; font-size: 1rem; }
+.comparison-hero__roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.comparison-hero__roles span { position: relative; overflow: hidden; padding: .58rem .7rem .58rem 1.1rem; border: 1px solid #f0dce2; border-radius: .6rem; background: #fff; color: #49343d; font-size: .78rem; font-weight: 650; }
+.comparison-hero__roles span::before { position: absolute; inset: 0 auto 0 0; width: .23rem; background: var(--career-color, #a51f49); content: ''; }
+.comparison-hero__roles span:nth-child(1) { --career-color: var(--career-backend); }
+.comparison-hero__roles span:nth-child(2) { --career-color: var(--career-frontend); }
+.comparison-hero__roles span:nth-child(3) { --career-color: var(--career-devops); }
+.comparison-hero__roles span:nth-child(4) { --career-color: var(--career-ai); }
+.comparison-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .8rem 1rem; padding: .8rem 1rem; margin-bottom: var(--space-6); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); box-shadow: 0 7px 22px rgba(60, 26, 38, .045); }
+.comparison-filters__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 17rem)); gap: .65rem; min-width: 0; }
+.comparison-filters .select-field__trigger { min-height: 3.6rem; padding: .42rem .8rem; border-radius: .65rem; background: #fbf6f7; }
+.comparison-filters .select-field__label { font-size: .68rem; }
+.comparison-filters .select-field__value { font-size: .88rem; }
+.comparison-filters .select-field__menu-wrap { top: calc(3.6rem + var(--space-2)); }
+.comparison-filters__actions { display: flex; align-items: center; justify-content: flex-end; gap: .55rem; }
+.comparison-filters__actions button { min-height: 2.8rem; padding-inline: 1rem; border-radius: .65rem; font-size: .82rem; font-weight: var(--font-weight-semibold); cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease; }
+.comparison-filters__actions button:active:not(:disabled) { transform: translateY(1px); }
+.comparison-filters__actions > button[type="submit"] { border: 0; background: var(--color-primary); color: var(--color-on-primary); }
+.comparison-filters__actions > button[type="submit"]:hover { background: var(--color-primary-hover); }
+.comparison-filters__reset { border: 1px solid #e7cbd4; background: #fff; color: #8d2748; }
+.comparison-filters__reset:hover:not(:disabled) { border-color: var(--color-primary); background: #fff6f8; }
+.comparison-filters__reset:disabled { color: #b9a8ae; border-color: #eee3e6; cursor: not-allowed; }
 .comparison-refreshing { color: var(--color-text-muted); font-size: var(--text-sm); }
 .comparison-results { min-width: 0; }
 .comparison-results__heading { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-5); flex-wrap: wrap; margin-block: var(--space-8) var(--space-5); }
 .comparison-results__heading .salary-eyebrow { margin-bottom: var(--space-3); }
 .comparison-results__heading h2 { font-size: var(--text-xl); }
 .comparison-results__heading > div:first-child > p:last-child { margin: var(--space-2) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
-.comparison-chart { margin-bottom: var(--space-6); }
+.comparison-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--space-5); margin-bottom: var(--space-6); }
+.comparison-chart { display: flex; min-width: 0; flex-direction: column; margin: 0; }
+.comparison-chart .salary-chart-canvas { flex: 0 0 auto; }
+.comparison-details__toggle { display: inline-flex; width: fit-content; align-items: center; gap: .35rem; margin-top: auto; padding: .55rem .1rem .1rem; border: 0; background: transparent; color: var(--color-primary); font: inherit; font-size: .78rem; font-weight: 650; cursor: pointer; }
+.comparison-details__toggle:hover { color: #7e1939; }
+.comparison-details__toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: .25rem; }
+.comparison-details__toggle svg { transition: transform 220ms ease; }
+.comparison-details__toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.comparison-details { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 260ms ease, opacity 220ms ease; }
+.comparison-details.is-expanded { grid-template-rows: 1fr; opacity: 1; }
+.comparison-details__content { min-height: 0; overflow: hidden; }
+.comparison-details__content > .salary-chart-note { margin-block: .25rem .65rem; }
+.comparison-detail-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem .8rem; padding-top: .6rem; border-top: 1px solid #f0e4e8; }
+.comparison-detail-list > div { display: grid; min-width: 0; grid-template-columns: minmax(5rem, .55fr) minmax(0, 1fr); align-items: start; gap: .5rem; color: #796a71; font-size: .7rem; line-height: 1.4; }
+.comparison-detail-list strong { color: #49343d; font-size: .7rem; }
+.comparison-detail-list span { min-width: 0; overflow-wrap: anywhere; text-align: right; font-variant-numeric: tabular-nums; }
+.comparison-detail-list--experience { grid-template-columns: 1fr; }
+.comparison-detail-list--experience > div { grid-template-columns: minmax(4rem, .25fr) minmax(0, 1fr); }
 .comparison-chart .salary-chart-note { max-width: 70ch; }
 .comparison-experience-intro { margin: calc(var(--space-4) * -1) 0 var(--space-4); color: var(--color-text-muted); font-size: var(--text-sm); }
 .comparison-experience-preview { margin-block: var(--space-6); padding: var(--space-4) var(--space-5); border-left: 3px solid var(--color-warning); background: var(--color-warning-soft); color: var(--color-text-muted); font-size: var(--text-sm); }
@@ -18,7 +74,10 @@
 .comparison-table { min-width: 52rem; }
 .comparison-table thead th { min-width: 8rem; }
 .comparison-context { max-width: 80ch; padding: var(--space-4) var(--space-5); margin: var(--space-6) 0; border-left: 3px solid var(--color-primary); background: var(--color-accent-soft); color: var(--color-text-muted); font-size: var(--text-sm); }
-.comparison-method-link { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: var(--text-sm); }
 .comparison-legend-note { display: flex; align-items: flex-start; gap: var(--space-3); margin-top: var(--space-5); color: var(--color-text-muted); font-size: var(--text-xs); }
 .comparison-legend-note svg { flex: 0 0 auto; margin-top: 2px; color: var(--color-primary); }
-@media (max-width: 639px) { .comparison-filters__fields { grid-template-columns: minmax(0, 1fr); } .comparison-filters button { width: 100%; } .comparison-results__heading .salary-scope { width: 100%; } }
+@media (max-width: 850px) { .comparison-hero { grid-template-columns: minmax(0, 1fr) minmax(18rem, .85fr); gap: 1rem; } .comparison-hero h1 { font-size: clamp(2rem, 3.8vw, 2.7rem); } .comparison-hero__copy { transform: translateY(.35rem); } .comparison-hero__description .comparison-hero__description-lower { margin-top: 0; } .comparison-hero__metro { right: 36%; width: 27%; opacity: .34; } .comparison-charts { gap: .85rem; } }
+@media (max-width: 700px) { .comparison-hero { grid-template-columns: 1fr; gap: .8rem; padding: 1.3rem; } .comparison-hero::after { width: 48%; opacity: .6; } .comparison-hero__copy { transform: none; } .comparison-hero__description .comparison-hero__description-lower { margin-top: 0; } .comparison-hero__metro { display: none; } .comparison-hero__visual { place-items: center; } .comparison-hero__card { width: min(100%, 24rem); } .comparison-charts { grid-template-columns: 1fr; } }
+@media (max-width: 639px) { .comparison-filters { grid-template-columns: 1fr; } .comparison-filters__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .comparison-filters__actions { justify-content: flex-end; } .comparison-filters__actions button { width: auto; } .comparison-results__heading .salary-scope { width: 100%; } }
+@media (max-width: 420px) { .comparison-filters__fields { grid-template-columns: 1fr; } .comparison-filters__actions button { flex: 1; } .comparison-detail-list { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .comparison-details, .comparison-details__toggle svg, .comparison-filters__actions button { transition: none; } }

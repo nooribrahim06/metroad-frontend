@@ -1,7 +1,4 @@
 .salary-page { padding-block: var(--space-6) var(--space-16); animation: enter var(--motion-entrance) var(--ease-standard) both; }
-.salary-navigation { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); border-bottom: var(--border-width) solid var(--color-border); }
-.salary-navigation a { display: flex; align-items: center; min-height: var(--target-min-size); padding-bottom: var(--space-3); border-bottom: 2px solid transparent; text-decoration: none; font-size: var(--text-sm); color: var(--color-text-muted); }
-.salary-navigation a.active { border-color: var(--color-primary); color: var(--color-primary); font-weight: var(--font-weight-semibold); }
 .salary-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-8); padding-block: var(--space-12) var(--space-8); }
 .salary-header > div { min-width: 0; }
 .salary-header h1 { font-size: var(--text-page-title); line-height: var(--line-height-heading); letter-spacing: var(--tracking-heading); }

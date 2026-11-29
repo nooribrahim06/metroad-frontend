@@ -1,5 +1,6 @@
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { EmptyState } from '../../../shared/components';
+import { ComparisonDetails } from './ComparisonDetails';
 import { formatNumber, formatSalary } from '../format';
 
 const shortSalary = (value) => value === 0 ? '$0' : `$${Math.round(value / 1000)}k`;
@@ -30,7 +31,7 @@ export function SalaryChart({ data }) {
     <figcaption><span>Median annual compensation by career</span><span>USD / year</span></figcaption>
     <div className="salary-chart-canvas" aria-hidden="true">
       <ResponsiveContainer width="100%" height={Math.max(rows.length * 64 + 48, 240)} minWidth={0}>
-        <BarChart data={rows} layout="vertical" margin={{ top: 8, right: 76, bottom: 8, left: 0 }} accessibilityLayer={false}>
+        <BarChart data={rows} layout="vertical" margin={{ top: 24, right: 76, bottom: 8, left: 0 }} accessibilityLayer={false}>
           <CartesianGrid horizontal={false} stroke="var(--color-border)" strokeDasharray="3 5" />
           <XAxis type="number" domain={[0, max]} tickFormatter={shortSalary}
             tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }} axisLine={false} tickLine={false} tickCount={5} />
@@ -44,6 +45,14 @@ export function SalaryChart({ data }) {
         </BarChart>
       </ResponsiveContainer>
     </div>
-    <p className="salary-chart-note">Each bar starts at zero. Suppressed values remain hidden; sample sizes are listed in the table.</p>
+    <ComparisonDetails>
+      <p className="salary-chart-note">Each bar starts at zero. Suppressed values remain hidden; sample sizes are shown below.</p>
+      <div className="comparison-detail-list" aria-label="Median salary details by career">
+        {rows.map((row) => <div key={row.career.slug}>
+          <strong>{row.career.name}</strong>
+          <span>{row.distribution.suppressed ? 'Insufficient data' : row.median === null ? 'Unavailable' : formatSalary(row.median)} · {formatNumber(row.distribution.sampleSize)} respondents</span>
+        </div>)}
+      </div>
+    </ComparisonDetails>
   </figure>;
 }

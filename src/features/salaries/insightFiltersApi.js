@@ -38,7 +38,11 @@ export function makeInsightFilterOptions(filters) {
     year: yearOptions,
     country: asOptions(filters.countries, 'code', 'name', 'All countries', (item) => createElement(CountryFlag, { code: item.code })),
     role: asOptions(filters.roles, 'slug', 'name', 'All career roles'),
-    technology: asOptions(filters.technologies, 'id', 'name', 'All technologies', (item) => createElement(TechnologyIcon, { name: item.name })),
+    technology: asOptions(filters.technologies, 'id', 'name', 'All technologies', (item) => createElement(TechnologyIcon, {
+      slug: item.slug,
+      name: item.name,
+      category: item.category,
+    })),
     orgSize: asOptions(filters.orgSizes, 'id', 'label', 'All organization sizes'),
   };
 }

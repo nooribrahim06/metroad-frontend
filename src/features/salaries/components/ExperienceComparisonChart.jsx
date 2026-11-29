@@ -1,6 +1,7 @@
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { EmptyState } from '../../../shared/components';
 import { careerLines } from '../../career-lines';
+import { ComparisonDetails } from './ComparisonDetails';
 import { formatNumber, formatSalary } from '../format';
 
 const shortSalary = (value) => value === 0 ? '$0' : `$${Math.round(value / 1000)}k`;
@@ -44,7 +45,6 @@ export function ExperienceComparisonChart({ data }) {
 
   return <figure className="salary-chart comparison-chart comparison-experience-chart">
     <figcaption><span>Median salary by experience bracket</span><span>USD / year</span></figcaption>
-    <p className="comparison-experience-intro">Each bar is the median annual salary for that career and experience group.</p>
     <div className="salary-chart-canvas" aria-hidden="true">
       <ResponsiveContainer width="100%" height={Math.max(rows.length * 78 + 88, 300)} minWidth={0}>
         <BarChart data={rows} layout="vertical" margin={{ top: 8, right: 16, bottom: 8, left: 0 }} barCategoryGap="26%">
@@ -60,6 +60,19 @@ export function ExperienceComparisonChart({ data }) {
         </BarChart>
       </ResponsiveContainer>
     </div>
-    <p className="salary-chart-note">Suppressed or unavailable values are not drawn. Hover a bracket to see each career’s sample size and status.</p>
+    <ComparisonDetails>
+      <p className="salary-chart-note">Each bar is the median annual salary for that career and experience group. Suppressed or unavailable values are not drawn.</p>
+      <div className="comparison-detail-list comparison-detail-list--experience" aria-label="Salary details by experience bracket">
+        {rows.map((row) => <div key={row.bracketId}>
+          <strong>{row.bracketLabel} years</strong>
+          <span>{careerLines.map((career) => {
+            const metric = row.metrics[career.slug];
+            const value = !metric ? 'No data' : metric.suppressed ? 'Insufficient data'
+              : metric.medianSalary === null ? 'Unavailable' : formatSalary(metric.medianSalary);
+            return `${career.name}: ${value}${metric ? ` · ${formatNumber(metric.sampleSize)} respondents` : ''}`;
+          }).join(' · ')}</span>
+        </div>)}
+      </div>
+    </ComparisonDetails>
   </figure>;
 }

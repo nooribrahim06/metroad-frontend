@@ -47,9 +47,11 @@ export const salaryHandlers = [
       });
       return HttpResponse.json({
         sampleSize: observation.salaryRespondentCount,
-        currency: 'USD', period: 'year', p25: null,
+        currency: 'USD', period: 'year',
+        p25: observation.status === 'AVAILABLE' ? observation.p25 : null,
         median: observation.status === 'AVAILABLE' ? observation.medianSalaryUsd : null,
-        p75: null, suppressed: observation.status !== 'AVAILABLE',
+        p75: observation.status === 'AVAILABLE' ? observation.p75 : null,
+        suppressed: observation.status !== 'AVAILABLE',
       });
     }
     return HttpResponse.json(demoDistribution);

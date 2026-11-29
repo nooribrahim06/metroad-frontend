@@ -61,7 +61,7 @@ describe('MyProfile form feedback', () => {
 
     await screen.findByRole('heading', { name: 'My profile' });
     await user.click(screen.getByRole('button', { name: 'Edit profile' }));
-    await user.clear(screen.getByRole('textbox', { name: 'About you' }));
+    await user.clear(screen.getByRole('textbox', { name: 'About you (optional)' }));
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     expect(await screen.findByRole('heading', { name: 'My profile' })).toBeInTheDocument();
@@ -79,7 +79,7 @@ describe('MyProfile form feedback', () => {
     await user.clear(fullName);
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Full name is required.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter your name (2–100 characters).');
     expect(fullName).toHaveAttribute('aria-invalid', 'true');
     await waitFor(() => expect(fullName).toHaveFocus());
   });
@@ -95,14 +95,14 @@ describe('MyProfile form feedback', () => {
 
     await screen.findByRole('heading', { name: 'My profile' });
     await user.click(screen.getByRole('button', { name: 'Edit profile' }));
-    const years = screen.getByRole('spinbutton', { name: 'Years of experience' });
+    const years = screen.getByRole('spinbutton', { name: 'Years of experience (optional)' });
     await user.clear(years);
     await user.type(years, '1.25');
-    await user.type(screen.getByRole('textbox', { name: 'Avatar image URL' }), 'ftp://images.example/photo.jpg');
+    await user.type(screen.getByRole('textbox', { name: 'GitHub URL (optional)' }), 'ftp://github.com/example');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
-    expect(await screen.findByText(/at most one decimal place/)).toBeInTheDocument();
-    expect(screen.getByText('Avatar image URL must start with http:// or https://.')).toBeInTheDocument();
+    expect(await screen.findByText('Enter a whole number from 0 to 70.')).toBeInTheDocument();
+    expect(screen.getByText('GitHub URL must use HTTPS.')).toBeInTheDocument();
     expect(patchCalls).toBe(0);
   });
 
@@ -128,9 +128,10 @@ describe('MyProfile form feedback', () => {
     renderWithProviders(<MyProfile />);
 
     await screen.findByRole('heading', { name: 'My profile' });
-    await user.click(screen.getByRole('button', { name: 'Delete profile' }));
-    const confirmation = screen.getByRole('group', { name: 'Confirm profile deletion' });
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    const confirmation = screen.getByRole('dialog', { name: 'Delete this profile?' });
     expect(window.localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+    await user.type(within(confirmation).getByLabelText('Password'), 'test-password');
     await user.click(within(confirmation).getByRole('button', { name: 'Delete profile' }));
 
     expect(await screen.findByRole('heading', { name: 'Set up your profile' })).toBeInTheDocument();
