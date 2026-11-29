@@ -66,25 +66,3 @@ export async function uploadAvatarDirect(file, upload) {
   };
 }
 
-export async function signAvatarWidgetUpload(parametersToSign) {
-  const result = await apiClient(AVATAR_SIGNATURE_PATH, {
-    method: 'POST',
-    body: { parametersToSign },
-  });
-  if (typeof result?.signature !== 'string' || !result.signature) {
-    throw new ApiError('The avatar upload service returned an invalid widget signature.', { code: 'INVALID_RESPONSE' });
-  }
-  return result.signature;
-}
-
-export function mapAvatarWidgetResult(result) {
-  const info = result?.info;
-  if (!info?.public_id || !info?.version || !info?.signature || !info?.secure_url) {
-    throw new ApiError('Cloudinary returned an incomplete upload result.', { code: 'INVALID_RESPONSE' });
-  }
-  return {
-    confirmation: { publicId: info.public_id, version: info.version, signature: info.signature },
-    previewUrl: info.secure_url,
-  };
-}
-

@@ -7,32 +7,11 @@ import { Card } from '../../shared/components/Card';
 import { ErrorState, LoadingState } from '../../shared/components/states';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { CountryFlag } from '../../shared/components/CountryFlag';
-import { createMyProfile, deleteMyProfile, getAvatarUploadConfig, getMyProfile, getProfileOptions, mapAvatarWidgetResult, signAvatarWidgetUpload, updateMyProfile, uploadAvatarDirect } from './profileApi';
+import { createMyProfile, deleteMyProfile, getAvatarUploadConfig, getMyProfile, getProfileOptions, updateMyProfile, uploadAvatarDirect } from './profileApi';
 import './profile.css';
 
 const PROFILE_KEY = ['my-profile'];
 const FIELDS = ['fullName', 'countryCode', 'major', 'headline', 'yearsOfExperience', 'bio', 'githubUrl', 'linkedinUrl', 'portfolioUrl'];
-let cloudinaryWidgetScript;
-
-function loadCloudinaryWidget() {
-  if (window.cloudinary?.createUploadWidget) return Promise.resolve(window.cloudinary);
-  if (!cloudinaryWidgetScript) {
-    cloudinaryWidgetScript = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://upload-widget.cloudinary.com/latest/global/all.js';
-      script.async = true;
-      script.onload = () => window.cloudinary?.createUploadWidget
-        ? resolve(window.cloudinary)
-        : reject(new Error('Cloudinary upload tools could not be loaded.'));
-      script.onerror = () => {
-        cloudinaryWidgetScript = null;
-        reject(new Error('Cloudinary upload tools could not be loaded.'));
-      };
-      document.head.appendChild(script);
-    });
-  }
-  return cloudinaryWidgetScript;
-}
 
 function profileToForm(profile) {
   return Object.fromEntries(FIELDS.map((name) => [name, profile?.[name] == null ? '' : String(profile[name])]));
@@ -100,9 +79,7 @@ function formPayload(form, profile, careerRoleIds) {
 
 function ProfileForm({ profile, onCancel, onSave, saving, options }) {
   const formRef = useRef(null);
-  const avatarWidgetRef = useRef(null);
   const photoInputRef = useRef(null);
-  const mockUploadConfigRef = useRef(null);
   const roleSearchRef = useRef(null);
   const [form, setForm] = useState(() => profileToForm(profile));
   const [careerRoleIds, setCareerRoleIds] = useState(() => profile?.careerRoleIds ?? []);
@@ -128,8 +105,6 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
     setFieldErrors({});
     setFormError('');
   }, [profile]);
-
-  useEffect(() => () => avatarWidgetRef.current?.close?.(), []);
 
   useEffect(() => {
     if (!rolePickerOpen) return undefined;
@@ -159,70 +134,30 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
     setFormError('');
   }
 
-  async function openAvatarWidget() {
+  function triggerPhotoInput() {
+    setPhotoError('');
+    photoInputRef.current?.click();
+  }
+
+  async function handlePhotoFileChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setPhotoError('Choose a JPG, PNG or WebP image smaller than 5 MB.');
+      return;
+    }
     setPhotoError('');
     setUploadingPhoto(true);
     try {
       const upload = await getAvatarUploadConfig();
-      if (upload.cloudName === 'devatlas-mock' || upload.apiKey.startsWith('mock-')) {
-        mockUploadConfigRef.current = upload;
-        setUploadingPhoto(false);
-        photoInputRef.current?.click();
-        return;
-      }
-      const cloudinary = await loadCloudinaryWidget();
-      const parameters = upload.parameters;
-      avatarWidgetRef.current?.destroy?.();
-      avatarWidgetRef.current = cloudinary.createUploadWidget({
-        cloudName: upload.cloudName,
-        apiKey: upload.apiKey,
-        resourceType: upload.resourceType || 'image',
-        sources: ['local', 'camera'],
-        multiple: false,
-        maxFiles: 1,
-        maxFileSize: 5 * 1024 * 1024,
-        clientAllowedFormats: ['jpg', 'jpeg', 'png', 'webp'],
-        cropping: false,
-        showUploadMoreButton: false,
-        showCompletedButton: true,
-        publicId: parameters.public_id,
-        format: parameters.format,
-        invalidate: parameters.invalidate,
-        overwrite: parameters.overwrite,
-        transformation: parameters.transformation,
-        uploadSignature: (callback, parametersToSign) => {
-          signAvatarWidgetUpload(parametersToSign)
-            .then((signature) => callback(signature))
-            .catch((error) => {
-              setPhotoError(error?.message || 'Your photo could not be uploaded. Please try again.');
-              setUploadingPhoto(false);
-              callback('');
-            });
-        },
-      }, (error, result) => {
-        if (error) {
-          setPhotoError(error.message || 'Your photo could not be uploaded. Please try again.');
-          setUploadingPhoto(false);
-          return;
-        }
-        if (result?.event === 'success') {
-          try {
-            const photo = mapAvatarWidgetResult(result);
-            setUploadedPhoto(photo.confirmation);
-            setPhotoPreview(photo.previewUrl);
-            setRemovePhoto(false);
-            setUploadingPhoto(false);
-          } catch (uploadError) {
-            setPhotoError(uploadError.message);
-            setUploadingPhoto(false);
-          }
-        } else if (result?.event === 'close' || result?.event === 'abort') {
-          setUploadingPhoto(false);
-        }
-      });
-      avatarWidgetRef.current.open();
+      const photo = await uploadAvatarDirect(file, upload);
+      setUploadedPhoto(photo.confirmation);
+      setPhotoPreview(photo.previewUrl);
+      setRemovePhoto(false);
     } catch (error) {
       setPhotoError(error?.message || 'Your photo could not be uploaded. Please try again.');
+    } finally {
       setUploadingPhoto(false);
     }
   }
@@ -257,35 +192,15 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
       <section className="profile-form__photo" aria-label="Profile photo">
         <div className="profile-photo__preview">
           {photoPreview && !removePhoto ? <img src={photoPreview} alt="Profile preview" /> : <UserRound size={42} aria-hidden="true" />}
-          <button className="profile-photo__camera" type="button" aria-label={photoPreview && !removePhoto ? 'Change profile photo' : 'Upload profile photo'} onClick={openAvatarWidget}><Camera size={17} aria-hidden="true" /></button>
+          <button className="profile-photo__camera" type="button" aria-label={photoPreview && !removePhoto ? 'Change profile photo' : 'Upload profile photo'} onClick={triggerPhotoInput}><Camera size={17} aria-hidden="true" /></button>
         </div>
         <div className="profile-photo__content">
           <h2>Profile photo <span className="profile-optional">(optional)</span></h2>
           <p>Choose a clear photo. JPG, PNG or WebP, up to 5 MB.</p>
           <div className="profile-photo__actions">
-            <button type="button" className="profile-upload-button" onClick={openAvatarWidget} disabled={uploadingPhoto}><Upload size={17} aria-hidden="true" />{photoPreview && !removePhoto ? 'Change photo' : 'Upload photo'}</button>
+            <button type="button" className="profile-upload-button" onClick={triggerPhotoInput} disabled={uploadingPhoto}><Upload size={17} aria-hidden="true" />{photoPreview && !removePhoto ? 'Change photo' : 'Upload photo'}</button>
             {photoPreview && !removePhoto && <button type="button" className="profile-remove-button" onClick={() => { setUploadedPhoto(null); setPhotoPreview(''); setRemovePhoto(true); }}> <X size={16} aria-hidden="true" /> Remove</button>}
-            <input ref={photoInputRef} className="profile-photo__file-fallback" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a profile photo" onChange={async (event) => {
-              const file = event.target.files?.[0];
-              event.target.value = '';
-              if (!file) return;
-              if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-                setPhotoError('Choose a JPG, PNG or WebP image smaller than 5 MB.');
-                return;
-              }
-              setPhotoError('');
-              setUploadingPhoto(true);
-              try {
-                const photo = await uploadAvatarDirect(file, mockUploadConfigRef.current);
-                setUploadedPhoto(photo.confirmation);
-                setPhotoPreview(photo.previewUrl);
-                setRemovePhoto(false);
-              } catch (error) {
-                setPhotoError(error?.message || 'Your photo could not be uploaded. Please try again.');
-              } finally {
-                setUploadingPhoto(false);
-              }
-            }} />
+            <input ref={photoInputRef} className="profile-photo__file-fallback" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a profile photo" onChange={handlePhotoFileChange} />
           </div>
           {photoError && <p className="profile-field__error" role="alert">{photoError}</p>}
         </div>
