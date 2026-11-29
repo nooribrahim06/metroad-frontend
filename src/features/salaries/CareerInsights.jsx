@@ -1,23 +1,23 @@
-import { ArrowRight, Clock3, Globe2, Info, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, Globe2, Info, Users } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Badge, EmptyState, PageContainer, StatCard } from '../../shared/components';
 import { getCareerLine } from '../career-lines';
 import { formatNumber, formatSalary, observationLabel, visibleSalary } from './format';
 import { useSalaryInsights } from './hooks';
-import { CareerLineLinks, DatasetNotice, SalaryFilters, SalaryNavigation, SalaryRequestState, ScopeLine, SourceNote } from './components/SalaryPrimitives';
+import { CareerLineLinks, DatasetNotice, SalaryFilters, SalaryRequestState, ScopeLine, SourceNote } from './components/SalaryPrimitives';
 import './salaries.css';
 
 export function CareerInsights({ careerSlug }) {
   const career = getCareerLine(careerSlug);
-  const query = useSalaryInsights();
+  const query = useSalaryInsights(career.slug);
   const navigate = useNavigate();
   if (!career) return <PageContainer className="salary-page"><EmptyState title="Career path not found" explanation="Choose one of the four DevAtlas career paths." action={<Link className="button button--primary" to="/salaries/backend">Explore Backend</Link>} /></PageContainer>;
   const observation = query.data?.observations.find((row) => row.careerSlug === career.slug);
   const available = observation?.status === 'AVAILABLE';
+  const salaryRangeAvailable = available && observation.p25 !== null && observation.p75 !== null;
   const status = observationLabel(observation);
 
   return <PageContainer className="salary-page">
-    <SalaryNavigation careerSlug={career.slug} search={query.search} />
     <header className="salary-header" style={{ '--route-color': career.color }}>
       <div><p className="salary-eyebrow"><span /> CAREER INSIGHTS / LINE {career.number}</p>
         <h1>{career.name},<br /><em>in perspective.</em></h1>
@@ -39,9 +39,10 @@ export function CareerInsights({ careerSlug }) {
               unit={available && visibleSalary(observation) !== null ? 'USD / year' : undefined}
               supportingText={available ? `${formatNumber(observation.salaryRespondentCount)} respondents in this salary group` : observation?.reason ?? 'No published observation is available for this group.'}
               status={<Badge tone={available ? 'success' : status === 'Insufficient data' ? 'warning' : 'neutral'}>{status}</Badge>} />
-            <StatCard label="Mean professional experience" value={available ? formatNumber(observation.meanProfessionalYears) : status}
-              unit={available && observation.meanProfessionalYears !== null ? 'years' : undefined} icon={Clock3}
-              supportingText={available ? `${formatNumber(observation.experienceRespondentCount)} respondents. Descriptive, not a job requirement.` : 'Experience is unavailable for this selection.'} />
+            <StatCard label="Middle 50% salary range" value={salaryRangeAvailable
+              ? `${formatSalary(observation.p25)} – ${formatSalary(observation.p75)}` : 'Unavailable'}
+              unit={salaryRangeAvailable ? 'USD / year' : undefined} icon={BarChart3}
+              supportingText={salaryRangeAvailable ? 'Annual compensation between the 25th and 75th percentiles.' : observation?.reason ?? 'Percentile range is unavailable for this selection.'} />
             <StatCard label="Respondents in analysis" value={formatNumber(observation?.respondentCount)} icon={Users}
               supportingText="Sample size describes this group, not the entire developer population." />
           </div>

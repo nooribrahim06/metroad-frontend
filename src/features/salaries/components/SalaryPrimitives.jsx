@@ -1,16 +1,8 @@
 import { ArrowRight, ExternalLink, Info, Route } from 'lucide-react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Badge, EmptyState, ErrorState, LoadingState, Select } from '../../../shared/components';
 import { careerLines } from '../../career-lines';
 import { safeSourceUrl } from '../format';
-
-export function SalaryNavigation({ careerSlug = 'backend', search = '' }) {
-  return <nav className="salary-navigation" aria-label="Career insights navigation">
-    <NavLink to={`/salaries/${careerSlug}${search}`}>Career insights</NavLink>
-    <NavLink to={`/salaries/compare${search}`}>Compare careers</NavLink>
-    <NavLink to={`/salaries/sources${search}`}>Sources & methodology</NavLink>
-  </nav>;
-}
 
 export function DatasetNotice({ data }) {
   if (!data?.isDemo) return null;

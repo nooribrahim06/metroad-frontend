@@ -212,6 +212,8 @@
 .select-field__no-results { padding: var(--space-3); color: var(--color-text-muted); font-size: var(--text-sm); }
 .country-flag { display: inline-block; width: 1.35rem; height: 1rem; flex: 0 0 1.35rem; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / 12%); }
 .technology-icon { display: inline-block; width: 1.2rem; height: 1.2rem; flex: 0 0 1.2rem; object-fit: contain; }
+.technology-icon-pair { display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+.technology-icon-pair .technology-icon { width: 1rem; height: 1rem; flex-basis: 1rem; }
 .technology-icon--fallback { display: inline-grid; place-items: center; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-primary); font-size: .7rem; font-weight: var(--font-weight-bold); }
 .select-field__option { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: var(--target-min-size); padding: var(--space-3); border-radius: var(--space-1); cursor: pointer; overflow-wrap: anywhere; transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
 .select-field__option > svg { animation: select-check-in var(--motion-slow) var(--ease-standard) both; }

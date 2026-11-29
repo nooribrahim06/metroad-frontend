@@ -1,68 +1,130 @@
-import python from 'simple-icons/icons/python.svg?url';
-import postgresql from 'simple-icons/icons/postgresql.svg?url';
-import javascript from 'simple-icons/icons/javascript.svg?url';
-import docker from 'simple-icons/icons/docker.svg?url';
-import react from 'simple-icons/icons/react.svg?url';
-import typescript from 'simple-icons/icons/typescript.svg?url';
-import kubernetes from 'simple-icons/icons/kubernetes.svg?url';
-import git from 'simple-icons/icons/git.svg?url';
-import linux from 'simple-icons/icons/linux.svg?url';
-import html5 from 'simple-icons/icons/html5.svg?url';
-import css3 from 'simple-icons/icons/css.svg?url';
-import vuejs from 'simple-icons/icons/vuedotjs.svg?url';
-import angular from 'simple-icons/icons/angular.svg?url';
-import nextjs from 'simple-icons/icons/nextdotjs.svg?url';
-import php from 'simple-icons/icons/php.svg?url';
-import mysql from 'simple-icons/icons/mysql.svg?url';
-import mongodb from 'simple-icons/icons/mongodb.svg?url';
-import redis from 'simple-icons/icons/redis.svg?url';
-import googlecloud from 'simple-icons/icons/googlecloud.svg?url';
-import java from 'simple-icons/icons/openjdk.svg?url';
-import cpp from 'simple-icons/icons/cplusplus.svg?url';
-import golang from 'simple-icons/icons/go.svg?url';
-import rust from 'simple-icons/icons/rust.svg?url';
-import nodejs from 'simple-icons/icons/nodedotjs.svg?url';
-import swift from 'simple-icons/icons/swift.svg?url';
-import kotlin from 'simple-icons/icons/kotlin.svg?url';
-import ruby from 'simple-icons/icons/ruby.svg?url';
-import terraform from 'simple-icons/icons/terraform.svg?url';
-import dotnet from 'simple-icons/icons/dotnet.svg?url';
-import spring from 'simple-icons/icons/spring.svg?url';
-import django from 'simple-icons/icons/django.svg?url';
-import flask from 'simple-icons/icons/flask.svg?url';
-import express from 'simple-icons/icons/express.svg?url';
-import graphql from 'simple-icons/icons/graphql.svg?url';
-import pandas from 'simple-icons/icons/pandas.svg?url';
-import pytorch from 'simple-icons/icons/pytorch.svg?url';
-import tensorflow from 'simple-icons/icons/tensorflow.svg?url';
-import flutter from 'simple-icons/icons/flutter.svg?url';
-import dart from 'simple-icons/icons/dart.svg?url';
-import bash from 'simple-icons/icons/gnubash.svg?url';
-
-const iconBySlug = {
-  python, postgresql, javascript, docker, react, typescript,
-  kubernetes, git, linux, html: html5, html5, css: css3, css3,
-  vue: vuejs, vuejs, angular, nextjs, next: nextjs, php, mysql, mongodb, redis,
-  googlecloud, java, cplusplus: cpp, cpp,
-  go: golang, golang, rust, nodejs, node: nodejs, swift, kotlin,
-  ruby, terraform, dotnet, '.net': dotnet, spring, django, flask, express,
-  graphql, pandas, pytorch, tensorflow, flutter, dart, bash, shell: bash,
-};
+import iconIndex from './technologyIconIndex.json';
+import playFrameworkIcon from './icons/play-framework.svg?url';
 
 const aliases = {
-  'c++': 'cplusplus', 'c#': 'csharp', '.net': 'dotnet', 'node.js': 'nodejs',
-  'amazon web services': 'aws', 'google cloud platform': 'googlecloud',
-  'vue.js': 'vue', 'next.js': 'nextjs', 'html5': 'html5', 'css3': 'css3',
-  'go (programming language)': 'go', 'shell script': 'shell', 'bash/shell': 'bash',
+  'c#': 'csharp',
+  'c++': 'cplusplus',
+  '.net': 'dotnet',
+  'node.js': 'nodejs',
+  'next.js': 'nextjs',
+  'vue.js': 'vuejs',
+  'nuxt.js': 'nuxt',
+  'amazon web services (aws)': 'aws',
+  'google cloud platform': 'googlecloud',
+  'bash/shell (all shells)': 'bash',
+  'docker / docker compose': 'docker',
 };
+
+// Iconify set names sometimes differ from Stack Overflow's technology slug.
+// Keep reviewed brand, ecosystem, and semantic matches here; unrelated search
+// hits (for example, WebAssembly for Assembly language) should use category fallback.
+const iconByTechnologySlug = {
+  datomic: 'material-symbols:database',
+  axum: 'devicon:rust',
+  'play-framework': 'local:play-framework',
+  'managed-hosting': 'material-symbols:cloud',
+  ninja: 'material-symbols:build',
+  assembly: 'carbon:asm',
+  zephyr: 'thesvg-color:zephyr',
+  apt: 'logos:debian',
+  colocation: 'uix:datacenter',
+  'oracle-cloud-infrastructure-oci': 'simple-icons:oracle',
+  pacman: 'devicon:archlinux',
+  pip: 'logos:pypi',
+  'pip-fed5038b': 'logos:pypi',
+  winget: 'logos:microsoft',
+  ada: 'material-icon-theme:ada',
+  gdscript: 'vscode-icons:file-type-gdscript',
+  'html-css': ['logos:html-5', 'logos:css-3'],
+  mojo: 'material-icon-theme:mojo',
+  'objective-c': 'devicon-plain:objectivec',
+  sql: 'material-symbols:sql',
+  vba: 'vscode-icons:file-type-vba',
+  'visual-basic-net': 'devicon:visualbasic',
+  cockroachdb: 'simple-icons:cockroachlabs',
+  eventstoredb: 'simple-icons:eventstore',
+  cargo: 'catppuccin:cargo',
+  'rubygems-bundler': 'simple-icons:rubygems',
+  lisp: 'simple-icons:commonlisp',
+  nix: 'skill-icons:nix-light',
+  'bash-shell-all-shells': 'devicon:bash',
+  'amazon-dynamodb': 'logos:aws-dynamodb',
+  'amazon-redshift': 'logos:aws-redshift',
+  bigquery: 'gcp:bigquery',
+  'cloud-firestore': 'gcp:firestore',
+  'databricks-sql': 'logos:databricks',
+  'firebase-realtime-database': 'logos:firebase',
+  h2: 'simple-icons:h2database',
+  'ibm-db2': 'carbon:ibm-db2',
+  'microsoft-access': 'file-icons:microsoft-access',
+  tidb: 'simple-icons:tidb',
+  'asp-net': 'devicon:dotnetcore',
+  'asp-net-core': 'devicon:dotnetcore',
+  'docker-docker-compose': 'catppuccin:docker-compose',
+  'ruby-on-rails': 'simple-icons:rubyonrails',
+  'yii-2': 'devicon:yii',
+  'alibaba-cloud': 'simple-icons:alibabacloud',
+  'amazon-web-services-aws': 'devicon:amazonwebservices',
+  chocolatey: 'simple-icons:chocolatey',
+  'fly-io': 'logos:fly-icon',
+  hetzner: 'simple-icons:hetzner',
+  'hetzner-cloud': 'simple-icons:hetzner',
+  'ibm-cloud': 'carbon:ibm-cloud',
+  'ibm-cloud-or-watson': 'carbon:ibm-cloud',
+  'linode-now-akamai': 'logos:linode',
+  make: 'simple-icons:make',
+  'maven-build-tool': 'devicon:maven',
+  ovh: 'simple-icons:ovh',
+  ovhcloud: 'cbi:ovhcloud',
+  pythonanywhere: 'simple-icons:pythonanywhere',
+  'yandex-cloud': 'simple-icons:yandexcloud',
+};
+
+function normalize(value) {
+  return String(value || '').trim().toLowerCase().replaceAll(/[^a-z0-9]+/g, '');
+}
+
+const iconByNormalizedName = new Map();
+
+for (const setName of ['logos', 'devicon']) {
+  for (const iconName of iconIndex[setName]) {
+    const normalizedName = normalize(iconName);
+    if (!iconByNormalizedName.has(normalizedName)) {
+      iconByNormalizedName.set(normalizedName, `${setName}:${iconName}`);
+    }
+  }
+
+  for (const [alias, definition] of Object.entries(iconIndex[`${setName}Aliases`] || {})) {
+    const parent = definition.parent;
+    if (parent) iconByNormalizedName.set(normalize(alias), `${setName}:${parent}`);
+  }
+}
 
 export function normalizeTechnologySlug(slug, name = '') {
   const source = String(slug || '').trim().toLowerCase();
   const candidate = source || String(name).trim().toLowerCase();
-  if (aliases[candidate]) return aliases[candidate];
-  return candidate.replaceAll(/[^a-z0-9]+/g, '');
+  return normalize(aliases[candidate] || candidate);
+}
+
+export function technologyIconName(slug, name = '') {
+  const candidates = [slug, name].filter(Boolean);
+  for (const candidate of candidates) {
+    const directIcon = iconByTechnologySlug[String(candidate).trim().toLowerCase()]
+      || iconByTechnologySlug[String(candidate).trim().toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')];
+    if (directIcon) return directIcon;
+
+    const normalized = normalize(aliases[String(candidate).trim().toLowerCase()] || candidate);
+    const iconName = iconByNormalizedName.get(normalized);
+    if (iconName) return iconName;
+  }
+  return null;
 }
 
 export function technologyIconUrl(slug, name = '') {
-  return iconBySlug[normalizeTechnologySlug(slug, name)] ?? null;
+  const resolvedIcon = technologyIconName(slug, name);
+  const iconName = Array.isArray(resolvedIcon) ? resolvedIcon[0] : resolvedIcon;
+  if (!iconName) return null;
+  if (iconName === 'local:play-framework') return playFrameworkIcon;
+  const [prefix, namePart] = iconName.split(':');
+  return `https://api.iconify.design/${prefix}/${namePart}.svg`;
 }

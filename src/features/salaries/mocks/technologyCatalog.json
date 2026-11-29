@@ -1,0 +1,1244 @@
+[
+  {
+    "id": 1,
+    "name": "Ada",
+    "category": "language",
+    "slug": "ada"
+  },
+  {
+    "id": 2,
+    "name": "Apex",
+    "category": "language",
+    "slug": "apex"
+  },
+  {
+    "id": 3,
+    "name": "Assembly",
+    "category": "language",
+    "slug": "assembly"
+  },
+  {
+    "id": 4,
+    "name": "Bash/Shell (all shells)",
+    "category": "language",
+    "slug": "bash-shell-all-shells"
+  },
+  {
+    "id": 5,
+    "name": "C",
+    "category": "language",
+    "slug": "c"
+  },
+  {
+    "id": 6,
+    "name": "C#",
+    "category": "language",
+    "slug": "c-sharp"
+  },
+  {
+    "id": 7,
+    "name": "C++",
+    "category": "language",
+    "slug": "c-plus-plus"
+  },
+  {
+    "id": 8,
+    "name": "Clojure",
+    "category": "language",
+    "slug": "clojure"
+  },
+  {
+    "id": 9,
+    "name": "COBOL",
+    "category": "language",
+    "slug": "cobol"
+  },
+  {
+    "id": 10,
+    "name": "Crystal",
+    "category": "language",
+    "slug": "crystal"
+  },
+  {
+    "id": 11,
+    "name": "Dart",
+    "category": "language",
+    "slug": "dart"
+  },
+  {
+    "id": 12,
+    "name": "Delphi",
+    "category": "language",
+    "slug": "delphi"
+  },
+  {
+    "id": 13,
+    "name": "Elixir",
+    "category": "language",
+    "slug": "elixir"
+  },
+  {
+    "id": 14,
+    "name": "Erlang",
+    "category": "language",
+    "slug": "erlang"
+  },
+  {
+    "id": 15,
+    "name": "F#",
+    "category": "language",
+    "slug": "f-sharp"
+  },
+  {
+    "id": 16,
+    "name": "Fortran",
+    "category": "language",
+    "slug": "fortran"
+  },
+  {
+    "id": 17,
+    "name": "GDScript",
+    "category": "language",
+    "slug": "gdscript"
+  },
+  {
+    "id": 18,
+    "name": "Gleam",
+    "category": "language",
+    "slug": "gleam"
+  },
+  {
+    "id": 19,
+    "name": "Go",
+    "category": "language",
+    "slug": "go"
+  },
+  {
+    "id": 20,
+    "name": "Groovy",
+    "category": "language",
+    "slug": "groovy"
+  },
+  {
+    "id": 21,
+    "name": "Haskell",
+    "category": "language",
+    "slug": "haskell"
+  },
+  {
+    "id": 22,
+    "name": "HTML/CSS",
+    "category": "language",
+    "slug": "html-css"
+  },
+  {
+    "id": 23,
+    "name": "Java",
+    "category": "language",
+    "slug": "java"
+  },
+  {
+    "id": 24,
+    "name": "JavaScript",
+    "category": "language",
+    "slug": "javascript"
+  },
+  {
+    "id": 25,
+    "name": "Julia",
+    "category": "language",
+    "slug": "julia"
+  },
+  {
+    "id": 26,
+    "name": "Kotlin",
+    "category": "language",
+    "slug": "kotlin"
+  },
+  {
+    "id": 27,
+    "name": "Lisp",
+    "category": "language",
+    "slug": "lisp"
+  },
+  {
+    "id": 28,
+    "name": "Lua",
+    "category": "language",
+    "slug": "lua"
+  },
+  {
+    "id": 29,
+    "name": "MATLAB",
+    "category": "language",
+    "slug": "matlab"
+  },
+  {
+    "id": 30,
+    "name": "MicroPython",
+    "category": "language",
+    "slug": "micropython"
+  },
+  {
+    "id": 31,
+    "name": "Mojo",
+    "category": "language",
+    "slug": "mojo"
+  },
+  {
+    "id": 32,
+    "name": "Nim",
+    "category": "language",
+    "slug": "nim"
+  },
+  {
+    "id": 33,
+    "name": "Nix",
+    "category": "language",
+    "slug": "nix"
+  },
+  {
+    "id": 34,
+    "name": "Objective-C",
+    "category": "language",
+    "slug": "objective-c"
+  },
+  {
+    "id": 35,
+    "name": "OCaml",
+    "category": "language",
+    "slug": "ocaml"
+  },
+  {
+    "id": 37,
+    "name": "Perl",
+    "category": "language",
+    "slug": "perl"
+  },
+  {
+    "id": 38,
+    "name": "PHP",
+    "category": "language",
+    "slug": "php"
+  },
+  {
+    "id": 39,
+    "name": "PowerShell",
+    "category": "language",
+    "slug": "powershell"
+  },
+  {
+    "id": 40,
+    "name": "Prolog",
+    "category": "language",
+    "slug": "prolog"
+  },
+  {
+    "id": 41,
+    "name": "Python",
+    "category": "language",
+    "slug": "python"
+  },
+  {
+    "id": 42,
+    "name": "R",
+    "category": "language",
+    "slug": "r"
+  },
+  {
+    "id": 43,
+    "name": "Ruby",
+    "category": "language",
+    "slug": "ruby"
+  },
+  {
+    "id": 44,
+    "name": "Rust",
+    "category": "language",
+    "slug": "rust"
+  },
+  {
+    "id": 45,
+    "name": "Scala",
+    "category": "language",
+    "slug": "scala"
+  },
+  {
+    "id": 46,
+    "name": "Solidity",
+    "category": "language",
+    "slug": "solidity"
+  },
+  {
+    "id": 47,
+    "name": "SQL",
+    "category": "language",
+    "slug": "sql"
+  },
+  {
+    "id": 48,
+    "name": "Swift",
+    "category": "language",
+    "slug": "swift"
+  },
+  {
+    "id": 49,
+    "name": "TypeScript",
+    "category": "language",
+    "slug": "typescript"
+  },
+  {
+    "id": 50,
+    "name": "VBA",
+    "category": "language",
+    "slug": "vba"
+  },
+  {
+    "id": 51,
+    "name": "Visual Basic (.Net)",
+    "category": "language",
+    "slug": "visual-basic-net"
+  },
+  {
+    "id": 52,
+    "name": "Zephyr",
+    "category": "language",
+    "slug": "zephyr"
+  },
+  {
+    "id": 53,
+    "name": "Zig",
+    "category": "language",
+    "slug": "zig"
+  },
+  {
+    "id": 54,
+    "name": "Amazon DynamoDB",
+    "category": "database",
+    "slug": "amazon-dynamodb"
+  },
+  {
+    "id": 55,
+    "name": "Amazon Redshift",
+    "category": "database",
+    "slug": "amazon-redshift"
+  },
+  {
+    "id": 56,
+    "name": "BigQuery",
+    "category": "database",
+    "slug": "bigquery"
+  },
+  {
+    "id": 57,
+    "name": "Cassandra",
+    "category": "database",
+    "slug": "cassandra"
+  },
+  {
+    "id": 58,
+    "name": "ClickHouse",
+    "category": "database",
+    "slug": "clickhouse"
+  },
+  {
+    "id": 59,
+    "name": "Cloud Firestore",
+    "category": "database",
+    "slug": "cloud-firestore"
+  },
+  {
+    "id": 60,
+    "name": "CockroachDB",
+    "category": "database",
+    "slug": "cockroachdb"
+  },
+  {
+    "id": 61,
+    "name": "Cosmos DB",
+    "category": "database",
+    "slug": "cosmos-db"
+  },
+  {
+    "id": 62,
+    "name": "Couch DB",
+    "category": "database",
+    "slug": "couch-db"
+  },
+  {
+    "id": 63,
+    "name": "Couchbase",
+    "category": "database",
+    "slug": "couchbase"
+  },
+  {
+    "id": 64,
+    "name": "Databricks SQL",
+    "category": "database",
+    "slug": "databricks-sql"
+  },
+  {
+    "id": 65,
+    "name": "Datomic",
+    "category": "database",
+    "slug": "datomic"
+  },
+  {
+    "id": 66,
+    "name": "DuckDB",
+    "category": "database",
+    "slug": "duckdb"
+  },
+  {
+    "id": 67,
+    "name": "Elasticsearch",
+    "category": "database",
+    "slug": "elasticsearch"
+  },
+  {
+    "id": 68,
+    "name": "EventStoreDB",
+    "category": "database",
+    "slug": "eventstoredb"
+  },
+  {
+    "id": 69,
+    "name": "Firebase Realtime Database",
+    "category": "database",
+    "slug": "firebase-realtime-database"
+  },
+  {
+    "id": 70,
+    "name": "Firebird",
+    "category": "database",
+    "slug": "firebird"
+  },
+  {
+    "id": 71,
+    "name": "H2",
+    "category": "database",
+    "slug": "h2"
+  },
+  {
+    "id": 72,
+    "name": "IBM Db2",
+    "category": "database",
+    "slug": "ibm-db2"
+  },
+  {
+    "id": 73,
+    "name": "InfluxDB",
+    "category": "database",
+    "slug": "influxdb"
+  },
+  {
+    "id": 74,
+    "name": "MariaDB",
+    "category": "database",
+    "slug": "mariadb"
+  },
+  {
+    "id": 75,
+    "name": "Microsoft Access",
+    "category": "database",
+    "slug": "microsoft-access"
+  },
+  {
+    "id": 76,
+    "name": "Microsoft SQL Server",
+    "category": "database",
+    "slug": "microsoft-sql-server"
+  },
+  {
+    "id": 77,
+    "name": "MongoDB",
+    "category": "database",
+    "slug": "mongodb"
+  },
+  {
+    "id": 78,
+    "name": "MySQL",
+    "category": "database",
+    "slug": "mysql"
+  },
+  {
+    "id": 79,
+    "name": "Neo4j",
+    "category": "database",
+    "slug": "neo4j"
+  },
+  {
+    "id": 80,
+    "name": "Oracle",
+    "category": "database",
+    "slug": "oracle"
+  },
+  {
+    "id": 82,
+    "name": "Pocketbase",
+    "category": "database",
+    "slug": "pocketbase"
+  },
+  {
+    "id": 83,
+    "name": "PostgreSQL",
+    "category": "database",
+    "slug": "postgresql"
+  },
+  {
+    "id": 84,
+    "name": "Presto",
+    "category": "database",
+    "slug": "presto"
+  },
+  {
+    "id": 85,
+    "name": "RavenDB",
+    "category": "database",
+    "slug": "ravendb"
+  },
+  {
+    "id": 86,
+    "name": "Redis",
+    "category": "database",
+    "slug": "redis"
+  },
+  {
+    "id": 87,
+    "name": "Snowflake",
+    "category": "database",
+    "slug": "snowflake"
+  },
+  {
+    "id": 88,
+    "name": "Solr",
+    "category": "database",
+    "slug": "solr"
+  },
+  {
+    "id": 89,
+    "name": "SQLite",
+    "category": "database",
+    "slug": "sqlite"
+  },
+  {
+    "id": 90,
+    "name": "Supabase",
+    "category": "database",
+    "slug": "supabase"
+  },
+  {
+    "id": 91,
+    "name": "TiDB",
+    "category": "database",
+    "slug": "tidb"
+  },
+  {
+    "id": 92,
+    "name": "Valkey",
+    "category": "database",
+    "slug": "valkey"
+  },
+  {
+    "id": 93,
+    "name": "Angular",
+    "category": "framework",
+    "slug": "angular"
+  },
+  {
+    "id": 94,
+    "name": "AngularJS",
+    "category": "framework",
+    "slug": "angularjs"
+  },
+  {
+    "id": 95,
+    "name": "ASP.NET",
+    "category": "framework",
+    "slug": "asp-net"
+  },
+  {
+    "id": 96,
+    "name": "ASP.NET Core",
+    "category": "framework",
+    "slug": "asp-net-core"
+  },
+  {
+    "id": 97,
+    "name": "Astro",
+    "category": "framework",
+    "slug": "astro"
+  },
+  {
+    "id": 98,
+    "name": "Axum",
+    "category": "framework",
+    "slug": "axum"
+  },
+  {
+    "id": 99,
+    "name": "Blazor",
+    "category": "framework",
+    "slug": "blazor"
+  },
+  {
+    "id": 100,
+    "name": "CodeIgniter",
+    "category": "framework",
+    "slug": "codeigniter"
+  },
+  {
+    "id": 101,
+    "name": "Deno",
+    "category": "framework",
+    "slug": "deno"
+  },
+  {
+    "id": 102,
+    "name": "Django",
+    "category": "framework",
+    "slug": "django"
+  },
+  {
+    "id": 103,
+    "name": "Drupal",
+    "category": "framework",
+    "slug": "drupal"
+  },
+  {
+    "id": 104,
+    "name": "Elm",
+    "category": "framework",
+    "slug": "elm"
+  },
+  {
+    "id": 105,
+    "name": "Express",
+    "category": "framework",
+    "slug": "express"
+  },
+  {
+    "id": 106,
+    "name": "FastAPI",
+    "category": "framework",
+    "slug": "fastapi"
+  },
+  {
+    "id": 107,
+    "name": "Fastify",
+    "category": "framework",
+    "slug": "fastify"
+  },
+  {
+    "id": 108,
+    "name": "Flask",
+    "category": "framework",
+    "slug": "flask"
+  },
+  {
+    "id": 109,
+    "name": "Gatsby",
+    "category": "framework",
+    "slug": "gatsby"
+  },
+  {
+    "id": 110,
+    "name": "Hono",
+    "category": "framework",
+    "slug": "hono"
+  },
+  {
+    "id": 111,
+    "name": "Htmx",
+    "category": "framework",
+    "slug": "htmx"
+  },
+  {
+    "id": 112,
+    "name": "htmx",
+    "category": "framework",
+    "slug": "htmx-dc476210"
+  },
+  {
+    "id": 113,
+    "name": "jQuery",
+    "category": "framework",
+    "slug": "jquery"
+  },
+  {
+    "id": 114,
+    "name": "Koa",
+    "category": "framework",
+    "slug": "koa"
+  },
+  {
+    "id": 115,
+    "name": "Laravel",
+    "category": "framework",
+    "slug": "laravel"
+  },
+  {
+    "id": 116,
+    "name": "NestJS",
+    "category": "framework",
+    "slug": "nestjs"
+  },
+  {
+    "id": 117,
+    "name": "Next.js",
+    "category": "framework",
+    "slug": "next-js"
+  },
+  {
+    "id": 118,
+    "name": "Node.js",
+    "category": "framework",
+    "slug": "node-js"
+  },
+  {
+    "id": 119,
+    "name": "Nuxt.js",
+    "category": "framework",
+    "slug": "nuxt-js"
+  },
+  {
+    "id": 121,
+    "name": "Phoenix",
+    "category": "framework",
+    "slug": "phoenix"
+  },
+  {
+    "id": 122,
+    "name": "Play Framework",
+    "category": "framework",
+    "slug": "play-framework"
+  },
+  {
+    "id": 123,
+    "name": "Preact",
+    "category": "framework",
+    "slug": "preact"
+  },
+  {
+    "id": 124,
+    "name": "React",
+    "category": "framework",
+    "slug": "react"
+  },
+  {
+    "id": 125,
+    "name": "Remix",
+    "category": "framework",
+    "slug": "remix"
+  },
+  {
+    "id": 126,
+    "name": "Ruby on Rails",
+    "category": "framework",
+    "slug": "ruby-on-rails"
+  },
+  {
+    "id": 127,
+    "name": "Solid.js",
+    "category": "framework",
+    "slug": "solid-js"
+  },
+  {
+    "id": 128,
+    "name": "SolidJS",
+    "category": "framework",
+    "slug": "solidjs"
+  },
+  {
+    "id": 129,
+    "name": "Spring Boot",
+    "category": "framework",
+    "slug": "spring-boot"
+  },
+  {
+    "id": 130,
+    "name": "Strapi",
+    "category": "framework",
+    "slug": "strapi"
+  },
+  {
+    "id": 131,
+    "name": "Svelte",
+    "category": "framework",
+    "slug": "svelte"
+  },
+  {
+    "id": 132,
+    "name": "SvelteKit",
+    "category": "framework",
+    "slug": "sveltekit"
+  },
+  {
+    "id": 133,
+    "name": "Symfony",
+    "category": "framework",
+    "slug": "symfony"
+  },
+  {
+    "id": 134,
+    "name": "Vue.js",
+    "category": "framework",
+    "slug": "vue-js"
+  },
+  {
+    "id": 135,
+    "name": "WordPress",
+    "category": "framework",
+    "slug": "wordpress"
+  },
+  {
+    "id": 136,
+    "name": "Yii 2",
+    "category": "framework",
+    "slug": "yii-2"
+  },
+  {
+    "id": 137,
+    "name": "Alibaba Cloud",
+    "category": "platform",
+    "slug": "alibaba-cloud"
+  },
+  {
+    "id": 138,
+    "name": "Amazon Web Services (AWS)",
+    "category": "platform",
+    "slug": "amazon-web-services-aws"
+  },
+  {
+    "id": 139,
+    "name": "Ansible",
+    "category": "platform",
+    "slug": "ansible"
+  },
+  {
+    "id": 140,
+    "name": "APT",
+    "category": "platform",
+    "slug": "apt"
+  },
+  {
+    "id": 141,
+    "name": "Bazel",
+    "category": "platform",
+    "slug": "bazel"
+  },
+  {
+    "id": 142,
+    "name": "Bun",
+    "category": "platform",
+    "slug": "bun"
+  },
+  {
+    "id": 143,
+    "name": "Cargo",
+    "category": "platform",
+    "slug": "cargo"
+  },
+  {
+    "id": 144,
+    "name": "Chocolatey",
+    "category": "platform",
+    "slug": "chocolatey"
+  },
+  {
+    "id": 145,
+    "name": "Cloudflare",
+    "category": "platform",
+    "slug": "cloudflare"
+  },
+  {
+    "id": 146,
+    "name": "CMake",
+    "category": "platform",
+    "slug": "cmake"
+  },
+  {
+    "id": 147,
+    "name": "Colocation",
+    "category": "platform",
+    "slug": "colocation"
+  },
+  {
+    "id": 148,
+    "name": "Composer",
+    "category": "platform",
+    "slug": "composer"
+  },
+  {
+    "id": 149,
+    "name": "Conda",
+    "category": "platform",
+    "slug": "conda"
+  },
+  {
+    "id": 150,
+    "name": "Databricks",
+    "category": "platform",
+    "slug": "databricks"
+  },
+  {
+    "id": 151,
+    "name": "Datadog",
+    "category": "platform",
+    "slug": "datadog"
+  },
+  {
+    "id": 152,
+    "name": "DigitalOcean",
+    "category": "platform",
+    "slug": "digitalocean"
+  },
+  {
+    "id": 153,
+    "name": "Docker",
+    "category": "platform",
+    "slug": "docker"
+  },
+  {
+    "id": 155,
+    "name": "Firebase",
+    "category": "platform",
+    "slug": "firebase"
+  },
+  {
+    "id": 156,
+    "name": "Fly.io",
+    "category": "platform",
+    "slug": "fly-io"
+  },
+  {
+    "id": 157,
+    "name": "Google Cloud",
+    "category": "platform",
+    "slug": "google-cloud"
+  },
+  {
+    "id": 158,
+    "name": "Gradle",
+    "category": "platform",
+    "slug": "gradle"
+  },
+  {
+    "id": 159,
+    "name": "Helm",
+    "category": "platform",
+    "slug": "helm"
+  },
+  {
+    "id": 160,
+    "name": "Heroku",
+    "category": "platform",
+    "slug": "heroku"
+  },
+  {
+    "id": 161,
+    "name": "Hetzner",
+    "category": "platform",
+    "slug": "hetzner"
+  },
+  {
+    "id": 162,
+    "name": "Hetzner Cloud",
+    "category": "platform",
+    "slug": "hetzner-cloud"
+  },
+  {
+    "id": 163,
+    "name": "Homebrew",
+    "category": "platform",
+    "slug": "homebrew"
+  },
+  {
+    "id": 164,
+    "name": "IBM Cloud",
+    "category": "platform",
+    "slug": "ibm-cloud"
+  },
+  {
+    "id": 165,
+    "name": "IBM Cloud Or Watson",
+    "category": "platform",
+    "slug": "ibm-cloud-or-watson"
+  },
+  {
+    "id": 166,
+    "name": "Kubernetes",
+    "category": "platform",
+    "slug": "kubernetes"
+  },
+  {
+    "id": 167,
+    "name": "Linode, now Akamai",
+    "category": "platform",
+    "slug": "linode-now-akamai"
+  },
+  {
+    "id": 168,
+    "name": "Make",
+    "category": "platform",
+    "slug": "make"
+  },
+  {
+    "id": 169,
+    "name": "Managed Hosting",
+    "category": "platform",
+    "slug": "managed-hosting"
+  },
+  {
+    "id": 170,
+    "name": "Maven",
+    "category": "platform",
+    "slug": "maven"
+  },
+  {
+    "id": 171,
+    "name": "Maven (build tool)",
+    "category": "platform",
+    "slug": "maven-build-tool"
+  },
+  {
+    "id": 172,
+    "name": "Microsoft Azure",
+    "category": "platform",
+    "slug": "microsoft-azure"
+  },
+  {
+    "id": 173,
+    "name": "MSBuild",
+    "category": "platform",
+    "slug": "msbuild"
+  },
+  {
+    "id": 174,
+    "name": "Netlify",
+    "category": "platform",
+    "slug": "netlify"
+  },
+  {
+    "id": 175,
+    "name": "New Relic",
+    "category": "platform",
+    "slug": "new-relic"
+  },
+  {
+    "id": 176,
+    "name": "Ninja",
+    "category": "platform",
+    "slug": "ninja"
+  },
+  {
+    "id": 177,
+    "name": "Nix",
+    "category": "platform",
+    "slug": "nix"
+  },
+  {
+    "id": 178,
+    "name": "npm",
+    "category": "platform",
+    "slug": "npm"
+  },
+  {
+    "id": 179,
+    "name": "NuGet",
+    "category": "platform",
+    "slug": "nuget"
+  },
+  {
+    "id": 180,
+    "name": "OpenShift",
+    "category": "platform",
+    "slug": "openshift"
+  },
+  {
+    "id": 181,
+    "name": "OpenStack",
+    "category": "platform",
+    "slug": "openstack"
+  },
+  {
+    "id": 182,
+    "name": "OpenTofu",
+    "category": "platform",
+    "slug": "opentofu"
+  },
+  {
+    "id": 183,
+    "name": "Oracle Cloud Infrastructure (OCI)",
+    "category": "platform",
+    "slug": "oracle-cloud-infrastructure-oci"
+  },
+  {
+    "id": 185,
+    "name": "OVH",
+    "category": "platform",
+    "slug": "ovh"
+  },
+  {
+    "id": 186,
+    "name": "OVHcloud",
+    "category": "platform",
+    "slug": "ovhcloud"
+  },
+  {
+    "id": 187,
+    "name": "Pacman",
+    "category": "platform",
+    "slug": "pacman"
+  },
+  {
+    "id": 188,
+    "name": "Pip",
+    "category": "platform",
+    "slug": "pip"
+  },
+  {
+    "id": 189,
+    "name": "pip",
+    "category": "platform",
+    "slug": "pip-fed5038b"
+  },
+  {
+    "id": 190,
+    "name": "pnpm",
+    "category": "platform",
+    "slug": "pnpm"
+  },
+  {
+    "id": 191,
+    "name": "Podman",
+    "category": "platform",
+    "slug": "podman"
+  },
+  {
+    "id": 192,
+    "name": "Poetry",
+    "category": "platform",
+    "slug": "poetry"
+  },
+  {
+    "id": 193,
+    "name": "Prometheus",
+    "category": "platform",
+    "slug": "prometheus"
+  },
+  {
+    "id": 194,
+    "name": "Pulumi",
+    "category": "platform",
+    "slug": "pulumi"
+  },
+  {
+    "id": 195,
+    "name": "PythonAnywhere",
+    "category": "platform",
+    "slug": "pythonanywhere"
+  },
+  {
+    "id": 196,
+    "name": "Railway",
+    "category": "platform",
+    "slug": "railway"
+  },
+  {
+    "id": 197,
+    "name": "Rancher",
+    "category": "platform",
+    "slug": "rancher"
+  },
+  {
+    "id": 198,
+    "name": "Render",
+    "category": "platform",
+    "slug": "render"
+  },
+  {
+    "id": 199,
+    "name": "RubyGems / Bundler",
+    "category": "platform",
+    "slug": "rubygems-bundler"
+  },
+  {
+    "id": 200,
+    "name": "Scaleway",
+    "category": "platform",
+    "slug": "scaleway"
+  },
+  {
+    "id": 201,
+    "name": "Splunk",
+    "category": "platform",
+    "slug": "splunk"
+  },
+  {
+    "id": 202,
+    "name": "Supabase",
+    "category": "platform",
+    "slug": "supabase"
+  },
+  {
+    "id": 203,
+    "name": "Terraform",
+    "category": "platform",
+    "slug": "terraform"
+  },
+  {
+    "id": 204,
+    "name": "uv",
+    "category": "platform",
+    "slug": "uv"
+  },
+  {
+    "id": 205,
+    "name": "Vercel",
+    "category": "platform",
+    "slug": "vercel"
+  },
+  {
+    "id": 206,
+    "name": "Vite",
+    "category": "platform",
+    "slug": "vite"
+  },
+  {
+    "id": 207,
+    "name": "VMware",
+    "category": "platform",
+    "slug": "vmware"
+  },
+  {
+    "id": 208,
+    "name": "Vultr",
+    "category": "platform",
+    "slug": "vultr"
+  },
+  {
+    "id": 209,
+    "name": "Webpack",
+    "category": "platform",
+    "slug": "webpack"
+  },
+  {
+    "id": 210,
+    "name": "Winget",
+    "category": "platform",
+    "slug": "winget"
+  },
+  {
+    "id": 211,
+    "name": "Yandex Cloud",
+    "category": "platform",
+    "slug": "yandex-cloud"
+  },
+  {
+    "id": 212,
+    "name": "Yarn",
+    "category": "platform",
+    "slug": "yarn"
+  }
+]
