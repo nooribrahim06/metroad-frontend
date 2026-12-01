@@ -12,7 +12,6 @@ import {
   GitBranch,
   GraduationCap,
   MapPin,
-  Maximize2,
   Minimize2,
   Sparkles,
   Target,
@@ -358,9 +357,13 @@ export function LearningMap({ map }) {
   }
 
   function selectAtlasStation(id) {
-    if (!stationsById.has(id)) return;
+    const station = stationsById.get(id);
+    if (!station) return;
     setSelection({ id });
     setStationOpen(true);
+    if (selectedLineFilter && !station.lineIds.includes(selectedLineFilter)) {
+      setSelectedLineFilter(null);
+    }
     if (activeLine) setPath(null);
   }
 
@@ -379,8 +382,12 @@ export function LearningMap({ map }) {
     const line = lines.find((l) => l.id === lineId);
     if (activeLine) {
       if (line) openLine(line);
-    } else {
-      setSelectedLineFilter((prev) => (prev === lineId ? null : lineId));
+      return;
+    }
+    const nextFilter = selectedLineFilter === lineId ? null : lineId;
+    setSelectedLineFilter(nextFilter);
+    if (nextFilter && line?.stationIds.length && !line.stationIds.includes(atlasStation.id)) {
+      setSelection({ id: line.stationIds[0] });
     }
   }
 
@@ -399,19 +406,7 @@ export function LearningMap({ map }) {
           <h1>{activeLine ? activeLine.name : <>Learning <em className="editorial">map</em></>}</h1>
           {!activeLine && <p className="learning-map__intro">Explore career paths and the skills that connect them.</p>}
         </div>
-        <div className="learning-map__toolbar-actions">
-          <StationSearch stations={stations} onSelect={(station) => jumpToStation(station.id)} />
-          <button
-            type="button"
-            className="learning-map__fullscreen-toggle-btn"
-            onClick={toggleFullscreen}
-            aria-label="Full screen map"
-            title="Expand map to full screen view"
-          >
-            <Maximize2 size={16} aria-hidden="true" />
-            <span>Full screen</span>
-          </button>
-        </div>
+        <StationSearch stations={stations} onSelect={(station) => jumpToStation(station.id)} />
       </header>
 
       <div

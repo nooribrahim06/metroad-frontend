@@ -1,4 +1,4 @@
-import { ArrowUpRight, GitBranch, Layers } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, GitBranch, Layers } from 'lucide-react';
 
 function TopicResource({ resource }) {
   if (!resource) return null;
@@ -18,10 +18,22 @@ function TopicList({ nodes, childrenByParent }) {
         return (
           <li key={topicId} data-topic-type={nodeType}>
             {nodeType === 'group' || children.length > 0 ? (
-              <details open>
-                <summary>{title}</summary>
-                <TopicResource resource={resource} />
-                {children.length > 0 && <TopicList nodes={children} childrenByParent={childrenByParent} />}
+              <details>
+                <summary>
+                  <span>{title}</span>
+                  <span className="learning-map__topic-summary-meta">
+                    {children.length > 0 && (
+                      <span className="learning-map__topic-count">
+                        {children.length} {children.length === 1 ? 'topic' : 'topics'}
+                      </span>
+                    )}
+                    <ChevronDown size={15} aria-hidden="true" className="learning-map__topic-chevron" />
+                  </span>
+                </summary>
+                <div className="learning-map__topic-panel">
+                  <TopicResource resource={resource} />
+                  {children.length > 0 && <TopicList nodes={children} childrenByParent={childrenByParent} />}
+                </div>
               </details>
             ) : (
               <>

@@ -13,7 +13,7 @@ import { ErrorState, LoadingState } from '../../shared/components';
 import { positionMetroLabels } from './metroLabels';
 import { getMetroLineBounds, layoutMetro } from './metroLayout';
 
-const minZoom = 0.6;
+const minZoom = 0.5;
 const maxZoom = 2.2;
 
 export function MetroOverview({
@@ -53,7 +53,7 @@ export function MetroOverview({
 
   const baseWidth = layout.data?.automatic
     ? Math.max(400, layout.data.width * 0.72)
-    : isFullscreen ? 1680 : 1080;
+    : isFullscreen ? 1840 : 1560;
   const computedWidth = Math.round(baseWidth * zoom);
 
   useLayoutEffect(() => {
@@ -69,12 +69,13 @@ export function MetroOverview({
     const scale = baseWidth / layout.data.width;
     // Leave room for station labels and the floating map controls.
     const fit = Math.min(
-      (scroll.clientWidth - 112) / (Math.max(1, bounds.width) * scale),
-      (scroll.clientHeight - 120) / (Math.max(1, bounds.height) * scale),
+      (scroll.clientWidth - 144) / (Math.max(1, bounds.width) * scale),
+      (scroll.clientHeight - 140) / (Math.max(1, bounds.height) * scale),
     );
+    const autoFitMinZoom = 0.85;
     setView({
       lineId: activeLine.id,
-      zoom: Math.max(minZoom, Math.min(maxZoom, Math.floor(fit * 100) / 100)),
+      zoom: Math.max(autoFitMinZoom, Math.min(maxZoom, Math.floor(fit * 100) / 100)),
       center: { x: bounds.x / layout.data.width, y: bounds.y / layout.data.height },
     });
   }, [activeLine, baseWidth, isFullscreen, layout.data]);
@@ -100,7 +101,7 @@ export function MetroOverview({
       observer?.disconnect();
       document.fonts?.removeEventListener('loadingdone', updateLabels);
     };
-  }, [filteredId, layout.data, selectedId]);
+  }, [filteredId, isFullscreen, layout.data, selectedId, zoom]);
 
   function adjustZoom(delta) {
     setView((previous) => ({
@@ -210,6 +211,7 @@ export function MetroOverview({
               style={{
                 '--map-ratio': `${layout.data.width} / ${layout.data.height}`,
                 '--map-width': `${computedWidth}px`,
+                '--map-zoom': zoom,
               }}
             >
               <svg viewBox={`0 0 ${layout.data.width} ${layout.data.height}`} aria-hidden="true">

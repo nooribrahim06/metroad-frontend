@@ -12,10 +12,10 @@ function segmentPath(from, to) {
 }
 
 function schematicLayout({ stations, lines }) {
-  const width = 1680;
-  const height = 780;
-  const padX = 64;
-  const padY = 56;
+  const width = 1840;
+  const height = 980;
+  const padX = 80;
+  const padY = 72;
   const usableWidth = width - padX * 2;
   const usableHeight = height - padY * 2;
   const minColumn = Math.min(0, ...stations.map(({ gridColumn }) => gridColumn));
@@ -26,11 +26,12 @@ function schematicLayout({ stations, lines }) {
   const points = stations.map((station) => {
     const xFraction = (station.gridColumn - minColumn) / (maxColumn - minColumn);
     const yFraction = (station.gridRow - minRow) / (maxRow - minRow);
+    const columnStep = Math.round((station.gridColumn - minColumn) / 10);
     return {
       id: station.id,
       x: Math.round(padX + xFraction * usableWidth),
       y: Math.round(padY + yFraction * usableHeight),
-      labelAbove: yFraction >= 0.5,
+      labelAbove: columnStep % 2 === 1,
       kind: station.kind,
     };
   });

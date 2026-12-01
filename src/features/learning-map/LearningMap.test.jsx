@@ -33,7 +33,12 @@ it('renders the atlas, filters locally and requests details only after a station
   const details = within(await getDetails());
   expect(await details.findByRole('button', { name: 'View DevOps Engineer path' })).toBeInTheDocument();
   expect(details.getByRole('link', { name: /Git by Example/ })).toHaveAttribute('href', 'https://antonz.org/git-by-example/');
-  expect(details.getByText('Git Basics')).toBeInTheDocument();
+  const gitBasicsSummary = details.getByText('Git Basics').closest('summary');
+  expect(gitBasicsSummary.closest('details')).not.toHaveAttribute('open');
+  expect(details.getByText('Repository')).not.toBeVisible();
+  await user.click(gitBasicsSummary);
+  expect(gitBasicsSummary.closest('details')).toHaveAttribute('open');
+  expect(details.getByText('Repository')).toBeVisible();
   expect(calls).toEqual(['git']);
 }, 15000);
 
@@ -121,7 +126,7 @@ it('keeps the zoom and fullscreen controls working', async () => {
   await user.click(screen.getByRole('button', { name: /Current zoom 120%/ }));
   expect(screen.getByRole('button', { name: /Current zoom 100%/ })).toBeInTheDocument();
 
-  await user.click(screen.getByRole('button', { name: 'Full screen map' }));
+  await user.click(screen.getByRole('button', { name: 'Enter full screen map' }));
   const exitButtons = screen.getAllByRole('button', { name: 'Exit full screen (Esc)' });
   expect(screen.getByText('DevAtlas Metro')).toBeInTheDocument();
   await user.click(exitButtons[0]);
@@ -172,4 +177,23 @@ it('displays nested API errors and lets the learner retry station detail', async
   expect(await details.findByText('Station service temporarily unavailable.')).toBeInTheDocument();
   await user.click(details.getByRole('button', { name: 'Try again' }));
   expect(await details.findByRole('heading', { name: 'Learning outcomes' })).toBeInTheDocument();
+}, 15000);
+
+it('syncs selected station with the filtered route and clears filter when selecting an off-line station', async () => {
+  const user = userEvent.setup();
+  renderWithProviders(<LearningMapPage />, { initialEntries: ['/learning-map'] });
+
+  const map = await getMap();
+  const filters = screen.getByRole('group', { name: 'Filter metro lines' });
+
+  await user.click(within(filters).getByRole('button', { name: 'Data Engineer' }));
+  expect(within(map).getByRole('button', { name: 'Data Engineering Career Start' })).toHaveAttribute('aria-pressed', 'true');
+  expect(within(map).getByRole('button', { name: 'Spreadsheets' })).toHaveAttribute('data-muted', 'true');
+  expect(within(screen.getByRole('region', { name: 'Selected station summary' })).getByText('Data Engineering Career Start')).toBeInTheDocument();
+
+  await user.click(within(map).getByRole('button', { name: 'Spreadsheets' }));
+  await getDetails();
+  expect(within(filters).getByRole('button', { name: 'All lines' })).toHaveAttribute('aria-pressed', 'true');
+  expect(within(map).getByRole('button', { name: 'Spreadsheets' })).toHaveAttribute('data-muted', 'false');
+  expect(within(map).getByRole('button', { name: 'Spreadsheets' })).toHaveAttribute('aria-pressed', 'true');
 }, 15000);

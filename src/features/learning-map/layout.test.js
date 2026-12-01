@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { getLearningMap } from './api';
 import { buildLearningGraph } from './graph';
 import { layoutLearningGraph } from './layout';
+import { positionMetroLabels } from './metroLabels';
 import { layoutMetro } from './metroLayout';
 import { layOutPath } from './pathLayout';
 
@@ -73,4 +74,63 @@ it('separates distinct stations that have identical logical coordinates', async 
   const caching = layout.points.find(({ id }) => id === first.id);
   const ci = layout.points.find(({ id }) => id === second.id);
   expect(caching.y).not.toBe(ci.y);
+});
+
+it('leaves clearance outside the station selection ring when placing labels', () => {
+  const canvas = document.createElement('div');
+  Object.defineProperty(canvas, 'clientWidth', { value: 400 });
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, right: 400, bottom: 200, width: 400, height: 200 });
+
+  const station = document.createElement('button');
+  station.dataset.labelAbove = 'true';
+  station.setAttribute('aria-pressed', 'true');
+  const dot = document.createElement('span');
+  dot.className = 'learning-map__station-dot';
+  dot.getBoundingClientRect = () => ({ left: 192.5, top: 92.5, right: 207.5, bottom: 107.5, width: 15, height: 15 });
+  const label = document.createElement('span');
+  label.className = 'learning-map__map-label';
+  label.textContent = 'Spreadsheets';
+  label.style.lineHeight = '11px';
+  label.getBoundingClientRect = () => ({ left: 170, top: 100, right: 230, bottom: 111, width: 60, height: 11 });
+
+  station.append(dot, label);
+  canvas.append(station);
+  positionMetroLabels(canvas);
+
+  const [, ty] = label.style.translate.split(' ').map(parseFloat);
+  const labelBottomRelativeToCenter = ty + 11;
+  // Dot radius is 7.5px and selection box-shadow extends 5px (12.5px from center).
+  expect(labelBottomRelativeToCenter).toBeLessThanOrEqual(-13);
+  expect(label).not.toHaveAttribute('data-label-hidden');
+  expect(label.style.width).toBe('');
+});
+
+it('keeps every full station label visible even in crowded areas', () => {
+  const canvas = document.createElement('div');
+  Object.defineProperty(canvas, 'clientWidth', { value: 180 });
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, right: 180, bottom: 90, width: 180, height: 90 });
+
+  const labels = ['Authentication & Authorization', 'Retrieval-Augmented Generation', 'Security Foundations'].map((text, index) => {
+    const station = document.createElement('button');
+    station.dataset.labelAbove = 'false';
+    const dot = document.createElement('span');
+    dot.className = 'learning-map__station-dot';
+    const cx = 45 + index * 32;
+    dot.getBoundingClientRect = () => ({ left: cx - 7.5, top: 37.5, right: cx + 7.5, bottom: 52.5, width: 15, height: 15 });
+    const label = document.createElement('span');
+    label.className = 'learning-map__map-label';
+    label.textContent = text;
+    label.style.lineHeight = '11px';
+    label.getBoundingClientRect = () => ({ left: 0, top: 0, right: 90, bottom: 22, width: 90, height: 22 });
+    station.append(dot, label);
+    canvas.append(station);
+    return label;
+  });
+
+  positionMetroLabels(canvas);
+  for (const label of labels) {
+    expect(label).not.toHaveAttribute('data-label-hidden');
+    expect(label.style.width).toBe('');
+    expect(label.style.translate).not.toBe('');
+  }
 });
