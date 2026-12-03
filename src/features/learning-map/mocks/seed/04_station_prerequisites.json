@@ -1,0 +1,430 @@
+[
+  {
+    "station_id": "ai-foundations",
+    "prerequisite_station_id": "ai-engineer-start"
+  },
+  {
+    "station_id": "programming-foundations",
+    "prerequisite_station_id": "backend-start"
+  },
+  {
+    "station_id": "security-foundations",
+    "prerequisite_station_id": "cybersecurity-start"
+  },
+  {
+    "station_id": "data-literacy",
+    "prerequisite_station_id": "data-analyst-start"
+  },
+  {
+    "station_id": "data-engineering-foundations",
+    "prerequisite_station_id": "data-engineer-start"
+  },
+  {
+    "station_id": "operating-systems",
+    "prerequisite_station_id": "devops-start"
+  },
+  {
+    "station_id": "web-fundamentals",
+    "prerequisite_station_id": "frontend-start"
+  },
+  {
+    "station_id": "math-foundations",
+    "prerequisite_station_id": "ml-engineer-start"
+  },
+  {
+    "station_id": "mobile-foundations",
+    "prerequisite_station_id": "mobile-start"
+  },
+  {
+    "station_id": "qa-fundamentals",
+    "prerequisite_station_id": "qa-start"
+  },
+  {
+    "station_id": "python",
+    "prerequisite_station_id": "ai-foundations"
+  },
+  {
+    "station_id": "linux",
+    "prerequisite_station_id": "data-engineering-foundations"
+  },
+  {
+    "station_id": "spreadsheets",
+    "prerequisite_station_id": "data-literacy"
+  },
+  {
+    "station_id": "statistics",
+    "prerequisite_station_id": "math-foundations"
+  },
+  {
+    "station_id": "git",
+    "prerequisite_station_id": "mobile-foundations"
+  },
+  {
+    "station_id": "git",
+    "prerequisite_station_id": "operating-systems"
+  },
+  {
+    "station_id": "git",
+    "prerequisite_station_id": "programming-foundations"
+  },
+  {
+    "station_id": "git",
+    "prerequisite_station_id": "qa-fundamentals"
+  },
+  {
+    "station_id": "linux",
+    "prerequisite_station_id": "security-foundations"
+  },
+  {
+    "station_id": "git",
+    "prerequisite_station_id": "web-fundamentals"
+  },
+  {
+    "station_id": "http-web",
+    "prerequisite_station_id": "git"
+  },
+  {
+    "station_id": "linux",
+    "prerequisite_station_id": "git"
+  },
+  {
+    "station_id": "sql",
+    "prerequisite_station_id": "spreadsheets"
+  },
+  {
+    "station_id": "backend-language",
+    "prerequisite_station_id": "linux"
+  },
+  {
+    "station_id": "networking",
+    "prerequisite_station_id": "linux"
+  },
+  {
+    "station_id": "sql",
+    "prerequisite_station_id": "linux"
+  },
+  {
+    "station_id": "http-web",
+    "prerequisite_station_id": "backend-language"
+  },
+  {
+    "station_id": "javascript",
+    "prerequisite_station_id": "backend-language"
+  },
+  {
+    "station_id": "http-web",
+    "prerequisite_station_id": "networking"
+  },
+  {
+    "station_id": "shell-scripting",
+    "prerequisite_station_id": "networking"
+  },
+  {
+    "station_id": "automation-language",
+    "prerequisite_station_id": "http-web"
+  },
+  {
+    "station_id": "cryptography",
+    "prerequisite_station_id": "http-web"
+  },
+  {
+    "station_id": "databases",
+    "prerequisite_station_id": "http-web"
+  },
+  {
+    "station_id": "html",
+    "prerequisite_station_id": "http-web"
+  },
+  {
+    "station_id": "mobile-language",
+    "prerequisite_station_id": "http-web"
+  },
+  {
+    "station_id": "containers",
+    "prerequisite_station_id": "shell-scripting"
+  },
+  {
+    "station_id": "test-design",
+    "prerequisite_station_id": "automation-language"
+  },
+  {
+    "station_id": "docker",
+    "prerequisite_station_id": "containers"
+  },
+  {
+    "station_id": "authentication-authorization",
+    "prerequisite_station_id": "cryptography"
+  },
+  {
+    "station_id": "sql",
+    "prerequisite_station_id": "databases"
+  },
+  {
+    "station_id": "css",
+    "prerequisite_station_id": "html"
+  },
+  {
+    "station_id": "mobile-ui",
+    "prerequisite_station_id": "mobile-language"
+  },
+  {
+    "station_id": "javascript",
+    "prerequisite_station_id": "css"
+  },
+  {
+    "station_id": "mobile-platform",
+    "prerequisite_station_id": "mobile-ui"
+  },
+  {
+    "station_id": "api-design",
+    "prerequisite_station_id": "sql"
+  },
+  {
+    "station_id": "python",
+    "prerequisite_station_id": "sql"
+  },
+  {
+    "station_id": "statistics",
+    "prerequisite_station_id": "sql"
+  },
+  {
+    "station_id": "api-testing",
+    "prerequisite_station_id": "test-design"
+  },
+  {
+    "station_id": "authentication-authorization",
+    "prerequisite_station_id": "api-design"
+  },
+  {
+    "station_id": "ui-automation",
+    "prerequisite_station_id": "api-testing"
+  },
+  {
+    "station_id": "typescript",
+    "prerequisite_station_id": "javascript"
+  },
+  {
+    "station_id": "nodejs",
+    "prerequisite_station_id": "javascript"
+  },
+  {
+    "station_id": "api-design",
+    "prerequisite_station_id": "nodejs"
+  },
+  {
+    "station_id": "api-integration",
+    "prerequisite_station_id": "mobile-platform"
+  },
+  {
+    "station_id": "python",
+    "prerequisite_station_id": "statistics"
+  },
+  {
+    "station_id": "data-cleaning",
+    "prerequisite_station_id": "python"
+  },
+  {
+    "station_id": "data-modeling",
+    "prerequisite_station_id": "python"
+  },
+  {
+    "station_id": "llm-fundamentals",
+    "prerequisite_station_id": "python"
+  },
+  {
+    "station_id": "numpy-pandas",
+    "prerequisite_station_id": "python"
+  },
+  {
+    "station_id": "frontend-framework",
+    "prerequisite_station_id": "typescript"
+  },
+  {
+    "station_id": "ci-cd",
+    "prerequisite_station_id": "ui-automation"
+  },
+  {
+    "station_id": "data-visualization",
+    "prerequisite_station_id": "data-cleaning"
+  },
+  {
+    "station_id": "etl-elt",
+    "prerequisite_station_id": "data-modeling"
+  },
+  {
+    "station_id": "component-architecture",
+    "prerequisite_station_id": "frontend-framework"
+  },
+  {
+    "station_id": "prompt-context-engineering",
+    "prerequisite_station_id": "llm-fundamentals"
+  },
+  {
+    "station_id": "data-preparation",
+    "prerequisite_station_id": "numpy-pandas"
+  },
+  {
+    "station_id": "api-integration",
+    "prerequisite_station_id": "component-architecture"
+  },
+  {
+    "station_id": "ml-fundamentals",
+    "prerequisite_station_id": "data-preparation"
+  },
+  {
+    "station_id": "bi-tools",
+    "prerequisite_station_id": "data-visualization"
+  },
+  {
+    "station_id": "data-pipelines",
+    "prerequisite_station_id": "etl-elt"
+  },
+  {
+    "station_id": "embeddings",
+    "prerequisite_station_id": "prompt-context-engineering"
+  },
+  {
+    "station_id": "authentication-authorization",
+    "prerequisite_station_id": "api-integration"
+  },
+  {
+    "station_id": "business-insights",
+    "prerequisite_station_id": "bi-tools"
+  },
+  {
+    "station_id": "data-warehouse",
+    "prerequisite_station_id": "data-pipelines"
+  },
+  {
+    "station_id": "vector-databases",
+    "prerequisite_station_id": "embeddings"
+  },
+  {
+    "station_id": "model-training",
+    "prerequisite_station_id": "ml-fundamentals"
+  },
+  {
+    "station_id": "application-security",
+    "prerequisite_station_id": "authentication-authorization"
+  },
+  {
+    "station_id": "design-systems",
+    "prerequisite_station_id": "authentication-authorization"
+  },
+  {
+    "station_id": "docker",
+    "prerequisite_station_id": "authentication-authorization"
+  },
+  {
+    "station_id": "local-storage",
+    "prerequisite_station_id": "authentication-authorization"
+  },
+  {
+    "station_id": "distributed-processing",
+    "prerequisite_station_id": "data-warehouse"
+  },
+  {
+    "station_id": "model-evaluation",
+    "prerequisite_station_id": "model-training"
+  },
+  {
+    "station_id": "rag",
+    "prerequisite_station_id": "vector-databases"
+  },
+  {
+    "station_id": "cloud-platforms",
+    "prerequisite_station_id": "application-security"
+  },
+  {
+    "station_id": "docker",
+    "prerequisite_station_id": "distributed-processing"
+  },
+  {
+    "station_id": "device-apis",
+    "prerequisite_station_id": "local-storage"
+  },
+  {
+    "station_id": "docker",
+    "prerequisite_station_id": "model-evaluation"
+  },
+  {
+    "station_id": "agent-systems",
+    "prerequisite_station_id": "rag"
+  },
+  {
+    "station_id": "model-serving",
+    "prerequisite_station_id": "agent-systems"
+  },
+  {
+    "station_id": "mobile-architecture",
+    "prerequisite_station_id": "device-apis"
+  },
+  {
+    "station_id": "caching",
+    "prerequisite_station_id": "docker"
+  },
+  {
+    "station_id": "ci-cd",
+    "prerequisite_station_id": "docker"
+  },
+  {
+    "station_id": "cloud-platforms",
+    "prerequisite_station_id": "docker"
+  },
+  {
+    "station_id": "model-serving",
+    "prerequisite_station_id": "docker"
+  },
+  {
+    "station_id": "message-brokers",
+    "prerequisite_station_id": "caching"
+  },
+  {
+    "station_id": "cloud-platforms",
+    "prerequisite_station_id": "ci-cd"
+  },
+  {
+    "station_id": "performance-testing",
+    "prerequisite_station_id": "ci-cd"
+  },
+  {
+    "station_id": "ai-application-architecture",
+    "prerequisite_station_id": "model-serving"
+  },
+  {
+    "station_id": "ml-monitoring",
+    "prerequisite_station_id": "model-serving"
+  },
+  {
+    "station_id": "data-platforms",
+    "prerequisite_station_id": "cloud-platforms"
+  },
+  {
+    "station_id": "infrastructure-as-code",
+    "prerequisite_station_id": "cloud-platforms"
+  },
+  {
+    "station_id": "security-monitoring",
+    "prerequisite_station_id": "cloud-platforms"
+  },
+  {
+    "station_id": "distributed-systems",
+    "prerequisite_station_id": "message-brokers"
+  },
+  {
+    "station_id": "qa-automation-practice",
+    "prerequisite_station_id": "performance-testing"
+  },
+  {
+    "station_id": "kubernetes",
+    "prerequisite_station_id": "infrastructure-as-code"
+  },
+  {
+    "station_id": "incident-response",
+    "prerequisite_station_id": "security-monitoring"
+  },
+  {
+    "station_id": "observability",
+    "prerequisite_station_id": "kubernetes"
+  }
+]

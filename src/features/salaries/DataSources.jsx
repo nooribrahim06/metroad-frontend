@@ -8,8 +8,14 @@ import './salaries.css';
 export function DataSources() {
   const query = useInsightFilters();
   return <PageContainer className="salary-page">
-    <header className="salary-header salary-header--sources"><div><p className="salary-eyebrow"><span /> SOURCES & METHODOLOGY</p><h1>Know the source.<br /><em>Understand the story.</em></h1>
-      <p className="salary-intro">Every useful comparison starts with knowing what was measured, who was counted, and what the numbers can tell you.</p></div><BookOpen className="salary-source-mark" size={100} strokeWidth={1} aria-hidden="true" /></header>
+    <header className="salary-header salary-header--sources">
+      <div className="intro-reveal">
+        <p className="salary-eyebrow"><span /> SOURCES & METHODOLOGY</p>
+        <h1><span className="intro-reveal__line">Know the source.</span><br /><em className="intro-reveal__line">Understand the story.</em></h1>
+        <p className="salary-intro">Every useful comparison starts with knowing what was measured, who was counted, and what the numbers can tell you.</p>
+      </div>
+      <BookOpen className="salary-source-mark" size={100} strokeWidth={1} aria-hidden="true" />
+    </header>
     {query.isPending && <p className="salary-selection-note" role="status">Loading available survey filters…</p>}
     {query.error && <div className="salary-selection-note" role="alert">{query.error.message} <button type="button" onClick={() => query.refetch()}>Try again</button></div>}
     {query.data && <>

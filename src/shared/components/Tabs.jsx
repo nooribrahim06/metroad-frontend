@@ -40,7 +40,7 @@ export function Tabs({ tabs, activeTab, onChange, label = 'View options', childr
             aria-controls={`${instanceId}-panel-${tab.id}`}
             tabIndex={selectedId === tab.id ? 0 : -1}
             disabled={tab.disabled}
-            className={`tabs__tab ${selectedId === tab.id ? 'tabs__tab--active' : ''}`.trim()}
+            className="tabs__tab"
             onClick={() => onChange(tab.id)}
             onKeyDown={(event) => handleKeyDown(event, tab.id)}
           >

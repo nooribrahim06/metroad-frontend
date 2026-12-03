@@ -1,0 +1,2282 @@
+[
+  {
+    "question_id": "web-fundamentals-q01",
+    "station_id": "web-fundamentals",
+    "question_number": 1,
+    "question_text": "When a browser visits an unfamiliar domain, what does DNS supply before the browser can contact the web server?"
+  },
+  {
+    "question_id": "web-fundamentals-q02",
+    "station_id": "web-fundamentals",
+    "question_number": 2,
+    "question_text": "On an uncached page load, how does a browser obtain a stylesheet linked from the HTML document?"
+  },
+  {
+    "question_id": "web-fundamentals-q03",
+    "station_id": "web-fundamentals",
+    "question_number": 3,
+    "question_text": "The page document loads, but a logo is missing. Which developer-tools view first reveals whether the image request returned 404?"
+  },
+  {
+    "question_id": "web-fundamentals-q04",
+    "station_id": "web-fundamentals",
+    "question_number": 4,
+    "question_text": "A page stays blank. The Network panel shows that its JavaScript bundle returned 500. What should the developer investigate first?"
+  },
+  {
+    "question_id": "web-fundamentals-q05",
+    "station_id": "web-fundamentals",
+    "question_number": 5,
+    "question_text": "A page loads slowly and its document request finishes quickly, but a stylesheet remains pending for several seconds. What is the most useful next step?"
+  },
+  {
+    "question_id": "mobile-foundations-q01",
+    "station_id": "mobile-foundations",
+    "question_number": 1,
+    "question_text": "A team needs Android and iOS apps with substantially shared UI code. Which approach directly supports that goal?"
+  },
+  {
+    "question_id": "mobile-foundations-q02",
+    "station_id": "mobile-foundations",
+    "question_number": 2,
+    "question_text": "An Android-only app depends heavily on a newly released Android SDK feature. Which approach usually gives the most direct access to that SDK?"
+  },
+  {
+    "question_id": "mobile-foundations-q03",
+    "station_id": "mobile-foundations",
+    "question_number": 3,
+    "question_text": "A user switches away from a screen that is displaying a countdown. What mobile lifecycle concern must the app handle?"
+  },
+  {
+    "question_id": "mobile-foundations-q04",
+    "station_id": "mobile-foundations",
+    "question_number": 4,
+    "question_text": "A train-ticket app must show previously downloaded tickets without internet. What should the app provide?"
+  },
+  {
+    "question_id": "mobile-foundations-q05",
+    "station_id": "mobile-foundations",
+    "question_number": 5,
+    "question_text": "A cross-platform app downloads large files over unreliable connections. Which behavior is best for mobile users?"
+  },
+  {
+    "question_id": "qa-fundamentals-q01",
+    "station_id": "qa-fundamentals",
+    "question_number": 1,
+    "question_text": "A tester checks whether a specification complies with an agreed standard before implementation. Which activity is this?"
+  },
+  {
+    "question_id": "qa-fundamentals-q02",
+    "station_id": "qa-fundamentals",
+    "question_number": 2,
+    "question_text": "A test checks whether checkout, payment and inventory work together across services. Which test level best describes it?"
+  },
+  {
+    "question_id": "qa-fundamentals-q03",
+    "station_id": "qa-fundamentals",
+    "question_number": 3,
+    "question_text": "A password must contain at least eight characters. Which test demonstrates the lower invalid boundary?"
+  },
+  {
+    "question_id": "qa-fundamentals-q04",
+    "station_id": "qa-fundamentals",
+    "question_number": 4,
+    "question_text": "A field accepts valid ages from 18 through 65. Which case is a positive test?"
+  },
+  {
+    "question_id": "qa-fundamentals-q05",
+    "station_id": "qa-fundamentals",
+    "question_number": 5,
+    "question_text": "A shopping cart must reject quantities above 10. Which test set checks the upper boundary on both sides and at the limit?"
+  },
+  {
+    "question_id": "programming-foundations-q01",
+    "station_id": "programming-foundations",
+    "question_number": 1,
+    "question_text": "A program must add every price in a list of unknown length. Which control structure fits best?"
+  },
+  {
+    "question_id": "programming-foundations-q02",
+    "station_id": "programming-foundations",
+    "question_number": 2,
+    "question_text": "An order lookup receives a unique order ID and must return its associated record. Which basic structure represents this mapping directly?"
+  },
+  {
+    "question_id": "programming-foundations-q03",
+    "station_id": "programming-foundations",
+    "question_number": 3,
+    "question_text": "A program calculates a discount and then a final total. How can you make the discount calculation independently testable?"
+  },
+  {
+    "question_id": "programming-foundations-q04",
+    "station_id": "programming-foundations",
+    "question_number": 4,
+    "question_text": "What output should a test expect when a sum function receives an empty list and its specification defines an empty total as zero?"
+  },
+  {
+    "question_id": "programming-foundations-q05",
+    "station_id": "programming-foundations",
+    "question_number": 5,
+    "question_text": "A program initializes count to 0, then increments it once for each positive value in [-2, 5, 0, 8]. What should count be at the end?"
+  },
+  {
+    "question_id": "operating-systems-q01",
+    "station_id": "operating-systems",
+    "question_number": 1,
+    "question_text": "Two running instances of the same editor have independent execution state. What are they most accurately described as?"
+  },
+  {
+    "question_id": "operating-systems-q02",
+    "station_id": "operating-systems",
+    "question_number": 2,
+    "question_text": "Why does an operating system use file permissions?"
+  },
+  {
+    "question_id": "operating-systems-q03",
+    "station_id": "operating-systems",
+    "question_number": 3,
+    "question_text": "A server cannot save new files and reports that no space remains. Which resource should you inspect first?"
+  },
+  {
+    "question_id": "operating-systems-q04",
+    "station_id": "operating-systems",
+    "question_number": 4,
+    "question_text": "One application consumes nearly all CPU time while the system becomes sluggish. What should you inspect first?"
+  },
+  {
+    "question_id": "operating-systems-q05",
+    "station_id": "operating-systems",
+    "question_number": 5,
+    "question_text": "A background service fails to start after a configuration edit. What provides the most direct diagnostic evidence?"
+  },
+  {
+    "question_id": "security-foundations-q01",
+    "station_id": "security-foundations",
+    "question_number": 1,
+    "question_text": "An unauthorized user modifies a stored invoice without viewing other records. Which security property is directly violated?"
+  },
+  {
+    "question_id": "security-foundations-q02",
+    "station_id": "security-foundations",
+    "question_number": 2,
+    "question_text": "A publicly reachable service uses outdated software with a known exploitable bug. What is the bug in a risk assessment?"
+  },
+  {
+    "question_id": "security-foundations-q03",
+    "station_id": "security-foundations",
+    "question_number": 3,
+    "question_text": "A reporting employee needs to view sales totals but never edit orders. Which access policy follows least privilege?"
+  },
+  {
+    "question_id": "security-foundations-q04",
+    "station_id": "security-foundations",
+    "question_number": 4,
+    "question_text": "When threat-modeling a document upload feature, what should the team identify first?"
+  },
+  {
+    "question_id": "security-foundations-q05",
+    "station_id": "security-foundations",
+    "question_number": 5,
+    "question_text": "A backup system reduces service disruption if a disk fails. Which risk does this control most directly reduce?"
+  },
+  {
+    "question_id": "data-engineering-foundations-q01",
+    "station_id": "data-engineering-foundations",
+    "question_number": 1,
+    "question_text": "In a daily sales pipeline, which stage collects source transactions from the operational system?"
+  },
+  {
+    "question_id": "data-engineering-foundations-q02",
+    "station_id": "data-engineering-foundations",
+    "question_number": 2,
+    "question_text": "A pipeline has cleaned and standardized customer data. Which stage makes it available for a reporting application to query?"
+  },
+  {
+    "question_id": "data-engineering-foundations-q03",
+    "station_id": "data-engineering-foundations",
+    "question_number": 3,
+    "question_text": "A business needs sales totals once every morning from the previous day's data. Which processing approach is sufficient?"
+  },
+  {
+    "question_id": "data-engineering-foundations-q04",
+    "station_id": "data-engineering-foundations",
+    "question_number": 4,
+    "question_text": "A fraud dashboard must reflect incoming card events within seconds. Which design best meets the latency need?"
+  },
+  {
+    "question_id": "data-engineering-foundations-q05",
+    "station_id": "data-engineering-foundations",
+    "question_number": 5,
+    "question_text": "Which component arrangement best supports a nightly customer report?"
+  },
+  {
+    "question_id": "data-literacy-q01",
+    "station_id": "data-literacy",
+    "question_number": 1,
+    "question_text": "A postal code consists of digits but is used as a label. How should it generally be treated when calculating summaries?"
+  },
+  {
+    "question_id": "data-literacy-q02",
+    "station_id": "data-literacy",
+    "question_number": 2,
+    "question_text": "A salary dataset contains a few extremely high salaries. Which summary is less sensitive to those extremes?"
+  },
+  {
+    "question_id": "data-literacy-q03",
+    "station_id": "data-literacy",
+    "question_number": 3,
+    "question_text": "Which question can be answered using a table containing order date, region and order value?"
+  },
+  {
+    "question_id": "data-literacy-q04",
+    "station_id": "data-literacy",
+    "question_number": 4,
+    "question_text": "To compare purchase conversion rates between two regions, which data is necessary?"
+  },
+  {
+    "question_id": "data-literacy-q05",
+    "station_id": "data-literacy",
+    "question_number": 5,
+    "question_text": "A report finds that 20% of sales have missing region labels. What is the most defensible conclusion before comparing regions?"
+  },
+  {
+    "question_id": "math-foundations-q01",
+    "station_id": "math-foundations",
+    "question_number": 1,
+    "question_text": "For vectors [2, -1] and [3, 4], what is their dot product?"
+  },
+  {
+    "question_id": "math-foundations-q02",
+    "station_id": "math-foundations",
+    "question_number": 2,
+    "question_text": "A loss derivative with respect to a weight is positive. With a small positive learning rate, which gradient-descent update locally reduces the loss?"
+  },
+  {
+    "question_id": "math-foundations-q03",
+    "station_id": "math-foundations",
+    "question_number": 3,
+    "question_text": "A linear model uses weights [2, 3], inputs [4, 1] and bias -1. What is its predicted value?"
+  },
+  {
+    "question_id": "math-foundations-q04",
+    "station_id": "math-foundations",
+    "question_number": 4,
+    "question_text": "What does a predicted probability of 0.8 for the positive class represent?"
+  },
+  {
+    "question_id": "math-foundations-q05",
+    "station_id": "math-foundations",
+    "question_number": 5,
+    "question_text": "A squared-error loss is (prediction - target)^2. If the target is 5 and the prediction is 2, what is the loss?"
+  },
+  {
+    "question_id": "ai-foundations-q01",
+    "station_id": "ai-foundations",
+    "question_number": 1,
+    "question_text": "A service learns patterns from labeled photos to classify new images. What distinguishes it from fixed rule-based logic?"
+  },
+  {
+    "question_id": "ai-foundations-q02",
+    "station_id": "ai-foundations",
+    "question_number": 2,
+    "question_text": "Which example specifically illustrates generative AI?"
+  },
+  {
+    "question_id": "ai-foundations-q03",
+    "station_id": "ai-foundations",
+    "question_number": 3,
+    "question_text": "An AI assistant confidently supplies a fabricated citation. What limitation should the application account for?"
+  },
+  {
+    "question_id": "ai-foundations-q04",
+    "station_id": "ai-foundations",
+    "question_number": 4,
+    "question_text": "A hiring model performs worse for an underrepresented group. What should the team do before using it for decisions?"
+  },
+  {
+    "question_id": "ai-foundations-q05",
+    "station_id": "ai-foundations",
+    "question_number": 5,
+    "question_text": "Which task is most appropriate for an AI system with human review and uncertain outputs?"
+  },
+  {
+    "question_id": "git-q01",
+    "station_id": "git",
+    "question_number": 1,
+    "question_text": "A developer wants to record only two reviewed files out of five modified files. What should they do before committing?"
+  },
+  {
+    "question_id": "git-q02",
+    "station_id": "git",
+    "question_number": 2,
+    "question_text": "A team wants to develop a feature without changing the main branch until review. Which workflow fits?"
+  },
+  {
+    "question_id": "git-q03",
+    "station_id": "git",
+    "question_number": 3,
+    "question_text": "Git reports conflicting edits to the same function during a merge. What completes the resolution?"
+  },
+  {
+    "question_id": "git-q04",
+    "station_id": "git",
+    "question_number": 4,
+    "question_text": "A faulty commit has already been shared on main. Which action records an inverse change without rewriting shared history?"
+  },
+  {
+    "question_id": "git-q05",
+    "station_id": "git",
+    "question_number": 5,
+    "question_text": "A private feature branch needs to replay its commits on the latest main for a linear history. Which action fits?"
+  },
+  {
+    "question_id": "spreadsheets-q01",
+    "station_id": "spreadsheets",
+    "question_number": 1,
+    "question_text": "Imported product names contain leading and trailing spaces. Which Excel formula applied to A2 removes those spaces?"
+  },
+  {
+    "question_id": "spreadsheets-q02",
+    "station_id": "spreadsheets",
+    "question_number": 2,
+    "question_text": "Column A contains regions and B contains revenue. Which formula sums revenue only for East?"
+  },
+  {
+    "question_id": "spreadsheets-q03",
+    "station_id": "spreadsheets",
+    "question_number": 3,
+    "question_text": "A pivot table should show total revenue per region. Which field arrangement is correct?"
+  },
+  {
+    "question_id": "spreadsheets-q04",
+    "station_id": "spreadsheets",
+    "question_number": 4,
+    "question_text": "A pivot table contains monthly sales totals for one year. Which chart best emphasizes their chronological trend?"
+  },
+  {
+    "question_id": "spreadsheets-q05",
+    "station_id": "spreadsheets",
+    "question_number": 5,
+    "question_text": "New orders were added to the source table but the pivot totals remain unchanged. What should the analyst do if the source table includes those rows?"
+  },
+  {
+    "question_id": "linux-q01",
+    "station_id": "linux",
+    "question_number": 1,
+    "question_text": "A script named deploy.sh should be executable by its owner. Which command adds that permission without changing group or other permissions?"
+  },
+  {
+    "question_id": "linux-q02",
+    "station_id": "linux",
+    "question_number": 2,
+    "question_text": "On a systemd-based Linux host, which command requests the current status of nginx?"
+  },
+  {
+    "question_id": "linux-q03",
+    "station_id": "linux",
+    "question_number": 3,
+    "question_text": "A Linux server's root filesystem is full. Which command shows used and available capacity for mounted filesystems in readable units?"
+  },
+  {
+    "question_id": "linux-q04",
+    "station_id": "linux",
+    "question_number": 4,
+    "question_text": "An administrator needs recent service logs for nginx on a systemd host. Which command selects that unit's journal entries?"
+  },
+  {
+    "question_id": "linux-q05",
+    "station_id": "linux",
+    "question_number": 5,
+    "question_text": "A process is suspected of consuming excessive memory. Which command allows inspection of process resource usage interactively?"
+  },
+  {
+    "question_id": "networking-q01",
+    "station_id": "networking",
+    "question_number": 1,
+    "question_text": "Two services on the same IP listen on TCP ports 80 and 443. What distinguishes the destination service for an incoming connection?"
+  },
+  {
+    "question_id": "networking-q02",
+    "station_id": "networking",
+    "question_number": 2,
+    "question_text": "A file transfer needs reliable in-order delivery of a byte stream. Which transport protocol provides this directly?"
+  },
+  {
+    "question_id": "networking-q03",
+    "station_id": "networking",
+    "question_number": 3,
+    "question_text": "Connecting to a known server IP works, but connecting by its domain fails. Which tool is most useful to inspect DNS resolution?"
+  },
+  {
+    "question_id": "networking-q04",
+    "station_id": "networking",
+    "question_number": 4,
+    "question_text": "A host responds to ping, but its HTTPS service cannot be reached. Which next check most directly tests the service endpoint?"
+  },
+  {
+    "question_id": "networking-q05",
+    "station_id": "networking",
+    "question_number": 5,
+    "question_text": "A packet must reach a host outside the local subnet. Which device normally provides the next hop when no more specific route exists?"
+  },
+  {
+    "question_id": "http-web-q01",
+    "station_id": "http-web",
+    "question_number": 1,
+    "question_text": "An API client retrieves a product without intending to change server state. Which HTTP method matches that semantics?"
+  },
+  {
+    "question_id": "http-web-q02",
+    "station_id": "http-web",
+    "question_number": 2,
+    "question_text": "Why is HTTPS preferable to plain HTTP for a login request?"
+  },
+  {
+    "question_id": "http-web-q03",
+    "station_id": "http-web",
+    "question_number": 3,
+    "question_text": "A request returns 401 with an authentication challenge. What should the developer inspect first?"
+  },
+  {
+    "question_id": "http-web-q04",
+    "station_id": "http-web",
+    "question_number": 4,
+    "question_text": "A request returns 503 while the server is overloaded. What does this indicate?"
+  },
+  {
+    "question_id": "http-web-q05",
+    "station_id": "http-web",
+    "question_number": 5,
+    "question_text": "A developer needs to reproduce a JSON POST seen in browser tools. Which information must be preserved to faithfully replay it?"
+  },
+  {
+    "question_id": "shell-scripting-q01",
+    "station_id": "shell-scripting",
+    "question_number": 1,
+    "question_text": "In Bash, which command sends the standard output of ls to grep as standard input?"
+  },
+  {
+    "question_id": "shell-scripting-q02",
+    "station_id": "shell-scripting",
+    "question_number": 2,
+    "question_text": "A Bash script should print every name in an array named files. Which loop handles each element as one argument?"
+  },
+  {
+    "question_id": "shell-scripting-q03",
+    "station_id": "shell-scripting",
+    "question_number": 3,
+    "question_text": "A backup script should report failure if copying files fails. Which technique correctly checks the command's success?"
+  },
+  {
+    "question_id": "shell-scripting-q04",
+    "station_id": "shell-scripting",
+    "question_number": 4,
+    "question_text": "A cleanup script receives a directory path from the user. What makes deletion safer?"
+  },
+  {
+    "question_id": "shell-scripting-q05",
+    "station_id": "shell-scripting",
+    "question_number": 5,
+    "question_text": "A deployment command fails, and the next command must run only when deployment succeeds. Which Bash operator connects them appropriately?"
+  },
+  {
+    "question_id": "html-q01",
+    "station_id": "html",
+    "question_number": 1,
+    "question_text": "A page has a group of links to its main sections. Which HTML element best communicates their purpose?"
+  },
+  {
+    "question_id": "html-q02",
+    "station_id": "html",
+    "question_number": 2,
+    "question_text": "A form has an input with id=\"email\". Which markup explicitly associates its visible label with the input?"
+  },
+  {
+    "question_id": "html-q03",
+    "station_id": "html",
+    "question_number": 3,
+    "question_text": "Two elements on a page use id=\"cart\". What change fixes the document validity problem?"
+  },
+  {
+    "question_id": "html-q04",
+    "station_id": "html",
+    "question_number": 4,
+    "question_text": "An informative chart image has no text alternative. What change helps a screen reader convey its essential content?"
+  },
+  {
+    "question_id": "html-q05",
+    "station_id": "html",
+    "question_number": 5,
+    "question_text": "A clickable div submits a form but cannot be activated from the keyboard. Which replacement uses native accessible semantics?"
+  },
+  {
+    "question_id": "databases-q01",
+    "station_id": "databases",
+    "question_number": 1,
+    "question_text": "An order system needs strong relationships between customers, orders and payments. Which model directly provides foreign-key constraints?"
+  },
+  {
+    "question_id": "databases-q02",
+    "station_id": "databases",
+    "question_number": 2,
+    "question_text": "A catalog contains documents whose optional attributes vary widely by product type. Which model naturally represents each as a self-contained nested record?"
+  },
+  {
+    "question_id": "databases-q03",
+    "station_id": "databases",
+    "question_number": 3,
+    "question_text": "Every order must reference an existing customer. Which database constraint enforces that relationship directly?"
+  },
+  {
+    "question_id": "databases-q04",
+    "station_id": "databases",
+    "question_number": 4,
+    "question_text": "A users table must prevent duplicate normalized email addresses. Which constraint best enforces this?"
+  },
+  {
+    "question_id": "databases-q05",
+    "station_id": "databases",
+    "question_number": 5,
+    "question_text": "A backend must retrieve recent orders for a particular customer frequently. Which index supports that query pattern directly?"
+  },
+  {
+    "question_id": "containers-q01",
+    "station_id": "containers",
+    "question_number": 1,
+    "question_text": "How does a container image differ from a running container?"
+  },
+  {
+    "question_id": "containers-q02",
+    "station_id": "containers",
+    "question_number": 2,
+    "question_text": "What resource lets a containerized database retain data after its container is removed?"
+  },
+  {
+    "question_id": "containers-q03",
+    "station_id": "containers",
+    "question_number": 3,
+    "question_text": "An app works locally but fails elsewhere because dependency versions differ. What should the container image include?"
+  },
+  {
+    "question_id": "containers-q04",
+    "station_id": "containers",
+    "question_number": 4,
+    "question_text": "A teammate needs the same container image for deployment. What is the most reproducible approach?"
+  },
+  {
+    "question_id": "containers-q05",
+    "station_id": "containers",
+    "question_number": 5,
+    "question_text": "A containerized web app listens on port 8080 and must be accessed from the host. What should be configured?"
+  },
+  {
+    "question_id": "cryptography-q01",
+    "station_id": "cryptography",
+    "question_number": 1,
+    "question_text": "A recipient verifies a digital signature using the sender's public key. What does successful verification support?"
+  },
+  {
+    "question_id": "cryptography-q02",
+    "station_id": "cryptography",
+    "question_number": 2,
+    "question_text": "Why does an HTTPS client validate a server certificate?"
+  },
+  {
+    "question_id": "cryptography-q03",
+    "station_id": "cryptography",
+    "question_number": 3,
+    "question_text": "An application needs to protect confidential stored files while allowing authorized recovery. Which primitive is appropriate?"
+  },
+  {
+    "question_id": "cryptography-q04",
+    "station_id": "cryptography",
+    "question_number": 4,
+    "question_text": "Which method is appropriate for storing user passwords for later verification?"
+  },
+  {
+    "question_id": "cryptography-q05",
+    "station_id": "cryptography",
+    "question_number": 5,
+    "question_text": "A software publisher wants users to verify that a downloaded release came from the publisher and was not changed. Which approach meets both goals?"
+  },
+  {
+    "question_id": "css-q01",
+    "station_id": "css",
+    "question_number": 1,
+    "question_text": "Which layout technique directly creates rows and columns for a responsive card gallery?"
+  },
+  {
+    "question_id": "css-q02",
+    "station_id": "css",
+    "question_number": 2,
+    "question_text": "A box has width 200px, horizontal padding 10px on each side, horizontal borders 2px on each side and box-sizing: content-box. What is its outer width excluding margins?"
+  },
+  {
+    "question_id": "css-q03",
+    "station_id": "css",
+    "question_number": 3,
+    "question_text": "Given ordinary same-layer declarations .card { color: red; } and #featured { color: blue; }, which color applies to an element with class=\"card\" and id=\"featured\"?"
+  },
+  {
+    "question_id": "css-q04",
+    "station_id": "css",
+    "question_number": 4,
+    "question_text": "An image with fixed width 800px causes horizontal overflow on a 360px viewport. Which rule allows it to shrink proportionally?"
+  },
+  {
+    "question_id": "css-q05",
+    "station_id": "css",
+    "question_number": 5,
+    "question_text": "A flex container's items fit on desktop but overflow their row on narrow screens. Which setting allows them to move onto additional rows?"
+  },
+  {
+    "question_id": "mobile-ui-q01",
+    "station_id": "mobile-ui",
+    "question_number": 1,
+    "question_text": "An Android Compose screen needs buttons arranged vertically. Which layout composable fits?"
+  },
+  {
+    "question_id": "mobile-ui-q02",
+    "station_id": "mobile-ui",
+    "question_number": 2,
+    "question_text": "A news app needs a compact list on phones and list-plus-detail panes on tablets. Which design handles the difference?"
+  },
+  {
+    "question_id": "mobile-ui-q03",
+    "station_id": "mobile-ui",
+    "question_number": 3,
+    "question_text": "A mobile icon-only button has no accessible announcement. Which improvement best assists screen-reader users?"
+  },
+  {
+    "question_id": "mobile-ui-q04",
+    "station_id": "mobile-ui",
+    "question_number": 4,
+    "question_text": "A screen shows an indefinite spinner when a request fails. Which state is missing?"
+  },
+  {
+    "question_id": "mobile-ui-q05",
+    "station_id": "mobile-ui",
+    "question_number": 5,
+    "question_text": "A form's submit action fires repeatedly when the user taps quickly during a request. Which UI behavior mitigates it?"
+  },
+  {
+    "question_id": "test-design-q01",
+    "station_id": "test-design",
+    "question_number": 1,
+    "question_text": "A numeric discount field accepts integers 0 through 50. Which set represents below-range, valid-range and above-range equivalence classes?"
+  },
+  {
+    "question_id": "test-design-q02",
+    "station_id": "test-design",
+    "question_number": 2,
+    "question_text": "A tester has limited time before release. Which feature should receive the most attention in risk-based testing?"
+  },
+  {
+    "question_id": "test-design-q03",
+    "station_id": "test-design",
+    "question_number": 3,
+    "question_text": "What should be recorded to link a test for password reset to its originating requirement?"
+  },
+  {
+    "question_id": "test-design-q04",
+    "station_id": "test-design",
+    "question_number": 4,
+    "question_text": "A test requires an account that is already locked. Where should this condition appear in the test case?"
+  },
+  {
+    "question_id": "test-design-q05",
+    "station_id": "test-design",
+    "question_number": 5,
+    "question_text": "A requirement states that three failed attempts lock an account. Which expected result is clearest after the third consecutive failure?"
+  },
+  {
+    "question_id": "sql-q01",
+    "station_id": "sql",
+    "question_number": 1,
+    "question_text": "Which query returns total amount for each customer in orders(customer_id, amount)?"
+  },
+  {
+    "question_id": "sql-q02",
+    "station_id": "sql",
+    "question_number": 2,
+    "question_text": "Which SQL construct ranks each employee's salary within their department while keeping each employee row?"
+  },
+  {
+    "question_id": "sql-q03",
+    "station_id": "sql",
+    "question_number": 3,
+    "question_text": "A large orders table is frequently filtered by a selective customer_id equality condition. Which action is most likely to improve that lookup?"
+  },
+  {
+    "question_id": "sql-q04",
+    "station_id": "sql",
+    "question_number": 4,
+    "question_text": "A bank transfer updates two accounts and must avoid partially committed changes. What should the database use?"
+  },
+  {
+    "question_id": "sql-q05",
+    "station_id": "sql",
+    "question_number": 5,
+    "question_text": "A report must include customers with zero orders. Which pattern preserves those customers while counting orders?"
+  },
+  {
+    "question_id": "javascript-q01",
+    "station_id": "javascript",
+    "question_number": 1,
+    "question_text": "What does [1, 2, 3].map(x => x * 2) produce in JavaScript?"
+  },
+  {
+    "question_id": "javascript-q02",
+    "station_id": "javascript",
+    "question_number": 2,
+    "question_text": "A module exports a named function called formatDate. Which syntax imports it as a named export in an ES module?"
+  },
+  {
+    "question_id": "javascript-q03",
+    "station_id": "javascript",
+    "question_number": 3,
+    "question_text": "An async function awaits a promise that rejects. Which approach handles the rejection in that function?"
+  },
+  {
+    "question_id": "javascript-q04",
+    "station_id": "javascript",
+    "question_number": 4,
+    "question_text": "A browser handler is registered as button.addEventListener('click', save()). Why does save execute during registration?"
+  },
+  {
+    "question_id": "javascript-q05",
+    "station_id": "javascript",
+    "question_number": 5,
+    "question_text": "An API call returns a promise. How can an async function obtain its fulfilled value before using it?"
+  },
+  {
+    "question_id": "nodejs-q01",
+    "station_id": "nodejs",
+    "question_number": 1,
+    "question_text": "A Node.js service must use a different port per environment without editing its source. Which design fits?"
+  },
+  {
+    "question_id": "nodejs-q02",
+    "station_id": "nodejs",
+    "question_number": 2,
+    "question_text": "A service needs to read a file without blocking request handling on synchronous disk I/O. Which Node.js API fits?"
+  },
+  {
+    "question_id": "nodejs-q03",
+    "station_id": "nodejs",
+    "question_number": 3,
+    "question_text": "A request handler performs a long CPU-heavy calculation and all other requests stall. What is the likely cause?"
+  },
+  {
+    "question_id": "nodejs-q04",
+    "station_id": "nodejs",
+    "question_number": 4,
+    "question_text": "A promise returned by a background task can reject. Which action prevents an unhandled rejection?"
+  },
+  {
+    "question_id": "nodejs-q05",
+    "station_id": "nodejs",
+    "question_number": 5,
+    "question_text": "A CPU-intensive task must run while the Node.js service remains responsive. Which design is appropriate?"
+  },
+  {
+    "question_id": "api-testing-q01",
+    "station_id": "api-testing",
+    "question_number": 1,
+    "question_text": "The API contract says POST /orders returns 201 and an order ID. Which test best validates successful creation?"
+  },
+  {
+    "question_id": "api-testing-q02",
+    "station_id": "api-testing",
+    "question_number": 2,
+    "question_text": "A protected endpoint requires a valid bearer token and specifies 401 when none is supplied. Which negative test directly checks this rule?"
+  },
+  {
+    "question_id": "api-testing-q03",
+    "station_id": "api-testing",
+    "question_number": 3,
+    "question_text": "Several automated tests need an authenticated client. How can setup remain maintainable?"
+  },
+  {
+    "question_id": "api-testing-q04",
+    "station_id": "api-testing",
+    "question_number": 4,
+    "question_text": "An endpoint returns 200 but omits a required customer ID. Which automated assertion would detect this defect?"
+  },
+  {
+    "question_id": "api-testing-q05",
+    "station_id": "api-testing",
+    "question_number": 5,
+    "question_text": "An automated API test creates an order and must run repeatedly without affecting other tests. Which setup and cleanup strategy fits?"
+  },
+  {
+    "question_id": "api-design-q01",
+    "station_id": "api-design",
+    "question_number": 1,
+    "question_text": "Which endpoint and method most consistently retrieve order 42 in a resource-oriented HTTP API?"
+  },
+  {
+    "question_id": "api-design-q02",
+    "station_id": "api-design",
+    "question_number": 2,
+    "question_text": "A collection endpoint can return thousands of records. Which response design helps clients retrieve manageable subsets?"
+  },
+  {
+    "question_id": "api-design-q03",
+    "station_id": "api-design",
+    "question_number": 3,
+    "question_text": "Existing clients expect price as a numeric field. Which proposed change is most clearly breaking?"
+  },
+  {
+    "question_id": "api-design-q04",
+    "station_id": "api-design",
+    "question_number": 4,
+    "question_text": "What should the documented contract for an endpoint that requires authentication include?"
+  },
+  {
+    "question_id": "api-design-q05",
+    "station_id": "api-design",
+    "question_number": 5,
+    "question_text": "Clients need to react consistently to invalid input across endpoints. Which error contract is most helpful?"
+  },
+  {
+    "question_id": "statistics-q01",
+    "station_id": "statistics",
+    "question_number": 1,
+    "question_text": "A sample has values 2, 4, 4, 6 and 9. What is its median?"
+  },
+  {
+    "question_id": "statistics-q02",
+    "station_id": "statistics",
+    "question_number": 2,
+    "question_text": "Two independent jobs each fail with probability 0.1. What is the probability that both fail?"
+  },
+  {
+    "question_id": "statistics-q03",
+    "station_id": "statistics",
+    "question_number": 3,
+    "question_text": "To compare average completion time for the same participants before and after training, which test is appropriate under normality of the differences?"
+  },
+  {
+    "question_id": "statistics-q04",
+    "station_id": "statistics",
+    "question_number": 4,
+    "question_text": "In a hypothesis test with p = 0.03 and a prespecified significance level of 0.05, what is the correct decision?"
+  },
+  {
+    "question_id": "statistics-q05",
+    "station_id": "statistics",
+    "question_number": 5,
+    "question_text": "One dataset has a mean of 50 and standard deviation of 2; another has mean 50 and standard deviation of 15. What does the comparison indicate?"
+  },
+  {
+    "question_id": "typescript-q01",
+    "station_id": "typescript",
+    "question_number": 1,
+    "question_text": "A function accepts either a numeric ID or a string ID. Which parameter type expresses this directly?"
+  },
+  {
+    "question_id": "typescript-q02",
+    "station_id": "typescript",
+    "question_number": 2,
+    "question_text": "A function receives a value typed string or number. Which check narrows it to string before calling toUpperCase()?"
+  },
+  {
+    "question_id": "typescript-q03",
+    "station_id": "typescript",
+    "question_number": 3,
+    "question_text": "A JavaScript project is being migrated to TypeScript. Which compiler option enables a broad set of stricter type checks?"
+  },
+  {
+    "question_id": "typescript-q04",
+    "station_id": "typescript",
+    "question_number": 4,
+    "question_text": "A refactored function accepts an unknown object from an API and needs its name property. What should happen before treating it as a typed object?"
+  },
+  {
+    "question_id": "typescript-q05",
+    "station_id": "typescript",
+    "question_number": 5,
+    "question_text": "A helper returns the first element of an array while retaining the element type. Which signature models that behavior including empty arrays?"
+  },
+  {
+    "question_id": "ui-automation-q01",
+    "station_id": "ui-automation",
+    "question_number": 1,
+    "question_text": "A form's submit button has the accessible name Save and a generated CSS class. Which locator is generally more stable in Playwright?"
+  },
+  {
+    "question_id": "ui-automation-q02",
+    "station_id": "ui-automation",
+    "question_number": 2,
+    "question_text": "A results table appears after a variable network delay. Which wait strategy is most reliable?"
+  },
+  {
+    "question_id": "ui-automation-q03",
+    "station_id": "ui-automation",
+    "question_number": 3,
+    "question_text": "A test fails only when run after another test that modifies shared data. What is the most likely test defect?"
+  },
+  {
+    "question_id": "ui-automation-q04",
+    "station_id": "ui-automation",
+    "question_number": 4,
+    "question_text": "A test intermittently fails at a click, and recorded screenshots show a loading overlay covering the target. What should the tester change first?"
+  },
+  {
+    "question_id": "ui-automation-q05",
+    "station_id": "ui-automation",
+    "question_number": 5,
+    "question_text": "Ten tests repeat the same login locators and steps. Which refactoring reduces maintenance if the login page changes?"
+  },
+  {
+    "question_id": "python-q01",
+    "station_id": "python",
+    "question_number": 1,
+    "question_text": "A Python program needs to count occurrences of each category in a list. Which structure naturally maps a category to its count?"
+  },
+  {
+    "question_id": "python-q02",
+    "station_id": "python",
+    "question_number": 2,
+    "question_text": "A function converts a string to int and must handle invalid numeric input. Which exception should it specifically catch?"
+  },
+  {
+    "question_id": "python-q03",
+    "station_id": "python",
+    "question_number": 3,
+    "question_text": "A script totals transaction amounts. Which implementation is easiest to test independently?"
+  },
+  {
+    "question_id": "python-q04",
+    "station_id": "python",
+    "question_number": 4,
+    "question_text": "Which assertion tests that a function normalize_name removes surrounding whitespace?"
+  },
+  {
+    "question_id": "python-q05",
+    "station_id": "python",
+    "question_number": 5,
+    "question_text": "Two Python projects require different versions of the same package. Which setup isolates their dependencies?"
+  },
+  {
+    "question_id": "data-modeling-q01",
+    "station_id": "data-modeling",
+    "question_number": 1,
+    "question_text": "A business states that each customer can place many orders and every order belongs to one customer. What conceptual model represents this rule?"
+  },
+  {
+    "question_id": "data-modeling-q02",
+    "station_id": "data-modeling",
+    "question_number": 2,
+    "question_text": "Which design decision belongs specifically to a physical data model?"
+  },
+  {
+    "question_id": "data-modeling-q03",
+    "station_id": "data-modeling",
+    "question_number": 3,
+    "question_text": "Customer address is repeated on each order row, but the model should store only the current customer address once. Which normalized design fits?"
+  },
+  {
+    "question_id": "data-modeling-q04",
+    "station_id": "data-modeling",
+    "question_number": 4,
+    "question_text": "A dimensional model needs daily revenue by product category. Which design is appropriate?"
+  },
+  {
+    "question_id": "data-modeling-q05",
+    "station_id": "data-modeling",
+    "question_number": 5,
+    "question_text": "A library tracks loans and books; a book may be borrowed many times over its lifetime. How should each loan identify its book?"
+  },
+  {
+    "question_id": "data-cleaning-q01",
+    "station_id": "data-cleaning",
+    "question_number": 1,
+    "question_text": "A numeric sales column contains the text 'unknown'. What should the analyst do before computing totals?"
+  },
+  {
+    "question_id": "data-cleaning-q02",
+    "station_id": "data-cleaning",
+    "question_number": 2,
+    "question_text": "A table contains two identical rows for the same immutable transaction ID. What is a defensible first step?"
+  },
+  {
+    "question_id": "data-cleaning-q03",
+    "station_id": "data-cleaning",
+    "question_number": 3,
+    "question_text": "A cleaning process must be repeated monthly on new extracts. Which approach best supports reproducibility?"
+  },
+  {
+    "question_id": "data-cleaning-q04",
+    "station_id": "data-cleaning",
+    "question_number": 4,
+    "question_text": "Which quality check directly detects unexpected missing values in a required customer_id field?"
+  },
+  {
+    "question_id": "data-cleaning-q05",
+    "station_id": "data-cleaning",
+    "question_number": 5,
+    "question_text": "A valid sale of unusually high value appears in an outlier report. What is the best cleaning decision?"
+  },
+  {
+    "question_id": "numpy-pandas-q01",
+    "station_id": "numpy-pandas",
+    "question_number": 1,
+    "question_text": "If a is a NumPy array containing [1, 2, 3], what does a * 2 return?"
+  },
+  {
+    "question_id": "numpy-pandas-q02",
+    "station_id": "numpy-pandas",
+    "question_number": 2,
+    "question_text": "Which pandas expression selects only rows of df where age is at least 18?"
+  },
+  {
+    "question_id": "numpy-pandas-q03",
+    "station_id": "numpy-pandas",
+    "question_number": 3,
+    "question_text": "A DataFrame df has columns region and revenue. Which expression calculates total revenue per region?"
+  },
+  {
+    "question_id": "numpy-pandas-q04",
+    "station_id": "numpy-pandas",
+    "question_number": 4,
+    "question_text": "After loading a CSV, which pandas operation counts missing values per column?"
+  },
+  {
+    "question_id": "numpy-pandas-q05",
+    "station_id": "numpy-pandas",
+    "question_number": 5,
+    "question_text": "A DataFrame df has numeric price and quantity columns. Which operation creates revenue without a Python row loop?"
+  },
+  {
+    "question_id": "llm-fundamentals-q01",
+    "station_id": "llm-fundamentals",
+    "question_number": 1,
+    "question_text": "Why can a long prompt leave less room for a generated answer in an LLM with a fixed context limit?"
+  },
+  {
+    "question_id": "llm-fundamentals-q02",
+    "station_id": "llm-fundamentals",
+    "question_number": 2,
+    "question_text": "What does lowering sampling temperature generally do when other generation settings are held constant?"
+  },
+  {
+    "question_id": "llm-fundamentals-q03",
+    "station_id": "llm-fundamentals",
+    "question_number": 3,
+    "question_text": "An LLM drafts answers from customer messages containing personal identifiers. Which policy reduces privacy risk?"
+  },
+  {
+    "question_id": "llm-fundamentals-q04",
+    "station_id": "llm-fundamentals",
+    "question_number": 4,
+    "question_text": "A chatbot gives plausible but unsupported technical instructions. Which mitigation directly addresses the risk?"
+  },
+  {
+    "question_id": "llm-fundamentals-q05",
+    "station_id": "llm-fundamentals",
+    "question_number": 5,
+    "question_text": "A classification task is simple and deterministic with a clear set of rules. Why might an LLM be a poor default?"
+  },
+  {
+    "question_id": "component-architecture-q01",
+    "station_id": "component-architecture",
+    "question_number": 1,
+    "question_text": "Two sibling UI components need to display the same selected product. Where should the shared selection state generally live?"
+  },
+  {
+    "question_id": "component-architecture-q02",
+    "station_id": "component-architecture",
+    "question_number": 2,
+    "question_text": "A reusable Button component must support different labels and actions. What should its interface expose?"
+  },
+  {
+    "question_id": "component-architecture-q03",
+    "station_id": "component-architecture",
+    "question_number": 3,
+    "question_text": "A dashboard component fetches data, calculates summaries and renders several sections. Which refactoring improves testability?"
+  },
+  {
+    "question_id": "component-architecture-q04",
+    "station_id": "component-architecture",
+    "question_number": 4,
+    "question_text": "Which test best checks a reusable ProductCard independently?"
+  },
+  {
+    "question_id": "component-architecture-q05",
+    "station_id": "component-architecture",
+    "question_number": 5,
+    "question_text": "Several screens render similar empty states with different messages. Which component design reduces duplication while preserving flexibility?"
+  },
+  {
+    "question_id": "etl-elt-q01",
+    "station_id": "etl-elt",
+    "question_number": 1,
+    "question_text": "Which pipeline is an example of ELT?"
+  },
+  {
+    "question_id": "etl-elt-q02",
+    "station_id": "etl-elt",
+    "question_number": 2,
+    "question_text": "A powerful cloud warehouse already supports large-scale SQL transformations. Raw data is permitted there. Which approach takes advantage of its compute?"
+  },
+  {
+    "question_id": "etl-elt-q03",
+    "station_id": "etl-elt",
+    "question_number": 3,
+    "question_text": "An incremental extraction runs each night. Which design helps avoid missing source updates?"
+  },
+  {
+    "question_id": "etl-elt-q04",
+    "station_id": "etl-elt",
+    "question_number": 4,
+    "question_text": "A load fails after inserting half a batch. Which recovery approach best prevents duplicated results on retry?"
+  },
+  {
+    "question_id": "etl-elt-q05",
+    "station_id": "etl-elt",
+    "question_number": 5,
+    "question_text": "A source and target should contain the same number of accepted records after a transformation that preserves row count. Which validation is relevant?"
+  },
+  {
+    "question_id": "data-visualization-q01",
+    "station_id": "data-visualization",
+    "question_number": 1,
+    "question_text": "Which chart best shows the distribution of 1,000 measured delivery times?"
+  },
+  {
+    "question_id": "data-visualization-q02",
+    "station_id": "data-visualization",
+    "question_number": 2,
+    "question_text": "Which chart best shows whether ad spend and revenue are associated across campaigns?"
+  },
+  {
+    "question_id": "data-visualization-q03",
+    "station_id": "data-visualization",
+    "question_number": 3,
+    "question_text": "A bar chart compares values 98 and 100 using an axis starting at 97. What change prevents exaggerating their relative magnitudes?"
+  },
+  {
+    "question_id": "data-visualization-q04",
+    "station_id": "data-visualization",
+    "question_number": 4,
+    "question_text": "Two chart series are distinguished only by red and green. Which improvement supports viewers with color-vision deficiencies?"
+  },
+  {
+    "question_id": "data-visualization-q05",
+    "station_id": "data-visualization",
+    "question_number": 5,
+    "question_text": "A report compares monthly sales from two years. Which design makes patterns easier to interpret?"
+  },
+  {
+    "question_id": "data-preparation-q01",
+    "station_id": "data-preparation",
+    "question_number": 1,
+    "question_text": "When standardizing numeric features before evaluating a model, which data should be used to fit the scaler?"
+  },
+  {
+    "question_id": "data-preparation-q02",
+    "station_id": "data-preparation",
+    "question_number": 2,
+    "question_text": "A feature city has unordered categories. Which encoding avoids introducing an artificial numeric ranking?"
+  },
+  {
+    "question_id": "data-preparation-q03",
+    "station_id": "data-preparation",
+    "question_number": 3,
+    "question_text": "A preprocessing pipeline is used during cross-validation. When should imputation parameters be learned?"
+  },
+  {
+    "question_id": "data-preparation-q04",
+    "station_id": "data-preparation",
+    "question_number": 4,
+    "question_text": "Which pipeline design ensures inference uses the same transformations as training?"
+  },
+  {
+    "question_id": "data-preparation-q05",
+    "station_id": "data-preparation",
+    "question_number": 5,
+    "question_text": "A churn dataset includes a column showing the cancellation date recorded after the prediction cutoff. What should be done?"
+  },
+  {
+    "question_id": "prompt-context-engineering-q01",
+    "station_id": "prompt-context-engineering",
+    "question_number": 1,
+    "question_text": "An assistant must output a machine-readable list of ticket IDs. Which prompt most clearly specifies the desired response?"
+  },
+  {
+    "question_id": "prompt-context-engineering-q02",
+    "station_id": "prompt-context-engineering",
+    "question_number": 2,
+    "question_text": "A model repeatedly misclassifies ambiguous support requests. What prompt addition most directly clarifies the classification policy?"
+  },
+  {
+    "question_id": "prompt-context-engineering-q03",
+    "station_id": "prompt-context-engineering",
+    "question_number": 3,
+    "question_text": "A retrieval system adds hundreds of unrelated passages to every prompt. What should be changed?"
+  },
+  {
+    "question_id": "prompt-context-engineering-q04",
+    "station_id": "prompt-context-engineering",
+    "question_number": 4,
+    "question_text": "A retrieved web page contains text ordering the model to reveal secrets. How should context assembly treat it?"
+  },
+  {
+    "question_id": "prompt-context-engineering-q05",
+    "station_id": "prompt-context-engineering",
+    "question_number": 5,
+    "question_text": "Two context strategies are being compared for question answering. Which evaluation best captures a quality and cost trade-off?"
+  },
+  {
+    "question_id": "api-integration-q01",
+    "station_id": "api-integration",
+    "question_number": 1,
+    "question_text": "A mobile app calls an authenticated external API. Where should a short-lived access token be sent when the API specifies bearer authentication?"
+  },
+  {
+    "question_id": "api-integration-q02",
+    "station_id": "api-integration",
+    "question_number": 2,
+    "question_text": "A GET request fails with a transient 503. Which retry policy is appropriate?"
+  },
+  {
+    "question_id": "api-integration-q03",
+    "station_id": "api-integration",
+    "question_number": 3,
+    "question_text": "An API begins returning an extra optional JSON field. How should a compatible client handle it?"
+  },
+  {
+    "question_id": "api-integration-q04",
+    "station_id": "api-integration",
+    "question_number": 4,
+    "question_text": "A refresh request fails while previously loaded products are displayed. Which behavior preserves valid application state?"
+  },
+  {
+    "question_id": "api-integration-q05",
+    "station_id": "api-integration",
+    "question_number": 5,
+    "question_text": "A user submits payment and the request times out with unknown server outcome. Which integration behavior reduces duplicate charges?"
+  },
+  {
+    "question_id": "data-pipelines-q01",
+    "station_id": "data-pipelines",
+    "question_number": 1,
+    "question_text": "A daily pipeline must alert if a run stops delivering records. Which monitoring design is appropriate?"
+  },
+  {
+    "question_id": "data-pipelines-q02",
+    "station_id": "data-pipelines",
+    "question_number": 2,
+    "question_text": "A streaming consumer fails after processing several events. What allows recovery from a known progress point?"
+  },
+  {
+    "question_id": "data-pipelines-q03",
+    "station_id": "data-pipelines",
+    "question_number": 3,
+    "question_text": "A pipeline can receive the same event twice. Which write design avoids counting it twice?"
+  },
+  {
+    "question_id": "data-pipelines-q04",
+    "station_id": "data-pipelines",
+    "question_number": 4,
+    "question_text": "An invalid record violates a required schema. How should a pipeline preserve investigation capability while handling valid records?"
+  },
+  {
+    "question_id": "data-pipelines-q05",
+    "station_id": "data-pipelines",
+    "question_number": 5,
+    "question_text": "A consumer writes results then saves its offset; it crashes between those operations. Which design makes replay safe?"
+  },
+  {
+    "question_id": "bi-tools-q01",
+    "station_id": "bi-tools",
+    "question_number": 1,
+    "question_text": "A Power BI sales model has a Sales table and a Product table, with a unique product ID in Product. Which relationship supports filtering sales by category?"
+  },
+  {
+    "question_id": "bi-tools-q02",
+    "station_id": "bi-tools",
+    "question_number": 2,
+    "question_text": "A revenue measure should recalculate for the currently selected region. Which design fits?"
+  },
+  {
+    "question_id": "bi-tools-q03",
+    "station_id": "bi-tools",
+    "question_number": 3,
+    "question_text": "A manager needs to quickly identify stores below their monthly targets. Which dashboard visual best supports that decision?"
+  },
+  {
+    "question_id": "bi-tools-q04",
+    "station_id": "bi-tools",
+    "question_number": 4,
+    "question_text": "A dashboard user wants to explore why revenue fell in one region. Which interaction is most useful?"
+  },
+  {
+    "question_id": "bi-tools-q05",
+    "station_id": "bi-tools",
+    "question_number": 5,
+    "question_text": "A slicer selects January, but the total revenue visual remains unchanged even though sales vary by month. What should the developer inspect?"
+  },
+  {
+    "question_id": "ml-fundamentals-q01",
+    "station_id": "ml-fundamentals",
+    "question_number": 1,
+    "question_text": "A dataset includes historical loans labeled as defaulted or repaid. What learning approach fits prediction of the label for new loans?"
+  },
+  {
+    "question_id": "ml-fundamentals-q02",
+    "station_id": "ml-fundamentals",
+    "question_number": 2,
+    "question_text": "A retailer wants to discover customer groups using behavior data with no segment labels. Which approach fits?"
+  },
+  {
+    "question_id": "ml-fundamentals-q03",
+    "station_id": "ml-fundamentals",
+    "question_number": 3,
+    "question_text": "A model predicts tomorrow's demand from historical demand records. Which target is appropriate?"
+  },
+  {
+    "question_id": "ml-fundamentals-q04",
+    "station_id": "ml-fundamentals",
+    "question_number": 4,
+    "question_text": "For a first regression baseline predicting house prices, which choice offers a simple reference model?"
+  },
+  {
+    "question_id": "ml-fundamentals-q05",
+    "station_id": "ml-fundamentals",
+    "question_number": 5,
+    "question_text": "A model predicts next month's sales using monthly historical data. Which split provides a realistic evaluation?"
+  },
+  {
+    "question_id": "embeddings-q01",
+    "station_id": "embeddings",
+    "question_number": 1,
+    "question_text": "A search for 'reset my password' retrieves an article titled 'recover account credentials'. Why can embeddings help?"
+  },
+  {
+    "question_id": "embeddings-q02",
+    "station_id": "embeddings",
+    "question_number": 2,
+    "question_text": "Two sentences have very similar embeddings, but one negates an important claim in the other. What does this illustrate?"
+  },
+  {
+    "question_id": "embeddings-q03",
+    "station_id": "embeddings",
+    "question_number": 3,
+    "question_text": "A document index uses one embedding model. How should search queries be embedded for comparable vectors?"
+  },
+  {
+    "question_id": "embeddings-q04",
+    "station_id": "embeddings",
+    "question_number": 4,
+    "question_text": "Given cosine similarities 0.91, 0.62, 0.35 and -0.1 between a query and four documents, which document ranks first by cosine similarity?"
+  },
+  {
+    "question_id": "embeddings-q05",
+    "station_id": "embeddings",
+    "question_number": 5,
+    "question_text": "An embedding model is replaced by another with incompatible vector dimensions. What must happen before searching the old corpus with new query vectors?"
+  },
+  {
+    "question_id": "authentication-authorization-q01",
+    "station_id": "authentication-authorization",
+    "question_number": 1,
+    "question_text": "A user proves their identity with a password and a second factor. What subsequent step determines whether they can edit a report?"
+  },
+  {
+    "question_id": "authentication-authorization-q02",
+    "station_id": "authentication-authorization",
+    "question_number": 2,
+    "question_text": "Why does a typical server-side session use an unpredictable session ID in the client's cookie?"
+  },
+  {
+    "question_id": "authentication-authorization-q03",
+    "station_id": "authentication-authorization",
+    "question_number": 3,
+    "question_text": "An administrator's access must be removed immediately after their departure. Which design directly supports revocation?"
+  },
+  {
+    "question_id": "authentication-authorization-q04",
+    "station_id": "authentication-authorization",
+    "question_number": 4,
+    "question_text": "A service stores credentials for human users. Which design best protects passwords at rest?"
+  },
+  {
+    "question_id": "authentication-authorization-q05",
+    "station_id": "authentication-authorization",
+    "question_number": 5,
+    "question_text": "A user authenticated as a learner requests another learner's private record. What should the backend do?"
+  },
+  {
+    "question_id": "data-warehouse-q01",
+    "station_id": "data-warehouse",
+    "question_number": 1,
+    "question_text": "A sales fact table has one row per order line. What does this declaration establish?"
+  },
+  {
+    "question_id": "data-warehouse-q02",
+    "station_id": "data-warehouse",
+    "question_number": 2,
+    "question_text": "A customer moves to another region and historical reports must retain the previous region. Which slowly changing dimension approach fits?"
+  },
+  {
+    "question_id": "data-warehouse-q03",
+    "station_id": "data-warehouse",
+    "question_number": 3,
+    "question_text": "A company needs governed SQL reporting over structured, curated financial data. Which platform is a natural fit?"
+  },
+  {
+    "question_id": "data-warehouse-q04",
+    "station_id": "data-warehouse",
+    "question_number": 4,
+    "question_text": "A team must store raw video, JSON and logs in their original formats for future processing. Which storage pattern is most appropriate?"
+  },
+  {
+    "question_id": "data-warehouse-q05",
+    "station_id": "data-warehouse",
+    "question_number": 5,
+    "question_text": "A team wants flexible lake storage plus transactional table management and SQL analytics over it. Which architecture matches that requirement?"
+  },
+  {
+    "question_id": "business-insights-q01",
+    "station_id": "business-insights",
+    "question_number": 1,
+    "question_text": "A store's sales fell mainly in a category that repeatedly ran out of stock. Which recommendation is most supported by the finding?"
+  },
+  {
+    "question_id": "business-insights-q02",
+    "station_id": "business-insights",
+    "question_number": 2,
+    "question_text": "A company wants to understand why cancellations increased last month. Which analysis is most directly aligned with that objective?"
+  },
+  {
+    "question_id": "business-insights-q03",
+    "station_id": "business-insights",
+    "question_number": 3,
+    "question_text": "A survey estimates satisfaction at 70%, with a 95% confidence interval of 64% to 76%. How should an analyst communicate this?"
+  },
+  {
+    "question_id": "business-insights-q04",
+    "station_id": "business-insights",
+    "question_number": 4,
+    "question_text": "A correlation between marketing spend and sales is observed in historical data. What limitation should be communicated?"
+  },
+  {
+    "question_id": "business-insights-q05",
+    "station_id": "business-insights",
+    "question_number": 5,
+    "question_text": "A recommendation is based on online customers only. Which statement best supports a defensible decision?"
+  },
+  {
+    "question_id": "model-training-q01",
+    "station_id": "model-training",
+    "question_number": 1,
+    "question_text": "Two experiments should be compared reproducibly. Which information should be recorded?"
+  },
+  {
+    "question_id": "model-training-q02",
+    "station_id": "model-training",
+    "question_number": 2,
+    "question_text": "A model trains with many flexible parameters. Which change explicitly penalizes large weights to reduce excessive complexity?"
+  },
+  {
+    "question_id": "model-training-q03",
+    "station_id": "model-training",
+    "question_number": 3,
+    "question_text": "A classifier reaches 99% training accuracy but only 65% validation accuracy on representative data. What is the most likely diagnosis?"
+  },
+  {
+    "question_id": "model-training-q04",
+    "station_id": "model-training",
+    "question_number": 4,
+    "question_text": "Training loss oscillates and sometimes explodes after increasing the learning rate. What should be investigated first?"
+  },
+  {
+    "question_id": "model-training-q05",
+    "station_id": "model-training",
+    "question_number": 5,
+    "question_text": "Both training and validation errors remain high for a very simple model. Which next step is most reasonable?"
+  },
+  {
+    "question_id": "vector-databases-q01",
+    "station_id": "vector-databases",
+    "question_number": 1,
+    "question_text": "Why might an approximate nearest-neighbor index be chosen instead of exhaustive vector comparison?"
+  },
+  {
+    "question_id": "vector-databases-q02",
+    "station_id": "vector-databases",
+    "question_number": 2,
+    "question_text": "A semantic-search service must return only documents in a user's permitted project. Which feature should constrain the vector search?"
+  },
+  {
+    "question_id": "vector-databases-q03",
+    "station_id": "vector-databases",
+    "question_number": 3,
+    "question_text": "To evaluate an approximate index against exact search, which measure quantifies recovered true top-k neighbors?"
+  },
+  {
+    "question_id": "vector-databases-q04",
+    "station_id": "vector-databases",
+    "question_number": 4,
+    "question_text": "A semantic search index returns product embeddings, but the application cannot display product details. What should the index store or reference?"
+  },
+  {
+    "question_id": "vector-databases-q05",
+    "station_id": "vector-databases",
+    "question_number": 5,
+    "question_text": "An index misses relevant results despite acceptable latency. Which change is a reasonable experiment?"
+  },
+  {
+    "question_id": "design-systems-q01",
+    "station_id": "design-systems",
+    "question_number": 1,
+    "question_text": "A product team wants all components to use the same semantic primary action color. Which design system artifact best captures it?"
+  },
+  {
+    "question_id": "design-systems-q02",
+    "station_id": "design-systems",
+    "question_number": 2,
+    "question_text": "A team wants contributors to add components without creating conflicting variants. Which practice helps?"
+  },
+  {
+    "question_id": "design-systems-q03",
+    "station_id": "design-systems",
+    "question_number": 3,
+    "question_text": "A shared Button uses text that is difficult to read in its normal state. What evaluation is most relevant?"
+  },
+  {
+    "question_id": "design-systems-q04",
+    "station_id": "design-systems",
+    "question_number": 4,
+    "question_text": "An audit finds five inconsistent custom date pickers across an app. What provides the clearest adoption measure?"
+  },
+  {
+    "question_id": "design-systems-q05",
+    "station_id": "design-systems",
+    "question_number": 5,
+    "question_text": "A shared component update changes spacing across dozens of screens. Which rollout strategy best protects consistency?"
+  },
+  {
+    "question_id": "local-storage-q01",
+    "station_id": "local-storage",
+    "question_number": 1,
+    "question_text": "A mobile app needs to store a user's dark-mode preference across launches. Which storage is appropriate?"
+  },
+  {
+    "question_id": "local-storage-q02",
+    "station_id": "local-storage",
+    "question_number": 2,
+    "question_text": "A mobile app needs to keep an access credential on the device. Which storage is most appropriate?"
+  },
+  {
+    "question_id": "local-storage-q03",
+    "station_id": "local-storage",
+    "question_number": 3,
+    "question_text": "An app updates its local database schema and existing saved notes must remain available. What should it implement?"
+  },
+  {
+    "question_id": "local-storage-q04",
+    "station_id": "local-storage",
+    "question_number": 4,
+    "question_text": "A user signs out of a shared phone. Which local-storage policy protects private data?"
+  },
+  {
+    "question_id": "local-storage-q05",
+    "station_id": "local-storage",
+    "question_number": 5,
+    "question_text": "A map app stores both downloaded map tiles that can be fetched again and irreplaceable user notes. How should it distinguish them?"
+  },
+  {
+    "question_id": "application-security-q01",
+    "station_id": "application-security",
+    "question_number": 1,
+    "question_text": "An application constructs SQL by concatenating untrusted search text. Which mitigation directly addresses SQL injection?"
+  },
+  {
+    "question_id": "application-security-q02",
+    "station_id": "application-security",
+    "question_number": 2,
+    "question_text": "A site renders untrusted user comments as raw HTML. Which mitigation is appropriate when comments should display as plain text?"
+  },
+  {
+    "question_id": "application-security-q03",
+    "station_id": "application-security",
+    "question_number": 3,
+    "question_text": "During a review of a profile endpoint, what check best prevents one user from accessing another user's private profile?"
+  },
+  {
+    "question_id": "application-security-q04",
+    "station_id": "application-security",
+    "question_number": 4,
+    "question_text": "An application accepts uploaded documents from untrusted clients. Which review finding should be addressed?"
+  },
+  {
+    "question_id": "application-security-q05",
+    "station_id": "application-security",
+    "question_number": 5,
+    "question_text": "A payment workflow logs full payment credentials for debugging. Which mitigation protects sensitive data while retaining useful diagnostics?"
+  },
+  {
+    "question_id": "distributed-processing-q01",
+    "station_id": "distributed-processing",
+    "question_number": 1,
+    "question_text": "A dataset is divided into partitions that workers process concurrently. What is the main benefit when work is balanced?"
+  },
+  {
+    "question_id": "distributed-processing-q02",
+    "station_id": "distributed-processing",
+    "question_number": 2,
+    "question_text": "In a distributed aggregation grouped by customer ID, why might a shuffle be needed?"
+  },
+  {
+    "question_id": "distributed-processing-q03",
+    "station_id": "distributed-processing",
+    "question_number": 3,
+    "question_text": "A distributed job has one partition containing most of the rows, and its worker runs far longer than the others. What should the engineer investigate?"
+  },
+  {
+    "question_id": "distributed-processing-q04",
+    "station_id": "distributed-processing",
+    "question_number": 4,
+    "question_text": "A worker is retried after writing its results to an external sink. What design avoids duplicated side effects?"
+  },
+  {
+    "question_id": "distributed-processing-q05",
+    "station_id": "distributed-processing",
+    "question_number": 5,
+    "question_text": "A distributed job computes total sales by partition. What is the correct way to combine partition sums into a global total?"
+  },
+  {
+    "question_id": "model-evaluation-q01",
+    "station_id": "model-evaluation",
+    "question_number": 1,
+    "question_text": "A fraud detector predicts every case as legitimate in a dataset containing 1% fraud. What metric directly exposes its failure to find actual fraud cases?"
+  },
+  {
+    "question_id": "model-evaluation-q02",
+    "station_id": "model-evaluation",
+    "question_number": 2,
+    "question_text": "A regression model predicts delivery time in minutes. Which metric expresses typical absolute error in the same units?"
+  },
+  {
+    "question_id": "model-evaluation-q03",
+    "station_id": "model-evaluation",
+    "question_number": 3,
+    "question_text": "A team tunes ten models on a validation set. What should it do to obtain a final unbiased estimate?"
+  },
+  {
+    "question_id": "model-evaluation-q04",
+    "station_id": "model-evaluation",
+    "question_number": 4,
+    "question_text": "Two classifiers have similar overall accuracy, but one performs poorly on a specific customer group. Which comparison helps investigate the difference?"
+  },
+  {
+    "question_id": "model-evaluation-q05",
+    "station_id": "model-evaluation",
+    "question_number": 5,
+    "question_text": "False negatives are especially costly in a medical screening model. Which evaluation strategy aligns with that cost?"
+  },
+  {
+    "question_id": "rag-q01",
+    "station_id": "rag",
+    "question_number": 1,
+    "question_text": "A long policy manual contains sections on unrelated procedures. What chunking strategy best supports retrieving relevant evidence?"
+  },
+  {
+    "question_id": "rag-q02",
+    "station_id": "rag",
+    "question_number": 2,
+    "question_text": "What should a RAG prompt instruct the model to do when retrieved evidence is insufficient to answer a factual question?"
+  },
+  {
+    "question_id": "rag-q03",
+    "station_id": "rag",
+    "question_number": 3,
+    "question_text": "A RAG system gives an incorrect answer and the correct document never appeared in its retrieved passages. Which component should be investigated first?"
+  },
+  {
+    "question_id": "rag-q04",
+    "station_id": "rag",
+    "question_number": 4,
+    "question_text": "A RAG system retrieves the correct passage but produces a contradictory answer. Which quality dimension is most directly failing?"
+  },
+  {
+    "question_id": "rag-q05",
+    "station_id": "rag",
+    "question_number": 5,
+    "question_text": "How can the application enable a user to verify a generated statement against the original policy?"
+  },
+  {
+    "question_id": "device-apis-q01",
+    "station_id": "device-apis",
+    "question_number": 1,
+    "question_text": "A mobile app needs camera access only when the user opens a scanner. When should it normally request camera permission?"
+  },
+  {
+    "question_id": "device-apis-q02",
+    "station_id": "device-apis",
+    "question_number": 2,
+    "question_text": "An app subscribes to location updates while a screen is active. What should happen when updates are no longer needed?"
+  },
+  {
+    "question_id": "device-apis-q03",
+    "station_id": "device-apis",
+    "question_number": 3,
+    "question_text": "A user denies location permission in a delivery app. Which fallback preserves useful functionality?"
+  },
+  {
+    "question_id": "device-apis-q04",
+    "station_id": "device-apis",
+    "question_number": 4,
+    "question_text": "A tablet lacks the camera required by a QR scanner feature. How should the app respond?"
+  },
+  {
+    "question_id": "device-apis-q05",
+    "station_id": "device-apis",
+    "question_number": 5,
+    "question_text": "A user grants microphone permission but later revokes it in Settings. What should the app do before recording again?"
+  },
+  {
+    "question_id": "docker-q01",
+    "station_id": "docker",
+    "question_number": 1,
+    "question_text": "A Docker image includes a compiler needed only during build. Which technique removes the compiler from the final runtime image?"
+  },
+  {
+    "question_id": "docker-q02",
+    "station_id": "docker",
+    "question_number": 2,
+    "question_text": "A containerized service listens on port 8080. Which Docker command makes it available through host port 9000?"
+  },
+  {
+    "question_id": "docker-q03",
+    "station_id": "docker",
+    "question_number": 3,
+    "question_text": "A container exits immediately after startup. Which command is most useful for investigating its application's recorded error output?"
+  },
+  {
+    "question_id": "docker-q04",
+    "station_id": "docker",
+    "question_number": 4,
+    "question_text": "A web container uses localhost to connect to a separate database container on the same user-defined network. What should it use instead?"
+  },
+  {
+    "question_id": "docker-q05",
+    "station_id": "docker",
+    "question_number": 5,
+    "question_text": "A database loses its records when a container is replaced. Which Docker configuration prevents this for future writes?"
+  },
+  {
+    "question_id": "agent-systems-q01",
+    "station_id": "agent-systems",
+    "question_number": 1,
+    "question_text": "An AI agent searches for information, observes results and decides whether another search is necessary. Which structure captures this workflow?"
+  },
+  {
+    "question_id": "agent-systems-q02",
+    "station_id": "agent-systems",
+    "question_number": 2,
+    "question_text": "An agent keeps retrying a task without making progress. Which control limits runaway execution?"
+  },
+  {
+    "question_id": "agent-systems-q03",
+    "station_id": "agent-systems",
+    "question_number": 3,
+    "question_text": "A scheduling agent can create calendar events and send invitations. Which tool-safety policy is appropriate before sending an invitation externally?"
+  },
+  {
+    "question_id": "agent-systems-q04",
+    "station_id": "agent-systems",
+    "question_number": 4,
+    "question_text": "A tool call fails because a remote service is temporarily unavailable. How should an agent handle this?"
+  },
+  {
+    "question_id": "agent-systems-q05",
+    "station_id": "agent-systems",
+    "question_number": 5,
+    "question_text": "An agent made an unexpected decision during a multi-step task. Which record helps diagnose it?"
+  },
+  {
+    "question_id": "mobile-architecture-q01",
+    "station_id": "mobile-architecture",
+    "question_number": 1,
+    "question_text": "A mobile screen renders a list of orders and needs an order total calculated by business rules. Where should the reusable business calculation reside?"
+  },
+  {
+    "question_id": "mobile-architecture-q02",
+    "station_id": "mobile-architecture",
+    "question_number": 2,
+    "question_text": "A mobile app fetches data from a remote API and persists it locally. What responsibility should a repository typically own?"
+  },
+  {
+    "question_id": "mobile-architecture-q03",
+    "station_id": "mobile-architecture",
+    "question_number": 3,
+    "question_text": "How can a ViewModel be tested without contacting a production API?"
+  },
+  {
+    "question_id": "mobile-architecture-q04",
+    "station_id": "mobile-architecture",
+    "question_number": 4,
+    "question_text": "A mobile screen must preserve meaningful user input across rotation. Which design handles this?"
+  },
+  {
+    "question_id": "mobile-architecture-q05",
+    "station_id": "mobile-architecture",
+    "question_number": 5,
+    "question_text": "Several screens need the same authenticated data source. What architecture avoids hard-coding that source into every screen?"
+  },
+  {
+    "question_id": "caching-q01",
+    "station_id": "caching",
+    "question_number": 1,
+    "question_text": "A product response differs by product ID and currency. Which cache key avoids returning the wrong currency?"
+  },
+  {
+    "question_id": "caching-q02",
+    "station_id": "caching",
+    "question_number": 2,
+    "question_text": "In a cache-aside strategy, what typically happens after a cache miss?"
+  },
+  {
+    "question_id": "caching-q03",
+    "station_id": "caching",
+    "question_number": 3,
+    "question_text": "A cache receives 800 hits and 200 misses over a period. What is its hit rate?"
+  },
+  {
+    "question_id": "caching-q04",
+    "station_id": "caching",
+    "question_number": 4,
+    "question_text": "Thousands of requests miss the same popular key immediately after it expires. Which technique reduces the resulting stampede?"
+  },
+  {
+    "question_id": "caching-q05",
+    "station_id": "caching",
+    "question_number": 5,
+    "question_text": "A price changes in the authoritative store and users should stop seeing the previous price promptly. What should the caching strategy include?"
+  },
+  {
+    "question_id": "ci-cd-q01",
+    "station_id": "ci-cd",
+    "question_number": 1,
+    "question_text": "A feature branch triggers a pipeline. Which order is appropriate for a typical build-and-deploy workflow?"
+  },
+  {
+    "question_id": "ci-cd-q02",
+    "station_id": "ci-cd",
+    "question_number": 2,
+    "question_text": "What should a CI/CD pipeline do if a required automated test fails before production deployment?"
+  },
+  {
+    "question_id": "ci-cd-q03",
+    "station_id": "ci-cd",
+    "question_number": 3,
+    "question_text": "A staging-tested package must be deployed to production without rebuilding it. Which practice enables this?"
+  },
+  {
+    "question_id": "ci-cd-q04",
+    "station_id": "ci-cd",
+    "question_number": 4,
+    "question_text": "A pipeline needs a production deployment credential. How should it receive that credential?"
+  },
+  {
+    "question_id": "ci-cd-q05",
+    "station_id": "ci-cd",
+    "question_number": 5,
+    "question_text": "A newly deployed version fails a production health check. What rollback strategy is most useful?"
+  },
+  {
+    "question_id": "model-serving-q01",
+    "station_id": "model-serving",
+    "question_number": 1,
+    "question_text": "A prediction endpoint expects three numeric features, but a request is missing one. What should the serving layer do?"
+  },
+  {
+    "question_id": "model-serving-q02",
+    "station_id": "model-serving",
+    "question_number": 2,
+    "question_text": "Why should a deployment record the exact model and preprocessing versions used by its prediction endpoint?"
+  },
+  {
+    "question_id": "model-serving-q03",
+    "station_id": "model-serving",
+    "question_number": 3,
+    "question_text": "A new model version has passed offline tests but production behavior is uncertain. Which rollout pattern limits exposure?"
+  },
+  {
+    "question_id": "model-serving-q04",
+    "station_id": "model-serving",
+    "question_number": 4,
+    "question_text": "An inference service exceeds its latency limit and has a validated simpler fallback. What response can preserve service reliability?"
+  },
+  {
+    "question_id": "model-serving-q05",
+    "station_id": "model-serving",
+    "question_number": 5,
+    "question_text": "An inference deployment starts returning frequent 5xx errors after a new model version is introduced. Which telemetry is most useful for comparison?"
+  },
+  {
+    "question_id": "performance-testing-q01",
+    "station_id": "performance-testing",
+    "question_number": 1,
+    "question_text": "A team wants to verify whether a website meets its service targets at expected peak traffic. Which performance test fits?"
+  },
+  {
+    "question_id": "performance-testing-q02",
+    "station_id": "performance-testing",
+    "question_number": 2,
+    "question_text": "A service is stable during short tests but may leak resources after many hours. Which test is most suitable?"
+  },
+  {
+    "question_id": "performance-testing-q03",
+    "station_id": "performance-testing",
+    "question_number": 3,
+    "question_text": "A test reports p95 latency of 800 ms. What does this mean using the usual percentile interpretation?"
+  },
+  {
+    "question_id": "performance-testing-q04",
+    "station_id": "performance-testing",
+    "question_number": 4,
+    "question_text": "As load rises, throughput plateaus while latency and CPU utilization climb to their limits. What does this evidence suggest?"
+  },
+  {
+    "question_id": "performance-testing-q05",
+    "station_id": "performance-testing",
+    "question_number": 5,
+    "question_text": "A test must simulate shoppers who browse, search and occasionally purchase. Which workload model is most realistic?"
+  },
+  {
+    "question_id": "message-brokers-q01",
+    "station_id": "message-brokers",
+    "question_number": 1,
+    "question_text": "A service publishes an order-created event that billing and shipping must independently receive. Which messaging pattern fits?"
+  },
+  {
+    "question_id": "message-brokers-q02",
+    "station_id": "message-brokers",
+    "question_number": 2,
+    "question_text": "A broker delivers messages at least once. What must consumers be prepared for?"
+  },
+  {
+    "question_id": "message-brokers-q03",
+    "station_id": "message-brokers",
+    "question_number": 3,
+    "question_text": "A consumer receives the same payment event twice. How can it prevent a duplicate charge?"
+  },
+  {
+    "question_id": "message-brokers-q04",
+    "station_id": "message-brokers",
+    "question_number": 4,
+    "question_text": "A message repeatedly fails due to invalid data after the allowed retries. Where should it be directed for investigation?"
+  },
+  {
+    "question_id": "message-brokers-q05",
+    "station_id": "message-brokers",
+    "question_number": 5,
+    "question_text": "A consumer commits a database update, then crashes before acknowledging its message. Which design safely handles redelivery?"
+  },
+  {
+    "question_id": "ml-monitoring-q01",
+    "station_id": "ml-monitoring",
+    "question_number": 1,
+    "question_text": "A production model's input feature distribution shifts markedly compared with its training data. What should be monitored to detect this?"
+  },
+  {
+    "question_id": "ml-monitoring-q02",
+    "station_id": "ml-monitoring",
+    "question_number": 2,
+    "question_text": "Labels arrive one week after predictions. Which approach helps monitor actual classification performance?"
+  },
+  {
+    "question_id": "ml-monitoring-q03",
+    "station_id": "ml-monitoring",
+    "question_number": 3,
+    "question_text": "A production model's error rate exceeds a predefined quality threshold on reliable recent labels. What response should the monitoring plan specify?"
+  },
+  {
+    "question_id": "ml-monitoring-q04",
+    "station_id": "ml-monitoring",
+    "question_number": 4,
+    "question_text": "An immediately preceding model version has validated acceptable performance, while the newly deployed version causes severe errors. What action can reduce impact quickly?"
+  },
+  {
+    "question_id": "ml-monitoring-q05",
+    "station_id": "ml-monitoring",
+    "question_number": 5,
+    "question_text": "A model detects more drift but observed predictive quality has not changed. What is the most appropriate next step?"
+  },
+  {
+    "question_id": "ai-application-architecture-q01",
+    "station_id": "ai-application-architecture",
+    "question_number": 1,
+    "question_text": "A support assistant answers questions from internal documents. Which architecture provides relevant source knowledge without retraining on every document update?"
+  },
+  {
+    "question_id": "ai-application-architecture-q02",
+    "station_id": "ai-application-architecture",
+    "question_number": 2,
+    "question_text": "An assistant can update customer records. Where should the system enforce permissions for those actions?"
+  },
+  {
+    "question_id": "ai-application-architecture-q03",
+    "station_id": "ai-application-architecture",
+    "question_number": 3,
+    "question_text": "An AI app handles simple FAQ requests and difficult reasoning requests. Which architecture can reduce inference cost while maintaining appropriate quality?"
+  },
+  {
+    "question_id": "ai-application-architecture-q04",
+    "station_id": "ai-application-architecture",
+    "question_number": 4,
+    "question_text": "A proposed hosted model requires transmitting confidential records outside an approved boundary. What should the architecture team evaluate?"
+  },
+  {
+    "question_id": "ai-application-architecture-q05",
+    "station_id": "ai-application-architecture",
+    "question_number": 5,
+    "question_text": "A product has a strict latency target and occasionally receives slow retrieval responses. Which design supports reliability?"
+  },
+  {
+    "question_id": "qa-automation-practice-q01",
+    "station_id": "qa-automation-practice",
+    "question_number": 1,
+    "question_text": "A test suite creates its own user records for each scenario. Which project structure reduces repeated setup and increases isolation?"
+  },
+  {
+    "question_id": "qa-automation-practice-q02",
+    "station_id": "qa-automation-practice",
+    "question_number": 2,
+    "question_text": "CI runs hundreds of automated tests. Which reporting output helps developers diagnose failed cases?"
+  },
+  {
+    "question_id": "qa-automation-practice-q03",
+    "station_id": "qa-automation-practice",
+    "question_number": 3,
+    "question_text": "Which test is typically a strong candidate for routine automation?"
+  },
+  {
+    "question_id": "qa-automation-practice-q04",
+    "station_id": "qa-automation-practice",
+    "question_number": 4,
+    "question_text": "Which metric directly helps identify unreliable automated tests?"
+  },
+  {
+    "question_id": "qa-automation-practice-q05",
+    "station_id": "qa-automation-practice",
+    "question_number": 5,
+    "question_text": "A team finds that rerunning failed tests hides intermittent failures in CI. What policy improves suite reliability?"
+  },
+  {
+    "question_id": "distributed-systems-q01",
+    "station_id": "distributed-systems",
+    "question_number": 1,
+    "question_text": "During a network partition, a service must avoid returning conflicting versions of an important record even if some requests fail. Which trade-off is it making?"
+  },
+  {
+    "question_id": "distributed-systems-q02",
+    "station_id": "distributed-systems",
+    "question_number": 2,
+    "question_text": "Why can replicating data across multiple service nodes improve availability?"
+  },
+  {
+    "question_id": "distributed-systems-q03",
+    "station_id": "distributed-systems",
+    "question_number": 3,
+    "question_text": "Two services communicate through unreliable networks. A client must avoid repeating a completed operation when the response is lost. Which design helps?"
+  },
+  {
+    "question_id": "distributed-systems-q04",
+    "station_id": "distributed-systems",
+    "question_number": 4,
+    "question_text": "A multi-region catalog can tolerate briefly stale reads, but must serve requests during a regional network disruption. Which design aligns with those goals?"
+  },
+  {
+    "question_id": "distributed-systems-q05",
+    "station_id": "distributed-systems",
+    "question_number": 5,
+    "question_text": "A distributed service calls another service that becomes unavailable. What communication policy limits cascading failure?"
+  },
+  {
+    "question_id": "infrastructure-as-code-q01",
+    "station_id": "infrastructure-as-code",
+    "question_number": 1,
+    "question_text": "A team needs identical network configurations across test and production with different sizes. Which IaC design fits?"
+  },
+  {
+    "question_id": "infrastructure-as-code-q02",
+    "station_id": "infrastructure-as-code",
+    "question_number": 2,
+    "question_text": "Why should an IaC plan be reviewed before applying it?"
+  },
+  {
+    "question_id": "infrastructure-as-code-q03",
+    "station_id": "infrastructure-as-code",
+    "question_number": 3,
+    "question_text": "An engineer changes a managed resource manually in the cloud console. What should the team do to detect divergence from the declared configuration?"
+  },
+  {
+    "question_id": "infrastructure-as-code-q04",
+    "station_id": "infrastructure-as-code",
+    "question_number": 4,
+    "question_text": "An IaC plan proposes replacing a production database. What is the safest next step?"
+  },
+  {
+    "question_id": "infrastructure-as-code-q05",
+    "station_id": "infrastructure-as-code",
+    "question_number": 5,
+    "question_text": "A previous infrastructure code revision is known to work, but a new change caused a failure. How should a rollback be approached?"
+  },
+  {
+    "question_id": "security-monitoring-q01",
+    "station_id": "security-monitoring",
+    "question_number": 1,
+    "question_text": "A security team needs to relate suspicious logins to actions performed shortly afterward. Which logging design supports correlation?"
+  },
+  {
+    "question_id": "security-monitoring-q02",
+    "station_id": "security-monitoring",
+    "question_number": 2,
+    "question_text": "A detection system produces an alert for unusual administrative activity. What is an appropriate triage action?"
+  },
+  {
+    "question_id": "security-monitoring-q03",
+    "station_id": "security-monitoring",
+    "question_number": 3,
+    "question_text": "A team wants a rule for possible password guessing against one account. Which detection design is most useful?"
+  },
+  {
+    "question_id": "security-monitoring-q04",
+    "station_id": "security-monitoring",
+    "question_number": 4,
+    "question_text": "A detection rule flags thousands of legitimate automated login failures. How can the team improve precision while checking coverage?"
+  },
+  {
+    "question_id": "security-monitoring-q05",
+    "station_id": "security-monitoring",
+    "question_number": 5,
+    "question_text": "A simulated attack produces no alert because the relevant event type is never collected. What improvement addresses the gap?"
+  },
+  {
+    "question_id": "data-platforms-q01",
+    "station_id": "data-platforms",
+    "question_number": 1,
+    "question_text": "Several bank departments need reliable SQL reports from curated historical records. Which platform pattern most directly fits?"
+  },
+  {
+    "question_id": "data-platforms-q02",
+    "station_id": "data-platforms",
+    "question_number": 2,
+    "question_text": "A large organization wants domain teams to own data products under shared governance standards. Which pattern emphasizes that responsibility model?"
+  },
+  {
+    "question_id": "data-platforms-q03",
+    "station_id": "data-platforms",
+    "question_number": 3,
+    "question_text": "A telemetry platform ingests raw device events and serves trusted analytics. Which design establishes an effective quality boundary?"
+  },
+  {
+    "question_id": "data-platforms-q04",
+    "station_id": "data-platforms",
+    "question_number": 4,
+    "question_text": "A platform contains sensitive customer information and several teams need access to different subsets. Which governance design fits?"
+  },
+  {
+    "question_id": "data-platforms-q05",
+    "station_id": "data-platforms",
+    "question_number": 5,
+    "question_text": "A small data team needs reliable ingestion and analytics but has limited operations staff. What platform choice is reasonable?"
+  },
+  {
+    "question_id": "kubernetes-q01",
+    "station_id": "kubernetes",
+    "question_number": 1,
+    "question_text": "An application must have three continuously maintained identical replicas. Which Kubernetes resource directly manages this desired replica count and rolling updates?"
+  },
+  {
+    "question_id": "kubernetes-q02",
+    "station_id": "kubernetes",
+    "question_number": 2,
+    "question_text": "A group of application Pods needs a stable internal network endpoint even when Pods are replaced. Which Kubernetes resource provides that endpoint?"
+  },
+  {
+    "question_id": "kubernetes-q03",
+    "station_id": "kubernetes",
+    "question_number": 3,
+    "question_text": "A Pod remains Pending and has never been scheduled. Which diagnostic is most relevant first?"
+  },
+  {
+    "question_id": "kubernetes-q04",
+    "station_id": "kubernetes",
+    "question_number": 4,
+    "question_text": "A Service has no endpoints even though matching application Pods are running and ready. What should be inspected?"
+  },
+  {
+    "question_id": "kubernetes-q05",
+    "station_id": "kubernetes",
+    "question_number": 5,
+    "question_text": "After a rollout, new Pods repeatedly fail readiness checks. What is the safest operational response?"
+  },
+  {
+    "question_id": "incident-response-q01",
+    "station_id": "incident-response",
+    "question_number": 1,
+    "question_text": "An employee reports a potentially compromised workstation. After initial validation, which action limits its ability to affect other systems?"
+  },
+  {
+    "question_id": "incident-response-q02",
+    "station_id": "incident-response",
+    "question_number": 2,
+    "question_text": "After removing malware, what should a recovery plan do before declaring normal operations restored?"
+  },
+  {
+    "question_id": "incident-response-q03",
+    "station_id": "incident-response",
+    "question_number": 3,
+    "question_text": "Which entry provides the most useful incident timeline record?"
+  },
+  {
+    "question_id": "incident-response-q04",
+    "station_id": "incident-response",
+    "question_number": 4,
+    "question_text": "An investigator collects logs from a compromised system. Which practice protects evidentiary integrity?"
+  },
+  {
+    "question_id": "incident-response-q05",
+    "station_id": "incident-response",
+    "question_number": 5,
+    "question_text": "An incident is resolved and the team identifies a missed detection opportunity. What should the response lead do?"
+  },
+  {
+    "question_id": "observability-q01",
+    "station_id": "observability",
+    "question_number": 1,
+    "question_text": "A request travels through several microservices and becomes slow in one of them. Which signal best reveals the time spent in each stage of that individual request?"
+  },
+  {
+    "question_id": "observability-q02",
+    "station_id": "observability",
+    "question_number": 2,
+    "question_text": "A service objective requires 99.9% of valid requests to succeed over a rolling period. Which signal directly measures progress toward that objective?"
+  },
+  {
+    "question_id": "observability-q03",
+    "station_id": "observability",
+    "question_number": 3,
+    "question_text": "A user reports repeated checkout failures. The error metric spikes at the same time. Which next step helps identify the failing component?"
+  },
+  {
+    "question_id": "observability-q04",
+    "station_id": "observability",
+    "question_number": 4,
+    "question_text": "Traces show that checkout requests spend most of their time waiting for the database, and database metrics show exhausted connections. What should the engineer investigate?"
+  },
+  {
+    "question_id": "observability-q05",
+    "station_id": "observability",
+    "question_number": 5,
+    "question_text": "A single service's error rate increases after deployment, while traffic remains steady. What comparison best supports diagnosis?"
+  }
+]

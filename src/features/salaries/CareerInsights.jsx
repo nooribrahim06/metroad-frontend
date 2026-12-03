@@ -19,8 +19,9 @@ export function CareerInsights({ careerSlug }) {
 
   return <PageContainer className="salary-page">
     <header className="salary-header" style={{ '--route-color': career.color }}>
-      <div><p className="salary-eyebrow"><span /> CAREER INSIGHTS / LINE {career.number}</p>
-        <h1>{career.name},<br /><em>in perspective.</em></h1>
+      <div className="intro-reveal" key={career.slug}>
+        <p className="salary-eyebrow"><span /> CAREER INSIGHTS / LINE {career.number}</p>
+        <h1><span className="intro-reveal__line">{career.name},</span><br /><em className="intro-reveal__line">in perspective.</em></h1>
         <p className="salary-intro">{career.description} Explore the compensation and experience behind this career path.</p>
       </div>
       <aside className="salary-route-card" aria-label={`${career.name} career overview`}>

@@ -22,9 +22,9 @@ export function ComponentShowcasePage() {
 
   return (
     <PageContainer className="showcase-page">
-      <header className="showcase-intro">
+      <header className="showcase-intro intro-reveal">
         <p className="eyebrow">Design system / 01</p>
-        <h1>The pieces behind <em>the journey.</em></h1>
+        <h1><span className="intro-reveal__line">The pieces behind</span>{' '}<em className="intro-reveal__line">the journey.</em></h1>
         <p>Our shared interface, in every state. These examples use sample content so the team can review behavior, spacing, and keyboard access together.</p>
       </header>
 

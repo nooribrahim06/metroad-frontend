@@ -1,0 +1,340 @@
+/* ==========================================================================
+   Career Routes Nav Drawer
+   ========================================================================== */
+
+.career-drawer-mobile-bar {
+  display: none;
+  margin-bottom: var(--space-4);
+}
+
+.career-drawer-mobile-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min-size);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--motion-fast);
+}
+
+.career-drawer-mobile-toggle:hover {
+  border-color: var(--color-primary);
+  background: var(--color-accent-soft);
+  color: var(--color-primary);
+}
+
+.career-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(36, 21, 27, 0.4);
+  backdrop-filter: blur(2px);
+  z-index: 45;
+  animation: drawerFadeIn var(--motion-normal) var(--ease-standard);
+}
+
+@keyframes drawerFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.career-drawer {
+  width: 17.5rem;
+  flex: 0 0 17.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: fit-content;
+  max-height: calc(100vh - var(--header-height) - var(--space-8));
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-4));
+  transition: width var(--motion-normal) var(--ease-standard),
+              flex-basis var(--motion-normal) var(--ease-standard);
+}
+
+.career-drawer.is-collapsed {
+  width: 4.5rem;
+  flex: 0 0 4.5rem;
+}
+
+.career-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-page);
+  min-height: 3.25rem;
+}
+
+.career-drawer.is-collapsed .career-drawer__header {
+  padding: var(--space-3) var(--space-2);
+  justify-content: center;
+}
+
+.career-drawer__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+.career-drawer__header h2 {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.01em;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.career-drawer__header-icon {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.career-drawer__collapse-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all var(--motion-fast);
+  flex-shrink: 0;
+}
+
+.career-drawer__collapse-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-accent-soft);
+}
+
+.career-drawer.is-collapsed .career-drawer__title-wrap {
+  display: none;
+}
+
+.career-drawer__scroll {
+  overflow-y: auto;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.career-drawer__divider {
+  height: 1px;
+  background: var(--color-border);
+  margin: var(--space-1) var(--space-2);
+}
+
+.career-drawer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.career-drawer__list-item {
+  display: flex;
+  align-items: stretch;
+}
+
+.career-drawer__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: start;
+  transition: all var(--motion-fast);
+  position: relative;
+  min-height: 2.75rem;
+}
+
+.career-drawer.is-collapsed .career-drawer__item {
+  justify-content: center;
+  padding: var(--space-2);
+}
+
+.career-drawer__item:hover {
+  background: color-mix(in srgb, var(--route-color, var(--color-primary)) 7%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--route-color, var(--color-primary)) 25%, transparent);
+}
+
+.career-drawer__item.is-active {
+  background: color-mix(in srgb, var(--route-color, var(--color-primary)) 12%, var(--color-surface));
+  border-color: var(--route-color, var(--color-primary));
+}
+
+.career-drawer__item.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 15%;
+  bottom: 15%;
+  width: 3.5px;
+  border-radius: 0 2px 2px 0;
+  background: var(--route-color, var(--color-primary));
+}
+
+.career-drawer__color-bullet {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--route-color);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px var(--color-surface);
+  transition: transform var(--motion-fast);
+}
+
+.career-drawer__item:hover .career-drawer__color-bullet,
+.career-drawer__item.is-active .career-drawer__color-bullet {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--route-color);
+}
+
+.career-drawer__item-badge--all {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.career-drawer__item.is-active .career-drawer__item-badge--all {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.career-drawer__item-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.career-drawer__item-name {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.career-drawer__item.is-active .career-drawer__item-name {
+  color: var(--route-color, var(--color-primary));
+}
+
+.career-drawer__item-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+  line-height: 1.2;
+}
+
+.career-drawer__guided-action {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: all var(--motion-fast);
+}
+
+.career-drawer__item:hover .career-drawer__guided-action,
+.career-drawer__guided-action:focus-visible {
+  opacity: 1;
+  border-color: var(--route-color, var(--color-primary));
+  color: var(--route-color, var(--color-primary));
+}
+
+.career-drawer__guided-action.is-current {
+  opacity: 1;
+  background: var(--route-color, var(--color-primary));
+  color: var(--color-on-primary);
+  border-color: var(--route-color, var(--color-primary));
+}
+
+/* ==========================================================================
+   Responsive / Mobile Drawer Styles
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .career-drawer-mobile-bar {
+    display: block;
+  }
+
+  .career-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    z-index: 50;
+    width: 18rem;
+    flex: none;
+    transform: translateX(-100%);
+    transition: transform var(--motion-normal) var(--ease-standard);
+    box-shadow: var(--shadow-md);
+  }
+
+  .career-drawer.is-mobile-open {
+    transform: translateX(0);
+  }
+
+  .career-drawer__collapse-btn {
+    display: none;
+  }
+
+  .career-drawer.is-collapsed {
+    width: 18rem;
+  }
+
+  .career-drawer.is-collapsed .career-drawer__title-wrap {
+    display: flex;
+  }
+
+  .career-drawer.is-collapsed .career-drawer__item-info,
+  .career-drawer.is-collapsed .career-drawer__guided-action {
+    display: flex;
+  }
+}

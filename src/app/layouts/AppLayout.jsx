@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LogOut, Menu, UserRound, X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { getMyProfile } from '../../features/profile/profileApi';
 import './AppLayout.css';
@@ -29,6 +29,7 @@ export function AppLayout() {
 
   useEffect(() => setAvatarFailed(false), [profile?.avatarUrl]);
   const location = useLocation();
+  const isLearningMap = Boolean(useMatch('/learning-map'));
   const locationKey = location.pathname + location.search;
   const menuOpen = menuPath === locationKey;
   const menuButton = useRef(null);
@@ -51,7 +52,7 @@ export function AppLayout() {
   }
 
   return (
-    <div className="app-shell" onKeyDown={closeOnEscape}>
+    <div className={isLearningMap ? 'app-shell app-shell--map' : 'app-shell'} onKeyDown={closeOnEscape}>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
         <PageContainer className="site-header__content">
@@ -61,6 +62,7 @@ export function AppLayout() {
           </button>
           <nav id="primary-navigation" className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Primary navigation">
             <NavLink to="/" end onClick={() => setMenuPath(null)}>Overview</NavLink>
+            <NavLink to="/learning-map" onClick={() => setMenuPath(null)}>Learning map</NavLink>
             <NavLink to="/salaries/analytics" onClick={() => setMenuPath(null)}>Career insights</NavLink>
             <NavLink to="/salaries/compare" onClick={() => setMenuPath(null)}>Compare careers</NavLink>
             <NavLink to="/salaries/sources" onClick={() => setMenuPath(null)}>Sources</NavLink>
@@ -82,7 +84,7 @@ export function AppLayout() {
         </PageContainer>
       </header>
       <main id="main-content" ref={mainRef} tabIndex={-1}><Outlet /></main>
-      <footer className="site-footer">
+      {!isLearningMap && <footer className="site-footer">
         <PageContainer className="site-footer__content">
           <Link className="brand brand--footer" to="/"><BrandMark /><span>DevAtlas</span></Link>
           <p>A little perspective. A clearer direction.</p>
@@ -91,7 +93,7 @@ export function AppLayout() {
             <Link to="/showcase">Design system</Link>
           </div>
         </PageContainer>
-      </footer>
+      </footer>}
     </div>
   );
 }

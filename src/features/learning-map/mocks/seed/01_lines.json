@@ -1,0 +1,82 @@
+[
+  {
+    "line_id": "frontend",
+    "title": "Frontend Developer",
+    "slug": "frontend",
+    "color_hex": "#E8590C",
+    "display_order": 1,
+    "preferred_lane": 0
+  },
+  {
+    "line_id": "mobile",
+    "title": "Mobile Developer",
+    "slug": "mobile",
+    "color_hex": "#2F9E44",
+    "display_order": 2,
+    "preferred_lane": 1
+  },
+  {
+    "line_id": "qa-automation",
+    "title": "QA Automation Engineer",
+    "slug": "qa-automation",
+    "color_hex": "#F08C00",
+    "display_order": 3,
+    "preferred_lane": 2
+  },
+  {
+    "line_id": "backend",
+    "title": "Backend Developer",
+    "slug": "backend",
+    "color_hex": "#1971C2",
+    "display_order": 4,
+    "preferred_lane": 3
+  },
+  {
+    "line_id": "devops",
+    "title": "DevOps Engineer",
+    "slug": "devops",
+    "color_hex": "#C2255C",
+    "display_order": 5,
+    "preferred_lane": 4
+  },
+  {
+    "line_id": "cybersecurity",
+    "title": "Cybersecurity Engineer",
+    "slug": "cybersecurity",
+    "color_hex": "#0B7285",
+    "display_order": 6,
+    "preferred_lane": 5
+  },
+  {
+    "line_id": "data-engineer",
+    "title": "Data Engineer",
+    "slug": "data-engineer",
+    "color_hex": "#6741D9",
+    "display_order": 7,
+    "preferred_lane": 6
+  },
+  {
+    "line_id": "data-analyst",
+    "title": "Data Analyst",
+    "slug": "data-analyst",
+    "color_hex": "#1098AD",
+    "display_order": 8,
+    "preferred_lane": 7
+  },
+  {
+    "line_id": "ml-engineer",
+    "title": "Machine Learning Engineer",
+    "slug": "ml-engineer",
+    "color_hex": "#9C36B5",
+    "display_order": 9,
+    "preferred_lane": 8
+  },
+  {
+    "line_id": "ai-engineer",
+    "title": "AI Engineer",
+    "slug": "ai-engineer",
+    "color_hex": "#7048E8",
+    "display_order": 10,
+    "preferred_lane": 9
+  }
+]

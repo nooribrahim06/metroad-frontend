@@ -1,0 +1,922 @@
+[
+  {
+    "station_id": "frontend-start",
+    "outcome_number": 1,
+    "outcome_text": "Describe the responsibilities, common deliverables, and boundaries of a Frontend Developer."
+  },
+  {
+    "station_id": "frontend-start",
+    "outcome_number": 2,
+    "outcome_text": "Review the Frontend Developer route and identify the skills and projects required to complete it."
+  },
+  {
+    "station_id": "mobile-start",
+    "outcome_number": 1,
+    "outcome_text": "Describe the responsibilities, common deliverables, and boundaries of a Mobile Developer."
+  },
+  {
+    "station_id": "mobile-start",
+    "outcome_number": 2,
+    "outcome_text": "Review the Mobile Developer route and identify the skills and projects required to complete it."
+  },
+  {
+    "station_id": "qa-start",
+    "outcome_number": 1,
+    "outcome_text": "Describe the responsibilities, common deliverables, and boundaries of a QA Automation Engineer."
+  },
+  {
+    "station_id": "qa-start",
+    "outcome_number": 2,
+    "outcome_text": "Review the QA Automation Engineer route and identify the skills and projects required to complete it."
+  },
+  {
+    "station_id": "backend-start",
+    "outcome_number": 1,
+    "outcome_text": "Describe the responsibilities, common deliverables, and boundaries of a Backend Developer."
+  },
+  {
+    "station_id": "backend-start",
+    "outcome_number": 2,
+    "outcome_text": "Review the Backend Developer route and identify the skills and projects required to complete it."
+  },
+  {
+    "station_id": "devops-start",
+    "outcome_number": 1,
+    "outcome_text": "Describe the responsibilities, common deliverables, and boundaries of a DevOps Engineer."
+  },
+  {
+    "station_id": "devops-start",
+    "outcome_number": 2,
+    "outcome_text": "Review the DevOps Engineer route and identify the skills and projects required to complete it."
+  },
+  {
+    "station_id": "cybersecurity-start",
+    "outcome_number": 1,
+    "outcome_text": "Describe the responsibilities, common deliverables, and boundaries of a Cybersecurity Engineer."
+  },
+  {
+    "station_id": "cybersecurity-start",
+    "outcome_number": 2,
+    "outcome_text": "Review the Cybersecurity Engineer route and identify the skills and projects required to complete it."
+  },
+  {
+    "station_id": "data-engineer-start",
+    "outcome_number": 1,
+    "outcome_text": "Describe the responsibilities, common deliverables, and boundaries of a Data Engineer."
+  },
+  {
+    "station_id": "data-engineer-start",
+    "outcome_number": 2,
+    "outcome_text": "Review the Data Engineer route and identify the skills and projects required to complete it."
+  },
+  {
+    "station_id": "data-analyst-start",
+    "outcome_number": 1,
+    "outcome_text": "Describe the responsibilities, common deliverables, and boundaries of a Data Analyst."
+  },
+  {
+    "station_id": "data-analyst-start",
+    "outcome_number": 2,
+    "outcome_text": "Review the Data Analyst route and identify the skills and projects required to complete it."
+  },
+  {
+    "station_id": "ml-engineer-start",
+    "outcome_number": 1,
+    "outcome_text": "Describe the responsibilities, common deliverables, and boundaries of a Machine Learning Engineer."
+  },
+  {
+    "station_id": "ml-engineer-start",
+    "outcome_number": 2,
+    "outcome_text": "Review the Machine Learning Engineer route and identify the skills and projects required to complete it."
+  },
+  {
+    "station_id": "ai-engineer-start",
+    "outcome_number": 1,
+    "outcome_text": "Describe the responsibilities, common deliverables, and boundaries of a AI Engineer."
+  },
+  {
+    "station_id": "ai-engineer-start",
+    "outcome_number": 2,
+    "outcome_text": "Review the AI Engineer route and identify the skills and projects required to complete it."
+  },
+  {
+    "station_id": "web-fundamentals",
+    "outcome_number": 1,
+    "outcome_text": "Trace a browser request through DNS, HTTP, and page rendering."
+  },
+  {
+    "station_id": "web-fundamentals",
+    "outcome_number": 2,
+    "outcome_text": "Use browser developer tools to inspect network requests and diagnose a failed page load."
+  },
+  {
+    "station_id": "mobile-foundations",
+    "outcome_number": 1,
+    "outcome_text": "Compare native and cross-platform mobile development approaches."
+  },
+  {
+    "station_id": "mobile-foundations",
+    "outcome_number": 2,
+    "outcome_text": "Explain the main lifecycle, UI, storage, and networking concerns of a mobile application."
+  },
+  {
+    "station_id": "qa-fundamentals",
+    "outcome_number": 1,
+    "outcome_text": "Distinguish verification, validation, test levels, and test types."
+  },
+  {
+    "station_id": "qa-fundamentals",
+    "outcome_number": 2,
+    "outcome_text": "Turn a requirement into clear positive, negative, and boundary test cases."
+  },
+  {
+    "station_id": "programming-foundations",
+    "outcome_number": 1,
+    "outcome_text": "Use variables, control flow, functions, and basic data structures to solve a small problem."
+  },
+  {
+    "station_id": "programming-foundations",
+    "outcome_number": 2,
+    "outcome_text": "Decompose a problem into testable steps and explain the resulting program flow."
+  },
+  {
+    "station_id": "operating-systems",
+    "outcome_number": 1,
+    "outcome_text": "Explain processes, memory, filesystems, permissions, and system services."
+  },
+  {
+    "station_id": "operating-systems",
+    "outcome_number": 2,
+    "outcome_text": "Inspect operating-system resources and diagnose a basic process or storage problem."
+  },
+  {
+    "station_id": "security-foundations",
+    "outcome_number": 1,
+    "outcome_text": "Explain confidentiality, integrity, availability, threats, vulnerabilities, and risk."
+  },
+  {
+    "station_id": "security-foundations",
+    "outcome_number": 2,
+    "outcome_text": "Apply least privilege and basic threat modeling to a small system."
+  },
+  {
+    "station_id": "data-engineering-foundations",
+    "outcome_number": 1,
+    "outcome_text": "Describe the data engineering lifecycle from ingestion to serving."
+  },
+  {
+    "station_id": "data-engineering-foundations",
+    "outcome_number": 2,
+    "outcome_text": "Choose suitable batch or streaming components for a simple data flow."
+  },
+  {
+    "station_id": "data-literacy",
+    "outcome_number": 1,
+    "outcome_text": "Interpret common data types, summaries, distributions, and data-quality warnings."
+  },
+  {
+    "station_id": "data-literacy",
+    "outcome_number": 2,
+    "outcome_text": "Ask an answerable data question and identify the data needed to support it."
+  },
+  {
+    "station_id": "math-foundations",
+    "outcome_number": 1,
+    "outcome_text": "Apply linear algebra, calculus, probability, and optimization concepts used in machine learning."
+  },
+  {
+    "station_id": "math-foundations",
+    "outcome_number": 2,
+    "outcome_text": "Translate a simple model operation into its mathematical form and interpret the result."
+  },
+  {
+    "station_id": "ai-foundations",
+    "outcome_number": 1,
+    "outcome_text": "Differentiate AI, machine learning, deep learning, and generative AI systems."
+  },
+  {
+    "station_id": "ai-foundations",
+    "outcome_number": 2,
+    "outcome_text": "Identify major model limitations, safety concerns, and appropriate use cases."
+  },
+  {
+    "station_id": "git",
+    "outcome_number": 1,
+    "outcome_text": "Create commits, branches, merges, and a clean collaborative history."
+  },
+  {
+    "station_id": "git",
+    "outcome_number": 2,
+    "outcome_text": "Resolve a merge conflict and explain when to use merge, rebase, or revert."
+  },
+  {
+    "station_id": "spreadsheets",
+    "outcome_number": 1,
+    "outcome_text": "Clean, transform, summarize, and validate tabular data with spreadsheet formulas."
+  },
+  {
+    "station_id": "spreadsheets",
+    "outcome_number": 2,
+    "outcome_text": "Build a pivot-based analysis and communicate the result with an appropriate chart."
+  },
+  {
+    "station_id": "linux",
+    "outcome_number": 1,
+    "outcome_text": "Navigate the filesystem and manage files, permissions, processes, packages, and services."
+  },
+  {
+    "station_id": "linux",
+    "outcome_number": 2,
+    "outcome_text": "Use shell tools and logs to diagnose a basic Linux system problem."
+  },
+  {
+    "station_id": "backend-language",
+    "outcome_number": 1,
+    "outcome_text": "Compare backend language options by ecosystem, performance, tooling, and team constraints."
+  },
+  {
+    "station_id": "backend-language",
+    "outcome_number": 2,
+    "outcome_text": "Select one backend language and justify the choice for a stated application."
+  },
+  {
+    "station_id": "networking",
+    "outcome_number": 1,
+    "outcome_text": "Explain addressing, DNS, routing, ports, TCP, UDP, and common application protocols."
+  },
+  {
+    "station_id": "networking",
+    "outcome_number": 2,
+    "outcome_text": "Use networking tools to diagnose name-resolution and connectivity failures."
+  },
+  {
+    "station_id": "http-web",
+    "outcome_number": 1,
+    "outcome_text": "Explain HTTP methods, status codes, headers, cookies, caching, TLS, and the request lifecycle."
+  },
+  {
+    "station_id": "http-web",
+    "outcome_number": 2,
+    "outcome_text": "Inspect and reproduce an HTTP request while identifying client- and server-side failures."
+  },
+  {
+    "station_id": "shell-scripting",
+    "outcome_number": 1,
+    "outcome_text": "Write shell scripts using variables, pipes, conditions, loops, and exit codes."
+  },
+  {
+    "station_id": "shell-scripting",
+    "outcome_number": 2,
+    "outcome_text": "Automate a repeatable system task with safe error handling."
+  },
+  {
+    "station_id": "html",
+    "outcome_number": 1,
+    "outcome_text": "Create a semantic, accessible HTML document using appropriate elements and forms."
+  },
+  {
+    "station_id": "html",
+    "outcome_number": 2,
+    "outcome_text": "Validate document structure and fix common markup and accessibility errors."
+  },
+  {
+    "station_id": "mobile-language",
+    "outcome_number": 1,
+    "outcome_text": "Compare Kotlin, Swift, Dart, and JavaScript/TypeScript for mobile development."
+  },
+  {
+    "station_id": "mobile-language",
+    "outcome_number": 2,
+    "outcome_text": "Select a mobile language and implement a small program using its core syntax and tooling."
+  },
+  {
+    "station_id": "automation-language",
+    "outcome_number": 1,
+    "outcome_text": "Choose an automation language based on ecosystem, test tools, and team skills."
+  },
+  {
+    "station_id": "automation-language",
+    "outcome_number": 2,
+    "outcome_text": "Write a maintainable automated test using functions, assertions, and reusable data."
+  },
+  {
+    "station_id": "databases",
+    "outcome_number": 1,
+    "outcome_text": "Compare relational and non-relational database models and their trade-offs."
+  },
+  {
+    "station_id": "databases",
+    "outcome_number": 2,
+    "outcome_text": "Design a small persistence model with keys, constraints, and appropriate query patterns."
+  },
+  {
+    "station_id": "containers",
+    "outcome_number": 1,
+    "outcome_text": "Explain images, containers, registries, isolation, volumes, and container networking."
+  },
+  {
+    "station_id": "containers",
+    "outcome_number": 2,
+    "outcome_text": "Package and run an application in a reproducible container."
+  },
+  {
+    "station_id": "cryptography",
+    "outcome_number": 1,
+    "outcome_text": "Explain hashing, encryption, signatures, certificates, and key management."
+  },
+  {
+    "station_id": "cryptography",
+    "outcome_number": 2,
+    "outcome_text": "Select an appropriate cryptographic primitive without designing a custom algorithm."
+  },
+  {
+    "station_id": "css",
+    "outcome_number": 1,
+    "outcome_text": "Build responsive layouts using the cascade, box model, Flexbox, and Grid."
+  },
+  {
+    "station_id": "css",
+    "outcome_number": 2,
+    "outcome_text": "Diagnose specificity, overflow, and responsive-layout problems."
+  },
+  {
+    "station_id": "mobile-ui",
+    "outcome_number": 1,
+    "outcome_text": "Build an adaptive mobile interface using platform layout and navigation patterns."
+  },
+  {
+    "station_id": "mobile-ui",
+    "outcome_number": 2,
+    "outcome_text": "Evaluate a mobile screen for usability, accessibility, and state handling."
+  },
+  {
+    "station_id": "test-design",
+    "outcome_number": 1,
+    "outcome_text": "Apply equivalence partitioning, boundary analysis, and risk-based testing."
+  },
+  {
+    "station_id": "test-design",
+    "outcome_number": 2,
+    "outcome_text": "Produce traceable test cases with clear preconditions, actions, and expected results."
+  },
+  {
+    "station_id": "sql",
+    "outcome_number": 1,
+    "outcome_text": "Write joins, aggregations, subqueries, and window functions for analytical questions."
+  },
+  {
+    "station_id": "sql",
+    "outcome_number": 2,
+    "outcome_text": "Improve a query using keys, indexes, execution plans, and correct transaction assumptions."
+  },
+  {
+    "station_id": "javascript",
+    "outcome_number": 1,
+    "outcome_text": "Use JavaScript types, functions, objects, modules, events, and asynchronous control flow."
+  },
+  {
+    "station_id": "javascript",
+    "outcome_number": 2,
+    "outcome_text": "Debug a browser or Node.js program and handle asynchronous errors correctly."
+  },
+  {
+    "station_id": "nodejs",
+    "outcome_number": 1,
+    "outcome_text": "Build a Node.js service using modules, asynchronous I/O, configuration, and error handling."
+  },
+  {
+    "station_id": "nodejs",
+    "outcome_number": 2,
+    "outcome_text": "Explain the event loop and avoid common blocking or unhandled-promise failures."
+  },
+  {
+    "station_id": "mobile-platform",
+    "outcome_number": 1,
+    "outcome_text": "Compare Android, iOS, Flutter, and React Native by ecosystem and delivery constraints."
+  },
+  {
+    "station_id": "mobile-platform",
+    "outcome_number": 2,
+    "outcome_text": "Choose a target mobile platform and justify the decision for a product scenario."
+  },
+  {
+    "station_id": "api-testing",
+    "outcome_number": 1,
+    "outcome_text": "Design API tests for contracts, status codes, payloads, authentication, and error cases."
+  },
+  {
+    "station_id": "api-testing",
+    "outcome_number": 2,
+    "outcome_text": "Automate an API test suite with reusable setup and clear assertions."
+  },
+  {
+    "station_id": "api-design",
+    "outcome_number": 1,
+    "outcome_text": "Design a consistent HTTP API with clear resources, errors, versioning, and pagination."
+  },
+  {
+    "station_id": "api-design",
+    "outcome_number": 2,
+    "outcome_text": "Document and review an API contract for usability, security, and change compatibility."
+  },
+  {
+    "station_id": "statistics",
+    "outcome_number": 1,
+    "outcome_text": "Summarize distributions and apply probability, estimation, and hypothesis-testing concepts."
+  },
+  {
+    "station_id": "statistics",
+    "outcome_number": 2,
+    "outcome_text": "Choose and interpret an appropriate statistical measure or test for a data question."
+  },
+  {
+    "station_id": "typescript",
+    "outcome_number": 1,
+    "outcome_text": "Model application data with TypeScript types, unions, generics, and narrowing."
+  },
+  {
+    "station_id": "typescript",
+    "outcome_number": 2,
+    "outcome_text": "Configure and refactor a JavaScript module into type-safe TypeScript."
+  },
+  {
+    "station_id": "ui-automation",
+    "outcome_number": 1,
+    "outcome_text": "Create stable UI tests using reliable locators, waits, fixtures, and page abstractions."
+  },
+  {
+    "station_id": "ui-automation",
+    "outcome_number": 2,
+    "outcome_text": "Diagnose flaky UI tests and separate product defects from test defects."
+  },
+  {
+    "station_id": "python",
+    "outcome_number": 1,
+    "outcome_text": "Write Python programs using core data structures, functions, modules, exceptions, and environments."
+  },
+  {
+    "station_id": "python",
+    "outcome_number": 2,
+    "outcome_text": "Build and test a small data or automation task with readable, idiomatic code."
+  },
+  {
+    "station_id": "frontend-framework",
+    "outcome_number": 1,
+    "outcome_text": "Compare React, Vue, Angular, and Svelte by architecture, ecosystem, and project needs."
+  },
+  {
+    "station_id": "frontend-framework",
+    "outcome_number": 2,
+    "outcome_text": "Select a framework and build a small component-driven interface."
+  },
+  {
+    "station_id": "data-modeling",
+    "outcome_number": 1,
+    "outcome_text": "Translate business requirements into conceptual, logical, and physical data models."
+  },
+  {
+    "station_id": "data-modeling",
+    "outcome_number": 2,
+    "outcome_text": "Apply keys, normalization, and dimensional modeling appropriately."
+  },
+  {
+    "station_id": "data-cleaning",
+    "outcome_number": 1,
+    "outcome_text": "Profile data and handle missing values, duplicates, invalid types, and outliers."
+  },
+  {
+    "station_id": "data-cleaning",
+    "outcome_number": 2,
+    "outcome_text": "Create a reproducible cleaning process with documented quality checks."
+  },
+  {
+    "station_id": "numpy-pandas",
+    "outcome_number": 1,
+    "outcome_text": "Manipulate arrays and tabular data using vectorized NumPy and pandas operations."
+  },
+  {
+    "station_id": "numpy-pandas",
+    "outcome_number": 2,
+    "outcome_text": "Load, transform, aggregate, and validate a real dataset without unnecessary loops."
+  },
+  {
+    "station_id": "llm-fundamentals",
+    "outcome_number": 1,
+    "outcome_text": "Explain tokens, embeddings, context windows, transformer inference, and generation controls."
+  },
+  {
+    "station_id": "llm-fundamentals",
+    "outcome_number": 2,
+    "outcome_text": "Evaluate where an LLM is useful and identify hallucination, privacy, and cost risks."
+  },
+  {
+    "station_id": "component-architecture",
+    "outcome_number": 1,
+    "outcome_text": "Design components with clear responsibilities, inputs, state, and composition boundaries."
+  },
+  {
+    "station_id": "component-architecture",
+    "outcome_number": 2,
+    "outcome_text": "Refactor a coupled interface into reusable and testable components."
+  },
+  {
+    "station_id": "etl-elt",
+    "outcome_number": 1,
+    "outcome_text": "Compare ETL and ELT and select an approach for a stated data platform."
+  },
+  {
+    "station_id": "etl-elt",
+    "outcome_number": 2,
+    "outcome_text": "Design extraction, transformation, loading, validation, and recovery steps."
+  },
+  {
+    "station_id": "data-visualization",
+    "outcome_number": 1,
+    "outcome_text": "Select charts that accurately represent comparisons, trends, distributions, and relationships."
+  },
+  {
+    "station_id": "data-visualization",
+    "outcome_number": 2,
+    "outcome_text": "Create and critique a visualization for clarity, accessibility, and truthful scales."
+  },
+  {
+    "station_id": "data-preparation",
+    "outcome_number": 1,
+    "outcome_text": "Prepare features through cleaning, encoding, scaling, splitting, and leakage prevention."
+  },
+  {
+    "station_id": "data-preparation",
+    "outcome_number": 2,
+    "outcome_text": "Build a repeatable preprocessing pipeline suitable for model training."
+  },
+  {
+    "station_id": "prompt-context-engineering",
+    "outcome_number": 1,
+    "outcome_text": "Write prompts with clear goals, constraints, examples, and output formats."
+  },
+  {
+    "station_id": "prompt-context-engineering",
+    "outcome_number": 2,
+    "outcome_text": "Design and evaluate context assembly while controlling relevance, security, and token cost."
+  },
+  {
+    "station_id": "api-integration",
+    "outcome_number": 1,
+    "outcome_text": "Integrate an external API with authentication, validation, timeouts, retries, and error states."
+  },
+  {
+    "station_id": "api-integration",
+    "outcome_number": 2,
+    "outcome_text": "Handle API evolution and failure without corrupting application state."
+  },
+  {
+    "station_id": "data-pipelines",
+    "outcome_number": 1,
+    "outcome_text": "Design an observable and recoverable batch or streaming data pipeline."
+  },
+  {
+    "station_id": "data-pipelines",
+    "outcome_number": 2,
+    "outcome_text": "Apply idempotency, checkpointing, validation, and failure-handling practices."
+  },
+  {
+    "station_id": "bi-tools",
+    "outcome_number": 1,
+    "outcome_text": "Build a semantic model, measures, filters, and dashboard in a BI tool."
+  },
+  {
+    "station_id": "bi-tools",
+    "outcome_number": 2,
+    "outcome_text": "Choose visuals and interactions that support a specific business decision."
+  },
+  {
+    "station_id": "ml-fundamentals",
+    "outcome_number": 1,
+    "outcome_text": "Distinguish supervised, unsupervised, and reinforcement-learning problem types."
+  },
+  {
+    "station_id": "ml-fundamentals",
+    "outcome_number": 2,
+    "outcome_text": "Select a baseline algorithm and define features, targets, splits, and evaluation criteria."
+  },
+  {
+    "station_id": "embeddings",
+    "outcome_number": 1,
+    "outcome_text": "Explain how embedding models represent semantic similarity and their limitations."
+  },
+  {
+    "station_id": "embeddings",
+    "outcome_number": 2,
+    "outcome_text": "Generate, store, and compare embeddings for a retrieval task."
+  },
+  {
+    "station_id": "authentication-authorization",
+    "outcome_number": 1,
+    "outcome_text": "Distinguish identity, authentication, authorization, sessions, and tokens."
+  },
+  {
+    "station_id": "authentication-authorization",
+    "outcome_number": 2,
+    "outcome_text": "Design a secure access flow using least privilege, revocation, and protected credential storage."
+  },
+  {
+    "station_id": "data-warehouse",
+    "outcome_number": 1,
+    "outcome_text": "Design facts, dimensions, grain, and slowly changing dimensions for analytics."
+  },
+  {
+    "station_id": "data-warehouse",
+    "outcome_number": 2,
+    "outcome_text": "Compare warehouse, lake, and lakehouse choices for a workload."
+  },
+  {
+    "station_id": "business-insights",
+    "outcome_number": 1,
+    "outcome_text": "Translate analysis into a defensible business finding and recommended action."
+  },
+  {
+    "station_id": "business-insights",
+    "outcome_number": 2,
+    "outcome_text": "Communicate uncertainty, assumptions, and limitations to a non-technical audience."
+  },
+  {
+    "station_id": "model-training",
+    "outcome_number": 1,
+    "outcome_text": "Train a reproducible model with baselines, validation, regularization, and tracked experiments."
+  },
+  {
+    "station_id": "model-training",
+    "outcome_number": 2,
+    "outcome_text": "Recognize underfitting, overfitting, leakage, and unstable training."
+  },
+  {
+    "station_id": "vector-databases",
+    "outcome_number": 1,
+    "outcome_text": "Explain vector indexing, similarity metrics, metadata filtering, and recall trade-offs."
+  },
+  {
+    "station_id": "vector-databases",
+    "outcome_number": 2,
+    "outcome_text": "Build and evaluate a small semantic-search index."
+  },
+  {
+    "station_id": "design-systems",
+    "outcome_number": 1,
+    "outcome_text": "Define reusable tokens, components, documentation, and governance for a design system."
+  },
+  {
+    "station_id": "design-systems",
+    "outcome_number": 2,
+    "outcome_text": "Evaluate component consistency, accessibility, and adoption across an interface."
+  },
+  {
+    "station_id": "local-storage",
+    "outcome_number": 1,
+    "outcome_text": "Choose between files, preferences, databases, caches, and secure storage on mobile."
+  },
+  {
+    "station_id": "local-storage",
+    "outcome_number": 2,
+    "outcome_text": "Implement local persistence with lifecycle, migration, and privacy considerations."
+  },
+  {
+    "station_id": "application-security",
+    "outcome_number": 1,
+    "outcome_text": "Identify common application vulnerabilities and map them to practical mitigations."
+  },
+  {
+    "station_id": "application-security",
+    "outcome_number": 2,
+    "outcome_text": "Review a simple application flow using threat modeling and secure coding principles."
+  },
+  {
+    "station_id": "distributed-processing",
+    "outcome_number": 1,
+    "outcome_text": "Explain partitioning, shuffling, parallel execution, and fault tolerance."
+  },
+  {
+    "station_id": "distributed-processing",
+    "outcome_number": 2,
+    "outcome_text": "Design a distributed job and reason about skew, retries, and consistency."
+  },
+  {
+    "station_id": "model-evaluation",
+    "outcome_number": 1,
+    "outcome_text": "Select metrics that match the model task, class balance, and business cost."
+  },
+  {
+    "station_id": "model-evaluation",
+    "outcome_number": 2,
+    "outcome_text": "Use validation results and error analysis to compare models without leakage."
+  },
+  {
+    "station_id": "rag",
+    "outcome_number": 1,
+    "outcome_text": "Design a RAG pipeline covering ingestion, chunking, retrieval, prompting, and citations."
+  },
+  {
+    "station_id": "rag",
+    "outcome_number": 2,
+    "outcome_text": "Evaluate retrieval and answer quality separately and diagnose common failure modes."
+  },
+  {
+    "station_id": "device-apis",
+    "outcome_number": 1,
+    "outcome_text": "Use mobile platform APIs while handling permissions, lifecycle, and unavailable hardware."
+  },
+  {
+    "station_id": "device-apis",
+    "outcome_number": 2,
+    "outcome_text": "Design a graceful fallback for denied permissions or unsupported capabilities."
+  },
+  {
+    "station_id": "docker",
+    "outcome_number": 1,
+    "outcome_text": "Build efficient Docker images and run services with configuration, networking, and volumes."
+  },
+  {
+    "station_id": "docker",
+    "outcome_number": 2,
+    "outcome_text": "Diagnose image, container, networking, and persistence problems."
+  },
+  {
+    "station_id": "agent-systems",
+    "outcome_number": 1,
+    "outcome_text": "Design an agent loop with tools, state, stopping criteria, and human oversight."
+  },
+  {
+    "station_id": "agent-systems",
+    "outcome_number": 2,
+    "outcome_text": "Evaluate tool safety, failure recovery, observability, and task suitability."
+  },
+  {
+    "station_id": "mobile-architecture",
+    "outcome_number": 1,
+    "outcome_text": "Apply a mobile architecture that separates UI, domain, and data concerns."
+  },
+  {
+    "station_id": "mobile-architecture",
+    "outcome_number": 2,
+    "outcome_text": "Design state, navigation, persistence, testing, and dependency boundaries for a mobile app."
+  },
+  {
+    "station_id": "caching",
+    "outcome_number": 1,
+    "outcome_text": "Choose cache placement, keys, expiration, invalidation, and consistency strategies."
+  },
+  {
+    "station_id": "caching",
+    "outcome_number": 2,
+    "outcome_text": "Measure cache effectiveness and prevent stale-data or cache-stampede failures."
+  },
+  {
+    "station_id": "ci-cd",
+    "outcome_number": 1,
+    "outcome_text": "Build a pipeline that validates, tests, packages, and deploys a change safely."
+  },
+  {
+    "station_id": "ci-cd",
+    "outcome_number": 2,
+    "outcome_text": "Use artifacts, environments, secrets, approvals, and rollback mechanisms correctly."
+  },
+  {
+    "station_id": "model-serving",
+    "outcome_number": 1,
+    "outcome_text": "Package and expose a model with versioning, validation, scaling, and latency controls."
+  },
+  {
+    "station_id": "model-serving",
+    "outcome_number": 2,
+    "outcome_text": "Design safe rollout, fallback, and observability for inference."
+  },
+  {
+    "station_id": "performance-testing",
+    "outcome_number": 1,
+    "outcome_text": "Plan load, stress, spike, and endurance tests with realistic workloads."
+  },
+  {
+    "station_id": "performance-testing",
+    "outcome_number": 2,
+    "outcome_text": "Interpret latency, throughput, errors, saturation, and bottleneck evidence."
+  },
+  {
+    "station_id": "message-brokers",
+    "outcome_number": 1,
+    "outcome_text": "Explain queues, topics, delivery guarantees, ordering, retries, and dead-letter handling."
+  },
+  {
+    "station_id": "message-brokers",
+    "outcome_number": 2,
+    "outcome_text": "Design an asynchronous workflow that is idempotent and resilient to duplicate delivery."
+  },
+  {
+    "station_id": "cloud-platforms",
+    "outcome_number": 1,
+    "outcome_text": "Compare major cloud services across compute, storage, networking, identity, and managed data."
+  },
+  {
+    "station_id": "cloud-platforms",
+    "outcome_number": 2,
+    "outcome_text": "Choose a cloud architecture using cost, reliability, security, and portability constraints."
+  },
+  {
+    "station_id": "ml-monitoring",
+    "outcome_number": 1,
+    "outcome_text": "Monitor data quality, drift, model performance, latency, and operational failures."
+  },
+  {
+    "station_id": "ml-monitoring",
+    "outcome_number": 2,
+    "outcome_text": "Define alerts and a retraining or rollback response for model degradation."
+  },
+  {
+    "station_id": "ai-application-architecture",
+    "outcome_number": 1,
+    "outcome_text": "Design an AI application with model, data, retrieval, tool, safety, and evaluation layers."
+  },
+  {
+    "station_id": "ai-application-architecture",
+    "outcome_number": 2,
+    "outcome_text": "Make explicit trade-offs among quality, latency, cost, privacy, and reliability."
+  },
+  {
+    "station_id": "qa-automation-practice",
+    "outcome_number": 1,
+    "outcome_text": "Structure a maintainable automation project with fixtures, reporting, and CI execution."
+  },
+  {
+    "station_id": "qa-automation-practice",
+    "outcome_number": 2,
+    "outcome_text": "Select valuable tests for automation and measure suite reliability."
+  },
+  {
+    "station_id": "distributed-systems",
+    "outcome_number": 1,
+    "outcome_text": "Explain consistency, availability, partitioning, replication, and failure modes."
+  },
+  {
+    "station_id": "distributed-systems",
+    "outcome_number": 2,
+    "outcome_text": "Design a distributed service with explicit data, communication, and recovery trade-offs."
+  },
+  {
+    "station_id": "infrastructure-as-code",
+    "outcome_number": 1,
+    "outcome_text": "Model repeatable infrastructure with modules, state, variables, and reviewable plans."
+  },
+  {
+    "station_id": "infrastructure-as-code",
+    "outcome_number": 2,
+    "outcome_text": "Prevent configuration drift and safely apply, test, and roll back infrastructure changes."
+  },
+  {
+    "station_id": "security-monitoring",
+    "outcome_number": 1,
+    "outcome_text": "Design logging, detection, correlation, and alert triage for security events."
+  },
+  {
+    "station_id": "security-monitoring",
+    "outcome_number": 2,
+    "outcome_text": "Create a useful detection rule and validate its false-positive and coverage trade-offs."
+  },
+  {
+    "station_id": "data-platforms",
+    "outcome_number": 1,
+    "outcome_text": "Compare warehouse, lake, lakehouse, mesh, and managed platform patterns."
+  },
+  {
+    "station_id": "data-platforms",
+    "outcome_number": 2,
+    "outcome_text": "Design a governed platform covering ingestion, storage, processing, serving, and quality."
+  },
+  {
+    "station_id": "kubernetes",
+    "outcome_number": 1,
+    "outcome_text": "Deploy and operate workloads using pods, deployments, services, configuration, and health checks."
+  },
+  {
+    "station_id": "kubernetes",
+    "outcome_number": 2,
+    "outcome_text": "Diagnose scheduling, networking, rollout, and resource problems in a cluster."
+  },
+  {
+    "station_id": "incident-response",
+    "outcome_number": 1,
+    "outcome_text": "Apply preparation, detection, containment, eradication, recovery, and lessons-learned stages."
+  },
+  {
+    "station_id": "incident-response",
+    "outcome_number": 2,
+    "outcome_text": "Create an incident timeline and preserve evidence while coordinating response actions."
+  },
+  {
+    "station_id": "observability",
+    "outcome_number": 1,
+    "outcome_text": "Use metrics, logs, traces, and service objectives to understand system behavior."
+  },
+  {
+    "station_id": "observability",
+    "outcome_number": 2,
+    "outcome_text": "Diagnose a production symptom by correlating telemetry across components."
+  }
+]
