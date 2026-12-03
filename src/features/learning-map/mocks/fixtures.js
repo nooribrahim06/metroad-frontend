@@ -6,7 +6,6 @@ import rolesRaw from './seed/05_line_career_roles.json';
 import outcomesRaw from './seed/06_learning_outcomes.json';
 import resourcesRaw from './seed/07_station_resources.json';
 import questionsRaw from './seed/08_station_questions.json';
-import topicsRaw from './seed/10_station_topics.json';
 
 function groupBy(rows, field) {
   const groups = new Map();
@@ -38,7 +37,6 @@ const stopsByLine = groupBy(stopsRaw, 'line_id');
 const stopsByStation = groupBy(stopsRaw, 'station_id');
 const outcomesByStation = groupBy(outcomesRaw, 'station_id');
 const resourcesByStation = groupBy(resourcesRaw.filter(({ status }) => status === 'approved'), 'station_id');
-const topicsByStation = groupBy(topicsRaw, 'station_id');
 const stationsWithQuiz = new Set(questionsRaw.map(({ station_id }) => station_id));
 const prerequisitesByStation = groupBy(prerequisitesRaw, 'station_id');
 
@@ -63,25 +61,50 @@ const lines = linesRaw.map((line) => ({
 })).sort((a, b) => a.displayOrder - b.displayOrder);
 
 const lineById = new Map(lines.map((line) => [line.lineId, line]));
-const descriptionById = new Map(stationsRaw.map((station) => [station.station_id, station.description]));
 
 function compareCoordinates(a, b) {
   return a.gridColumn - b.gridColumn || a.gridRow - b.gridRow || a.stationId.localeCompare(b.stationId);
 }
 
-const stations = stationsRaw.map((station) => ({
-  stationId: station.station_id,
-  slug: station.slug,
-  title: station.title,
-  kind: station.kind,
-  gridColumn: station.grid_column,
-  gridRow: station.grid_row,
-  difficulty: station.difficulty,
-  estimatedTimeMinutes: station.estimated_time_minutes,
-  lineIds: (stopsByStation.get(station.station_id) ?? []).map(({ line_id }) => line_id),
-  hasTopics: topicsByStation.has(station.station_id),
-  hasQuiz: stationsWithQuiz.has(station.station_id),
-})).sort(compareCoordinates);
+const stations = stationsRaw.map((station) => {
+  const stationId = station.station_id;
+  const lineIds = (stopsByStation.get(stationId) ?? []).map(({ line_id }) => line_id);
+  const hasQuiz = stationsWithQuiz.has(stationId);
+  const resources = [...(resourcesByStation.get(stationId) ?? [])]
+    .sort((a, b) => a.resource_id.localeCompare(b.resource_id));
+
+  return {
+    stationId,
+    slug: station.slug,
+    title: station.title,
+    kind: station.kind === 'choice' ? 'station' : station.kind,
+    description: station.description,
+    gridColumn: station.grid_column,
+    gridRow: station.grid_row,
+    topologicalRank: station.topological_rank ?? null,
+    difficulty: station.difficulty,
+    estimatedTimeMinutes: station.estimated_time_minutes,
+    lineIds,
+    isTransferStation: lineIds.length > 1,
+    prerequisiteCount: prerequisitesByStation.get(stationId)?.length ?? 0,
+    learningOutcomes: (outcomesByStation.get(stationId) ?? []).map((outcome) => ({
+      outcomeNumber: outcome.outcome_number,
+      outcomeText: outcome.outcome_text,
+    })).sort((a, b) => a.outcomeNumber - b.outcomeNumber),
+    resources: resources.map((resource, index) => ({
+      resourceId: resource.resource_id,
+      displayOrder: index + 1,
+      title: resource.title,
+      url: resource.url,
+      resourceType: resource.resource_type,
+      description: resource.description,
+    })),
+    hasQuiz,
+    quiz: hasQuiz
+      ? { available: true, ...quizRules }
+      : { available: false, questionCount: 0, passRequiredCorrect: null, passThresholdPercent: null },
+  };
+}).sort(compareCoordinates);
 
 export const stationById = new Map(stations.map((station) => [station.stationId, station]));
 
@@ -107,45 +130,20 @@ export function stationFixture(stationId) {
   const summary = stationById.get(stationId);
   if (!summary) return null;
 
-  const { lineIds: _lineIds, hasTopics: _hasTopics, hasQuiz, ...station } = summary;
+  const {
+    slug, title, kind, description, gridColumn, gridRow, difficulty,
+    estimatedTimeMinutes, learningOutcomes, resources, quiz,
+  } = summary;
   return {
     station: {
-      ...station,
-      description: descriptionById.get(stationId),
+      stationId, slug, title, kind, description, gridColumn, gridRow, difficulty, estimatedTimeMinutes,
       lines: (stopsByStation.get(stationId) ?? []).map((stop) => ({
         ...lineSummary(stop.line_id), position: stop.position, isMandatory: stop.is_mandatory,
       })),
     },
-    learningOutcomes: (outcomesByStation.get(stationId) ?? []).map((outcome) => ({
-      outcomeNumber: outcome.outcome_number,
-      outcomeText: outcome.outcome_text,
-    })).sort((a, b) => a.outcomeNumber - b.outcomeNumber),
-    resources: (resourcesByStation.get(stationId) ?? []).map((resource) => ({
-      resourceId: resource.resource_id,
-      title: resource.title,
-      url: resource.url,
-      resourceType: resource.resource_type,
-      description: resource.description,
-    })),
-    topics: (topicsByStation.get(stationId) ?? []).map((topic) => ({
-      topicId: topic.topic_id,
-      parentTopicId: topic.parent_topic_id,
-      slug: topic.slug,
-      title: topic.title,
-      nodeType: topic.node_type,
-      displayOrder: topic.display_order,
-      depth: topic.depth,
-      sortPath: topic.sort_path,
-      isLeaf: topic.is_leaf,
-      resource: topic.resource_url && topic.resource_title && topic.resource_type ? {
-        title: topic.resource_title,
-        url: topic.resource_url,
-        resourceType: topic.resource_type,
-      } : null,
-    })).sort((a, b) => a.sortPath.localeCompare(b.sortPath)),
-    quiz: hasQuiz
-      ? { available: true, ...quizRules }
-      : { available: false, questionCount: 0, passRequiredCorrect: null, passThresholdPercent: null },
+    learningOutcomes,
+    resources,
+    quiz,
   };
 }
 
@@ -173,9 +171,9 @@ export function prerequisiteFixture(targetStationId) {
 
   const maxLevel = levelOf(targetStationId);
   const nodes = [...levels].map(([stationId, level]) => {
-    const { slug, title, kind, difficulty, estimatedTimeMinutes, lineIds } = stationById.get(stationId);
+    const { slug, title, kind, difficulty, estimatedTimeMinutes, topologicalRank, lineIds } = stationById.get(stationId);
     return {
-      stationId, slug, title, kind, difficulty, estimatedTimeMinutes, level,
+      stationId, slug, title, kind, difficulty, estimatedTimeMinutes, topologicalRank, level,
       isTarget: stationId === targetStationId,
       lines: lineIds.map(lineSummary),
     };

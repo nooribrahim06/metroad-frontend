@@ -22,8 +22,7 @@ export function MetroOverview({
   linesByStation,
   selectedId,
   colorOf,
-  onSelect,
-  onOpenStationCard,
+  onOpenStation,
   onOpenLine,
   filterId = null,
   isFullscreen = false,
@@ -231,7 +230,7 @@ export function MetroOverview({
                 const muted = Boolean(activeLine && !activeLine.stationIds.includes(id));
                 const station = stationsById.get(id);
                 if (!station) return null;
-                const shared = station.lineIds.length > 1;
+                const shared = station.isTransferStation;
                 return (
                   <button
                     key={id}
@@ -244,7 +243,7 @@ export function MetroOverview({
                     data-kind={kind}
                     data-label-above={labelAbove}
                     style={{ left: `${x / layout.data.width * 100}%`, top: `${y / layout.data.height * 100}%` }}
-                    onClick={() => onSelect(id)}
+                    onClick={() => onOpenStation(id)}
                   >
                     <span className="learning-map__station-dot" aria-hidden="true" />
                     <span className="learning-map__map-label">{station.name}</span>
@@ -275,7 +274,7 @@ export function MetroOverview({
                     <GitBranch size={13} aria-hidden="true" /> Choice junction
                   </span>
                 )}
-                {selectedStation.lineIds.length > 1 && (
+                {selectedStation.isTransferStation && (
                   <span className="learning-map__preview-badge">
                     <GitBranch size={13} aria-hidden="true" /> Interchange
                   </span>
@@ -291,7 +290,7 @@ export function MetroOverview({
               <button
                 type="button"
                 className="learning-map__open-station-btn"
-                onClick={() => onOpenStationCard?.(selectedStation.id)}
+                onClick={() => onOpenStation(selectedStation.id)}
                 aria-label={`Open station ${selectedStation.name}`}
               >
                 <span>Open station</span>
@@ -304,7 +303,9 @@ export function MetroOverview({
         <div className="learning-map__map-legend">
           <span><i aria-hidden="true" /> Station</span>
           <span><i data-shared="true" aria-hidden="true" /> Interchange</span>
-          <span><i data-choice="true" aria-hidden="true" /> Choice junction</span>
+          {map.stations.some(({ kind }) => kind === 'choice') && (
+            <span><i data-choice="true" aria-hidden="true" /> Choice junction</span>
+          )}
           <span><i data-selected="true" aria-hidden="true" /> Selected</span>
           {activeLine ? (
             <button type="button" className="learning-map__open-guide" onClick={() => onOpenLine(activeLine, selectedStop)}>

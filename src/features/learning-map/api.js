@@ -21,14 +21,21 @@ function hasLineTitle(line) {
 }
 
 function coordinatesAreValid(station) {
-  return Number.isFinite(station.gridColumn) && Number.isFinite(station.gridRow);
+  return Number.isInteger(station.gridColumn) && Number.isInteger(station.gridRow);
 }
 
-function isStationSummary(station) {
+function isMapStation(station) {
   return hasStationTitle(station) && coordinatesAreValid(station)
     && ['start', 'station', 'interchange', 'choice'].includes(station.kind)
+    && typeof station.description === 'string' && isNatural(station.estimatedTimeMinutes)
+    && ['beginner', 'intermediate', 'advanced'].includes(station.difficulty)
+    && (station.topologicalRank === null || isNatural(station.topologicalRank))
     && Array.isArray(station.lineIds) && station.lineIds.every(isId)
-    && typeof station.hasTopics === 'boolean' && typeof station.hasQuiz === 'boolean';
+    && typeof station.isTransferStation === 'boolean' && isNatural(station.prerequisiteCount)
+    && Array.isArray(station.learningOutcomes) && station.learningOutcomes.every((outcome) =>
+      isNatural(outcome?.outcomeNumber) && outcome.outcomeNumber > 0 && isId(outcome.outcomeText))
+    && Array.isArray(station.resources) && station.resources.every(isResource)
+    && hasValidQuizMetadata(station.quiz) && station.hasQuiz === station.quiz.available;
 }
 
 function stationUrl(stationId) {
@@ -41,7 +48,7 @@ export async function getLearningMap({ line, signal } = {}) {
 
   requireResponse(isNatural(map?.meta?.lineCount) && isNatural(map.meta.stationCount)
     && (map.meta.filteredByLine === null || isId(map.meta.filteredByLine))
-    && Array.isArray(map.stations) && map.stations.every(isStationSummary)
+    && Array.isArray(map.stations) && map.stations.every(isMapStation)
     && Array.isArray(map.lines) && map.lines.every(hasLineTitle)
     && hasUnique(map.stations, 'stationId') && hasUnique(map.lines, 'lineId') && hasUnique(map.lines, 'slug'));
 
@@ -63,42 +70,19 @@ export async function getLearningMap({ line, signal } = {}) {
 }
 
 function isResource(resource) {
-  return isId(resource?.title) && isId(resource.resourceType)
+  return isId(resource?.resourceId) && isId(resource.title) && isId(resource.resourceType)
+    && isNatural(resource.displayOrder) && resource.displayOrder > 0
+    && (resource.description === null || typeof resource.description === 'string')
     && typeof resource.url === 'string' && /^https?:\/\/[^\s]+$/i.test(resource.url);
-}
-
-function isTopic(topic) {
-  return isId(topic?.topicId) && isId(topic.title) && isId(topic.sortPath)
-    && (topic.parentTopicId === null || isId(topic.parentTopicId))
-    && ['group', 'topic', 'choice'].includes(topic.nodeType)
-    && isNatural(topic.depth) && isNatural(topic.displayOrder) && typeof topic.isLeaf === 'boolean'
-    && (topic.resource === null || isResource(topic.resource));
 }
 
 function hasValidQuizMetadata(quiz) {
   if (quiz?.available === false) {
     return quiz.questionCount === 0 && quiz.passRequiredCorrect === null && quiz.passThresholdPercent === null;
   }
-  return quiz?.available === true && quiz.questionCount === 5
-    && quiz.passRequiredCorrect === 4 && quiz.passThresholdPercent === 80;
-}
-
-export async function getStationDetails(stationId, signal) {
-  const detail = await apiClient(stationUrl(stationId), { signal });
-  requireResponse(hasStationTitle(detail?.station) && detail.station.stationId === stationId
-    && Array.isArray(detail.station.lines) && detail.station.lines.every(hasLineTitle)
-    && Array.isArray(detail.learningOutcomes) && detail.learningOutcomes.every((outcome) =>
-      isNatural(outcome?.outcomeNumber) && isId(outcome.outcomeText))
-    && Array.isArray(detail.resources) && detail.resources.every((resource) =>
-      isResource(resource) && isId(resource.resourceId))
-    && Array.isArray(detail.topics) && detail.topics.every(isTopic) && hasUnique(detail.topics, 'topicId')
-    && hasValidQuizMetadata(detail.quiz));
-
-  const topics = new Map(detail.topics.map((topic) => [topic.topicId, topic]));
-  requireResponse(detail.topics.every(({ parentTopicId, depth }) => parentTopicId === null
-    || topics.get(parentTopicId)?.depth === depth - 1));
-
-  return detail;
+  return quiz?.available === true && isNatural(quiz.questionCount) && quiz.questionCount > 0
+    && isNatural(quiz.passRequiredCorrect) && quiz.passRequiredCorrect <= quiz.questionCount
+    && isNatural(quiz.passThresholdPercent) && quiz.passThresholdPercent <= 100;
 }
 
 export async function getStationPrerequisites(stationId, signal) {
@@ -136,6 +120,18 @@ export async function getStationQuiz(stationId, signal) {
 
 export async function submitStationQuiz(stationId, answers) {
   const response = await apiClient(`${stationUrl(stationId)}/quiz/submit`, { method: 'POST', body: { answers } });
-  requireResponse(typeof response?.passed === 'boolean');
-  return response.passed;
+  const { passed, incorrectQuestionIds } = response ?? {};
+  requireResponse(typeof passed === 'boolean');
+  if (incorrectQuestionIds === undefined && response.correctCount === undefined && response.questionCount === undefined) {
+    return { passed };
+  }
+
+  const questionCount = answers.length;
+  requireResponse(Array.isArray(incorrectQuestionIds) && incorrectQuestionIds.length <= questionCount
+    && new Set(incorrectQuestionIds).size === incorrectQuestionIds.length
+    && incorrectQuestionIds.every((id) => answers.some(({ questionId }) => id === questionId)));
+  const correctCount = questionCount - incorrectQuestionIds.length;
+  requireResponse((response.questionCount === undefined || response.questionCount === questionCount)
+    && (response.correctCount === undefined || response.correctCount === correctCount));
+  return { passed, correctCount, questionCount, incorrectQuestionIds };
 }

@@ -49,7 +49,9 @@ export function gradeQuizFixture(stationId, answers) {
   if (byQuestion.size !== questions.length || !questions.every(({ questionId, options }) =>
     options.some(({ optionIndex }) => optionIndex === byQuestion.get(questionId)))) return null;
 
-  const correct = questions.filter(({ questionId, correctOptionIndex }) =>
-    byQuestion.get(questionId) === correctOptionIndex).length;
-  return { passed: correct >= quizRules.passRequiredCorrect };
+  const incorrectQuestionIds = questions.filter(({ questionId, correctOptionIndex }) =>
+    byQuestion.get(questionId) !== correctOptionIndex).map(({ questionId }) => questionId);
+  const questionCount = questions.length;
+  const correctCount = questionCount - incorrectQuestionIds.length;
+  return { passed: correctCount >= quizRules.passRequiredCorrect, correctCount, questionCount, incorrectQuestionIds };
 }

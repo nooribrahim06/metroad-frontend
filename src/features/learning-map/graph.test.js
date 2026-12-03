@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { expect, it } from 'vitest';
 import { server } from '../../mocks/server';
 import { apiClient } from '../../shared/api/client';
-import { getLearningMap, getStationDetails, getStationPrerequisites, getStationQuiz, submitStationQuiz } from './api';
+import { getLearningMap, getStationPrerequisites, getStationQuiz, submitStationQuiz } from './api';
 import { buildLearningGraph } from './graph';
 import { mapFixture } from './mocks/fixtures';
 
@@ -58,24 +58,30 @@ it('replaces a connection when the API inserts a station between two others', as
   expect(frontendEdges).not.toContainEqual(expect.objectContaining({ source: 'css', target: nextStation }));
 });
 
-it('rejects a map containing an unknown stop and details with a missing relationship array', async () => {
+it('rejects a map containing an unknown stop or missing station content', async () => {
   const response = structuredClone(mapFixture());
   response.lines[0].stops[0].stationId = 'missing';
-  server.use(
-    http.get('*/v1/map', () => HttpResponse.json(response)),
-    http.get('*/v1/map/stations/git', () => HttpResponse.json({ station: { stationId: 'git', slug: 'git', title: 'Git' } })),
-  );
-
+  server.use(http.get('*/v1/map', () => HttpResponse.json(response), { once: true }));
   await expect(getLearningMap()).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
-  await expect(getStationDetails('git')).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
+
+  const incomplete = structuredClone(mapFixture());
+  delete incomplete.stations[0].resources;
+  server.use(http.get('*/v1/map', () => HttpResponse.json(incomplete)));
+  await expect(getLearningMap()).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
 });
 
-it('loads detail-only data and serves a cross-line prerequisite graph with consistent levels', async () => {
-  const detail = await getStationDetails('git');
+it('includes station content in the map and serves a cross-line prerequisite graph', async () => {
+  const { stations } = await getLearningMap();
+  const station = stations.find(({ stationId }) => stationId === 'git');
+  expect(station).toMatchObject({ isTransferStation: true, prerequisiteCount: expect.any(Number) });
+  const detail = await apiClient('/v1/map/stations/git');
   expect(detail.learningOutcomes.map(({ outcomeNumber }) => outcomeNumber)).toEqual([1, 2]);
-  expect(detail.topics.some(({ parentTopicId }) => parentTopicId !== null)).toBe(true);
-  expect(detail.quiz).toMatchObject({ available: true, questionCount: 5, passRequiredCorrect: 4 });
+  expect(station.learningOutcomes).toEqual(detail.learningOutcomes);
+  expect(station.quiz).toMatchObject({ available: true, questionCount: 5, passRequiredCorrect: 4 });
   expect(detail.station).not.toHaveProperty('prerequisites');
+  expect(detail).not.toHaveProperty('topics');
+  expect(station.resources).toEqual(detail.resources);
+  expect(detail.resources[0]).toHaveProperty('displayOrder', 1);
   expect(detail.resources[0]).not.toHaveProperty('status');
 
   const graph = await getStationPrerequisites('api-design');
@@ -103,15 +109,28 @@ it('uses 1-based quiz selections and grades only complete, station-specific answ
   const answersFor = (indices) => quiz.questions.map(({ questionId }, index) => ({
     questionId, selectedOptionIndex: indices[index],
   }));
-  await expect(submitStationQuiz('git', answersFor([2, 2, 4, 3, 1]))).resolves.toBe(true);
-  await expect(submitStationQuiz('git', answersFor([2, 2, 4, 1, 1]))).resolves.toBe(false);
+  await expect(submitStationQuiz('git', answersFor([2, 2, 4, 3, 1]))).resolves.toEqual({
+    passed: true, correctCount: 4, questionCount: 5, incorrectQuestionIds: ['git-q05'],
+  });
+  await expect(submitStationQuiz('git', answersFor([2, 2, 4, 1, 1]))).resolves.toEqual({
+    passed: false, correctCount: 3, questionCount: 5, incorrectQuestionIds: ['git-q04', 'git-q05'],
+  });
   await expect(submitStationQuiz('git', answersFor([0, 2, 4, 3, 4])))
     .rejects.toMatchObject({ status: 400, code: 'VALIDATION_ERROR' });
   await expect(submitStationQuiz('css', answersFor([2, 2, 4, 3, 4])))
     .rejects.toMatchObject({ status: 400, code: 'VALIDATION_ERROR' });
   await expect(apiClient('/v1/map/stations/git/quiz/submit', {
     method: 'POST', body: { answers: answersFor([2, 2, 4, 3, 4]) },
-  })).resolves.toEqual({ passed: true });
+  })).resolves.toEqual({ passed: true, correctCount: 5, questionCount: 5, incorrectQuestionIds: [] });
   await expect(getStationQuiz('frontend-start')).rejects.toMatchObject({ status: 404, code: 'QUIZ_NOT_FOUND' });
-  await expect(getStationDetails('missing')).rejects.toMatchObject({ status: 404, code: 'STATION_NOT_FOUND' });
+  await expect(apiClient('/v1/map/stations/missing')).rejects.toMatchObject({ status: 404, code: 'STATION_NOT_FOUND' });
+
+  server.use(http.post('*/v1/map/stations/git/quiz/submit', () => HttpResponse.json({ passed: true }), { once: true }));
+  await expect(submitStationQuiz('git', answersFor([2, 2, 4, 3, 4]))).resolves.toEqual({ passed: true });
+  server.use(http.post('*/v1/map/stations/git/quiz/submit', () => HttpResponse.json({
+    passed: true, incorrectQuestionIds: ['git-q05'],
+  }), { once: true }));
+  await expect(submitStationQuiz('git', answersFor([2, 2, 4, 3, 1]))).resolves.toEqual({
+    passed: true, correctCount: 4, questionCount: 5, incorrectQuestionIds: ['git-q05'],
+  });
 });

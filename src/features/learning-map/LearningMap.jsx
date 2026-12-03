@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowUpRight,
   BookOpen,
   CheckCircle2,
@@ -11,23 +12,19 @@ import {
   FileText,
   GitBranch,
   GraduationCap,
-  MapPin,
   Minimize2,
   Sparkles,
   Target,
   Video,
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { ErrorState, LoadingState, PageContainer } from '../../shared/components';
+import { PageContainer } from '../../shared/components';
 import { careerLines } from '../career-lines';
 import { CareerRoutesDrawer } from './CareerRoutesDrawer';
-import { LearningMapDialog } from './LearningMapDialog';
 import { MetroOverview } from './MetroOverview';
-import { useStationDetails } from './hooks';
 import { PrerequisiteRoadmap } from './PrerequisiteRoadmap';
 import { StationQuiz } from './StationQuiz';
 import { StationSearch } from './StationSearch';
-import { StationTopics } from './StationTopics';
 import './learning-map.css';
 
 function colorOf(line) {
@@ -53,7 +50,7 @@ function resourceIcon(type) {
     case 'course':
       return <GraduationCap size={15} aria-hidden="true" />;
     case 'article':
-    case 'guide':
+    case 'documentation':
       return <FileText size={15} aria-hidden="true" />;
     default:
       return <BookOpen size={15} aria-hidden="true" />;
@@ -91,13 +88,9 @@ function StationSources({ resources }) {
   );
 }
 
-function StationDetails({ stationId, stationLines, activeLine, onOpenLine, onSelectStation }) {
-  const detail = useStationDetails(stationId);
-  if (detail.isPending) return <LoadingState message="Loading station details…" />;
-  if (!detail.data) return <ErrorState title="Station unavailable" message={detail.error.message} onRetry={detail.refetch} />;
-
-  const { station, learningOutcomes, resources, topics, quiz } = detail.data;
-  const relatedLines = station.lines.filter(({ lineId }) => lineId !== activeLine?.id);
+function StationDetails({ station, stationLines, activeLine, onOpenLine, onSelectStation }) {
+  const { id: stationId, learningOutcomes, resources, quiz, prerequisiteCount } = station;
+  const relatedLines = stationLines.filter(({ id }) => id !== activeLine.id);
   const durationText = formatDuration(station.estimatedTimeMinutes);
 
   return (
@@ -142,73 +135,53 @@ function StationDetails({ stationId, stationLines, activeLine, onOpenLine, onSel
         </div>
       )}
 
-      <StationTopics topics={topics} />
-      <PrerequisiteRoadmap stationId={stationId} stationTitle={station.title} onSelectStation={onSelectStation} />
+      {prerequisiteCount > 0 && (
+        <PrerequisiteRoadmap stationId={stationId} stationTitle={station.title} onSelectStation={onSelectStation} />
+      )}
 
       {relatedLines.length > 0 && (
         <div className="learning-map__serving-lines">
           <h3 className="learning-map__section-title">
             <GitBranch size={15} aria-hidden="true" />
-            {activeLine ? 'Also on these paths' : 'Paths serving this station'}
+            Also on these paths
           </h3>
-          <ul className="learning-map__related" aria-label={activeLine ? 'Also on these paths' : 'Paths serving this station'}>
-            {relatedLines.map((related) => {
-              const line = stationLines.find(({ id }) => id === related.lineId);
-              return (
-                <li key={related.lineId}>
-                  {line ? (
-                    <button
-                      type="button"
-                      style={{ '--line-color': colorOf(related) }}
-                      onClick={() => onOpenLine(line, stationId)}
-                      aria-label={`View ${related.title} path`}
-                    >
-                      <span aria-hidden="true" />
-                      {related.title}
-                    </button>
-                  ) : related.title}
-                </li>
-              );
-            })}
+          <ul className="learning-map__related" aria-label="Also on these paths">
+            {relatedLines.map((line) => (
+              <li key={line.id}>
+                <button
+                  type="button"
+                  style={{ '--line-color': colorOf(line) }}
+                  onClick={() => onOpenLine(line, stationId)}
+                  aria-label={`View ${line.name} path`}
+                >
+                  <span aria-hidden="true" />
+                  {line.name}
+                </button>
+              </li>
+            ))}
           </ul>
         </div>
       )}
 
       <StationSources resources={resources} />
-      <StationQuiz stationId={stationId} quiz={quiz} />
+      <StationQuiz stationId={stationId} stationTitle={station.title} quiz={quiz} />
     </div>
   );
 }
 
-function StationDialog({ station, stationLines, onClose, onOpenLine, onSelectStation }) {
-  const shared = station.lineIds.length > 1;
-  const stationType = {
-    start: 'Starting terminal',
-    choice: 'Choice junction',
-  }[station.kind] ?? (shared ? 'Interchange station' : 'Station details');
-  return (
-    <LearningMapDialog
-      label="Station details"
-      title={station.name}
-      closeLabel="Close station card"
-      eyebrow={<>{shared ? <GitBranch size={15} aria-hidden="true" /> : <MapPin size={15} aria-hidden="true" />}{stationType}</>}
-      contentKey={station.id}
-      onClose={onClose}
-    >
-      <StationDetails
-        stationId={station.id}
-        stationLines={stationLines}
-        onOpenLine={onOpenLine}
-        onSelectStation={onSelectStation}
-      />
-    </LearningMapDialog>
-  );
-}
-
-function GuidedPath({ line, stationsById, linesByStation, stopIndex, expanded, onSelect, onOpenLine, onSelectStation, stopRef }) {
+function GuidedPath({ line, stationsById, linesByStation, stopIndex, expanded, onSelect, onOpenLine, onSelectStation, onBackToMap, stopRef }) {
   const pathId = useId();
   return (
     <section className="learning-map__guide" aria-labelledby="guided-path" style={{ '--line-color': colorOf(line) }}>
+      <div className="learning-map__guide-toolbar">
+        <button
+          className="learning-map__action-button learning-map__action-button--primary learning-map__back"
+          type="button"
+          onClick={onBackToMap}
+        >
+          <ArrowLeft size={17} aria-hidden="true" /> Back to map
+        </button>
+      </div>
       <div className="learning-map__guide-heading">
         <h2 id="guided-path">Guided path</h2>
         <div className="learning-map__stop-controls" role="group" aria-label={`Navigate ${line.name} stops`}>
@@ -230,8 +203,9 @@ function GuidedPath({ line, stationsById, linesByStation, stopIndex, expanded, o
           const open = current && expanded;
           const detailsId = `${pathId}-stop-${index}`;
           return (
-            <li key={id} ref={current ? stopRef : undefined} data-current={current}>
+            <li key={id} data-current={current}>
               <button
+                ref={current ? stopRef : undefined}
                 className="learning-map__step"
                 type="button"
                 aria-expanded={open}
@@ -244,14 +218,14 @@ function GuidedPath({ line, stationsById, linesByStation, stopIndex, expanded, o
                   {station.kind === 'start' && <span className="learning-map__step-badge learning-map__step-badge--start">Start</span>}
                   {station.kind === 'choice' && <span className="learning-map__step-badge learning-map__step-badge--choice">Choice</span>}
                   {!isMandatory && <span className="learning-map__step-badge learning-map__step-badge--opt">Optional</span>}
-                  {station.lineIds.length > 1 && <small><GitBranch size={13} aria-hidden="true" /> Shared</small>}
+                  {station.isTransferStation && <small><GitBranch size={13} aria-hidden="true" /> Shared</small>}
                   <ChevronDown size={17} aria-hidden="true" />
                 </span>
               </button>
               <div className="learning-map__step-details" id={detailsId} hidden={!open}>
                 {open && (
                   <StationDetails
-                    stationId={id}
+                    station={station}
                     stationLines={stationLines}
                     activeLine={line}
                     onOpenLine={onOpenLine}
@@ -271,7 +245,6 @@ export function LearningMap({ map }) {
   const { stations, lines } = map;
   const [searchParams, setSearchParams] = useSearchParams();
   const [selection, setSelection] = useState(null);
-  const [stationOpen, setStationOpen] = useState(false);
   const [selectedLineFilter, setSelectedLineFilter] = useState(null);
   const scrollRequest = useRef(null);
   const stopRef = useRef(null);
@@ -284,6 +257,7 @@ export function LearningMap({ map }) {
   const pathSlug = path === 'ai-data' ? 'ml-engineer' : path;
   const activeLine = lines.find(({ slug, stationIds }) => slug === pathSlug && stationIds.length > 0)
     ?? lines.find(({ id, stationIds }) => id === path && stationIds.length > 0);
+  const currentLine = activeLine ?? linesById.get(selectedLineFilter);
   const atlasStation = stationsById.get(selection?.id)
     ?? stations.reduce((best, station) => station.lineIds.length > best.lineIds.length ? station : best);
   const stopIndex = activeLine && selection?.lineId === activeLine.id && activeLine.stationIds[selection.index] === selection.id
@@ -329,8 +303,14 @@ export function LearningMap({ map }) {
   }, [isFullscreen]);
 
   useEffect(() => {
-    if (scrollRequest.current === 'step') stopRef.current?.scrollIntoView?.({ block: 'nearest' });
-    if (scrollRequest.current === 'top') window.scrollTo({ top: 0 });
+    const request = scrollRequest.current;
+    if (request?.type === 'station') {
+      if (activeLine?.id !== request.lineId || !stopRef.current) return;
+      stopRef.current.focus({ preventScroll: true });
+      stopRef.current.scrollIntoView?.({ block: 'start' });
+    }
+    if (request?.type === 'step') stopRef.current?.scrollIntoView?.({ block: 'nearest' });
+    if (request?.type === 'top') window.scrollTo({ top: 0 });
     scrollRequest.current = null;
   });
 
@@ -341,41 +321,29 @@ export function LearningMap({ map }) {
     setSearchParams(nextParams, { replace: true });
   }
 
-  function openLine(line, stationId = line.stationIds[0]) {
-    scrollRequest.current = stationId === line.stationIds[0] ? 'top' : 'step';
-    setSelection({ id: stationId });
+  function openLine(line, stationId) {
+    scrollRequest.current = stationId ? { type: 'station', lineId: line.id } : { type: 'top' };
+    setSelection({ id: stationId ?? line.stationIds[0] });
     setSelectedLineFilter(line.id);
-    setStationOpen(false);
-    setPath(line.slug);
+    if (path !== line.slug) setPath(line.slug);
   }
 
   function showAtlas() {
-    scrollRequest.current = 'top';
+    scrollRequest.current = { type: 'top' };
     setSelectedLineFilter(null);
-    setStationOpen(false);
     setPath(null);
   }
 
-  function selectAtlasStation(id) {
-    const station = stationsById.get(id);
-    if (!station) return;
-    setSelection({ id });
-    setStationOpen(true);
-    if (selectedLineFilter && !station.lineIds.includes(selectedLineFilter)) {
-      setSelectedLineFilter(null);
-    }
-    if (activeLine) setPath(null);
-  }
-
   function selectStop(index, open, reveal = false) {
-    if (reveal) scrollRequest.current = 'step';
+    if (reveal) scrollRequest.current = { type: 'step' };
     setSelection({ id: activeLine.stationIds[index], lineId: activeLine.id, index, expanded: open });
   }
 
   function jumpToStation(id) {
-    const index = activeLine?.stationIds.indexOf(id) ?? -1;
-    if (index < 0) selectAtlasStation(id);
-    else selectStop(index, true, true);
+    const line = currentLine?.stationIds.includes(id)
+      ? currentLine
+      : lines.find(({ stationIds }) => stationIds.includes(id));
+    if (line) openLine(line, id);
   }
 
   function handleRouteSelect(lineId) {
@@ -391,18 +359,12 @@ export function LearningMap({ map }) {
     }
   }
 
-  const currentLine = activeLine || lines.find((l) => l.id === selectedLineFilter);
   const currentLineColor = currentLine ? colorOf(currentLine) : undefined;
 
   return (
     <PageContainer className="learning-map__panel" data-atlas={!activeLine}>
       <header className="learning-map__toolbar">
         <div>
-          {activeLine ? (
-            <button className="learning-map__back" type="button" onClick={showAtlas}>
-              <ChevronLeft size={17} aria-hidden="true" /> All paths
-            </button>
-          ) : null}
           <h1>{activeLine ? activeLine.name : <>Learning <em className="editorial">map</em></>}</h1>
           {!activeLine && <p className="learning-map__intro">Explore career paths and the skills that connect them.</p>}
         </div>
@@ -471,6 +433,7 @@ export function LearningMap({ map }) {
                 onSelect={selectStop}
                 onOpenLine={openLine}
                 onSelectStation={jumpToStation}
+                onBackToMap={showAtlas}
                 stopRef={stopRef}
               />
             ) : (
@@ -481,22 +444,12 @@ export function LearningMap({ map }) {
                   linesByStation={linesByStation}
                   selectedId={atlasStation.id}
                   colorOf={colorOf}
-                  onSelect={selectAtlasStation}
-                  onOpenStationCard={selectAtlasStation}
+                  onOpenStation={jumpToStation}
                   onOpenLine={openLine}
                   filterId={selectedLineFilter}
                   isFullscreen={isFullscreen}
                   onToggleFullscreen={toggleFullscreen}
                 />
-                {stationOpen && (
-                  <StationDialog
-                    station={atlasStation}
-                    stationLines={linesByStation.get(atlasStation.id)}
-                    onClose={() => setStationOpen(false)}
-                    onOpenLine={openLine}
-                    onSelectStation={selectAtlasStation}
-                  />
-                )}
               </div>
             )}
           </div>

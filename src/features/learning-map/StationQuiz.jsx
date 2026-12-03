@@ -1,17 +1,25 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useMutation } from '@tanstack/react-query';
-import { ClipboardCheck } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { submitStationQuiz } from './api';
 import { useStationQuiz } from './hooks';
+import { LearningMapDialog } from './LearningMapDialog';
 
 function QuizForm({ stationId }) {
   const formId = useId();
+  const viewRef = useRef(null);
   const [answers, setAnswers] = useState({});
+  const [questionIndex, setQuestionIndex] = useState(0);
   const quiz = useStationQuiz(stationId);
   const submission = useMutation({
     mutationKey: ['map-station-quiz-submit', stationId],
     mutationFn: (choices) => submitStationQuiz(stationId, choices),
   });
+
+  useEffect(() => {
+    viewRef.current?.focus();
+  }, [questionIndex, submission.isSuccess]);
 
   if (quiz.isPending) return <p role="status">Loading quiz…</p>;
   if (!quiz.data) return (
@@ -22,7 +30,9 @@ function QuizForm({ stationId }) {
   );
 
   const { questions } = quiz.data;
-  const complete = questions.every(({ questionId }) => Object.hasOwn(answers, questionId));
+  const { questionId, questionText, options } = questions[questionIndex];
+  const answeredCount = questions.filter(({ questionId: id }) => Object.hasOwn(answers, id)).length;
+  const complete = answeredCount === questions.length;
 
   function submit(event) {
     event.preventDefault();
@@ -33,50 +43,113 @@ function QuizForm({ stationId }) {
   function retry() {
     submission.reset();
     setAnswers({});
+    setQuestionIndex(0);
   }
 
   if (submission.isSuccess) {
+    const { passed, correctCount, questionCount, incorrectQuestionIds = [] } = submission.data;
+    const missedQuestions = questions.filter(({ questionId }) => incorrectQuestionIds.includes(questionId));
     return (
       <div className="learning-map__quiz-result">
-        <p role="status"><strong>{submission.data ? 'Passed' : 'Try again'}</strong></p>
-        {!submission.data && <button type="button" className="learning-map__action-button" onClick={retry}>Retry quiz</button>}
+        <p ref={viewRef} tabIndex={-1} data-passed={passed}>
+          <strong>{passed ? 'Passed' : 'Try again'}</strong>
+          {correctCount !== undefined && ` · ${correctCount} / ${questionCount} correct`}
+        </p>
+        {missedQuestions.length > 0 && (
+          <>
+            <h3>Questions you missed</h3>
+            <ol className="learning-map__quiz-missed">
+              {missedQuestions.map(({ questionId, questionNumber, questionText }) => (
+                <li key={questionId} value={questionNumber}>{questionText}</li>
+              ))}
+            </ol>
+          </>
+        )}
+        {!passed && <button type="button" className="learning-map__action-button" onClick={retry}>Retry quiz</button>}
       </div>
     );
   }
 
   return (
     <form className="learning-map__quiz" onSubmit={submit}>
-      {questions.map(({ questionId, questionNumber, questionText, options }) => (
-        <fieldset key={questionId} disabled={submission.isPending}>
-          <legend>{questionNumber}. {questionText}</legend>
-          {options.map(({ optionIndex, optionText }) => (
-            <label key={optionIndex}>
-              <input
-                type="radio"
-                name={`${formId}-${questionId}`}
-                checked={answers[questionId] === optionIndex}
-                onChange={() => setAnswers((previous) => ({ ...previous, [questionId]: optionIndex }))}
-              />
-              {optionText}
-            </label>
-          ))}
-        </fieldset>
-      ))}
+      <div className="learning-map__quiz-overview">
+        <div className="learning-map__quiz-progress">
+          <span aria-live="polite">{answeredCount} of {questions.length} answered</span>
+          <progress aria-label="Questions answered" value={answeredCount} max={questions.length} />
+        </div>
+        <div className="learning-map__quiz-jump" role="group" aria-label="Jump to question">
+          {questions.map(({ questionId: id }, index) => {
+            const answered = Object.hasOwn(answers, id);
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-label={`Question ${index + 1}, ${answered ? 'answered' : 'unanswered'}`}
+                aria-current={index === questionIndex ? 'step' : undefined}
+                data-answered={answered}
+                disabled={submission.isPending}
+                onClick={() => setQuestionIndex(index)}
+              >
+                {index + 1}
+                {answered && <Check size={12} aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <fieldset key={questionId} disabled={submission.isPending}>
+        <legend ref={viewRef} tabIndex={-1}>
+          <span className="learning-map__quiz-position">Question {questionIndex + 1} of {questions.length}</span>
+          {questionText}
+        </legend>
+        {options.map(({ optionIndex, optionText }) => (
+          <label key={optionIndex}>
+            <input
+              type="radio"
+              name={`${formId}-${questionId}`}
+              checked={answers[questionId] === optionIndex}
+              onChange={() => setAnswers((previous) => ({ ...previous, [questionId]: optionIndex }))}
+            />
+            {optionText}
+          </label>
+        ))}
+      </fieldset>
       {submission.isError && <p role="alert">{submission.error.message}</p>}
-      <button
-        type="submit"
-        className="learning-map__action-button learning-map__action-button--primary"
-        disabled={submission.isPending || !complete}
-      >
-        {submission.isPending ? 'Submitting…' : 'Submit answers'}
-      </button>
+      <div className="learning-map__quiz-actions">
+        <div className="learning-map__quiz-navigation">
+          <button
+            className="learning-map__action-button"
+            type="button"
+            aria-label="Previous question"
+            disabled={submission.isPending || questionIndex === 0}
+            onClick={() => setQuestionIndex(questionIndex - 1)}
+          >
+            <ChevronLeft size={16} aria-hidden="true" /> <span>Previous</span>
+          </button>
+          <button
+            className="learning-map__action-button"
+            type="button"
+            aria-label="Next question"
+            disabled={submission.isPending || questionIndex === questions.length - 1}
+            onClick={() => setQuestionIndex(questionIndex + 1)}
+          >
+            <span>Next</span> <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+        <button
+          type="submit"
+          className="learning-map__action-button learning-map__action-button--primary"
+          disabled={submission.isPending || !complete}
+        >
+          {submission.isPending ? 'Submitting…' : 'Submit answers'}
+        </button>
+      </div>
     </form>
   );
 }
 
-export function StationQuiz({ stationId, quiz }) {
+export function StationQuiz({ stationId, stationTitle, quiz }) {
   const headingId = useId();
-  const panelId = useId();
   const [open, setOpen] = useState(false);
 
   return (
@@ -88,13 +161,24 @@ export function StationQuiz({ stationId, quiz }) {
           <button
             className="learning-map__action-button learning-map__action-button--primary"
             type="button"
-            aria-expanded={open}
-            aria-controls={panelId}
-            onClick={() => setOpen((value) => !value)}
+            aria-haspopup="dialog"
+            onClick={() => setOpen(true)}
           >
-            {open ? 'Close quiz' : 'Take quiz'}
+            Take quiz
           </button>
-          <div id={panelId} hidden={!open}>{open && <QuizForm stationId={stationId} />}</div>
+          {open && createPortal(
+            <LearningMapDialog
+              label="Station quiz"
+              title="Station quiz"
+              closeLabel="Close quiz"
+              eyebrow={stationTitle}
+              variant="quiz"
+              onClose={() => setOpen(false)}
+            >
+              <QuizForm stationId={stationId} />
+            </LearningMapDialog>,
+            document.fullscreenElement ?? document.body,
+          )}
         </>
       ) : <p>Assessment unavailable</p>}
     </section>

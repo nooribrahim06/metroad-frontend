@@ -11,8 +11,7 @@
     "06_learning_outcomes.json",
     "07_station_resources.json",
     "08_station_questions.json",
-    "09_question_options.json",
-    "10_station_topics.json"
+    "09_question_options.json"
   ],
   "counts": {
     "lines": 10,
@@ -23,8 +22,7 @@
     "learning_outcomes": 184,
     "station_resources": 242,
     "station_questions": 380,
-    "question_options": 1520,
-    "station_topics": 462
+    "question_options": 1520
   },
   "unresolved_fields": {
     "career_role_id": "Resolve career_line_slug against career_role.career_line_slug during seeding.",

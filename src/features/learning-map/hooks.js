@@ -1,17 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { getLearningMap, getStationDetails, getStationPrerequisites, getStationQuiz } from './api';
+import { getLearningMap, getStationPrerequisites, getStationQuiz } from './api';
 
 export function useLearningMap(line) {
   return useQuery({
-    queryKey: ['map', { line: line ?? null }],
+    queryKey: ['career-map', 'contract-v2', line ?? null],
     queryFn: ({ signal }) => getLearningMap({ line, signal }),
-  });
-}
-
-export function useStationDetails(stationId) {
-  return useQuery({
-    queryKey: ['map-station', stationId],
-    queryFn: ({ signal }) => getStationDetails(stationId, signal),
   });
 }
 

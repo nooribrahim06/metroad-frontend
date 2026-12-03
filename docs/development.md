@@ -17,7 +17,7 @@ Restart Vite after environment changes. The backend must allow the frontend orig
 
 Production builds use live requests by default and exclude the mock bundle. Setting `VITE_ENABLE_MOCKS=true` during the build creates a demo build with public fixture data. Environment values prefixed `VITE_` are public.
 
-The Learning Map uses `/v1/map` relative to this base URL. Full map data loads first. Station details, the prerequisite roadmap (`/v1/map/stations/:stationId/prerequisites-map`), and quiz questions load on demand. The quiz submission returns a pass/fail result for the current form. The demo uses the same HTTP contract.
+The Learning Map uses `/v1/map` relative to this base URL. The initial response supplies the map and station details. The prerequisite graph (`/v1/map/stations/:stationId/prerequisites-map`) and quiz questions (`/v1/map/stations/:stationId/quiz`) load when opened. Quiz submission supports the documented pass/fail result and displays the score and missed questions when the server returns their IDs. The demo provides detailed feedback.
 
 To run just the live Metro Map through Vite's same-origin proxy, set these values in `.env.local`:
 
