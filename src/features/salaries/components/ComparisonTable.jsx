@@ -12,7 +12,7 @@ export function ComparisonTable({ data, search = '' }) {
         const observation = data.observations.find((row) => row.careerSlug === career.slug);
         const status = observationLabel(observation);
         const available = observation?.status === 'AVAILABLE';
-        return <tr key={career.slug}>
+        return <tr key={career.slug} style={{ '--row-color': career.color }}>
           <th scope="row"><Link to={`/salaries/${career.slug}${search}`}><span className="salary-table-route" style={{ backgroundColor: career.color }} aria-hidden="true" />{career.name}</Link></th>
           <td className="salary-table-number">{available ? formatSalary(visibleSalary(observation)) : status}</td>
           <td>{available && observation.meanProfessionalYears !== null ? `${formatNumber(observation.meanProfessionalYears)} years` : status === 'Available' ? 'Unavailable' : status}</td>

@@ -24,7 +24,7 @@ export function Button({
         {loading ? <LoaderCircle className="button__spinner" size={20} /> : LeadingIcon ? <LeadingIcon size={20} /> : null}
       </span>
       <span>{children}</span>
-      <span className="button__icon-slot" aria-hidden="true">
+      <span className="button__icon-slot button__icon-slot--trailing" aria-hidden="true">
         {TrailingIcon ? <TrailingIcon size={20} /> : null}
       </span>
     </button>

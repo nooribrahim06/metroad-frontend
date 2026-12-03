@@ -9,8 +9,14 @@ export function DataSources() {
   const query = useSalaryInsights();
   return <PageContainer className="salary-page">
     <SalaryNavigation search={query.search} />
-    <header className="salary-header salary-header--sources"><div><p className="salary-eyebrow"><span /> SOURCES & METHODOLOGY</p><h1>Know the source.<br /><em>Understand the story.</em></h1>
-      <p className="salary-intro">Every useful comparison starts with knowing what was measured, who was counted, and what the numbers can tell you.</p></div><BookOpen className="salary-source-mark" size={100} strokeWidth={1} aria-hidden="true" /></header>
+    <header className="salary-header salary-header--sources">
+      <div className="intro-reveal">
+        <p className="salary-eyebrow"><span /> SOURCES & METHODOLOGY</p>
+        <h1><span className="intro-reveal__line">Know the source.</span><br /><em className="intro-reveal__line">Understand the story.</em></h1>
+        <p className="salary-intro">Every useful comparison starts with knowing what was measured, who was counted, and what the numbers can tell you.</p>
+      </div>
+      <BookOpen className="salary-source-mark" size={100} strokeWidth={1} aria-hidden="true" />
+    </header>
     <SalaryFilters query={query} />
     <SalaryRequestState query={query}>
       {query.data && <>
