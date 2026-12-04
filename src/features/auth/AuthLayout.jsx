@@ -22,6 +22,7 @@ export function AuthLayout() {
         <Link className="auth-brand" to="/" aria-label="DevAtlas home"><BrandMark /><span>DevAtlas</span></Link>
         <nav className="auth-primary-nav" aria-label="Primary navigation">
           <NavLink to="/">Overview</NavLink>
+          <NavLink to="/learning-map">Learning map</NavLink>
           <NavLink to="/salaries/analytics">Career Insights</NavLink>
           <NavLink to="/salaries/compare">Compare Careers</NavLink>
           <NavLink to="/salaries/sources">Sources</NavLink>
