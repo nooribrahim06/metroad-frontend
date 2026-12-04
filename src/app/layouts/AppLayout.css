@@ -45,6 +45,25 @@
 .skip-link { position: fixed; top: var(--space-2); left: var(--space-2); z-index: 100; padding: var(--space-3) var(--space-4); background: var(--color-surface); border: 2px solid var(--color-focus); border-radius: var(--radius-sm); transform: translateY(-180%); }
 .skip-link:focus { transform: none; }
 #main-content:focus { outline: none; }
+ .app-auth-links { display: inline-flex; align-items: center; gap: .65rem; flex: 0 0 auto; }
+ .app-auth-links a { display: inline-flex; min-height: 2.7rem; align-items: center; justify-content: center; padding: .4rem .85rem; border: 1px solid #ead6dd; border-radius: .65rem; color: var(--color-primary); font-size: .85rem; font-weight: 700; text-decoration: none; }
+ .app-auth-links a:last-child { border-color: var(--color-primary); background: var(--color-primary); color: #fff; }
+ .app-auth-links a:hover { background: #fff2f5; }.app-auth-links a:last-child:hover { background: var(--color-primary-hover); }
+ .signout-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: center; padding: 1rem; background: rgba(35, 20, 26, .46); backdrop-filter: blur(3px); animation: signout-overlay-enter 150ms ease both; }
+ .signout-dialog { width: min(100%, 29rem); padding: 1.75rem; border: 1px solid #ecd2db; border-radius: 1.1rem; background: #fffdfd; box-shadow: 0 24px 80px rgba(32, 13, 21, .25); text-align: center; animation: signout-dialog-enter 220ms cubic-bezier(.2, .8, .2, 1) both; }
+ .signout-dialog__icon { display: grid; width: 3rem; height: 3rem; place-items: center; margin: 0 auto .8rem; border-radius: 50%; background: #f8e6eb; color: var(--color-primary); }
+ .signout-dialog h2 { margin: 0; color: var(--color-text); font-size: 1.35rem; letter-spacing: -.025em; }
+ .signout-dialog p { margin: .55rem 0 1.35rem; color: var(--color-text-muted); font-size: .92rem; line-height: 1.5; }
+ .signout-dialog .signout-dialog__error { margin: -.6rem 0 1rem; color: #b01845; }
+ .signout-dialog__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+ .signout-dialog__actions button { display: inline-flex; min-height: 2.85rem; align-items: center; justify-content: center; gap: .45rem; padding: .55rem .8rem; border: 1px solid #e7cbd3; border-radius: .65rem; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
+ .signout-dialog__cancel { background: #fff; color: var(--color-text); }
+ .signout-dialog__cancel:hover { background: #fbf3f5; }
+ .signout-dialog__confirm { border-color: var(--color-primary) !important; background: var(--color-primary); color: white; }
+ .signout-dialog__confirm:hover { background: var(--color-primary-hover); }
+ .signout-dialog__actions button:focus-visible { outline: 3px solid rgba(179, 30, 71, .25); outline-offset: 2px; }
+ @keyframes signout-overlay-enter { from { opacity: 0; } to { opacity: 1; } }
+ @keyframes signout-dialog-enter { from { opacity: 0; transform: translateY(-18px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 1023px) {
   .site-nav.is-open { animation: nav-open var(--motion-normal) var(--ease-standard) backwards; }
 }
@@ -58,5 +77,5 @@
   .menu-toggle { display: none; }
   .footer-links { margin-left: auto; }
 }
-@media (max-width: 480px) { .account-menu__name { display: none; } .account-menu__trigger { gap: .2rem; padding-right: .35rem; } }
-@media (prefers-reduced-motion: reduce) { .account-menu__trigger, .account-menu__trigger > svg, .account-menu__popover, .account-menu__popover > a, .account-menu__logout { transition: none; animation: none; } }
+@media (max-width: 480px) { .account-menu__name { display: none; } .account-menu__trigger { gap: .2rem; padding-right: .35rem; } .app-auth-links { gap: .35rem; }.app-auth-links a { min-height: 2.5rem; padding-inline: .55rem; font-size: .75rem; } .signout-overlay { padding: .85rem; }.signout-dialog { padding: 1.35rem 1rem; }.signout-dialog__actions { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .account-menu__trigger, .account-menu__trigger > svg, .account-menu__popover, .account-menu__popover > a, .account-menu__logout, .signout-overlay, .signout-dialog { transition: none; animation: none; } }

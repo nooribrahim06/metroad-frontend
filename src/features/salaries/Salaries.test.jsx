@@ -61,7 +61,7 @@ describe('salary data meaning', () => {
   });
 
   it('shows a recoverable service error and retries', async () => {
-    server.use(http.get('*/careers/insights', () => HttpResponse.json({ message: 'Service unavailable' }, { status: 503 })));
+    server.use(http.get('*/api/v1/insights/salary-distribution', () => HttpResponse.json({ message: 'Service unavailable' }, { status: 503 })));
     renderWithProviders(<CareerInsights careerSlug="backend" />);
     expect(await screen.findByRole('alert')).toHaveTextContent('Service unavailable');
     server.resetHandlers();
@@ -69,10 +69,19 @@ describe('salary data meaning', () => {
     expect(await screen.findByText('$84,000')).toBeInTheDocument();
   });
 
-  it('shows an honest empty state for a successful empty response', async () => {
-    server.use(http.get('*/careers/insights', () => HttpResponse.json({ ...makeSalaryResponse(), observations: [] })));
+  it('shows unavailable data when the selected career has no salary observations', async () => {
+    server.use(http.get('*/api/v1/insights/salary-distribution', () => HttpResponse.json({
+      sampleSize: 0,
+      currency: 'USD',
+      period: 'year',
+      p25: null,
+      median: null,
+      p75: null,
+      suppressed: false,
+    })));
     renderWithProviders(<CareerInsights careerSlug="backend" />);
-    expect(await screen.findByText('No insights for this selection')).toBeInTheDocument();
+    expect((await screen.findAllByText('Unavailable')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('No published observation is available for this group.').length).toBeGreaterThan(0);
   });
 
   it('uses supported filters and explains an invalid URL filter', async () => {
