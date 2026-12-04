@@ -1,5 +1,11 @@
 import { apiUrl } from './config';
 
+let apiAccessToken = null;
+
+export function setApiAccessToken(token) {
+  apiAccessToken = typeof token === 'string' && token ? token : null;
+}
+
 export class ApiError extends Error {
   constructor(message, { status = 0, code = 'HTTP_ERROR', details = null, cause } = {}) {
     super(message, cause ? { cause } : undefined);
@@ -14,6 +20,9 @@ export async function apiClient(path, options = {}) {
   const { body, headers: suppliedHeaders, ...requestOptions } = options;
   const headers = new Headers(suppliedHeaders);
   if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+  if (apiAccessToken && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${apiAccessToken}`);
+  }
 
   let requestBody = body;
   const isPlainObject = body !== null && typeof body === 'object'
