@@ -23,6 +23,7 @@ const verificationTokens = new Map(savedMockState.verificationTokens || []);
 const resendTimes = new Map(savedMockState.resendTimes || []);
 let nextToken = savedMockState.nextToken || 1;
 let pendingOAuthSession = null;
+let pendingSessionRequest = null;
 
 function persistMockState() {
   if (!isAuthMockEnabled || typeof window === 'undefined') return;
@@ -302,13 +303,18 @@ export async function startOAuth(provider, outcome = 'success') {
 
 export async function getCurrentSession(outcome = 'success') {
   if (!isAuthMockEnabled) {
-    try {
-      const session = await apiClient(`${AUTH_BASE}/refresh`, { method: 'POST', credentials: 'include' });
-      return mapApiSession(session);
-    } catch (error) {
-      setApiAccessToken(null);
-      throw normalizeAuthError(error);
+    if (!pendingSessionRequest) {
+      pendingSessionRequest = apiClient(`${AUTH_BASE}/refresh`, { method: 'POST', credentials: 'include' })
+        .then((session) => mapApiSession(session))
+        .catch((error) => {
+          setApiAccessToken(null);
+          throw normalizeAuthError(error);
+        })
+        .finally(() => {
+          pendingSessionRequest = null;
+        });
     }
+    return pendingSessionRequest;
   }
   requireDevelopmentMock();
   await wait();
