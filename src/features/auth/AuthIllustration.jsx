@@ -27,17 +27,17 @@ export function AuthIllustration() {
       <path d="M270 300h91c28 0 42-15 42-38s-16-38-42-38h-35c-28 0-44-17-44-40s16-41 44-41h152" stroke="#e8a6b6" strokeWidth="18" strokeLinecap="round" />
       <path d="M270 300h91c28 0 42-15 42-38s-16-38-42-38h-35c-28 0-44-17-44-40s16-41 44-41h152" stroke="#7d1d3a" strokeWidth="3" strokeLinecap="round" />
       <g stroke="#7d1d3a" strokeWidth="3">
-        <circle cx="286" cy="300" r="12" fill="#d97691" />
+        <circle cx="270" cy="300" r="12" fill="#d97691" />
         <circle cx="371" cy="300" r="12" fill="#a32143" />
-        <circle cx="371" cy="224" r="12" fill="#a32143" />
-        <circle cx="326" cy="184" r="12" fill="#d97691" />
+        <circle cx="361" cy="224" r="12" fill="#a32143" />
+        <circle cx="282" cy="184" r="12" fill="#d97691" />
         <circle cx="417" cy="143" r="12" fill="#d97691" />
         <circle cx="478" cy="143" r="12" fill="#a32143" />
       </g>
       <path d="M478 143V76" stroke="#54142d" strokeWidth="5" strokeLinecap="round" />
       <path d="M481 79h38l-10 13 10 13h-38z" fill="#a32143" />
-      <rect x="270" y="324" width="88" height="28" rx="14" fill="#f3c5d0" />
-      <text x="281" y="343" fill="#54142d" fontSize="15" fontFamily="Arial, sans-serif">Step 1 ✓</text>
+      <rect x="226" y="324" width="88" height="28" rx="14" fill="#f3c5d0" />
+      <text x="270" y="343" textAnchor="middle" fill="#54142d" fontSize="15" fontFamily="Arial, sans-serif">Step 1 ✓</text>
       <rect x="331" y="104" width="90" height="28" rx="14" fill="#f3c5d0" />
       <text x="342" y="123" fill="#54142d" fontSize="15" fontFamily="Arial, sans-serif">Step 2 ✓</text>
       <rect x="433" y="163" width="90" height="28" rx="14" fill="#f3c5d0" />
