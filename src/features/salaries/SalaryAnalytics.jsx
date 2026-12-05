@@ -383,7 +383,7 @@ function AnalyticsContent({ data }) {
 
 function AnalyticsState({ query }) {
   if (query.isPending) return <LoadingState message="Loading salary and career analytics…" />;
-  if (query.error) return <ErrorState title="Analytics could not be loaded" message={query.error.message} onRetry={() => query.refetch()} />;
+  if (query.error) return <ErrorState title="Analytics could not be loaded" message={query.error.message} error={query.error} onRetry={() => query.refetch()} />;
   if (!query.data) return <EmptyState title="No analytics available" explanation="Try a different cohort or clear some filters." />;
   return <AnalyticsContent data={query.data} />;
 }
@@ -392,13 +392,20 @@ export function SalaryAnalytics() {
   const query = useSalaryAnalytics();
   const filterQuery = useInsightFilters();
   const filterOptions = filterQuery.data ? makeInsightFilterOptions(filterQuery.data) : null;
+  const requestError = filterQuery.error ?? query.error;
   return <PageContainer className="salary-analytics-page">
     <AnalyticsHero data={query.data} selectedYear={query.filters.year} />
-    {filterQuery.isPending && <LoadingState message="Loading available filters…" />}
-    {filterQuery.error && <ErrorState title="Filter options could not be loaded" message={filterQuery.error.message} onRetry={() => filterQuery.refetch()} />}
-    {filterOptions && <FilterPanel key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={query.applyFilters} />}
-    {query.isFetching && !query.isPending && <p className="analytics-refreshing" role="status">Updating analytics…</p>}
-    <AnalyticsState query={query} />
+    {requestError ? <ErrorState
+      title={filterQuery.error ? 'Filter options could not be loaded' : 'Analytics could not be loaded'}
+      message={requestError.message}
+      error={requestError}
+      onRetry={() => (filterQuery.error ? filterQuery.refetch() : query.refetch())}
+    /> : <>
+      {filterQuery.isPending && <LoadingState message="Loading available filters…" />}
+      {filterOptions && <FilterPanel key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={query.applyFilters} />}
+      {query.isFetching && !query.isPending && <p className="analytics-refreshing" role="status">Updating analytics…</p>}
+      <AnalyticsState query={query} />
+    </>}
     <p className="analytics-footnote">Survey statistics describe groups of respondents; they are not salary guarantees. Suppressed values remain hidden, and missing values are never shown as zero.</p>
   </PageContainer>;
 }
