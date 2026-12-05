@@ -29,7 +29,7 @@ function ComparisonFilters({ filters, options, onApply }) {
 
 function ComparisonResults({ query, filterData }) {
   if (query.isPending) return <LoadingState message="Comparing salary distributions…" />;
-  if (query.error) return <ErrorState title="The comparison could not be loaded" message={query.error.message} onRetry={() => query.refetch()} />;
+  if (query.error) return <ErrorState title="The comparison could not be loaded" message={query.error.message} error={query.error} onRetry={() => query.refetch()} />;
   if (!query.data?.length) return null;
 
   const scope = filterData.countries.find((country) => country.code === query.filters.country)?.name ?? 'All countries';
@@ -101,10 +101,11 @@ export function CompareCareers() {
         </div>
       </div>
     </header>
-    {filterQuery.isPending && <LoadingState message="Loading available filters…" />}
-    {filterQuery.error && <ErrorState title="Filter options could not be loaded" message={filterQuery.error.message} onRetry={() => filterQuery.refetch()} />}
-    {filterOptions && <ComparisonFilters key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={query.applyFilters} />}
-    {query.isFetching && !query.isPending && <p role="status" className="comparison-refreshing">Updating comparison…</p>}
-    {filterQuery.data && <ComparisonResults query={query} filterData={filterQuery.data} />}
+    {filterQuery.error ? <ErrorState title="Filter options could not be loaded" message={filterQuery.error.message} error={filterQuery.error} onRetry={() => filterQuery.refetch()} /> : <>
+      {filterQuery.isPending && <LoadingState message="Loading available filters…" />}
+      {filterOptions && <ComparisonFilters key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={query.applyFilters} />}
+      {query.isFetching && !query.isPending && <p role="status" className="comparison-refreshing">Updating comparison…</p>}
+      {filterQuery.data && <ComparisonResults query={query} filterData={filterQuery.data} />}
+    </>}
   </PageContainer>;
 }

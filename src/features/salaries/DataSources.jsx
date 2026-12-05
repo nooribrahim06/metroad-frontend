@@ -1,5 +1,5 @@
 import { ArrowUpRight, BookOpen, FileCheck2, Layers3 } from 'lucide-react';
-import { PageContainer } from '../../shared/components';
+import { ErrorState, PageContainer } from '../../shared/components';
 import { careerLines } from '../career-lines';
 import { CountryFlag } from './components/CountryFlag';
 import { useInsightFilters } from './insightFiltersHooks';
@@ -17,7 +17,7 @@ export function DataSources() {
       <BookOpen className="salary-source-mark" size={100} strokeWidth={1} aria-hidden="true" />
     </header>
     {query.isPending && <p className="salary-selection-note" role="status">Loading available survey filters…</p>}
-    {query.error && <div className="salary-selection-note" role="alert">{query.error.message} <button type="button" onClick={() => query.refetch()}>Try again</button></div>}
+    {query.error && <ErrorState title="Survey sources could not be loaded" message={query.error.message} error={query.error} onRetry={() => query.refetch()} />}
     {query.data && <>
         <div className="salary-source-layout">
           <aside className="salary-source-index" aria-label="On this page"><span className="salary-eyebrow">ON THIS PAGE</span><a href="#dataset">01 / The dataset</a><a href="#definitions">02 / Reading the metrics</a><a href="#role-mapping">03 / Career mapping</a><a href="#limitations">04 / The limitations</a></aside>
