@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode mock",
+    "dev:api": "vite --mode api",
     "preview:map": "node scripts/preview-map.mjs",
     "dev:live": "node scripts/live-map.mjs",
     "build": "vite build",

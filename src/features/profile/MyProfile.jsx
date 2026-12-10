@@ -6,7 +6,7 @@ import { getCareerLine } from '../career-lines';
 import { ArrowLeft, BarChart3, Bookmark, BriefcaseBusiness, Camera, ChevronDown, ExternalLink, FileText, Github, Globe, GraduationCap, Link as LinkIcon, Linkedin, MapPin, Network, PencilLine, Plus, Search, Trash2, Upload, UserRound, UserRoundCog, X } from 'lucide-react';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
-import { ErrorState, LoadingState } from '../../shared/components/states';
+import { ErrorState, LoadingState, RequestErrorMessage } from '../../shared/components/states';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { CountryFlag } from '../../shared/components/CountryFlag';
 import { createMyProfile, deleteMyProfile, getAvatarUploadConfig, getMyProfile, getProfileOptions, updateMyProfile, uploadAvatarDirect } from './profileApi';
@@ -95,6 +95,7 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
   const [photoError, setPhotoError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
+  const [formApiError, setFormApiError] = useState(null);
 
   useEffect(() => {
     setForm(profileToForm(profile));
@@ -106,6 +107,7 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
     setRemovePhoto(false);
     setFieldErrors({});
     setFormError('');
+    setFormApiError(null);
   }, [profile]);
 
   useEffect(() => {
@@ -134,6 +136,7 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
     setForm((current) => ({ ...current, [name]: value }));
     setFieldErrors((current) => ({ ...current, [name]: undefined }));
     setFormError('');
+    setFormApiError(null);
   }
 
   function triggerPhotoInput() {
@@ -180,12 +183,14 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
       return;
     }
     setFormError('');
+    setFormApiError(null);
     setPhotoError('');
     try {
       await onSave(payload);
     } catch (error) {
       setFieldErrors(backendFieldErrors(error));
       setFormError(getSubmitError(error));
+      setFormApiError(error);
     }
   }
 
@@ -262,7 +267,9 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
           <Field name="portfolioUrl" label={<><Globe size={17} /> Portfolio URL</>} placeholder="https://your-portfolio.com" form={form} errors={fieldErrors} changeField={changeField} type="url" />
         </div>
       </section>
-      {formError && <p className="profile-form__error" role="alert">{formError}</p>}
+      {formApiError?.status === 429 || formApiError?.code === 'RATE_LIMIT_EXCEEDED' || formApiError?.code === 'RATE_LIMITED'
+        ? <RequestErrorMessage error={formApiError} compact onRetry={() => formRef.current?.requestSubmit()} />
+        : formError && <p className="profile-form__error" role="alert">{formError}</p>}
       <div className="profile-form__actions">
         {profile && <Button variant="secondary" onClick={onCancel}>Cancel</Button>}
         <Button type="submit" loading={saving || uploadingPhoto} disabled={saving || uploadingPhoto}>{profile ? 'Save changes' : 'Create profile'} <span aria-hidden="true">→</span></Button>
@@ -532,7 +539,8 @@ function ProfileDetails({ profile, options, onEdit, onDelete, deleting, deleteEr
               <label className="profile-delete-dialog__password" htmlFor="profile-delete-password">Password
                 <input id="profile-delete-password" type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => { setDeletePassword(event.target.value); setDeletePasswordError(''); }} aria-invalid={Boolean(deletePasswordError || deleteError)} required />
               </label>
-              {(deletePasswordError || deleteError) && <p className="profile-form__error" role="alert">{deletePasswordError || deleteError}</p>}
+              {deletePasswordError && <p className="profile-form__error" role="alert">{deletePasswordError}</p>}
+              {deleteError && <RequestErrorMessage error={deleteError} compact />}
               <footer className="career-role-dialog__footer">
                 <span>Confirm your password to continue.</span>
                 <div><Button variant="secondary" onClick={closeDeleteConfirmation}>Cancel</Button><Button type="submit" className="profile-delete-confirm__button" loading={deleting} disabled={deleting || !deletePassword.trim()}>Delete profile</Button></div>
@@ -614,7 +622,7 @@ export function MyProfile() {
   if (profileQuery.isPending) return <PageContainer className="page profile-page"><LoadingState message="Loading your profile…" /></PageContainer>;
   if (profileQuery.isError) return <PageContainer className="page profile-page">
     <ErrorState title="We couldn’t load your profile" message={profileQuery.error?.status === 401
-      ? 'Please sign in to view your profile.' : profileQuery.error?.message}
+      ? 'Please sign in to view your profile.' : profileQuery.error?.message} error={profileQuery.error}
     onRetry={() => profileQuery.refetch()} />
   </PageContainer>;
 
@@ -623,6 +631,7 @@ export function MyProfile() {
   const showForm = profile === null || editing;
   return (
     <PageContainer className={`page profile-page${showForm ? ' profile-page--setup' : ''}`}>
+      {optionsQuery.error && <RequestErrorMessage error={optionsQuery.error} compact onRetry={() => optionsQuery.refetch()} />}
       {showForm ? <div className="profile-onboarding">
         <aside className="profile-onboarding__intro">
           {editing && <button type="button" className="profile-back" onClick={() => setEditing(false)}><ArrowLeft size={16} aria-hidden="true" /> Back to profile</button>}
@@ -664,9 +673,7 @@ export function MyProfile() {
           onEdit={() => setEditing(true)}
           onDelete={deleteProfile}
           deleting={deleteMutation.isPending}
-          deleteError={deleteMutation.isError
-            ? deleteMutation.error?.details?.error?.message || deleteMutation.error?.message || 'Your profile could not be deleted.'
-            : ''}
+          deleteError={deleteMutation.isError ? deleteMutation.error : null}
         />
       </div>}
     </PageContainer>

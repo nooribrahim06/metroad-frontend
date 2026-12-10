@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, LogOut, Menu, UserRound, X } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { getMyProfile } from '../../features/profile/profileApi';
+import { useAuth } from '../../features/auth/AuthProvider';
 import './AppLayout.css';
 import { useAuthSession } from '../../shared/auth/useAuthSession';
-import { signOut } from '../../shared/auth/backendAuth';
 
 function BrandMark() {
   return (
@@ -21,13 +21,18 @@ function BrandMark() {
 }
 
 export function AppLayout() {
-  const session = useAuthSession();
+  const mapSession = useAuthSession();
   const mocksEnabled = import.meta.env.VITE_ENABLE_MOCKS === 'true';
-  const [logoutError, setLogoutError] = useState('');
-  const [signingOut, setSigningOut] = useState(false);
   const [menuPath, setMenuPath] = useState(null);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [signOutLoading, setSignOutLoading] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const { session: accountSession, signOut } = useAuth();
+  const session = accountSession || mapSession;
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const profileQuery = useQuery({ queryKey: ['my-profile'], queryFn: ({ signal }) => getMyProfile({ signal }), retry: false, enabled: mocksEnabled || Boolean(session) });
   const profile = profileQuery.data;
   const accountName = profile?.fullName || session?.user?.email || 'Your account';
@@ -39,8 +44,18 @@ export function AppLayout() {
   const locationKey = location.pathname + location.search;
   const menuOpen = menuPath === locationKey;
   const menuButton = useRef(null);
+  const accountTrigger = useRef(null);
+  const signOutCancelButton = useRef(null);
+  const signOutDialog = useRef(null);
   const mainRef = useRef(null);
   const previousPath = useRef(location.pathname);
+
+  const cancelSignOut = useCallback(() => {
+    if (signOutLoading) return;
+    setSignOutOpen(false);
+    setSignOutError('');
+    window.requestAnimationFrame(() => accountTrigger.current?.focus());
+  }, [signOutLoading]);
 
   useEffect(() => {
     if (previousPath.current !== location.pathname) {
@@ -50,10 +65,56 @@ export function AppLayout() {
     }
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!signOutOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    signOutCancelButton.current?.focus();
+    function handleDialogKeys(event) {
+      if (event.key === 'Escape') { event.preventDefault(); cancelSignOut(); }
+      if (event.key !== 'Tab') return;
+      const controls = [...(signOutDialog.current?.querySelectorAll('button:not([disabled])') || [])];
+      if (!controls.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+    window.addEventListener('keydown', handleDialogKeys);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleDialogKeys);
+    };
+  }, [signOutOpen, cancelSignOut]);
+
   function closeOnEscape(event) {
     if (event.key === 'Escape' && menuOpen) {
       setMenuPath(null);
       menuButton.current?.focus();
+    }
+  }
+
+  function requestSignOut() {
+    setAccountOpen(false);
+    setMenuPath(null);
+    setSignOutError('');
+    setSignOutOpen(true);
+  }
+
+  async function handleSignOut() {
+    if (signOutLoading) return;
+    setSignOutLoading(true);
+    setSignOutError('');
+    try {
+      await signOut();
+      setSignOutOpen(false);
+      setAccountOpen(false);
+      queryClient.removeQueries({ queryKey: ['my-profile'] });
+      navigate('/');
+    } catch {
+      setSignOutError('We couldn’t log you out. Check your connection and try again.');
+    } finally {
+      setSignOutLoading(false);
     }
   }
 
@@ -73,7 +134,7 @@ export function AppLayout() {
             <NavLink to="/salaries/compare" onClick={() => setMenuPath(null)}>Compare careers</NavLink>
             <NavLink to="/salaries/sources" onClick={() => setMenuPath(null)}>Sources</NavLink>
           </nav>
-          {!mocksEnabled && !session ? <Link className="guest-map-link" to={`/login?${new URLSearchParams({ returnTo: location.pathname + location.search })}`}>Sign in</Link> : !profile && location.pathname === '/' ? <Link className="guest-map-link" to="/learning-map">Open map</Link> : <div className="account-menu">
+          {session ? <div className="account-menu">
             <button className="account-menu__trigger" type="button" aria-expanded={accountOpen} aria-haspopup="menu" onClick={() => { setAccountOpen((open) => !open); setMenuPath(null); }}>
               <span className="account-menu__avatar">{profile?.avatarUrl && !avatarFailed ? <img src={profile.avatarUrl} alt="" onError={() => setAvatarFailed(true)} /> : accountInitial}</span>
               <span className="account-menu__name">{accountName}</span><ChevronDown size={16} aria-hidden="true" />
@@ -84,13 +145,9 @@ export function AppLayout() {
                 <div><strong>{accountName}</strong><small>{profile?.headline || 'Personalize your DevAtlas account'}</small></div>
               </div>
               <Link to="/profile" role="menuitem" onClick={() => setAccountOpen(false)}><UserRound size={17} aria-hidden="true" /> Profile</Link>
-              {session?.source === 'backend' && <button type="button" role="menuitem" className="account-menu__logout" disabled={signingOut} onClick={async () => {
-                setSigningOut(true); setLogoutError('');
-                try { await signOut(); setAccountOpen(false); } catch (error) { setLogoutError(error.message); } finally { setSigningOut(false); }
-              }}><LogOut size={17} aria-hidden="true" /> {signingOut ? 'Signing out…' : 'Log out'}</button>}
-              {logoutError && <p role="alert">{logoutError}</p>}
+              <button type="button" role="menuitem" className="account-menu__logout" onClick={requestSignOut}><LogOut size={17} aria-hidden="true" /> Log out</button>
             </div>}
-          </div>}
+          </div> : <div className="app-auth-links"><Link to="/sign-in">Sign in</Link><Link to="/sign-up">Create account</Link></div>}
         </PageContainer>
       </header>
       <main id="main-content" ref={mainRef} tabIndex={-1}><Outlet context={{ profile }} /></main>
@@ -104,6 +161,18 @@ export function AppLayout() {
           </div>
         </PageContainer>
       </footer>}
+      {signOutOpen && <div className="signout-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) cancelSignOut(); }}>
+        <section className="signout-dialog" ref={signOutDialog} role="alertdialog" aria-modal="true" aria-labelledby="signout-title" aria-describedby="signout-description">
+          <span className="signout-dialog__icon"><LogOut size={21} aria-hidden="true" /></span>
+          <h2 id="signout-title">Log out?</h2>
+          <p id="signout-description">Are you sure you want to log out of your DevAtlas account?</p>
+          {signOutError && <p className="signout-dialog__error" role="alert">{signOutError}</p>}
+          <div className="signout-dialog__actions">
+            <button ref={signOutCancelButton} type="button" className="signout-dialog__cancel" onClick={cancelSignOut} disabled={signOutLoading}>Stay signed in</button>
+            <button type="button" className="signout-dialog__confirm" onClick={handleSignOut} disabled={signOutLoading}><LogOut size={16} aria-hidden="true" /> {signOutLoading ? 'Logging out…' : 'Log out'}</button>
+          </div>
+        </section>
+      </div>}
     </div>
   );
 }

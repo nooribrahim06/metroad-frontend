@@ -29,7 +29,7 @@ export function SalaryFilters({ query, careerSlug, onCareerChange }) {
 
 export function SalaryRequestState({ query, children }) {
   if (query.loading) return <LoadingState message="Gathering career insights…" />;
-  if (query.error) return <ErrorState title="We couldn't load these insights" message={query.error.message} onRetry={query.retry} />;
+  if (query.error) return <ErrorState title="We couldn't load these insights" message={query.error.message} error={query.error} onRetry={query.retry} />;
   if (query.noFilters) return <EmptyState title="No datasets available yet" explanation="Career insights will appear here when a supported dataset is published." />;
   if (!query.data || query.data.observations.length === 0) return <EmptyState title="No insights for this selection" explanation="There are no published observations for this year and geography. Try another available selection." />;
   return <>

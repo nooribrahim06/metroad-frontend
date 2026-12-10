@@ -15,9 +15,6 @@ async function startApp() {
       initializeMapPreview();
       PreviewControls = MapPreviewControls;
     }
-  } else {
-    const { restoreBackendSession } = await import('./shared/auth/backendAuth');
-    await restoreBackendSession();
   }
 
   createRoot(document.getElementById('root')).render(

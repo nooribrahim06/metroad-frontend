@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Select } from './Select';
@@ -94,5 +94,27 @@ describe('Request states', () => {
     render(<><ErrorState message="No retry available." /><EmptyState title="No results" explanation="Try another view." /></>);
     expect(screen.getByText('No results')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('shows a compact retry countdown for API rate limits and unlocks retry when it ends', () => {
+    vi.useFakeTimers();
+    try {
+      const onRetry = vi.fn();
+      const view = render(<ErrorState error={{
+        status: 429,
+        code: 'RATE_LIMIT_EXCEEDED',
+        details: { retryAfterSeconds: 2 },
+      }} onRetry={onRetry} />);
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Too many requests');
+      expect(screen.getByRole('alert')).toHaveTextContent('00:02');
+      expect(screen.getByRole('button', { name: 'Try again in 00:02' })).toBeDisabled();
+
+      act(() => vi.advanceTimersByTime(2000));
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
+      view.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
