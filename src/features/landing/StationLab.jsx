@@ -51,13 +51,14 @@ function ModelLab() {
 }
 const labs = {frontend:GridLab, backend:SqlLab, devops:PipelineLab, ai:ModelLab};
 
-export function StationLab({ career }) {
+export function StationLab({ career, stationAvailable = true }) {
   const exhibit=exhibits[career.slug];
   const Lab=labs[career.slug];
   return <section className="station-lab" id="station-lab" style={{'--ex-ink':exhibit.ink,'--ex-tint':exhibit.tint}} aria-labelledby="lab-title">
     <div className="lab-intro"><p className="transit-label"><SlidersHorizontal size={15}/> Station workshop / {exhibit.subject}</p>
       <h2 id="lab-title" tabIndex={-1}>{exhibit.title}.</h2><p>{exhibit.prompt}</p>
-      <Link className="text-route" to={`/learning-map?path=${career.learningLineSlug}&station=${exhibit.station}`}>Open the {exhibit.subject} station</Link>
+      <p className="landing-caption">An interactive example. This activity does not save quiz progress.</p>
+      {stationAvailable ? <Link className="text-route" to={`/learning-map?path=${career.learningLineSlug}&station=${exhibit.station}`}>Open the {exhibit.subject} station</Link> : <p className="landing-caption">The linked station is not available in this preview yet.</p>}
     </div>
     <div className="lab-console"><div className="lab-console-head"><span className="window-dots" aria-hidden="true">● ● ●</span> {career.name} sandbox</div><div className="lab-console-body"><Lab/></div></div>
   </section>;

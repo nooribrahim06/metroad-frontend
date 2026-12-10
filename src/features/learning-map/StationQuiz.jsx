@@ -21,7 +21,10 @@ function QuizForm({ stationId, onPass }) {
     mutationKey: ['map-station-quiz-submit', stationId],
     mutationFn: ({ choices }) => submitStationQuiz(stationId, choices),
     onSuccess: async result => {
-      await queryClient.invalidateQueries({ queryKey: ['map-personal', session.userId] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['map-personal', session.userId] }),
+        queryClient.invalidateQueries({ queryKey: ['job-recommendations', session.userId] }),
+      ]);
       if (result.passed) onPass?.(stationId);
     },
   });

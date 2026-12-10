@@ -1,10 +1,12 @@
+import { Link, useLocation } from 'react-router-dom';
 import { useAuthSession } from '../../shared/auth/useAuthSession';
 
 export function MapAccessNotice({ action = 'use this feature' }) {
   const session = useAuthSession();
-  const signInUrl = import.meta.env.VITE_AUTH_SIGN_IN_URL || (import.meta.env.VITE_ENABLE_MOCKS !== 'true' ? '/login' : undefined);
+  const location = useLocation();
+  const signInUrl = import.meta.env.VITE_AUTH_SIGN_IN_URL || `/sign-in?${new URLSearchParams({ returnTo: location.pathname + location.search })}`;
   return <p className="map-feedback">{session ? 'Your account does not have permission to ' : 'Sign in to '}{action}.
-    {!session && signInUrl && <> <a href={signInUrl}>Sign in</a></>}
+    {!session && signInUrl && <> <Link to={signInUrl}>Sign in</Link></>}
   </p>;
 }
 

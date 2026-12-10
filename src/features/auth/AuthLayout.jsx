@@ -28,8 +28,8 @@ export function AuthLayout() {
           <NavLink to="/salaries/sources">Sources</NavLink>
         </nav>
         <div className="auth-header-actions">
-          <Link className={`auth-header-button${signInActive ? ' auth-header-button--solid' : ' auth-header-button--outline'}`} to="/sign-in">Sign in</Link>
-          <Link className={`auth-header-button${signInActive ? ' auth-header-button--outline' : ' auth-header-button--solid'}`} to="/sign-up">Sign up</Link>
+          <Link className={`auth-header-button${signInActive ? ' auth-header-button--solid' : ' auth-header-button--outline'}`} to={`/sign-in${location.search}`}>Sign in</Link>
+          <Link className={`auth-header-button${signInActive ? ' auth-header-button--outline' : ' auth-header-button--solid'}`} to={`/sign-up${location.search}`}>Sign up</Link>
         </div>
       </header>
       <main id="auth-main" className="auth-main"><Outlet /></main>

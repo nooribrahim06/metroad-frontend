@@ -5,7 +5,12 @@ import { PageContainer } from '../../shared/components';
 import { careerLines, getCareerLine } from '../career-lines';
 import { useLearningMap, useMapProgress, useMapRecommendations } from '../learning-map/hooks';
 import { MapRequestError, MapAccessNotice } from '../learning-map/MapAccess';
-import { MapRecommendations } from '../learning-map/MapPersonalPanel';
+import { DashboardOverview } from './DashboardOverview';
+import { useResourceSubmissions } from '../learning-map/hooks';
+import { supportsMapCapability } from '../../shared/auth/backendPolicy';
+import { fixtureMocksEnabled } from '../../mocks/config';
+import './landing.css';
+import './dashboard.css';
 import { useAuthSession } from '../../shared/auth/useAuthSession';
 import { hasPermission } from '../../shared/auth/session';
 import { JourneyBoard } from './JourneyBoard';
@@ -51,7 +56,7 @@ function CareerLinePicker({ selected, onSelect }) {
   );
 }
 
-function JourneyStart({ career, ticketStop, onStart }) {
+function JourneyStart({ career, ticketStop, onStart, available = true }) {
   const exhibit = exhibits[career.slug];
   return (
     <section className="journey-start" aria-labelledby="journey-start-title">
@@ -64,10 +69,10 @@ function JourneyStart({ career, ticketStop, onStart }) {
         </ol>
       </div>
       <div className="journey-start-action">
-        <button type="button" className="departure-action" onClick={onStart}>
+        <button type="button" className="departure-action" onClick={onStart} disabled={!available}>
           {ticketStop ? `Start at ${ticketStop}` : `Start the ${career.name} line`}
         </button>
-        <p>You can switch lines any time.</p>
+        <p>{available ? "You can switch lines any time." : "This path is not available in the current map. Choose another line to get started."}</p>
       </div>
     </section>
   );
@@ -88,7 +93,6 @@ function SampleJourney({ career, journey, newAccount, ...actions }) {
       career={career}
       steps={steps}
       journey={{ ...journey, passed }}
-      showJobExample={!newAccount}
       preview
       {...actions}
     />
@@ -101,6 +105,7 @@ function LiveJourney({ career, ...props }) {
   const progress = useMapProgress();
   const recommendations = useMapRecommendations(10);
   if (query.isPending) return <div className="journey-message" role="status">Loading your learning route…</div>;
+  if (query.error?.code === 'LINE_NOT_FOUND') return <p className="journey-message" role="status">This line is not available in the current map. Choose another line to explore.</p>;
   if (!query.data) return (
     <div className="journey-message">
       <p role="alert">Your learning route couldn’t load.</p>
@@ -113,11 +118,19 @@ function LiveJourney({ career, ...props }) {
   if (!steps.length) return <p className="journey-message" role="status">This line has no stations yet. Choose another line to explore.</p>;
 
   if (!hasPermission(session, 'PROGRESS_TRACK_OWN')) return <><MapAccessNotice action="track your progress" /><JourneyBoard career={career} steps={steps} {...props} journey={{ ...props.journey, passed: [] }} progressUnavailable /></>;
-  if (progress.isPending) return <p role="status">Loading your progress…</p>;
-  if (progress.isError) return <MapRequestError error={progress.error} onRetry={progress.refetch} />;
-  const verified = progress.data.stations.filter(row => row.verified).map(row => row.stationId);
+  const verified = (progress.data?.stations || []).filter(row => row.verified).map(row => row.stationId);
   const recommendedId = recommendations.data?.recommendations.find(item => steps.some(station => station.id === item.station.stationId))?.station.stationId;
-  return <><JourneyBoard career={career} steps={steps} {...props} journey={{ ...props.journey, passed: verified }} recommendedId={recommendedId} /><MapRecommendations /></>;
+  return <>{!fixtureMocksEnabled && steps.filter(item => item.hasQuiz).length > 0 && steps.filter(item => item.hasQuiz).every(item => verified.includes(item.id)) && <p className="journey-complete" role="status">You’ve verified every quiz station on this path. Explore another line whenever you’re ready.</p>}<JourneyBoard hideSummary progressUnavailable={!progress.data} career={career} steps={steps} {...props} journey={{ ...props.journey, passed: verified }} recommendedId={recommendedId} /></>;
+}
+
+function Contributions() {
+  const session = useAuthSession();
+  const query = useResourceSubmissions();
+  if (!hasPermission(session, 'RESOURCE_SUBMISSION_VIEW_OWN')) return null;
+  const rows = query.data?.pages.flatMap(page => page.submissions).slice(0, 3) || [];
+  return <section className="journey-contributions" aria-labelledby="contributions-title"><div className="landing-section-heading"><div><p className="eyebrow">Learning goes both ways</p><h2 id="contributions-title">Your contributions</h2></div><Link className="landing-text-link" to="/learning-map/submissions">All submissions</Link></div>
+    {query.isPending ? <p role="status">Loading your submissions…</p> : query.isError ? <MapRequestError error={query.error} onRetry={query.refetch} /> : !rows.length ? <p className="landing-caption">Found a helpful resource? Suggest it from a station and track its review here.</p> : <ul className="journey-contribution-list">{rows.map(item => <li key={item.resourceId}><Link to={`/learning-map?${new URLSearchParams({ station: item.station.stationId })}`}>{item.title}</Link><span className="dashboard-pill" data-status={item.status}>{item.status}</span>{item.rejectionReason && <small>{item.rejectionReason}</small>}</li>)}</ul>}
+  </section>;
 }
 
 export default function MemberHome({ profile, preview = false }) {
@@ -135,8 +148,14 @@ export default function MemberHome({ profile, preview = false }) {
   const selectedLine = choosingFirstLine ? lineDraft ?? suggestedLine?.slug : journey.line ?? suggestedLine?.slug;
   const career = getCareerLine(selectedLine) ?? getCareerLine('frontend');
   const exhibit = exhibits[career.slug];
+  const session = useAuthSession();
+  const mapQuery = useLearningMap(career.learningLineSlug);
+  const currentLine = mapQuery.data?.lines.find(line => line.slug === career.learningLineSlug);
+  const routeStations = (currentLine?.stationIds || []).map(id => mapQuery.data.stations.find(station => station.id === id)).filter(Boolean);
+  const resume = routeStations.find(station => station.id === journey.lastOpened[career.slug]);
+  const start = resume || routeStations[0];
   const ticketStation = !preview && career.slug === params.get('line') ? params.get('station') : null;
-  const ticketStop = exhibit.stops[exhibit.stationIds.indexOf(ticketStation)];
+  const ticketStop = routeStations.find(station => station.id === ticketStation)?.name;
 
   useEffect(() => {
     if (!choosingFirstLine && moveFocus.current) {
@@ -151,7 +170,7 @@ export default function MemberHome({ profile, preview = false }) {
   }
 
   function beginJourney() {
-    changeJourney({ line: career.slug });
+    changeJourney({ line: career.slug, ...(ticketStop ? { opened: { line: career.slug, id: ticketStation } } : {}) });
     if (ticketStop) {
       const stop = new URLSearchParams({ path: career.learningLineSlug, station: ticketStation });
       navigate('/learning-map?' + stop);
@@ -191,17 +210,20 @@ export default function MemberHome({ profile, preview = false }) {
             </select>
           </label>
         ) : (
-          <Link className="journey-secondary" to="/learning-map"><MapIcon size={17} aria-hidden="true" /> Full learning map</Link>
+          <Link className="journey-secondary" to={!choosingFirstLine && start ? `/learning-map?${new URLSearchParams({ path: career.learningLineSlug, station: start.id })}` : "/learning-map"} onClick={() => { if (start && !choosingFirstLine) changeJourney({ opened: { line: career.slug, id: start.id } }); }}><MapIcon size={17} aria-hidden="true" />{!choosingFirstLine && start ? resume ? "Continue learning" : "Start learning" : "Full learning map"}</Link>
         )}
       </header>
+      {!preview && <DashboardOverview />}
+      <div className="journey-path-heading"><p className="eyebrow">{choosingFirstLine ? "Your next chapter starts here" : "Your current learning path"}</p><h2>{choosingFirstLine ? "Choose your direction." : "One station at a time."}</h2></div>
       <CareerLinePicker selected={career.slug} onSelect={line => choosingFirstLine ? setLineDraft(line) : changeJourney({ line })} />
       {choosingFirstLine ? (
-        <JourneyStart career={career} ticketStop={ticketStop} onStart={beginJourney} />
+        <JourneyStart career={career} ticketStop={ticketStop} available={preview || Boolean(currentLine)} onStart={beginJourney} />
       ) : preview ? (
         <SampleJourney key={career.slug + newAccount} newAccount={newAccount} {...boardProps} />
       ) : (
         <LiveJourney key={career.slug} {...boardProps} />
       )}
+      {!preview && <><Contributions /><section className="journey-more" aria-label="Explore further"><div><h2>There’s more than one way forward.</h2><p>Explore another direction, compare careers, or learn more about the work ahead.</p></div><div><Link className="landing-text-link" to="/salaries/compare">Compare careers</Link><Link className="landing-text-link" to="/salaries/analytics">Career insights</Link>{hasPermission(session, 'RESOURCE_REVIEW_QUEUE_VIEW') && supportsMapCapability('reviewQueue', session) && <Link className="landing-text-link" to="/learning-map/reviews">Review resources</Link>}{hasPermission(session, 'LEARNING_MAP_MANAGE') && supportsMapCapability('management', session) && <Link className="landing-text-link" to="/learning-map/manage">Manage map</Link>}</div></section></>}
       <footer className="journey-footer">
         {preview ? <Link className="text-route" to={`/?line=${career.slug}`}>Back to DevAtlas</Link> : <p>Quiz verification is saved to your account. Saved stations and your browsing position stay in this browser.</p>}
       </footer>

@@ -1,5 +1,6 @@
 import { apiClient, setApiAccessToken } from '../../shared/api/client';
 import { apiUrl } from '../../shared/api/config';
+import { fixtureMocksEnabled } from '../../mocks/config';
 import { getAuthSession, registerSessionRefresher, setAuthSession } from '../../shared/auth/session';
 import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 
@@ -7,7 +8,7 @@ const MOCK_DELAY_MS = 320;
 const MOCK_RESEND_SECONDS = 60;
 const MOCK_STATE_KEY = 'devatlas:mock-auth-state';
 const AUTH_BASE = '/v1/auth';
-export const isAuthMockEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS === 'true';
+export const isAuthMockEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS === 'true' && !fixtureMocksEnabled;
 const seedAccounts = [
   ['returning@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false }],
   ['unverified@example.com', { password: 'DevAtlas123!', verified: false, requiresOnboarding: true }],
@@ -290,6 +291,7 @@ export function getMockVerificationEmail(token) {
 
 export async function startOAuth(provider, outcome = 'success') {
   if (!['google', 'github'].includes(provider)) throw new AuthError('OAUTH_FAILED', 'This sign-in provider is not available.');
+  if (fixtureMocksEnabled) throw new AuthError('OAUTH_FAILED', 'OAuth redirects are not included in this mock dataset. Use one of the test accounts.');
   if (!isAuthMockEnabled) {
     window.location.assign(apiUrl(`${AUTH_BASE.slice(1)}/${provider}`));
     return { redirecting: true };

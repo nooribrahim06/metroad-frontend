@@ -152,17 +152,50 @@ export async function getMapProgress(signal) {
   return data;
 }
 
-export async function getMapRecommendations({ limit = 10, signal } = {}) {
-  const data = await apiClient(`${mapUrl}/recommendations?${new URLSearchParams({ limit })}`, { signal, authenticated: true });
-  requireResponse(isTimestamp(data?.generatedAt) && Array.isArray(data.recommendations)
-    && data.recommendations.every(item => isNatural(item?.rank) && item.rank > 0 && hasStationTitle(item.station)
+export async function getMapRecommendations({ limit = 10, signal, map: suppliedMap } = {}) {
+  const data = await apiClient(`${mapUrl}/recommendations`, { signal, authenticated: true });
+  requireResponse(Array.isArray(data?.recommendations));
+  // Older isolated UI fixtures still use the enriched view model. Live main
+  // returns IDs and prerequisite readiness; its order is already ranked.
+  if (Object.hasOwn(data, 'generatedAt')) {
+    requireResponse(isTimestamp(data.generatedAt) && data.recommendations.every(item =>
+      isNatural(item?.rank) && item.rank > 0 && hasStationTitle(item.station)
       && Array.isArray(item.station.lineIds) && item.station.lineIds.every(isId)
       && Array.isArray(item.reasonCodes) && item.reasonCodes.every(isId)
       && item.prerequisiteState?.isUnlocked === true && Array.isArray(item.prerequisiteState.missingStationIds)
       && item.prerequisiteState.missingStationIds.length === 0
       && Array.isArray(item.recommendedResources) && item.recommendedResources.every(resource =>
         isId(resource?.resourceId) && isId(resource.title) && /^https?:\/\/[^\s]+$/i.test(resource.url))));
-  return data;
+    return data;
+  }
+  requireResponse(data.recommendations.length <= 3 && hasUnique(data.recommendations, 'stationId')
+    && data.recommendations.every(item => isId(item?.stationId)
+      && isNatural(item.completedPrerequisites) && isNatural(item.totalPrerequisites)
+      && item.completedPrerequisites <= item.totalPrerequisites
+      && (item.totalPrerequisites === 0
+        ? item.readinessPercent === null
+        : item.readinessPercent === Math.round(item.completedPrerequisites / item.totalPrerequisites * 100))));
+  if (!data.recommendations.length) return { generatedAt: null, recommendations: [] };
+  const map = suppliedMap || await getLearningMap({ signal });
+  const byId = new Map(map.stations.map(station => [station.stationId, station]));
+  requireResponse(data.recommendations.every(item => byId.has(item.stationId)));
+  return {
+    generatedAt: null,
+    recommendations: data.recommendations.slice(0, limit).map((item, index) => ({
+      ...item, rank: index + 1, station: byId.get(item.stationId),
+      reasonCodes: [], recommendedResources: [],
+      prerequisiteState: { isUnlocked: item.totalPrerequisites === item.completedPrerequisites, missingStationIds: null },
+    })),
+  };
+}
+
+export function describeStationRecommendation(item) {
+  if (isNatural(item?.totalPrerequisites) && isNatural(item.completedPrerequisites)) {
+    return item.totalPrerequisites === 0 ? 'A starting point with no quiz prerequisites.'
+      : `${item.completedPrerequisites} of ${item.totalPrerequisites} quiz prerequisites verified · ${item.readinessPercent}% readiness.`;
+  }
+  const reasons = { MATCHES_CAREER_INTEREST: 'Matches your career interests.', PREREQUISITES_VERIFIED: 'You’ve verified the prerequisite skills.', NEXT_ON_LINE: 'A next step on your current path.', FOUNDATIONAL_STATION: 'Build a foundation for the skills ahead.', CONTINUE_CURRENT_LINE: 'Continue exploring your current line.' };
+  return item?.reasonCodes?.map(code => reasons[code]).find(Boolean) || 'Suggested from your quiz progress and prerequisites.';
 }
 
 function validSubmission(item) {
@@ -183,12 +216,15 @@ export async function submitStationResource(stationId, { title, url, resourceTyp
 export async function getResourceSubmissions({ review = false, status, stationId, page = 1, cursor, limit = 20, signal } = {}) {
   const query = new URLSearchParams({ limit });
   if (review && cursor) query.set('cursor', cursor);
+  if (review && !cursor && page > 1) query.set('page', page);
   if (!review) query.set('page', page);
   if (!review && status) query.set('status', status);
   if (review && stationId) query.set('stationId', stationId);
   const data = await apiClient(`${mapUrl}/${review ? 'resource-reviews' : 'resource-submissions/me'}?${query}`, { signal, authenticated: true });
   requireResponse(Array.isArray(data?.submissions)
-    && (review ? data.nextCursor === null || isId(data.nextCursor) : validSubmissionPagination(data.pagination, page, limit, data.submissions.length))
+    && (review && Object.hasOwn(data, 'nextCursor')
+      ? data.nextCursor === null || isId(data.nextCursor)
+      : validSubmissionPagination(data.pagination, page, limit, data.submissions.length))
     && data.submissions.every(item => isId(item?.resourceId) && isId(item.title) && isId(item.resourceType)
       && /^https:\/\/[^\s]+$/i.test(item.url) && isTimestamp(item.submittedAt)
       && isId(item.station?.stationId) && isId(item.station.title)
@@ -202,7 +238,7 @@ function validSubmissionPagination(pagination, requestedPage, requestedLimit, it
     && pagination.totalPages === Math.ceil(pagination.total / pagination.limit)
     && typeof pagination.hasNextPage === 'boolean' && typeof pagination.hasPreviousPage === 'boolean'
     && pagination.hasNextPage === (pagination.page < pagination.totalPages)
-    && pagination.hasPreviousPage === (pagination.page > 1)
+    && pagination.hasPreviousPage === (pagination.page > 1 && pagination.total > 0)
     && itemCount <= pagination.limit && itemCount <= pagination.total;
 }
 

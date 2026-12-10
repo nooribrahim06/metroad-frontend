@@ -1,3 +1,4 @@
+import { safeReturnTo } from '../../shared/auth/returnTo';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
@@ -592,6 +593,10 @@ export function MyProfile() {
     onSuccess: (profile, { isCreate }) => {
       queryClient.setQueryData(PROFILE_KEY, profile);
       setEditing(false);
+      queryClient.invalidateQueries({ queryKey: ['job-recommendations'] });
+      queryClient.invalidateQueries({ queryKey: ['map-personal'] });
+      const returnTo = safeReturnTo(searchParams.get('returnTo'));
+      if (isCreate && returnTo) { navigate(returnTo, { replace: true }); return; }
       if (isCreate && journeyLine) {
         const destination = new URLSearchParams({ line: journeyLine.slug });
         const station = searchParams.get('station');

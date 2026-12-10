@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, BriefcaseBusiness, Check, Circle, Clock3, MapPin, TrainFront } from 'lucide-react';
+import { Bookmark, Check, Circle, Clock3, MapPin, TrainFront } from 'lucide-react';
 import { StationQuiz } from '../learning-map/StationQuiz';
 import { useStationPrerequisites } from '../learning-map/hooks';
-import { exhibits } from './exhibits';
 
 const filters = [
   { id: 'all', label: 'All' },
@@ -159,41 +158,7 @@ function StationDetail({ station, career, passed, stationsOnLine, bookmarked, pr
   );
 }
 
-function CareerOpportunities({ career, steps, passed, showJobExample, onInspect }) {
-  const byId = new Map(steps.map(station => [station.id, station]));
-  const skills = exhibits[career.slug].stationIds.map(id => byId.get(id)).filter(Boolean);
-  return (
-    <section className="journey-careers" aria-labelledby="journey-jobs-title">
-      <div>
-        <p className="transit-label"><BriefcaseBusiness size={16} aria-hidden="true" /> Career opportunities</p>
-        <h2 id="journey-jobs-title">Recommended jobs</h2>
-        {showJobExample ? (
-          <p>Example role <strong>Junior {career.role.toLowerCase()}</strong>. Pick a skill to see how it connects to your route.</p>
-        ) : (
-          <p>Recommendations will appear here when jobs launch. Explore the skills on the {career.name} route in the meantime.</p>
-        )}
-        <Link className="text-route" to={`/salaries/${career.slug}`}>Explore career insights</Link>
-      </div>
-      {skills.length > 0 && (
-        <div className="journey-skill-list">
-          <h3>{showJobExample ? 'Example skills' : 'Skills on this route'}</h3>
-          <ul>
-            {skills.map(station => (
-              <li key={station.id}>
-                <button type="button" onClick={() => onInspect(station.id)}>
-                  <span>{station.name}</span>
-                  <small>{passed.has(station.id) ? 'Quiz passed' : 'Explore station'}</small>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </section>
-  );
-}
-
-export function JourneyBoard({ career, steps, journey, preview, showJobExample, onOpen, onBookmark, onPass, recommendedId, progressUnavailable }) {
+export function JourneyBoard({ career, steps, journey, preview, hideSummary = false, onOpen, onBookmark, onPass, recommendedId, progressUnavailable }) {
   const [filter, setFilter] = useState('all');
   const [selection, setSelection] = useState(null);
   const heading = useRef(null);
@@ -237,12 +202,12 @@ export function JourneyBoard({ career, steps, journey, preview, showJobExample, 
 
   return (
     <>
-      {!progressUnavailable && <DepartureBoard career={career} next={next} resume={resume} assessed={assessed} passed={passed} onInspect={inspect} onOpen={onOpen} />}
+      {!progressUnavailable && !hideSummary && <DepartureBoard career={career} next={next} resume={resume} assessed={assessed} passed={passed} onInspect={inspect} onOpen={onOpen} />}
       <section className="journey-explorer" aria-labelledby="journey-explorer-title">
         <div className="journey-explorer-heading">
           <h2 id="journey-explorer-title">Explore your stations</h2>
           <div className="journey-filters" role="group" aria-label="Filter stations">
-            {filters.map(item => (
+            {filters.filter(item => !progressUnavailable || ['all', 'saved'].includes(item.id)).map(item => (
               <button
                 key={item.id}
                 ref={item.id === 'saved' ? savedControl : undefined}
@@ -267,7 +232,7 @@ export function JourneyBoard({ career, steps, journey, preview, showJobExample, 
                     onClick={() => inspect(item.id, { keepFilter: true, reveal: window.matchMedia('(max-width: 700px)').matches })}
                   >
                     <span className="journey-station-marker">{passed.has(item.id) ? <Check size={13} aria-hidden="true" /> : <Circle size={10} aria-hidden="true" />}</span>
-                    <span><strong>{item.name}</strong><small>{passed.has(item.id) ? 'Quiz passed' : item.id === next?.id ? 'Recommended' : item.hasQuiz ? 'Quiz available' : 'Learning resources'}</small></span>
+                    <span><strong>{item.name}</strong><small>{progressUnavailable ? 'Progress unavailable' : passed.has(item.id) ? 'Quiz passed' : item.id === next?.id ? 'Recommended' : item.hasQuiz ? 'Quiz available' : 'Learning resources'}</small></span>
                     {saved.has(item.id) && <Bookmark size={15} aria-label="Saved" />}
                   </button>
                 </li>
@@ -292,7 +257,6 @@ export function JourneyBoard({ career, steps, journey, preview, showJobExample, 
           <p className="journey-message">{filter === 'saved' ? 'Save a station and it will appear here.' : filter === 'passed' ? 'Quizzes you pass on this line will appear here.' : 'There are no remaining quizzes on this line.'}</p>
         )}
       </section>
-      <CareerOpportunities career={career} steps={steps} passed={passed} showJobExample={showJobExample} onInspect={inspect} />
     </>
   );
 }

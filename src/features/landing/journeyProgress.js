@@ -1,5 +1,8 @@
+import { getAuthSession } from '../../shared/auth/session';
+
 function key(profile) {
-  const id = profile?.profileId ?? profile?.userId;
+  if (!profile) return null;
+  const id = getAuthSession()?.userId ?? profile.userId ?? profile.profileId;
   return id == null ? null : 'devatlas:journey:v1:' + id;
 }
 

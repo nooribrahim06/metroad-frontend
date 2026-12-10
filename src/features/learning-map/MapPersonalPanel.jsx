@@ -1,3 +1,4 @@
+import { describeStationRecommendation } from './api';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, BadgeCheck, Compass } from 'lucide-react';
 import { useAuthSession } from '../../shared/auth/useAuthSession';
@@ -5,14 +6,6 @@ import { hasPermission } from '../../shared/auth/session';
 import { supportsMapCapability } from '../../shared/auth/backendPolicy';
 import { useMapProgress, useMapRecommendations } from './hooks';
 import { MapRequestError } from './MapAccess';
-
-const reasons = {
-  MATCHES_CAREER_INTEREST: 'Matches your career interests',
-  PREREQUISITES_VERIFIED: 'Prerequisites verified',
-  NEXT_ON_LINE: 'Next on your path',
-  FOUNDATIONAL_STATION: 'Build a strong foundation',
-  CONTINUE_CURRENT_LINE: 'Continue your current path',
-};
 
 export function MapProgressSummary() {
   const session = useAuthSession();
@@ -33,15 +26,16 @@ export function MapRecommendations({ onSelectStation }) {
   const query = useMapRecommendations(5);
   if (!hasPermission(session, 'RECOMMENDATION_VIEW_OWN') || !supportsMapCapability('recommendations', session)) return null;
   return <section className="map-recommendations" aria-label="Recommended stations">
-    <div className="map-section-heading"><h2><Compass size={19} aria-hidden="true" /> Your next stations</h2><p>Suggested from your progress and interests.</p></div>
+    <div className="map-section-heading"><h2><Compass size={19} aria-hidden="true" /> Your next stations</h2><p>Suggested from your quiz progress and prerequisites.</p></div>
     {query.isError ? <MapRequestError error={query.error} onRetry={query.refetch} /> : !query.data ? <p role="status">Finding your next stations…</p>
-      : !query.data.recommendations.length ? <p>No unlocked stations to recommend right now. Explore the map or check back as new stations are added.</p>
-        : <ol className="map-recommendations__list">{query.data.recommendations.map(({ rank, station, reasonCodes, recommendedResources }) => {
+      : !query.data.recommendations.length ? <p>No stations to recommend right now. Explore the map or check back as new stations are added.</p>
+        : <ol className="map-recommendations__list">{query.data.recommendations.map(item => {
+          const { rank, station, recommendedResources } = item;
           const target = `/learning-map?${new URLSearchParams({ station: station.stationId })}`;
           return <li key={station.stationId}>
             <span className="map-recommendations__rank">{rank}</span>
             <div><h3>{onSelectStation ? <button type="button" onClick={() => onSelectStation(station.stationId)}>{station.title} <ArrowUpRight size={15} aria-hidden="true" /></button> : <Link to={target}>{station.title}</Link>}</h3>
-              <ul className="map-reasons">{reasonCodes.filter(code => reasons[code]).map(code => <li key={code}>{reasons[code]}</li>)}</ul>
+              <p>{describeStationRecommendation(item)}</p>
               {recommendedResources.length > 0 && <a className="map-resource-preview" href={recommendedResources[0].url} target="_blank" rel="noopener noreferrer">{recommendedResources[0].title}<span className="sr-only"> (opens in a new tab)</span></a>}
             </div>
           </li>;

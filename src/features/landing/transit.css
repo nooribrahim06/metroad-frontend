@@ -1,12 +1,12 @@
 .transit-home {
-  --paper: #fbf7ef;
+  --paper: var(--color-page);
   --ink: #28231f;
   --plum: #852742;
   color: var(--ink);
   padding-bottom: clamp(36px, 5vw, 80px);
 }
-.app-shell:has(.transit-home) { background: #fbf7ef; }
-.app-shell:has(.transit-home) .site-header { background: #fbf7ef; border-color: #d7cdc2; }
+.app-shell:has(.transit-home) { background: var(--color-page); }
+.app-shell:has(.transit-home) .site-header { background: var(--color-page); border-color: #d7cdc2; }
 .transit-home :is(h1,h2,h3,p,figure) { margin: 0; }
 .transit-home button { cursor: pointer; }
 .transit-home :is(h1,h2,h3) { text-wrap: balance; }

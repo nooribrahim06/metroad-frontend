@@ -22,7 +22,6 @@ function BrandMark() {
 
 export function AppLayout() {
   const mapSession = useAuthSession();
-  const mocksEnabled = import.meta.env.VITE_ENABLE_MOCKS === 'true';
   const [menuPath, setMenuPath] = useState(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
@@ -33,7 +32,7 @@ export function AppLayout() {
   const session = accountSession || mapSession;
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const profileQuery = useQuery({ queryKey: ['my-profile'], queryFn: ({ signal }) => getMyProfile({ signal }), retry: false, enabled: mocksEnabled || Boolean(session) });
+  const profileQuery = useQuery({ queryKey: ['my-profile'], queryFn: ({ signal }) => getMyProfile({ signal }), retry: false, enabled: Boolean(session) });
   const profile = profileQuery.data;
   const accountName = profile?.fullName || session?.user?.email || 'Your account';
   const accountInitial = accountName === 'Your account' ? <UserRound size={20} aria-hidden="true" /> : accountName.charAt(0).toUpperCase();
@@ -128,11 +127,12 @@ export function AppLayout() {
             {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
           <nav id="primary-navigation" className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Primary navigation">
-            <NavLink to="/" end onClick={() => setMenuPath(null)}>{profile ? 'My journey' : 'Overview'}</NavLink>
+            <NavLink to="/" end onClick={() => setMenuPath(null)}>{session ? 'My journey' : 'Overview'}</NavLink>
             <NavLink to="/learning-map" onClick={() => setMenuPath(null)}>Learning map</NavLink>
             <NavLink to="/salaries/analytics" onClick={() => setMenuPath(null)}>Career insights</NavLink>
             <NavLink to="/salaries/compare" onClick={() => setMenuPath(null)}>Compare careers</NavLink>
             <NavLink to="/salaries/sources" onClick={() => setMenuPath(null)}>Sources</NavLink>
+            {!session && <Link className="mobile-auth-link" to={`/sign-in?${new URLSearchParams({ returnTo: location.pathname + location.search })}`} onClick={() => setMenuPath(null)}>Sign in</Link>}
           </nav>
           {session ? <div className="account-menu">
             <button className="account-menu__trigger" type="button" aria-expanded={accountOpen} aria-haspopup="menu" onClick={() => { setAccountOpen((open) => !open); setMenuPath(null); }}>
@@ -147,10 +147,10 @@ export function AppLayout() {
               <Link to="/profile" role="menuitem" onClick={() => setAccountOpen(false)}><UserRound size={17} aria-hidden="true" /> Profile</Link>
               <button type="button" role="menuitem" className="account-menu__logout" onClick={requestSignOut}><LogOut size={17} aria-hidden="true" /> Log out</button>
             </div>}
-          </div> : <div className="app-auth-links"><Link to="/sign-in">Sign in</Link><Link to="/sign-up">Create account</Link></div>}
+          </div> : <div className="app-auth-links"><Link to={`/sign-in?${new URLSearchParams({ returnTo: location.pathname + location.search })}`}>Sign in</Link><Link to={`/sign-up?${new URLSearchParams({ returnTo: location.pathname + location.search })}`}>Create account</Link></div>}
         </PageContainer>
       </header>
-      <main id="main-content" ref={mainRef} tabIndex={-1}><Outlet context={{ profile }} /></main>
+      <main id="main-content" ref={mainRef} tabIndex={-1}><Outlet context={{ profile, profileStatus: profileQuery.status, profileError: profileQuery.error, retryProfile: profileQuery.refetch }} /></main>
       {!isLearningMap && <footer className="site-footer">
         <PageContainer className="site-footer__content">
           <Link className="brand brand--footer" to="/"><BrandMark /><span>DevAtlas</span></Link>
