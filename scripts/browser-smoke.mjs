@@ -29,7 +29,7 @@ try {
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const [name, path, heading] of [
-      ['home', '/', /A clear route/],
+      ['home', '/', /Pick a line/],
       ['career-insights', '/salaries/backend', /Backend/],
       ['compare-careers', '/salaries/compare', /Different paths/],
       ['data-sources', '/salaries/sources', /Know the source/],

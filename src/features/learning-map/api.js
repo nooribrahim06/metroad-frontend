@@ -119,19 +119,96 @@ export async function getStationQuiz(stationId, signal) {
 }
 
 export async function submitStationQuiz(stationId, answers) {
-  const response = await apiClient(`${stationUrl(stationId)}/quiz/submit`, { method: 'POST', body: { answers } });
-  const { passed, incorrectQuestionIds } = response ?? {};
-  requireResponse(typeof passed === 'boolean');
-  if (incorrectQuestionIds === undefined && response.correctCount === undefined && response.questionCount === undefined) {
-    return { passed };
-  }
-
-  const questionCount = answers.length;
-  requireResponse(Array.isArray(incorrectQuestionIds) && incorrectQuestionIds.length <= questionCount
-    && new Set(incorrectQuestionIds).size === incorrectQuestionIds.length
-    && incorrectQuestionIds.every((id) => answers.some(({ questionId }) => id === questionId)));
-  const correctCount = questionCount - incorrectQuestionIds.length;
-  requireResponse((response.questionCount === undefined || response.questionCount === questionCount)
-    && (response.correctCount === undefined || response.correctCount === correctCount));
+  const response = await apiClient(`${stationUrl(stationId)}/quiz/submit`, {
+    method: 'POST', authenticated: true,
+    body: { answers: answers.map(({ questionId, selectedOptionIndex }) => ({ questionId, selectedOptionIndex })) },
+  });
+  requireResponse(typeof response?.passed === 'boolean');
+  const { passed, correctCount, questionCount, incorrectQuestionIds } = response;
+  // Keep the earlier pass-only response usable during the backend rollout.
+  if (correctCount === undefined && questionCount === undefined && incorrectQuestionIds === undefined) return { passed };
+  requireResponse(questionCount === 5 && answers.length === questionCount
+    && isNatural(correctCount) && correctCount <= questionCount
+    && Array.isArray(incorrectQuestionIds) && new Set(incorrectQuestionIds).size === incorrectQuestionIds.length
+    && incorrectQuestionIds.every(id => isId(id) && answers.some(answer => answer.questionId === id))
+    && correctCount + incorrectQuestionIds.length === questionCount);
   return { passed, correctCount, questionCount, incorrectQuestionIds };
+}
+
+const isTimestamp = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
+const isScore = value => Number.isInteger(value) && value >= 0 && value <= 100;
+const statuses = ['pending', 'approved', 'rejected'];
+
+export async function getMapProgress(signal) {
+  const data = await apiClient(`${mapUrl}/progress`, { signal, authenticated: true });
+  requireResponse(isNatural(data?.summary?.totalQuizStations) && isNatural(data.summary.verifiedStations)
+    && data.summary.verifiedStations <= data.summary.totalQuizStations
+    && Number.isFinite(data.summary.verificationPercent) && data.summary.verificationPercent >= 0
+    && data.summary.verificationPercent <= 100 && Array.isArray(data.stations)
+    && data.stations.every(row => isId(row?.stationId) && typeof row.verified === 'boolean'
+      && isScore(row.quizScorePercent)
+      && (row.verifiedAt === null || isTimestamp(row.verifiedAt))
+      && row.verified === (row.verifiedAt !== null)) && hasUnique(data.stations, 'stationId'));
+  return data;
+}
+
+export async function getMapRecommendations({ limit = 10, signal } = {}) {
+  const data = await apiClient(`${mapUrl}/recommendations?${new URLSearchParams({ limit })}`, { signal, authenticated: true });
+  requireResponse(isTimestamp(data?.generatedAt) && Array.isArray(data.recommendations)
+    && data.recommendations.every(item => isNatural(item?.rank) && item.rank > 0 && hasStationTitle(item.station)
+      && Array.isArray(item.station.lineIds) && item.station.lineIds.every(isId)
+      && Array.isArray(item.reasonCodes) && item.reasonCodes.every(isId)
+      && item.prerequisiteState?.isUnlocked === true && Array.isArray(item.prerequisiteState.missingStationIds)
+      && item.prerequisiteState.missingStationIds.length === 0
+      && Array.isArray(item.recommendedResources) && item.recommendedResources.every(resource =>
+        isId(resource?.resourceId) && isId(resource.title) && /^https?:\/\/[^\s]+$/i.test(resource.url))));
+  return data;
+}
+
+function validSubmission(item) {
+  return isId(item?.resourceId) && isId(item.title) && isId(item.resourceType)
+    && /^https:\/\/[^\s]+$/i.test(item.url) && statuses.includes(item.status)
+    && (item.rejectionReason === null || typeof item.rejectionReason === 'string')
+    && isTimestamp(item.submittedAt) && (item.reviewedAt === null || isTimestamp(item.reviewedAt));
+}
+
+export async function submitStationResource(stationId, { title, url, resourceType, description }) {
+  const content = { title: title.trim(), url: url.trim(), resourceType };
+  if (description?.trim()) content.description = description.trim();
+  const data = await apiClient(`${stationUrl(stationId)}/resource-submissions`, { method: 'POST', authenticated: true, body: content });
+  requireResponse(validSubmission(data?.submission) && data.submission.stationId === stationId && data.submission.status === 'pending');
+  return data.submission;
+}
+
+export async function getResourceSubmissions({ review = false, status, stationId, page = 1, cursor, limit = 20, signal } = {}) {
+  const query = new URLSearchParams({ limit });
+  if (review && cursor) query.set('cursor', cursor);
+  if (!review) query.set('page', page);
+  if (!review && status) query.set('status', status);
+  if (review && stationId) query.set('stationId', stationId);
+  const data = await apiClient(`${mapUrl}/${review ? 'resource-reviews' : 'resource-submissions/me'}?${query}`, { signal, authenticated: true });
+  requireResponse(Array.isArray(data?.submissions)
+    && (review ? data.nextCursor === null || isId(data.nextCursor) : validSubmissionPagination(data.pagination, page, limit, data.submissions.length))
+    && data.submissions.every(item => isId(item?.resourceId) && isId(item.title) && isId(item.resourceType)
+      && /^https:\/\/[^\s]+$/i.test(item.url) && isTimestamp(item.submittedAt)
+      && isId(item.station?.stationId) && isId(item.station.title)
+      && (review ? isId(item.submittedBy?.userId) && (item.submittedBy.displayName === null || typeof item.submittedBy.displayName === 'string') : validSubmission(item))));
+  return data;
+}
+
+function validSubmissionPagination(pagination, requestedPage, requestedLimit, itemCount) {
+  return pagination?.page === requestedPage && pagination.limit === requestedLimit
+    && isNatural(pagination.total) && isNatural(pagination.totalPages)
+    && pagination.totalPages === Math.ceil(pagination.total / pagination.limit)
+    && typeof pagination.hasNextPage === 'boolean' && typeof pagination.hasPreviousPage === 'boolean'
+    && pagination.hasNextPage === (pagination.page < pagination.totalPages)
+    && pagination.hasPreviousPage === (pagination.page > 1)
+    && itemCount <= pagination.limit && itemCount <= pagination.total;
+}
+
+export async function decideResource(resourceId, decision, reason) {
+  const body = decision === 'rejected' ? { decision, reason: reason.trim() } : { decision };
+  const data = await apiClient(`${mapUrl}/resource-submissions/${encodeURIComponent(resourceId)}/decision`, { method: 'POST', authenticated: true, body });
+  requireResponse(data?.submission?.resourceId === resourceId && data.submission.status === decision);
+  return data.submission;
 }

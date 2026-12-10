@@ -5,6 +5,7 @@ import { expect, it, vi } from 'vitest';
 import LearningMapPage from '../../pages/LearningMapPage';
 import { server } from '../../mocks/server';
 import { renderWithProviders } from '../../tests/renderWithProviders';
+import { setAuthSession } from '../../shared/auth/session';
 
 const getMap = () => screen.findByRole('group', { name: 'Station map' }, { timeout: 5000 });
 const getGuide = () => screen.findByRole('region', { name: 'Guided path' });
@@ -91,7 +92,8 @@ it('opens the prerequisite map and jumps to a shared prerequisite in the current
   expect(details.getByRole('button', { name: 'Kubernetes' })).toHaveAttribute('aria-expanded', 'false');
 }, 15000);
 
-it('navigates quiz questions, keeps selections, and shows the score and missed questions without options', async () => {
+it('navigates quiz questions, keeps selections, and displays server grading feedback', async () => {
+  setAuthSession({ userId: 'quiz-learner', accessToken: 'test-token', permissions: ['QUIZ_SUBMIT'] });
   const user = userEvent.setup();
   renderWithProviders(<LearningMapPage />, { initialEntries: ['/learning-map'] });
   await user.click(within(await getMap()).getByRole('button', { name: /^Git\b/ }));
@@ -136,14 +138,11 @@ it('navigates quiz questions, keeps selections, and shows the score and missed q
 
   await answer([0, 1, 3, 0, 3]);
   expect(await quiz.findByText('Try again', { exact: true })).toBeInTheDocument();
-  expect(quiz.getByText(/3 \/ 5 correct/)).toHaveFocus();
+  expect(quiz.getByText('Try again', { exact: true }).closest('p')).toHaveFocus();
+  expect(quiz.getByText(/3 \/ 5 correct/)).toBeInTheDocument();
   expect(quiz.getByRole('heading', { name: 'Questions you missed' })).toBeInTheDocument();
-  const missed = quiz.getAllByRole('listitem');
-  expect(missed).toHaveLength(2);
-  expect(missed[0]).toHaveAttribute('value', '1');
-  expect(missed[0]).toHaveTextContent(/A developer wants to record only two reviewed files/);
-  expect(missed[1]).toHaveAttribute('value', '4');
-  expect(missed[1]).toHaveTextContent(/A faulty commit has already been shared on main/);
+  expect(quiz.getAllByRole('listitem')).toHaveLength(2);
+  expect(quiz.getAllByRole('listitem').map(item => item.value)).toEqual([1, 4]);
   expect(quiz.queryByRole('radio')).not.toBeInTheDocument();
   await user.click(quiz.getByRole('button', { name: 'Retry quiz' }));
   expect(quiz.getByText('Question 1 of 5').closest('legend')).toHaveFocus();
@@ -151,7 +150,8 @@ it('navigates quiz questions, keeps selections, and shows the score and missed q
   await answer([1, 1, 3, 2, 0]);
   expect(await quiz.findByText('Passed', { exact: true })).toBeInTheDocument();
   expect(quiz.getByText(/4 \/ 5 correct/)).toBeInTheDocument();
-  expect(quiz.getByRole('listitem')).toHaveTextContent(/A private feature branch needs to replay its commits/);
+  expect(quiz.getAllByRole('listitem')).toHaveLength(1);
+  expect(quiz.getByRole('listitem')).toHaveAttribute('value', '5');
   expect(quiz.queryByRole('radio')).not.toBeInTheDocument();
 
   await user.click(close);

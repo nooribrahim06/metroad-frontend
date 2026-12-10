@@ -1,20 +1,29 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuthSession } from '../../shared/auth/useAuthSession';
+import { hasPermission } from '../../shared/auth/session';
+import { MapAccessNotice, MapRequestError } from './MapAccess';
 import { Check, ChevronLeft, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { submitStationQuiz } from './api';
 import { useStationQuiz } from './hooks';
 import { LearningMapDialog } from './LearningMapDialog';
 
-function QuizForm({ stationId }) {
+function QuizForm({ stationId, onPass }) {
+  const session = useAuthSession();
   const formId = useId();
   const viewRef = useRef(null);
   const [answers, setAnswers] = useState({});
   const [questionIndex, setQuestionIndex] = useState(0);
   const quiz = useStationQuiz(stationId);
+  const queryClient = useQueryClient();
   const submission = useMutation({
     mutationKey: ['map-station-quiz-submit', stationId],
-    mutationFn: (choices) => submitStationQuiz(stationId, choices),
+    mutationFn: ({ choices }) => submitStationQuiz(stationId, choices),
+    onSuccess: async result => {
+      await queryClient.invalidateQueries({ queryKey: ['map-personal', session.userId] });
+      if (result.passed) onPass?.(stationId);
+    },
   });
 
   useEffect(() => {
@@ -37,7 +46,8 @@ function QuizForm({ stationId }) {
   function submit(event) {
     event.preventDefault();
     if (!complete || submission.isPending) return;
-    submission.mutate(questions.map(({ questionId }) => ({ questionId, selectedOptionIndex: answers[questionId] })));
+    const choices = questions.map(({ questionId }) => ({ questionId, selectedOptionIndex: answers[questionId] }));
+    if (hasPermission(session, 'QUIZ_SUBMIT')) submission.mutate({ choices });
   }
 
   function retry() {
@@ -48,23 +58,18 @@ function QuizForm({ stationId }) {
 
   if (submission.isSuccess) {
     const { passed, correctCount, questionCount, incorrectQuestionIds = [] } = submission.data;
-    const missedQuestions = questions.filter(({ questionId }) => incorrectQuestionIds.includes(questionId));
+    const missedQuestions = questions.filter(question => incorrectQuestionIds.includes(question.questionId));
     return (
       <div className="learning-map__quiz-result">
         <p ref={viewRef} tabIndex={-1} data-passed={passed}>
           <strong>{passed ? 'Passed' : 'Try again'}</strong>
           {correctCount !== undefined && ` · ${correctCount} / ${questionCount} correct`}
         </p>
-        {missedQuestions.length > 0 && (
-          <>
-            <h3>Questions you missed</h3>
-            <ol className="learning-map__quiz-missed">
-              {missedQuestions.map(({ questionId, questionNumber, questionText }) => (
-                <li key={questionId} value={questionNumber}>{questionText}</li>
-              ))}
-            </ol>
-          </>
-        )}
+        {missedQuestions.length > 0 && <>
+          <h3>Questions you missed</h3>
+          <ol className="learning-map__quiz-missed">{missedQuestions.map(question => <li key={question.questionId} value={question.questionNumber}>{question.questionText}</li>)}</ol>
+        </>}
+        <p>{passed ? 'Your progress has been updated.' : 'Review the station resources and try again. Your best score is kept.'}</p>
         {!passed && <button type="button" className="learning-map__action-button" onClick={retry}>Retry quiz</button>}
       </div>
     );
@@ -114,7 +119,8 @@ function QuizForm({ stationId }) {
           </label>
         ))}
       </fieldset>
-      {submission.isError && <p role="alert">{submission.error.message}</p>}
+      {submission.isError && <MapRequestError error={submission.error} />}
+      {!hasPermission(session, 'QUIZ_SUBMIT') && <MapAccessNotice action="submit quiz answers" />}
       <div className="learning-map__quiz-actions">
         <div className="learning-map__quiz-navigation">
           <button
@@ -139,7 +145,7 @@ function QuizForm({ stationId }) {
         <button
           type="submit"
           className="learning-map__action-button learning-map__action-button--primary"
-          disabled={submission.isPending || !complete}
+          disabled={submission.isPending || !complete || !hasPermission(session, 'QUIZ_SUBMIT')}
         >
           {submission.isPending ? 'Submitting…' : 'Submit answers'}
         </button>
@@ -148,7 +154,8 @@ function QuizForm({ stationId }) {
   );
 }
 
-export function StationQuiz({ stationId, stationTitle, quiz }) {
+export function StationQuiz({ stationId, stationTitle, quiz, onPass }) {
+  const session = useAuthSession();
   const headingId = useId();
   const [open, setOpen] = useState(false);
 
@@ -175,7 +182,7 @@ export function StationQuiz({ stationId, stationTitle, quiz }) {
               variant="quiz"
               onClose={() => setOpen(false)}
             >
-              <QuizForm stationId={stationId} />
+              <QuizForm key={session?.userId ?? 'guest'} stationId={stationId} onPass={onPass} />
             </LearningMapDialog>,
             document.fullscreenElement ?? document.body,
           )}

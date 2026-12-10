@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "preview:map": "node scripts/preview-map.mjs",
+    "dev:live": "node scripts/live-map.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",

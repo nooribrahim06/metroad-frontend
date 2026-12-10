@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { server } from '../../mocks/server';
 import { apiClient } from '../../shared/api/client';
 import { getLearningMap, getStationPrerequisites, getStationQuiz, submitStationQuiz } from './api';
+import { setAuthSession } from '../../shared/auth/session';
 import { buildLearningGraph } from './graph';
 import { mapFixture } from './mocks/fixtures';
 
@@ -101,6 +102,7 @@ it('includes station content in the map and serves a cross-line prerequisite gra
 });
 
 it('uses 1-based quiz selections and grades only complete, station-specific answers', async () => {
+  setAuthSession({ userId: 'quiz-learner', accessToken: 'test-token', permissions: ['QUIZ_SUBMIT'] });
   const quiz = await getStationQuiz('git');
   expect(quiz.questions).toHaveLength(5);
   expect(JSON.stringify(quiz)).not.toMatch(/is_true|isCorrect|correctOptionIndex/);
@@ -120,7 +122,7 @@ it('uses 1-based quiz selections and grades only complete, station-specific answ
   await expect(submitStationQuiz('css', answersFor([2, 2, 4, 3, 4])))
     .rejects.toMatchObject({ status: 400, code: 'VALIDATION_ERROR' });
   await expect(apiClient('/v1/map/stations/git/quiz/submit', {
-    method: 'POST', body: { answers: answersFor([2, 2, 4, 3, 4]) },
+    method: 'POST', authenticated: true, body: { answers: answersFor([2, 2, 4, 3, 4]) },
   })).resolves.toEqual({ passed: true, correctCount: 5, questionCount: 5, incorrectQuestionIds: [] });
   await expect(getStationQuiz('frontend-start')).rejects.toMatchObject({ status: 404, code: 'QUIZ_NOT_FOUND' });
   await expect(apiClient('/v1/map/stations/missing')).rejects.toMatchObject({ status: 404, code: 'STATION_NOT_FOUND' });
@@ -128,7 +130,7 @@ it('uses 1-based quiz selections and grades only complete, station-specific answ
   server.use(http.post('*/v1/map/stations/git/quiz/submit', () => HttpResponse.json({ passed: true }), { once: true }));
   await expect(submitStationQuiz('git', answersFor([2, 2, 4, 3, 4]))).resolves.toEqual({ passed: true });
   server.use(http.post('*/v1/map/stations/git/quiz/submit', () => HttpResponse.json({
-    passed: true, incorrectQuestionIds: ['git-q05'],
+    passed: true, correctCount: 4, questionCount: 5, incorrectQuestionIds: ['git-q05'],
   }), { once: true }));
   await expect(submitStationQuiz('git', answersFor([2, 2, 4, 3, 1]))).resolves.toEqual({
     passed: true, correctCount: 4, questionCount: 5, incorrectQuestionIds: ['git-q05'],

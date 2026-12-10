@@ -1,4 +1,5 @@
 import { apiUrl } from './config';
+import { getAuthSession, refreshAuthSession, setAuthSession } from '../auth/session';
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = 'HTTP_ERROR', details = null, cause } = {}) {
@@ -11,8 +12,13 @@ export class ApiError extends Error {
 }
 
 export async function apiClient(path, options = {}) {
-  const { body, headers: suppliedHeaders, ...requestOptions } = options;
+  const { body, headers: suppliedHeaders, authenticated = false, retriedAfterRefresh = false, ...requestOptions } = options;
   const headers = new Headers(suppliedHeaders);
+  const session = getAuthSession();
+  if (authenticated) {
+    if (!session?.accessToken) throw new ApiError('Sign in to continue.', { status: 401, code: 'UNAUTHORIZED' });
+    headers.set('Authorization', `Bearer ${session.accessToken}`);
+  }
   if (!headers.has('Accept')) headers.set('Accept', 'application/json');
 
   let requestBody = body;
@@ -61,6 +67,14 @@ export async function apiClient(path, options = {}) {
   }
 
   if (!response.ok) {
+    if (response.status === 401 && authenticated && !retriedAfterRefresh && session?.source === 'backend') {
+      const current = getAuthSession();
+      if (current?.userId === session.userId) {
+        const refreshed = current.accessToken !== session.accessToken ? current : await refreshAuthSession();
+        if (refreshed?.userId === session.userId) return apiClient(path, { ...options, retriedAfterRefresh: true });
+      }
+    }
+    if (response.status === 401 && authenticated && getAuthSession() === session) setAuthSession(null);
     const error = payload?.error;
     if (typeof error?.code === 'string' && typeof error.message === 'string') {
       throw new ApiError(error.message, { status: response.status, code: error.code, details: error.details ?? null });

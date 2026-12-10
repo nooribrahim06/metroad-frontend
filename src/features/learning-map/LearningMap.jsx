@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -17,15 +17,23 @@ import {
   Target,
   Video,
 } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '../../shared/components';
 import { careerLines } from '../career-lines';
+import { updateJourney } from '../landing/journeyProgress';
 import { CareerRoutesDrawer } from './CareerRoutesDrawer';
 import { MetroOverview } from './MetroOverview';
 import { PrerequisiteRoadmap } from './PrerequisiteRoadmap';
 import { StationQuiz } from './StationQuiz';
 import { StationSearch } from './StationSearch';
+import { ResourceSubmission } from './ResourceSubmission';
+import { MapProgressSummary, MapRecommendations } from './MapPersonalPanel';
+import { useMapProgress } from './hooks';
+import { useAuthSession } from '../../shared/auth/useAuthSession';
+import { hasPermission } from '../../shared/auth/session';
+import { supportsMapCapability } from '../../shared/auth/backendPolicy';
 import './learning-map.css';
+import './map-personal.css';
 
 function colorOf(line) {
   if (!line) return 'var(--color-primary)';
@@ -164,6 +172,9 @@ function StationDetails({ station, stationLines, activeLine, onOpenLine, onSelec
       )}
 
       <StationSources resources={resources} />
+      <ResourceSubmission stationId={stationId} stationTitle={station.title} />
+      {station.verified && <p className="map-verified"><CheckCircle2 size={16} aria-hidden="true" /> Verified by quiz</p>}
+      {station.quizScorePercent != null && <p>Best quiz score: {station.quizScorePercent}%</p>}
       <StationQuiz stationId={stationId} stationTitle={station.title} quiz={quiz} />
     </div>
   );
@@ -207,6 +218,7 @@ function GuidedPath({ line, stationsById, linesByStation, stopIndex, expanded, o
               <button
                 ref={current ? stopRef : undefined}
                 className="learning-map__step"
+                data-verified={station.verified || undefined}
                 type="button"
                 aria-expanded={open}
                 aria-controls={detailsId}
@@ -242,7 +254,15 @@ function GuidedPath({ line, stationsById, linesByStation, stopIndex, expanded, o
 }
 
 export function LearningMap({ map }) {
-  const { stations, lines } = map;
+  const session = useAuthSession();
+  const progress = useMapProgress();
+  const canTrack = hasPermission(session, 'PROGRESS_TRACK_OWN');
+  const lines = map.lines;
+  const stations = useMemo(() => {
+    const progressById = new Map((canTrack ? progress.data?.stations ?? [] : []).map(row => [row.stationId, row]));
+    return map.stations.map(station => ({ ...station, verified: progressById.get(station.id)?.verified ?? false, quizScorePercent: progressById.get(station.id)?.quizScorePercent ?? null }));
+  }, [map.stations, progress.data, canTrack]);
+  const profile = useOutletContext()?.profile;
   const [searchParams, setSearchParams] = useSearchParams();
   const [selection, setSelection] = useState(null);
   const [selectedLineFilter, setSelectedLineFilter] = useState(null);
@@ -260,10 +280,15 @@ export function LearningMap({ map }) {
   const currentLine = activeLine ?? linesById.get(selectedLineFilter);
   const atlasStation = stationsById.get(selection?.id)
     ?? stations.reduce((best, station) => station.lineIds.length > best.lineIds.length ? station : best);
-  const stopIndex = activeLine && selection?.lineId === activeLine.id && activeLine.stationIds[selection.index] === selection.id
-    ? selection.index
-    : Math.max(0, activeLine?.stationIds.indexOf(selection?.id) ?? 0);
-  const expanded = selection?.lineId !== activeLine?.id || selection?.expanded !== false;
+  const stationParam = searchParams.get('station');
+  const standaloneStation = stationsById.get(stationParam);
+  const standaloneLine = standaloneStation && !activeLine?.stationIds.includes(stationParam) ? lines.find(line => line.stationIds.includes(stationParam)) : null;
+  const linkedIndex = activeLine?.stationIds.indexOf(stationParam) ?? -1;
+  const stopIndex = Math.max(0, linkedIndex);
+  const stationId = activeLine?.stationIds[stopIndex];
+  const activeLineId = activeLine?.id;
+  const activeCareer = careerLines.find(career => career.learningLineSlug === activeLine?.slug)?.slug;
+  const expanded = selection?.lineId !== activeLineId || selection?.id !== stationId || selection?.expanded !== false;
 
   const containerRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -314,18 +339,43 @@ export function LearningMap({ map }) {
     scrollRequest.current = null;
   });
 
-  function setPath(lineSlug) {
+  // External links from a ticket or the dashboard should reveal the exact stop.
+  useEffect(() => {
+    if (linkedIndex < 0 || selection?.id === stationParam) return;
+    const reveal = requestAnimationFrame(() => {
+      stopRef.current?.focus({ preventScroll: true });
+      stopRef.current?.scrollIntoView?.({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(reveal);
+  }, [activeLineId, linkedIndex, selection?.id, stationParam]);
+
+  useEffect(() => {
+    if (profile && activeCareer && stationId) {
+      updateJourney(profile, { opened: { line: activeCareer, id: stationId } });
+    }
+  }, [profile, activeCareer, stationId]);
+
+  useEffect(() => {
+    if (!standaloneLine) return;
     const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('path', standaloneLine.slug);
+    setSearchParams(nextParams, { replace: true });
+  }, [standaloneLine, searchParams, setSearchParams]);
+
+  function setPath(lineSlug, stopId) {
+    const nextParams = new URLSearchParams(searchParams);
+    if (stopId) nextParams.set('station', stopId);
+    else nextParams.delete('station');
     if (lineSlug) nextParams.set('path', lineSlug);
     else nextParams.delete('path');
     setSearchParams(nextParams, { replace: true });
   }
 
-  function openLine(line, stationId) {
-    scrollRequest.current = stationId ? { type: 'station', lineId: line.id } : { type: 'top' };
-    setSelection({ id: stationId ?? line.stationIds[0] });
+  function openLine(line, stopId) {
+    scrollRequest.current = stopId ? { type: 'station', lineId: line.id } : { type: 'top' };
+    setSelection({ id: stopId ?? line.stationIds[0] });
     setSelectedLineFilter(line.id);
-    if (path !== line.slug) setPath(line.slug);
+    if (path !== line.slug || stationParam !== (stopId ?? null)) setPath(line.slug, stopId);
   }
 
   function showAtlas() {
@@ -335,8 +385,10 @@ export function LearningMap({ map }) {
   }
 
   function selectStop(index, open, reveal = false) {
+    const stopId = activeLine.stationIds[index];
     if (reveal) scrollRequest.current = { type: 'step' };
-    setSelection({ id: activeLine.stationIds[index], lineId: activeLine.id, index, expanded: open });
+    setSelection({ id: stopId, lineId: activeLine.id, expanded: open });
+    if (stationParam !== stopId) setPath(activeLine.slug, stopId);
   }
 
   function jumpToStation(id) {
@@ -344,6 +396,7 @@ export function LearningMap({ map }) {
       ? currentLine
       : lines.find(({ stationIds }) => stationIds.includes(id));
     if (line) openLine(line, id);
+    else if (stationsById.has(id)) { setSelection({ id }); setPath(null, id); }
   }
 
   function handleRouteSelect(lineId) {
@@ -370,6 +423,14 @@ export function LearningMap({ map }) {
         </div>
         <StationSearch stations={stations} onSelect={(station) => jumpToStation(station.id)} />
       </header>
+
+      <nav className="map-personal-nav" aria-label="Map tools">
+        {hasPermission(session, 'RESOURCE_SUBMISSION_VIEW_OWN') && <Link to="/learning-map/submissions">My submissions</Link>}
+        {hasPermission(session, 'RESOURCE_REVIEW_QUEUE_VIEW') && supportsMapCapability('reviewQueue', session) && <Link to="/learning-map/reviews">Review resources</Link>}
+        {supportsMapCapability('management', session) && ['LEARNING_MAP_MANAGE', 'PREREQUISITE_MANAGE', 'LEARNING_OUTCOME_MANAGE', 'QUIZ_QUESTION_CREATE', 'QUIZ_QUESTION_EDIT', 'QUIZ_PUBLISH'].some(permission => hasPermission(session, permission)) && <Link to="/learning-map/manage">Manage map</Link>}
+      </nav>
+      <MapProgressSummary />
+      {stationParam && !standaloneStation && <p className="map-feedback" role="status">This station is unavailable or has been archived. Choose another station from the map.</p>}
 
       <div
         ref={containerRef}
@@ -436,6 +497,14 @@ export function LearningMap({ map }) {
                 onBackToMap={showAtlas}
                 stopRef={stopRef}
               />
+            ) : standaloneLine ? (
+              <p role="status">Opening station…</p>
+            ) : standaloneStation ? (
+              <section className="learning-map__guide" aria-label="Station details">
+                <button type="button" className="learning-map__action-button" onClick={showAtlas}><ArrowLeft size={16} aria-hidden="true" /> Back to map</button>
+                <h2>{standaloneStation.title}</h2>
+                <StationDetails station={standaloneStation} stationLines={linesByStation.get(standaloneStation.id) ?? []} activeLine={{ id: null }} onOpenLine={openLine} onSelectStation={jumpToStation} />
+              </section>
             ) : (
               <div className="learning-map__atlas">
                 <MetroOverview
@@ -455,6 +524,7 @@ export function LearningMap({ map }) {
           </div>
         </div>
       </div>
+      <MapRecommendations onSelectStation={jumpToStation} />
     </PageContainer>
   );
 }

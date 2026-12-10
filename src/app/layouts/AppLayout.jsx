@@ -5,6 +5,8 @@ import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { getMyProfile } from '../../features/profile/profileApi';
 import './AppLayout.css';
+import { useAuthSession } from '../../shared/auth/useAuthSession';
+import { signOut } from '../../shared/auth/backendAuth';
 
 function BrandMark() {
   return (
@@ -19,12 +21,16 @@ function BrandMark() {
 }
 
 export function AppLayout() {
+  const session = useAuthSession();
+  const mocksEnabled = import.meta.env.VITE_ENABLE_MOCKS === 'true';
+  const [logoutError, setLogoutError] = useState('');
+  const [signingOut, setSigningOut] = useState(false);
   const [menuPath, setMenuPath] = useState(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const profileQuery = useQuery({ queryKey: ['my-profile'], queryFn: ({ signal }) => getMyProfile({ signal }), retry: false });
+  const profileQuery = useQuery({ queryKey: ['my-profile'], queryFn: ({ signal }) => getMyProfile({ signal }), retry: false, enabled: mocksEnabled || Boolean(session) });
   const profile = profileQuery.data;
-  const accountName = profile?.fullName || 'Your account';
+  const accountName = profile?.fullName || session?.user?.email || 'Your account';
   const accountInitial = accountName === 'Your account' ? <UserRound size={20} aria-hidden="true" /> : accountName.charAt(0).toUpperCase();
 
   useEffect(() => setAvatarFailed(false), [profile?.avatarUrl]);
@@ -61,13 +67,13 @@ export function AppLayout() {
             {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
           <nav id="primary-navigation" className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Primary navigation">
-            <NavLink to="/" end onClick={() => setMenuPath(null)}>Overview</NavLink>
+            <NavLink to="/" end onClick={() => setMenuPath(null)}>{profile ? 'My journey' : 'Overview'}</NavLink>
             <NavLink to="/learning-map" onClick={() => setMenuPath(null)}>Learning map</NavLink>
             <NavLink to="/salaries/analytics" onClick={() => setMenuPath(null)}>Career insights</NavLink>
             <NavLink to="/salaries/compare" onClick={() => setMenuPath(null)}>Compare careers</NavLink>
             <NavLink to="/salaries/sources" onClick={() => setMenuPath(null)}>Sources</NavLink>
           </nav>
-          <div className="account-menu">
+          {!mocksEnabled && !session ? <Link className="guest-map-link" to={`/login?${new URLSearchParams({ returnTo: location.pathname + location.search })}`}>Sign in</Link> : !profile && location.pathname === '/' ? <Link className="guest-map-link" to="/learning-map">Open map</Link> : <div className="account-menu">
             <button className="account-menu__trigger" type="button" aria-expanded={accountOpen} aria-haspopup="menu" onClick={() => { setAccountOpen((open) => !open); setMenuPath(null); }}>
               <span className="account-menu__avatar">{profile?.avatarUrl && !avatarFailed ? <img src={profile.avatarUrl} alt="" onError={() => setAvatarFailed(true)} /> : accountInitial}</span>
               <span className="account-menu__name">{accountName}</span><ChevronDown size={16} aria-hidden="true" />
@@ -78,12 +84,16 @@ export function AppLayout() {
                 <div><strong>{accountName}</strong><small>{profile?.headline || 'Personalize your DevAtlas account'}</small></div>
               </div>
               <Link to="/profile" role="menuitem" onClick={() => setAccountOpen(false)}><UserRound size={17} aria-hidden="true" /> Profile</Link>
-              <button type="button" role="menuitem" className="account-menu__logout"><LogOut size={17} aria-hidden="true" /> Log out</button>
+              {session?.source === 'backend' && <button type="button" role="menuitem" className="account-menu__logout" disabled={signingOut} onClick={async () => {
+                setSigningOut(true); setLogoutError('');
+                try { await signOut(); setAccountOpen(false); } catch (error) { setLogoutError(error.message); } finally { setSigningOut(false); }
+              }}><LogOut size={17} aria-hidden="true" /> {signingOut ? 'Signing out…' : 'Log out'}</button>}
+              {logoutError && <p role="alert">{logoutError}</p>}
             </div>}
-          </div>
+          </div>}
         </PageContainer>
       </header>
-      <main id="main-content" ref={mainRef} tabIndex={-1}><Outlet /></main>
+      <main id="main-content" ref={mainRef} tabIndex={-1}><Outlet context={{ profile }} /></main>
       {!isLearningMap && <footer className="site-footer">
         <PageContainer className="site-footer__content">
           <Link className="brand brand--footer" to="/"><BrandMark /><span>DevAtlas</span></Link>

@@ -7,6 +7,12 @@
   margin-bottom: var(--space-4);
 }
 
+.career-drawer__mobile-close { display: none; }
+@media (max-width: 1024px) {
+  .career-drawer__mobile-close { display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); cursor: pointer; }
+  .career-drawer .career-drawer__collapse-btn { display: none; }
+}
+
 .career-drawer-mobile-toggle {
   display: inline-flex;
   align-items: center;

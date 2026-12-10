@@ -1,4 +1,7 @@
 import { ApiError, apiClient } from '../../shared/api/client';
+import { getAuthSession } from '../../shared/auth/session';
+
+const withAccount = () => ({ authenticated: getAuthSession()?.source === 'backend' });
 
 const PROFILE_PATH = '/v1/users/me/profile';
 const PROFILE_OPTIONS_PATH = '/v1/profile/options';
@@ -13,19 +16,19 @@ function readProfileResponse(data) {
 }
 
 export async function getMyProfile({ signal } = {}) {
-  return readProfileResponse(await apiClient(PROFILE_PATH, { signal }));
+  return readProfileResponse(await apiClient(PROFILE_PATH, { ...withAccount(), signal }));
 }
 
 export async function createMyProfile(profile) {
-  return readProfileResponse(await apiClient(PROFILE_PATH, { method: 'POST', body: profile }));
+  return readProfileResponse(await apiClient(PROFILE_PATH, { ...withAccount(), method: 'POST', body: profile }));
 }
 
 export async function updateMyProfile(changes) {
-  return readProfileResponse(await apiClient(PROFILE_PATH, { method: 'PATCH', body: changes }));
+  return readProfileResponse(await apiClient(PROFILE_PATH, { ...withAccount(), method: 'PATCH', body: changes }));
 }
 
 export async function deleteMyProfile(password) {
-  await apiClient(PROFILE_PATH, { method: 'DELETE', body: { password } });
+  await apiClient(PROFILE_PATH, { ...withAccount(), method: 'DELETE', body: { password } });
 }
 
 export async function getProfileOptions({ signal } = {}) {
@@ -37,7 +40,7 @@ export async function getProfileOptions({ signal } = {}) {
 }
 
 export async function getAvatarUploadConfig() {
-  const upload = await apiClient(AVATAR_SIGNATURE_PATH, { method: 'POST' });
+  const upload = await apiClient(AVATAR_SIGNATURE_PATH, { ...withAccount(), method: 'POST' });
   if (!upload?.uploadUrl || !upload?.apiKey || !upload?.parameters) {
     throw new ApiError('The avatar upload service returned incomplete authorization data.', { code: 'INVALID_RESPONSE' });
   }
