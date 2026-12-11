@@ -5,7 +5,6 @@ import { useMapProgress, useMapRecommendations, useLearningMap } from '../learni
 import { useAuthSession } from '../../shared/auth/useAuthSession';
 import { hasPermission } from '../../shared/auth/session';
 import { supportsMapCapability } from '../../shared/auth/backendPolicy';
-import { JobRecommendations } from './JobRecommendations';
 
 function ProgressCard() {
   const session = useAuthSession();
@@ -30,5 +29,5 @@ function StationRecommendation() {
 }
 
 export function DashboardOverview() {
-  return <div className="dashboard-overview"><ProgressCard /><StationRecommendation /><JobRecommendations /></div>;
+  return <div className="dashboard-overview"><ProgressCard /><StationRecommendation /></div>;
 }

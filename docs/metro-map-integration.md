@@ -48,6 +48,10 @@ Current `main` does not expose the map management/editor endpoints implemented b
 
 The guest preview uses the public map API. `LINE_NOT_FOUND` produces an unavailable-path state rather than a misleading connection error. A selected path/station survives account creation and profile setup.
 
+The landing map uses published API stations in live mode. Curated example stops are restricted to explicit mock mode; missing lines and request failures never fall back to fabricated stations. The local skill sandboxes remain clearly labeled interactive examples, not API results.
+
+The guest salary section requests `salary-distribution`, `salary-by-experience`, `salary-trend`, and `top-technologies` under `/api/v1/insights`. Suppressed or empty cohorts display an unavailable state rather than illustrative salaries. Guest job-match percentages are restricted to mock mode. With no personal job endpoint enabled, the live section explains availability and links to career insights; it does not promise matches after sign-in.
+
 My journey uses the authenticated progress endpoint and the normalized station recommendations. Continue learning remains separate browser navigation history. Passing a quiz refreshes personal data; a later failed quiz does not erase the best score or verification. Reload restores the session using the real HttpOnly refresh cookie.
 
 A job-recommendation endpoint is still absent from the referenced API. The job UI remains signed-only, with live fetching disabled. Dedicated mock scenarios remain available through `npm run dev:mock`; no guessed job URL is requested in live mode.
@@ -60,6 +64,12 @@ A job-recommendation endpoint is still absent from the referenced API. The job U
 - A real Chrome workflow exercised guest browsing, registration/profile dependencies, recommendation rendering, Metro quiz submission, dashboard updates, cookie-backed reload, logout, and desktop/mobile layouts.
 - The final browser check recorded 56 API responses, including a reload after installing an old MSW registration; every one came from HTTP rather than MSW. No job-recommendation request was made.
 - Reports and screenshots are stored in workspace `output/api-integration/` (`http-results.json`, `browser-results.json`).
+
+### Landing redesign verification — 2026-12-11
+
+Both redesigned landing pages were exercised at `http://127.0.0.1:5192/` in `api` mode, proxying to the existing isolated integration backend on port 3000. The latest real-browser run made 65 HTTP API requests covering registration, profile creation, recommendations, submissions, quiz submission, progress after reload, logout, and returning-learner login with persisted progress. None were served by MSW; no nonexistent job-recommendation endpoint was requested. Public salary endpoints returned successful empty-cohort responses from the local database.
+
+Repeat this setup with `npm run dev:api -- --host 127.0.0.1 --port 5192 --strictPort` after starting a backend at the configured proxy target. This is a live HTTP integration check against a local test database, not a claim that the full production dataset is available. The guest and signed page designs are unchanged by switching between explicit mock and API modes, except for honest empty and unavailable states.
 - All 154 frontend tests and 66 backend map tests passed. Production build passed; lint has zero errors and two existing warnings.
 - Frontend contract tests cover bare recommendation IDs, partial/null readiness, backend ranking, malformed readiness, authenticated roles and page-based review responses.
 

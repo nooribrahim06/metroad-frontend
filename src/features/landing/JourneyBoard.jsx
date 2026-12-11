@@ -158,6 +158,20 @@ function StationDetail({ station, career, passed, stationsOnLine, bookmarked, pr
   );
 }
 
+function RouteWindow({ steps, selectedId, passed, onInspect }) {
+  const selectedIndex = Math.max(0, steps.findIndex(step => step.id === selectedId));
+  const first = Math.max(0, Math.min(selectedIndex - 2, steps.length - 6));
+  return <nav className="member-route" aria-label="Your nearby stations">
+    <span className="member-route__label">A few stops on your route</span>
+    <ol>{steps.slice(first, first + 6).map((step, index) => <li key={step.id} data-current={step.id === selectedId} data-passed={passed.has(step.id)}>
+      <button type="button" aria-label={`Jump to ${step.name}`} aria-pressed={step.id === selectedId} onClick={() => onInspect(step.id)}>
+        <span className="member-route__dot">{passed.has(step.id) ? <Check size={16} aria-hidden="true" /> : String(first + index + 1).padStart(2, '0')}</span>
+        <span>{step.name}</span>
+      </button>
+    </li>)}</ol>
+  </nav>;
+}
+
 export function JourneyBoard({ career, steps, journey, preview, hideSummary = false, onOpen, onBookmark, onPass, recommendedId, progressUnavailable }) {
   const [filter, setFilter] = useState('all');
   const [selection, setSelection] = useState(null);
@@ -203,6 +217,7 @@ export function JourneyBoard({ career, steps, journey, preview, hideSummary = fa
   return (
     <>
       {!progressUnavailable && !hideSummary && <DepartureBoard career={career} next={next} resume={resume} assessed={assessed} passed={passed} onInspect={inspect} onOpen={onOpen} />}
+      {hideSummary && steps.length > 0 && <RouteWindow steps={steps} selectedId={station?.id} passed={passed} onInspect={inspect} />}
       <section className="journey-explorer" aria-labelledby="journey-explorer-title">
         <div className="journey-explorer-heading">
           <h2 id="journey-explorer-title">Explore your stations</h2>

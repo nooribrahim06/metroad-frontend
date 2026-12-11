@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, Map as MapIcon, TrainFront } from 'lucide-react';
+import { Check, TrainFront } from 'lucide-react';
 import { PageContainer } from '../../shared/components';
 import { careerLines, getCareerLine } from '../career-lines';
 import { useLearningMap, useMapProgress, useMapRecommendations } from '../learning-map/hooks';
 import { MapRequestError, MapAccessNotice } from '../learning-map/MapAccess';
 import { DashboardOverview } from './DashboardOverview';
 import { useResourceSubmissions } from '../learning-map/hooks';
-import { supportsMapCapability } from '../../shared/auth/backendPolicy';
 import { fixtureMocksEnabled } from '../../mocks/config';
 import './landing.css';
 import './dashboard.css';
@@ -16,10 +15,13 @@ import { hasPermission } from '../../shared/auth/session';
 import { JourneyBoard } from './JourneyBoard';
 import { applyJourneyChanges, readJourney, updateJourney } from './journeyProgress';
 import { exhibits } from './exhibits';
+import { MemberDeparture } from './MemberDeparture';
+import { JobRecommendations } from './JobRecommendations';
 import './transit.css';
 import './member-home.css';
 import '../learning-map/learning-map.css';
 import '../learning-map/map-personal.css';
+import './member-home-refresh.css';
 
 const sampleDescriptions = {
   html: 'Give a page a clear structure with semantic elements.',
@@ -148,7 +150,6 @@ export default function MemberHome({ profile, preview = false }) {
   const selectedLine = choosingFirstLine ? lineDraft ?? suggestedLine?.slug : journey.line ?? suggestedLine?.slug;
   const career = getCareerLine(selectedLine) ?? getCareerLine('frontend');
   const exhibit = exhibits[career.slug];
-  const session = useAuthSession();
   const mapQuery = useLearningMap(career.learningLineSlug);
   const currentLine = mapQuery.data?.lines.find(line => line.slug === career.learningLineSlug);
   const routeStations = (currentLine?.stationIds || []).map(id => mapQuery.data.stations.find(station => station.id === id)).filter(Boolean);
@@ -190,31 +191,25 @@ export default function MemberHome({ profile, preview = false }) {
   const displayName = profile?.fullName?.trim().split(/\s+/)[0] || 'traveler';
 
   return (
-    <PageContainer className="transit-home member-home" style={{ '--journey-ink': exhibit.ink, '--journey-tint': exhibit.tint }}>
-      <header className="journey-header">
-        <div>
-          <p className="transit-label"><TrainFront size={17} aria-hidden="true" /> {preview ? 'Personal home · Sample data' : 'Your learning journey'}</p>
-          <h1 ref={dashboardHeading} tabIndex={-1}>{preview ? 'Your journey' : `Welcome, ${displayName}`}<em>.</em></h1>
-          <p>{choosingFirstLine ? 'Choose a career line to get your first station.' : 'Check your progress and pick up at the next station.'}</p>
-        </div>
-        {preview ? (
-          <label className="journey-preview-control">
-            Preview as
-            <select value={newAccount ? 'new' : 'returning'} onChange={event => {
-              setNewAccount(event.target.value === 'new');
-              setPreviewStarted(false);
-              setLineDraft(null);
-            }}>
-              <option value="returning">Returning learner</option>
-              <option value="new">New learner</option>
-            </select>
-          </label>
-        ) : (
-          <Link className="journey-secondary" to={!choosingFirstLine && start ? `/learning-map?${new URLSearchParams({ path: career.learningLineSlug, station: start.id })}` : "/learning-map"} onClick={() => { if (start && !choosingFirstLine) changeJourney({ opened: { line: career.slug, id: start.id } }); }}><MapIcon size={17} aria-hidden="true" />{!choosingFirstLine && start ? resume ? "Continue learning" : "Start learning" : "Full learning map"}</Link>
-        )}
-      </header>
+    <PageContainer className="transit-home member-home member-home--v2" style={{ '--journey-ink': exhibit.ink, '--journey-tint': exhibit.tint }}>
+      <MemberDeparture
+        career={career}
+        displayName={displayName}
+        choosingFirstLine={choosingFirstLine}
+        start={start}
+        resume={resume}
+        preview={preview}
+        newAccount={newAccount}
+        headingRef={dashboardHeading}
+        onOpen={id => changeJourney({ opened: { line: career.slug, id } })}
+        onPreviewChange={value => {
+          setNewAccount(value === 'new');
+          setPreviewStarted(false);
+          setLineDraft(null);
+        }}
+      />
       {!preview && <DashboardOverview />}
-      <div className="journey-path-heading"><p className="eyebrow">{choosingFirstLine ? "Your next chapter starts here" : "Your current learning path"}</p><h2>{choosingFirstLine ? "Choose your direction." : "One station at a time."}</h2></div>
+      <div className="journey-path-heading"><p className="eyebrow">{choosingFirstLine ? "Your first line" : "Your current line"}</p><h2>{choosingFirstLine ? "Choose your direction." : "Your route, your next stop."}</h2></div>
       <CareerLinePicker selected={career.slug} onSelect={line => choosingFirstLine ? setLineDraft(line) : changeJourney({ line })} />
       {choosingFirstLine ? (
         <JourneyStart career={career} ticketStop={ticketStop} available={preview || Boolean(currentLine)} onStart={beginJourney} />
@@ -223,10 +218,8 @@ export default function MemberHome({ profile, preview = false }) {
       ) : (
         <LiveJourney key={career.slug} {...boardProps} />
       )}
-      {!preview && <><Contributions /><section className="journey-more" aria-label="Explore further"><div><h2>There’s more than one way forward.</h2><p>Explore another direction, compare careers, or learn more about the work ahead.</p></div><div><Link className="landing-text-link" to="/salaries/compare">Compare careers</Link><Link className="landing-text-link" to="/salaries/analytics">Career insights</Link>{hasPermission(session, 'RESOURCE_REVIEW_QUEUE_VIEW') && supportsMapCapability('reviewQueue', session) && <Link className="landing-text-link" to="/learning-map/reviews">Review resources</Link>}{hasPermission(session, 'LEARNING_MAP_MANAGE') && supportsMapCapability('management', session) && <Link className="landing-text-link" to="/learning-map/manage">Manage map</Link>}</div></section></>}
-      <footer className="journey-footer">
-        {preview ? <Link className="text-route" to={`/?line=${career.slug}`}>Back to DevAtlas</Link> : <p>Quiz verification is saved to your account. Saved stations and your browsing position stay in this browser.</p>}
-      </footer>
+      {!preview && <div className="member-outlook"><JobRecommendations /><Contributions /></div>}
+      {preview && <footer className="journey-footer"><Link className="text-route" to={`/?line=${career.slug}`}>Back to DevAtlas</Link></footer>}
     </PageContainer>
   );
 }

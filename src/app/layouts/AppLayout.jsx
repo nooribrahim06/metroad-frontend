@@ -127,7 +127,7 @@ export function AppLayout() {
             {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
           <nav id="primary-navigation" className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Primary navigation">
-            <NavLink to="/" end onClick={() => setMenuPath(null)}>{session ? 'My journey' : 'Overview'}</NavLink>
+            <NavLink to="/" end onClick={() => setMenuPath(null)}>{session ? 'My journey' : 'Home'}</NavLink>
             <NavLink to="/learning-map" onClick={() => setMenuPath(null)}>Learning map</NavLink>
             <NavLink to="/salaries/analytics" onClick={() => setMenuPath(null)}>Career insights</NavLink>
             <NavLink to="/salaries/compare" onClick={() => setMenuPath(null)}>Compare careers</NavLink>

@@ -26,18 +26,20 @@ try {
   }
   await page.goto(base);
   await page.getByRole('heading', { name: /Find your direction in tech/ }).waitFor();
-  await page.locator('.landing-route-stops a').first().waitFor();
+  await page.locator('#landing-map .map-feature__station-link').first().waitFor();
   await page.getByText('$47,200', { exact: true }).waitFor();
-  assert.equal(await page.locator('.landing-route-stops a').count(), 6);
+  assert.equal(await page.locator('#landing-map .map-feature__station-link').count(), 6);
   assert.equal(await page.getByRole('heading', { name: 'Recommended job', exact: true }).count(), 0);
   assert.equal(jobRequests, 0);
   await widthCheck(1440, 'guest');
   await widthCheck(390, 'guest');
-  await page.getByRole('button', { name: /BE Backend/ }).click();
+  await page.getByRole('combobox', { name: 'Choose a career line' }).click();
+  await page.getByRole('option', { name: 'Backend', exact: true }).click();
   await page.getByText(/This path’s interactive preview is not available/).waitFor();
   assert.equal(await page.getByRole('link', { name: 'Explore this path' }).count(), 0);
-  await page.getByRole('button', { name: /FE Frontend/ }).click();
-  await page.locator('.landing-route-stops a').first().waitFor();
+  await page.getByRole('combobox', { name: 'Choose a career line' }).click();
+  await page.getByRole('option', { name: 'Frontend', exact: true }).click();
+  await page.locator('#landing-map .map-feature__station-link').first().waitFor();
   results.push('guest sections, dataset-bound links, privacy and responsive layout');
 
   await page.locator('.landing-account .landing-button').click();
