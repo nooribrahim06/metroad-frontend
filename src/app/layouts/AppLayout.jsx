@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, LogOut, Menu, UserRound, X } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, ShieldCheck, UserRound, X } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../../shared/components/PageContainer';
@@ -26,7 +26,7 @@ export function AppLayout() {
   const [signOutLoading, setSignOutLoading] = useState(false);
   const [signOutError, setSignOutError] = useState('');
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const { session, signOut } = useAuth();
+  const { session, adminVerified, signOut } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const profileQuery = useQuery({ queryKey: ['my-profile'], queryFn: ({ signal }) => getMyProfile({ signal }), retry: false, enabled: Boolean(session) });
@@ -129,6 +129,7 @@ export function AppLayout() {
             <NavLink to="/salaries/analytics" onClick={() => setMenuPath(null)}>Career insights</NavLink>
             <NavLink to="/salaries/compare" onClick={() => setMenuPath(null)}>Compare careers</NavLink>
             <NavLink to="/salaries/sources" onClick={() => setMenuPath(null)}>Sources</NavLink>
+            {session?.user?.role === 'administrator' && adminVerified && <NavLink to="/admin" onClick={() => setMenuPath(null)}><ShieldCheck size={17} aria-hidden="true" />Admin Portal</NavLink>}
           </nav>
           {session ? <div className="account-menu">
             <button className="account-menu__trigger" type="button" aria-expanded={accountOpen} aria-haspopup="menu" onClick={() => { setAccountOpen((open) => !open); setMenuPath(null); }}>

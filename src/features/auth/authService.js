@@ -6,10 +6,11 @@ const MOCK_RESEND_SECONDS = 60;
 const MOCK_STATE_KEY = 'devatlas:mock-auth-state';
 const AUTH_BASE = '/v1/auth';
 export const isAuthMockEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS === 'true';
-const seedAccounts = [
-  ['returning@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false }],
-  ['unverified@example.com', { password: 'DevAtlas123!', verified: false, requiresOnboarding: true }],
-];
+const seedAccounts = isAuthMockEnabled ? [
+  ['returning@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false, role: 'learner' }],
+  ['unverified@example.com', { password: 'DevAtlas123!', verified: false, requiresOnboarding: true, role: 'learner' }],
+  ['admin@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false, role: 'administrator' }],
+] : [];
 
 function readMockState() {
   if (!isAuthMockEnabled || typeof window === 'undefined') return {};
@@ -70,7 +71,12 @@ function mapApiSession(payload) {
   }
   setApiAccessToken(data.accessToken);
   return {
-    user: { id, email: user.email || '', emailVerified: Boolean(user.emailVerified) },
+    user: {
+      id,
+      email: user.email || '',
+      emailVerified: Boolean(user.emailVerified),
+      role: typeof user.role === 'string' ? user.role : null,
+    },
     requiresOnboarding: typeof user.hasProfile === 'boolean' ? !user.hasProfile : Boolean(data.requiresOnboarding),
   };
 }
@@ -111,9 +117,9 @@ function createToken(email) {
   return token;
 }
 
-function makeSession(email, requiresOnboarding) {
+function makeSession(email, requiresOnboarding, role = 'learner') {
   return {
-    user: { id: `mock-${email}`, email, emailVerified: true },
+    user: { id: `mock-${email}`, email, emailVerified: true, role },
     requiresOnboarding,
   };
 }
@@ -138,7 +144,7 @@ export async function register({ email, password }) {
   if (accounts.has(normalizedEmail)) throw new AuthError('EMAIL_ALREADY_EXISTS', 'An account with this email already exists.');
   accounts.set(normalizedEmail, { password, verified: true, requiresOnboarding: true });
   persistMockState();
-  return makeSession(normalizedEmail, true);
+  return makeSession(normalizedEmail, true, 'learner');
 }
 
 export async function login({ email, password }) {
@@ -162,7 +168,7 @@ export async function login({ email, password }) {
   if (!account || account.password !== password) {
     throw new AuthError('INVALID_CREDENTIALS', 'Incorrect email or password.');
   }
-  return makeSession(normalizedEmail, account.requiresOnboarding);
+  return makeSession(normalizedEmail, account.requiresOnboarding, account.role || 'learner');
 }
 
 export async function verifyEmail(token) {
