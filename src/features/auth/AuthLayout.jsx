@@ -15,8 +15,9 @@ function BrandMark() {
 export function AuthLayout() {
   const location = useLocation();
   const signInActive = location.pathname === '/sign-in';
+  const isSignInOrUp = location.pathname === '/sign-in' || location.pathname === '/sign-up';
   return (
-    <div className="auth-site">
+    <div className={`auth-site${isSignInOrUp ? ' auth-site--switch' : ''}`}>
       <a className="auth-skip-link" href="#auth-main">Skip to content</a>
       <header className="auth-header">
         <Link className="auth-brand" to="/" aria-label="DevAtlas home"><BrandMark /><span>DevAtlas</span></Link>
