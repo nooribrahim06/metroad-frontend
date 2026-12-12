@@ -1,9 +1,19 @@
 import { apiUrl } from './config';
 
 let apiAccessToken = null;
+let apiAuthFailureHandler = null;
 
 export function setApiAccessToken(token) {
   apiAccessToken = typeof token === 'string' && token ? token : null;
+}
+
+export function setApiAuthFailureHandler(handler) {
+  apiAuthFailureHandler = typeof handler === 'function' ? handler : null;
+}
+
+export function handleApiAuthFailure() {
+  setApiAccessToken(null);
+  apiAuthFailureHandler?.();
 }
 
 export class ApiError extends Error {

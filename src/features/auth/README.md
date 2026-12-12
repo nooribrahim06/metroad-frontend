@@ -9,6 +9,7 @@ With `VITE_ENABLE_MOCKS=false`, the frontend uses the API contract documented on
 - Sign up with a valid email and a password with at least eight characters, uppercase and lowercase letters, and a number. The confirmation field must match. New users go directly to profile setup, matching the current API flow.
 - Sign in with the same email and password. Users without a profile go to profile setup; returning users go to the requested page or overview.
 - Returning user: `returning@example.com` / `DevAtlas123!` signs in without onboarding.
+- Mock-only administrator preview: `admin@example.com` / `DevAtlas123!` opens the admin workspace. This account exists only when browser mocks are enabled in development; it is not a backend account and must never be used as production authentication.
 - `network-error@example.com`, `server-error@example.com`, and `rate-limited@example.com` exercise request failures. `rejected@example.com` exercises registration rejection.
 - OAuth outcomes can be previewed with `/sign-in?oauth=cancelled`, `/sign-in?oauth=failed`, or `/sign-in?oauth=session-error`.
 - Verification outcomes can be previewed with `/verify-email?token=demo-success`, `demo-already-verified`, `demo-expired`, `demo-invalid`, `demo-used`, `demo-rate-limited`, `demo-server-error`, or `demo-network-error`.

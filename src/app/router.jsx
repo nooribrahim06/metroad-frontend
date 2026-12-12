@@ -16,6 +16,7 @@ import { MyProfilePage } from '../pages/MyProfilePage';
 import { LoadingState } from '../shared/components';
 
 const LearningMapPage = lazy(() => import('../pages/LearningMapPage'));
+const AdminRoutes = lazy(() => import('../features/admin/AdminRoutes'));
 
 function AccountRequired({ children }) {
   const { session, loading } = useAuth();
@@ -49,6 +50,7 @@ export function AppRouter() {
           <Route path="/showcase" element={<ComponentShowcasePage />} />
           <Route path="/learning-playground" element={<LearningPlaygroundPage />} />
           <Route path="/profile" element={<AccountRequired><MyProfilePage /></AccountRequired>} />
+          <Route path="/admin/*" element={<Suspense fallback={<LoadingState message="Loading admin workspace…" />}><AdminRoutes /></Suspense>} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
