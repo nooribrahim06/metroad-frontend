@@ -163,7 +163,7 @@ function RouteWindow({ steps, selectedId, passed, onInspect }) {
   const first = Math.max(0, Math.min(selectedIndex - 2, steps.length - 6));
   return <nav className="member-route" aria-label="Your nearby stations">
     <span className="member-route__label">A few stops on your route</span>
-    <ol>{steps.slice(first, first + 6).map((step, index) => <li key={step.id} data-current={step.id === selectedId} data-passed={passed.has(step.id)}>
+    <ol style={{ '--current-stop': selectedId == null ? undefined : selectedIndex - first }} data-selected={selectedId != null}>{steps.slice(first, first + 6).map((step, index) => <li key={step.id} style={{ '--stop-index': index }} data-current={step.id === selectedId} data-passed={passed.has(step.id)}>
       <button type="button" aria-label={`Jump to ${step.name}`} aria-pressed={step.id === selectedId} onClick={() => onInspect(step.id)}>
         <span className="member-route__dot">{passed.has(step.id) ? <Check size={16} aria-hidden="true" /> : String(first + index + 1).padStart(2, '0')}</span>
         <span>{step.name}</span>

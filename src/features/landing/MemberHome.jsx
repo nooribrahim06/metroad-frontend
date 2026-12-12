@@ -22,6 +22,7 @@ import './member-home.css';
 import '../learning-map/learning-map.css';
 import '../learning-map/map-personal.css';
 import './member-home-refresh.css';
+import './member-motion.css';
 
 const sampleDescriptions = {
   html: 'Give a page a clear structure with semantic elements.',
@@ -58,23 +59,26 @@ function CareerLinePicker({ selected, onSelect }) {
   );
 }
 
-function JourneyStart({ career, ticketStop, onStart, available = true }) {
-  const exhibit = exhibits[career.slug];
+function JourneyStart({ career, ticketStop, onStart, stops, loading, failed, onRetry }) {
+  const available = stops.length > 0;
   return (
     <section className="journey-start" aria-labelledby="journey-start-title">
       <div className="journey-start-copy" aria-live="polite">
         <p className="departure-label"><TrainFront size={16} aria-hidden="true" /> Your first route</p>
         <h2 id="journey-start-title">{career.name}</h2>
         <p>{career.description}</p>
-        <ol className="journey-start-skills" aria-label="Example topics on this line">
-          {exhibit.stops.map(stop => <li key={stop}>{stop}</li>)}
-        </ol>
+        {available && <ol className="journey-start-skills" aria-label="First stations on this line">
+          {stops.slice(0, 3).map(stop => <li key={stop.id}>{stop.name}</li>)}
+        </ol>}
       </div>
       <div className="journey-start-action">
         <button type="button" className="departure-action" onClick={onStart} disabled={!available}>
           {ticketStop ? `Start at ${ticketStop}` : `Start the ${career.name} line`}
         </button>
-        <p>{available ? "You can switch lines any time." : "This path is not available in the current map. Choose another line to get started."}</p>
+        {failed ? <div role="alert">
+          <p>We couldn’t load this line.</p>
+          <button type="button" className="landing-text-link" onClick={onRetry}>Try again</button>
+        </div> : <p role="status">{loading ? 'Loading stations…' : available ? 'You can switch lines any time.' : 'This path is not available in the current map. Choose another line to get started.'}</p>}
       </div>
     </section>
   );
@@ -101,11 +105,10 @@ function SampleJourney({ career, journey, newAccount, ...actions }) {
   );
 }
 
-function LiveJourney({ career, ...props }) {
-  const query = useLearningMap(career.learningLineSlug);
+function LiveJourney({ career, query, steps, ...props }) {
   const session = useAuthSession();
   const progress = useMapProgress();
-  const recommendations = useMapRecommendations(10);
+  const recommendations = useMapRecommendations();
   if (query.isPending) return <div className="journey-message" role="status">Loading your learning route…</div>;
   if (query.error?.code === 'LINE_NOT_FOUND') return <p className="journey-message" role="status">This line is not available in the current map. Choose another line to explore.</p>;
   if (!query.data) return (
@@ -114,9 +117,6 @@ function LiveJourney({ career, ...props }) {
       <button type="button" className="transit-btn" onClick={() => query.refetch()}>Try again</button>
     </div>
   );
-  const route = query.data.lines.find(line => line.slug === career.learningLineSlug);
-  const byId = new Map(query.data.stations.map(station => [station.id, station]));
-  const steps = (route?.stationIds ?? []).map(id => byId.get(id)).filter(Boolean);
   if (!steps.length) return <p className="journey-message" role="status">This line has no stations yet. Choose another line to explore.</p>;
 
   if (!hasPermission(session, 'PROGRESS_TRACK_OWN')) return <><MapAccessNotice action="track your progress" /><JourneyBoard career={career} steps={steps} {...props} journey={{ ...props.journey, passed: [] }} progressUnavailable /></>;
@@ -152,7 +152,8 @@ export default function MemberHome({ profile, preview = false }) {
   const exhibit = exhibits[career.slug];
   const mapQuery = useLearningMap(career.learningLineSlug);
   const currentLine = mapQuery.data?.lines.find(line => line.slug === career.learningLineSlug);
-  const routeStations = (currentLine?.stationIds || []).map(id => mapQuery.data.stations.find(station => station.id === id)).filter(Boolean);
+  const byId = new Map(mapQuery.data?.stations.map(station => [station.id, station]));
+  const routeStations = (currentLine?.stationIds ?? []).map(id => byId.get(id)).filter(Boolean);
   const resume = routeStations.find(station => station.id === journey.lastOpened[career.slug]);
   const start = resume || routeStations[0];
   const ticketStation = !preview && career.slug === params.get('line') ? params.get('station') : null;
@@ -197,6 +198,7 @@ export default function MemberHome({ profile, preview = false }) {
         displayName={displayName}
         choosingFirstLine={choosingFirstLine}
         start={start}
+        firstStop={ticketStop || routeStations[0]?.name}
         resume={resume}
         preview={preview}
         newAccount={newAccount}
@@ -208,16 +210,22 @@ export default function MemberHome({ profile, preview = false }) {
           setLineDraft(null);
         }}
       />
-      {!preview && <DashboardOverview />}
-      <div className="journey-path-heading"><p className="eyebrow">{choosingFirstLine ? "Your first line" : "Your current line"}</p><h2>{choosingFirstLine ? "Choose your direction." : "Your route, your next stop."}</h2></div>
-      <CareerLinePicker selected={career.slug} onSelect={line => choosingFirstLine ? setLineDraft(line) : changeJourney({ line })} />
+      {!preview && !choosingFirstLine && <DashboardOverview />}
+      <div className="journey-path-heading">
+        <h2>{choosingFirstLine ? "Choose your direction." : "Your route, your next stop."}</h2>
+        <CareerLinePicker selected={career.slug} onSelect={line => choosingFirstLine ? setLineDraft(line) : changeJourney({ line })} />
+      </div>
       {choosingFirstLine ? (
-        <JourneyStart career={career} ticketStop={ticketStop} available={preview || Boolean(currentLine)} onStart={beginJourney} />
+        <JourneyStart key={career.slug} career={career} ticketStop={ticketStop} stops={preview ? exhibit.stationIds.map((id, index) => ({ id, name: exhibit.stops[index] })) : routeStations}
+          loading={!preview && mapQuery.isPending}
+          failed={!preview && !mapQuery.data && mapQuery.isError && mapQuery.error?.code !== 'LINE_NOT_FOUND'}
+          onRetry={() => mapQuery.refetch()} onStart={beginJourney} />
       ) : preview ? (
         <SampleJourney key={career.slug + newAccount} newAccount={newAccount} {...boardProps} />
       ) : (
-        <LiveJourney key={career.slug} {...boardProps} />
+        <LiveJourney key={career.slug} query={mapQuery} steps={routeStations} {...boardProps} />
       )}
+      {!preview && choosingFirstLine && <DashboardOverview />}
       {!preview && <div className="member-outlook"><JobRecommendations /><Contributions /></div>}
       {preview && <footer className="journey-footer"><Link className="text-route" to={`/?line=${career.slug}`}>Back to DevAtlas</Link></footer>}
     </PageContainer>

@@ -1,27 +1,61 @@
 /* The personal home keeps the guest site's materials, with learning first. */
 .member-home--v2 { --paper: var(--color-page); --ink: var(--color-text); padding-block: 34px 20px; }
 .member-home--v2 .eyebrow::before { display: none; }
-.member-departure { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: 30px; padding-block: 12px 30px; }
-.member-departure__label { display: inline-flex; align-items: center; gap: 9px; color: var(--color-primary); font-size: 12px; }
-.member-departure h1 { margin-block: 16px 12px; font-size: clamp(34px, 4vw, 52px); font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; text-wrap: balance; }
-.member-departure__welcome > p:last-of-type { color: var(--color-text-muted); font-size: 15px; max-width: 34ch; }
-.member-preview-select { margin-top: 18px; width: 205px; }
-.member-pass { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(175px, .85fr); border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); animation: member-pass-arrive var(--motion-slow) var(--ease-standard) both; }
-.member-pass::before, .member-pass::after { content: ''; position: absolute; width: 10px; height: 22px; top: calc(50% - 11px); border: 1px solid var(--color-border); background: var(--color-page); }
-.member-pass::before { left: -1px; border-left: 0; border-radius: 0 20px 20px 0; }
-.member-pass::after { right: -1px; border-right: 0; border-radius: 20px 0 0 20px; }
-.member-pass__trip { padding: 24px; display: flex; flex-direction: column; align-items: start; gap: 11px; min-width: 0; }
-.member-pass__top { display: flex; align-items: center; gap: 8px; color: var(--journey-ink); font-size: 12px; }
-.member-pass__code { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; background: var(--journey-ink); color: white; font: 10px var(--font-mono); }
-.member-pass__caption { color: var(--color-text-muted); font-size: 11px; }
-.member-pass__trip > strong { font-size: clamp(20px, 2vw, 26px); line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
-.member-pass__track { display: flex; align-items: center; width: 100%; max-width: 170px; color: var(--journey-ink); margin-top: 8px; }
-.member-pass__track i { width: 8px; height: 8px; flex: 0 0 8px; border: 1px solid currentColor; border-radius: 50%; }
-.member-pass__track > span { height: 2px; flex: 1; background: currentColor; opacity: .3; }
-.member-pass__stub { padding: 24px 20px; border-left: 1px dashed var(--color-border); display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 13px; min-width: 0; }
-.member-pass__stub .landing-button { padding: 12px 14px; gap: 8px; min-height: 48px; font-size: 13px; white-space: normal; text-align: center; }
-.member-pass__stub > span { color: var(--color-text-muted); font-size: 10px; text-align: center; }
-.member-pass__barcode { height: 18px; opacity: .22; background: repeating-linear-gradient(90deg, var(--journey-ink) 0 1px, transparent 1px 4px, var(--journey-ink) 4px 7px, transparent 7px 10px, var(--journey-ink) 10px 11px, transparent 11px 15px); }
+
+.member-departure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 29%);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  margin-bottom: 20px;
+}
+.member-departure__main {
+  display: flex;
+  align-items: center;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 24%, color-mix(in srgb, var(--journey-tint) 55%, white));
+}
+.member-departure__welcome { flex: 1; min-width: 0; padding: 32px 0 32px clamp(24px, 3vw, 44px); }
+.member-departure__label { display: inline-flex; align-items: center; gap: 9px; color: var(--journey-ink); font-size: 14px; font-weight: 600; }
+.member-departure h1 { margin-block: 14px 10px; font-size: clamp(34px, 3.65vw, 52px); font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; text-wrap: balance; }
+.member-departure__welcome > p:last-of-type { color: var(--color-text-muted); font-size: 15px; }
+.member-preview-select { margin-top: 18px; width: min(205px, 100%); }
+.departure-city { position: relative; width: 42%; color: var(--journey-ink); align-self: end; }
+.departure-city svg { display: block; width: 100%; }
+.departure-train { position: absolute; width: 76%; top: -22%; left: 8%; pointer-events: none; }
+.departure-train img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 5px #31212b24); }
+.member-pass__stub {
+  position: relative;
+  border-left: 2px dashed var(--color-border);
+  padding: 26px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.member-pass__stub::before, .member-pass__stub::after {
+  content: '';
+  position: absolute;
+  left: -13px;
+  width: 24px;
+  height: 12px;
+  background: var(--color-page);
+  border: 1px solid var(--color-border);
+}
+.member-pass__stub::before { top: -1px; border-top: 0; border-radius: 0 0 14px 14px; }
+.member-pass__stub::after { bottom: -1px; border-bottom: 0; border-radius: 14px 14px 0 0; }
+.member-pass__top { display: flex; align-items: center; gap: 9px; color: var(--journey-ink); font-size: 14px; font-weight: 600; }
+.member-pass__code { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--journey-ink); color: white; font: 12px var(--font-mono); }
+.member-pass__caption { color: var(--color-text-muted); font-size: 13px; margin-block: 14px 3px; }
+.member-pass__stub strong { font-size: 26px; line-height: 1.2; overflow-wrap: anywhere; }
+.member-pass__stub .landing-button { margin-top: 18px; min-height: 48px; font-size: 14px; }
+.dashboard-stop, .dashboard-overview h2 { display: flex; align-items: center; gap: 10px; }
+.dashboard-stop { flex-wrap: wrap; }
+.dashboard-overview h2 { margin-bottom: 6px; }
+.member-home--v2 .dashboard-overview .dashboard-card { gap: 10px; }
+.member-home--v2 .dashboard-overview .dashboard-card p { font-size: 14px; }
+.member-home--v2 .journey-start + .dashboard-overview { margin-top: 24px; }
 .member-home--v2 .dashboard-overview { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); margin-block: 4px 36px; gap: 20px; }
 .member-home--v2 .dashboard-card { min-height: 245px; gap: 12px; padding: 24px 28px; border-radius: 12px; }
 .member-home--v2 .dashboard-card-label { font-family: var(--font-sans); font-size: 11px; text-transform: none; letter-spacing: normal; }
@@ -37,10 +71,9 @@
 .member-home--v2 .dashboard-station { position: relative; overflow: hidden; background: color-mix(in srgb, var(--journey-tint) 22%, var(--color-surface)); border-color: color-mix(in srgb, var(--journey-ink) 24%, var(--color-border)); }
 .member-home--v2 .dashboard-station .dashboard-card-label, .member-home--v2 .dashboard-station .landing-text-link { color: var(--journey-ink); }
 .member-home--v2 .dashboard-station .dashboard-pill { color: var(--journey-ink); border-color: var(--color-border); }
-.member-home--v2 .journey-path-heading { margin-top: 0; }
+.member-home--v2 .journey-path-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin: 30px 0 18px; }
 .member-home--v2 .journey-path-heading h2 { font-size: clamp(25px, 3vw, 32px); }
-.member-home--v2 .journey-path-heading .eyebrow { font-family: var(--font-sans); color: var(--color-text-muted); text-transform: none; letter-spacing: normal; font-size: 12px; }
-.member-home--v2 .journey-lines { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin-block: 18px; }
+.member-home--v2 .journey-lines { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin-block: 0; }
 .member-home--v2 .journey-lines button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--color-border); border-radius: 24px; background: var(--color-surface); font-size: 12px; font-weight: 500; }
 .member-home--v2 .journey-lines button[aria-pressed=true] { border-color: var(--chip-color); background: color-mix(in srgb, var(--chip-bg) 28%, white); box-shadow: none; }
 .member-home--v2 .journey-line-code { width: 24px; height: 24px; font-size: 9px; }
@@ -95,12 +128,16 @@
 .member-home--v2 .journey-start { background: color-mix(in srgb, var(--journey-tint) 30%, var(--color-surface)); }
 .member-home--v2 .journey-start h2 { font-size: 32px; }
 .member-home--v2 .departure-action { border-radius: 7px; font-size: 13px; }
-@keyframes member-pass-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 950px) {
-  .member-departure { grid-template-columns: 1fr; gap: 24px; }
-  .member-pass { grid-template-columns: minmax(0, 1.2fr) minmax(175px, .8fr); }
+  .departure-city { width: 35%; }
+  .member-departure { grid-template-columns: minmax(0, 1fr) 245px; }
+  .member-pass__stub { padding: 22px; }
 }
 @media (max-width: 700px) {
+  .member-departure { grid-template-columns: minmax(0, 1fr); }
+  .member-departure__welcome { padding: 22px; }
+  .member-pass__stub { border-left: 0; border-top: 2px dashed var(--color-border); }
+  .member-pass__stub::before, .member-pass__stub::after { display: none; }
   .member-home--v2 { padding-top: 24px; }
   .member-home--v2 .dashboard-overview, .member-outlook { grid-template-columns: 1fr; }
   .member-home--v2 .dashboard-card { min-height: 0; padding: 22px; }
@@ -114,11 +151,8 @@
   .member-home--v2 .member-outlook .journey-contributions { padding: 22px; }
 }
 @media (max-width: 450px) {
-  .member-pass { grid-template-columns: 1fr; }
-  .member-pass__trip { padding: 22px 24px; gap: 8px; }
-  .member-pass__stub { border-left: 0; border-top: 1px dashed var(--color-border); padding: 18px 24px; }
-  .member-pass__barcode { display: none; }
-  .member-pass__stub .landing-button { width: 100%; }
+  .member-departure__main { position: relative; }
+  .member-departure__welcome > p:last-of-type { max-width: 58%; font-size: 14px; }
+  .departure-city { position: absolute; bottom: 0; right: 0; width: 42%; }
   .member-home--v2 .journey-filters button { padding-inline: 11px; }
 }
-@media (prefers-reduced-motion: reduce) { .member-pass { animation: none; } }

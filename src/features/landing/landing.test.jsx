@@ -355,3 +355,15 @@ it('starts at any valid preserved station, including stations outside the introd
   expect(await screen.findByText('Learning map destination')).toBeInTheDocument();
   expect(readJourney(profile)).toMatchObject({ line: 'frontend', lastOpened: { frontend: 'web-fundamentals' } });
 });
+
+it('shows published stations on the first-line ticket and disables an unpublished line', async () => {
+  await signIn();
+  const user = userEvent.setup();
+  home();
+  const list = await screen.findByRole('list', { name: 'First stations on this line' });
+  expect(within(list).getByText('Web Foundations')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Backend', exact: true }));
+  expect(await screen.findByText(/This path is not available/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Start the Backend line' })).toBeDisabled();
+  expect(screen.queryByRole('list', { name: 'First stations on this line' })).not.toBeInTheDocument();
+}, 10000);
