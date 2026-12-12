@@ -4,12 +4,8 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, BarChart3, Layers } from 'lucide-react';
 import { careerLines } from '../career-lines';
 import { getSalaryAnalytics } from '../salaries/analyticsApi';
+import { useInsightFilters } from '../salaries/insightFiltersHooks';
 import './salaries-feature.css';
-
-const roleOptions = [
-  { slug: '', label: 'All roles' },
-  ...careerLines.map((line) => ({ slug: line.slug, label: line.name })),
-];
 
 function formatUsd(value) {
   if (value == null) return '—';
@@ -23,6 +19,14 @@ function formatUsd(value) {
 export function SalariesFeatureSection() {
   const [role, setRole] = useState('');
   const [selectedBracketId, setSelectedBracketId] = useState('all');
+  const filtersQuery = useInsightFilters();
+  const roleOptions = [
+    { slug: '', label: 'All roles' },
+    ...(filtersQuery.data?.roles || []).map((role) => ({
+      slug: role.slug,
+      label: careerLines.find((line) => line.slug === role.slug || line.learningLineSlug === role.slug)?.name || role.name,
+    })),
+  ];
 
   const query = useQuery({
     queryKey: ['landing-insights', role || 'all'],
@@ -50,7 +54,9 @@ export function SalariesFeatureSection() {
     ? activeGroup.suppressed
       ? `Too few responses for ${bracketUnit} in this cohort.`
       : `Median compensation for ${activeGroup.seniorityLabel || bracketUnit} (${bracketUnit}) · ${activeGroup.sampleSize} responses`
-    : distribution?.suppressed
+    : distribution?.sampleSize === 0
+      ? 'No salary responses are available yet.'
+      : distribution?.suppressed
       ? 'There are too few responses to publish this salary.'
       : `Median annual compensation across ${distribution?.sampleSize ?? 0} responses`;
 
@@ -65,7 +71,7 @@ export function SalariesFeatureSection() {
   return (
     <section id="landing-salaries" className="salaries-feature" aria-labelledby="landing-salaries-title">
       <div className="salaries-feature__layout">
-        <div className="salaries-feature__copy">
+        <div className="salaries-feature__copy" data-landing-copy>
           <p className="eyebrow">02 · Salaries & Market Insights</p>
           <h2 id="landing-salaries-title">
             Understand the work <em className="editorial">Compare the numbers.</em>
@@ -74,7 +80,7 @@ export function SalariesFeatureSection() {
             Switch between tech paths and experience brackets to explore real salary distributions and the tools developers use most.
           </p>
 
-          <div className="salaries-feature__filters">
+          <div className="salaries-feature__filters" data-landing-motion>
             <div>
               <span className="salaries-feature__filter-label">Choose role</span>
               <div className="salaries-feature__pills" role="group" aria-label="Filter salary insights by role">
@@ -92,6 +98,14 @@ export function SalariesFeatureSection() {
                   </button>
                 ))}
               </div>
+              {filtersQuery.isPending && <p role="status" className="landing-caption">Loading available roles…</p>}
+              {filtersQuery.isError && <div role="status" className="landing-caption">
+                Role filters couldn’t load. You can still view all roles.{' '}
+                <button type="button" className="landing-text-link" onClick={() => filtersQuery.refetch()}>Retry role filters</button>
+              </div>}
+              {filtersQuery.isSuccess && filtersQuery.data.roles.length === 0 && (
+                <p className="landing-caption">No role filters are available yet.</p>
+              )}
             </div>
 
             {groups.length > 0 && (
@@ -156,7 +170,7 @@ export function SalariesFeatureSection() {
               <strong className="salaries-feature__figure numeric">{activeHeadlineSalary}</strong>
               <p className="salaries-feature__subtitle">{headlineSubtitle}</p>
 
-              <div className="salaries-feature__range-box">
+              {!distribution?.suppressed && p25 != null && p75 != null && <div className="salaries-feature__range-box">
                 <div className="salaries-feature__track" aria-hidden="true">
                   <span className="salaries-feature__fill" />
                   <span
@@ -174,7 +188,7 @@ export function SalariesFeatureSection() {
                     <b className="numeric">{distribution?.suppressed ? '—' : formatUsd(p75)}</b>
                   </span>
                 </div>
-              </div>
+              </div>}
 
               {technologies.length > 0 && (
                 <div className="salaries-feature__tech">

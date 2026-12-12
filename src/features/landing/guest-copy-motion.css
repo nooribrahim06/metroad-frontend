@@ -1,0 +1,53 @@
+.guest-experience { display: contents; }
+
+/* Copy stays readable without JS or IntersectionObserver support. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-landing-copy][data-copy-motion="pending"] > :not([data-landing-motion]) {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  [data-landing-copy][data-copy-motion="visible"] > :not([data-landing-motion]) {
+    animation: guest-copy-arrive 560ms var(--ease-standard) both;
+  }
+
+  [data-landing-copy][data-copy-motion="visible"] > :nth-child(2) { animation-delay: 70ms; }
+  [data-landing-copy][data-copy-motion="visible"] > :nth-child(3) { animation-delay: 120ms; }
+  [data-landing-copy][data-copy-motion="visible"] > :nth-child(n+4) { animation-delay: 160ms; }
+
+  /* JS scrubs a paused animation; headings never run on an idle timer. */
+  [data-landing-copy][data-copy-motion] > :is(h1, h2)[data-heading-scroll] {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .guest-experience .salaries-feature__filters { overflow: clip; overflow-clip-margin: 4px; }
+  .salaries-feature__filters[data-copy-motion="pending"] > div {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  .salaries-feature__filters[data-copy-motion="visible"] > div {
+    animation: guest-filters-arrive 560ms var(--ease-standard) both;
+  }
+  .salaries-feature__filters[data-copy-motion="visible"] > div:nth-child(2) { animation-delay: 120ms; }
+  .salaries-feature__filters:focus-within > div { animation: none; opacity: 1; transform: none; }
+}
+
+@keyframes guest-filters-arrive {
+  from { opacity: 0; transform: translateX(32px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes guest-copy-arrive {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media print {
+  [data-landing-copy][data-copy-motion] > * {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}

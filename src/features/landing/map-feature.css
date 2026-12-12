@@ -683,6 +683,68 @@
 .map-atlas__station-actions .landing-text-link { font-size: 12px; }
 .map-atlas__try { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 12px 18px; border: 1px solid var(--route-color); border-radius: 7px; background: var(--color-surface); color: var(--route-color); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .map-atlas__try[aria-expanded=true] { background: var(--route-color); color: white; }
+.guest-experience .map-atlas__try { position: relative; isolation: isolate; }
+.guest-experience .map-atlas__try::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 5px 20px color-mix(in srgb, var(--route-color) 30%, transparent);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guest-experience .map-atlas__try[aria-expanded=false] { animation: map-try-float 2.2s ease-in-out infinite; }
+  .guest-experience .map-atlas__try[aria-expanded=false]::before { animation: map-try-glow 2.2s ease-in-out infinite; }
+  .guest-experience .map-atlas__try:is(:hover, :focus-visible),
+  .guest-experience .map-atlas__try:is(:hover, :focus-visible)::before,
+  .guest-experience .map-atlas__try[data-motion-in-view=false],
+  .guest-experience .map-atlas__try[data-motion-in-view=false]::before { animation-play-state: paused; }
+
+  .map-atlas__canvas[data-copy-motion=visible] .map-atlas__route-build {
+    stroke-dasharray: 1;
+    animation: map-route-build 8s var(--ease-standard) infinite;
+  }
+  .map-atlas__canvas[data-motion-in-view=false] .map-atlas__route-build { animation-play-state: paused; }
+  .map-atlas__canvas[data-copy-motion=pending] .map-atlas__station > * { opacity: 0; }
+  .map-atlas__canvas[data-copy-motion=visible] .map-atlas__station > * {
+    animation: map-stop-arrive 560ms var(--ease-standard) both;
+  }
+  .map-atlas__station:nth-child(2) > * { animation-delay: 160ms !important; }
+  .map-atlas__station:nth-child(3) > * { animation-delay: 320ms !important; }
+  .map-atlas__station:nth-child(4) > * { animation-delay: 480ms !important; }
+  .map-atlas__station:nth-child(5) > * { animation-delay: 640ms !important; }
+  .map-atlas__station:nth-child(6) > * { animation-delay: 800ms !important; }
+  .map-atlas__canvas:focus-within .map-atlas__station > * { animation: none; opacity: 1; }
+  @media (max-width: 650px) {
+    .map-atlas__canvas[data-copy-motion=visible] .map-atlas__station::before {
+      transform-origin: top;
+      animation: map-connector-build 8s var(--ease-standard) infinite;
+    }
+    .map-atlas__canvas[data-motion-in-view=false] .map-atlas__station::before { animation-play-state: paused; }
+  }
+}
+@keyframes map-try-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes map-try-glow {
+  0%, 100% { opacity: .25; transform: scale(.98); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+/* SVG dash offset draws the route without changing the map's layout. */
+@keyframes map-route-build {
+  0% { stroke-dashoffset: 1; }
+  40%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes map-stop-arrive {
+  from { opacity: 0; transform: translateY(10px) scale(.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes map-connector-build {
+  0% { transform: scaleY(0); }
+  40%, 100% { transform: scaleY(1); }
+}
 .map-atlas .map-atlas__demo { border: 0; border-top: 1px solid var(--color-border); border-radius: 0; display: grid; grid-template-columns: .8fr 1.2fr; gap: 20px 35px; padding: 28px; }
 .map-atlas__demo .landing-caption { grid-column: 1 / -1; margin: 0; }
 .map-atlas__demo .map-feature__sandbox-head h3 { margin-top: 12px; }

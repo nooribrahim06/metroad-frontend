@@ -74,7 +74,7 @@ export function JobsPreviewSection({ authQuery }) {
   if (import.meta.env.VITE_ENABLE_MOCKS !== 'true') {
     const available = jobRecommendationsEnabled();
     return <section id="landing-jobs" className="jobs-preview jobs-preview--live" aria-labelledby="landing-jobs-title">
-      <div className="jobs-preview__intro">
+      <div className="jobs-preview__intro" data-landing-copy>
         <p className="eyebrow">03 · Career directions</p>
         <h2 id="landing-jobs-title">See where your <em className="editorial">skills lead.</em></h2>
         <p>{available ? 'Sign in to explore recommendations based on your learning progress.' : 'Personal career matching isn’t available yet. Explore career insights to compare your options.'}</p>
@@ -89,7 +89,7 @@ export function JobsPreviewSection({ authQuery }) {
   return (
     <section id="landing-jobs" className="jobs-preview" aria-labelledby="landing-jobs-title">
       <div className="jobs-preview__layout">
-        <div className="jobs-preview__intro">
+        <div className="jobs-preview__intro" data-landing-copy>
           <p className="eyebrow">03 · Job Matching Preview</p>
           <h2 id="landing-jobs-title">
             See where your <em className="editorial">skills lead.</em>

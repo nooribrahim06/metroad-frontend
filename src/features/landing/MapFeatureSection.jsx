@@ -330,7 +330,7 @@ export function MapFeatureSection({ career, line, stations, selectedStation, que
   const stops = stations.length ? stations.slice(0, 6) : sampleMode ? exhibit.mapPreviewStops.map((name, index) => ({ id: `guide-${index}`, name, preview: true })) : [];
   return <section id="landing-map" className="map-feature map-atlas" aria-labelledby="landing-map-title" style={{ '--route-color': exhibit.ink, '--route-tint': exhibit.tint, '--route-accent': exhibit.accent }}>
     <div className="landing-section-heading">
-      <div><p className="eyebrow">01 · Metro Learning Map</p><h2 id="landing-map-title">Follow a line. <em className="editorial">Find your next stop.</em></h2></div>
+      <div data-landing-copy><p className="eyebrow">01 · Metro Learning Map</p><h2 id="landing-map-title">Follow a line. <em className="editorial">Find your next stop.</em></h2></div>
       <Link className="landing-button" to="/learning-map">Open Metro Map <ArrowUpRight size={18} aria-hidden="true" /></Link>
     </div>
     <div className="map-atlas__sheet">
@@ -351,17 +351,17 @@ export function MapFeatureSection({ career, line, stations, selectedStation, que
           />
         </div>
       </div>
-      <div className="map-atlas__canvas">
+      <div className="map-atlas__canvas" data-landing-motion>
         {stops.length > 0 && <span className="map-atlas__hint">{stations.length ? 'Pick a station. See what comes next.' : 'An example of the route ahead.'}</span>}
         {stops.length > 0 ? <>
-        <svg className="map-atlas__drawing" viewBox="0 0 960 450" fill="none" aria-hidden="true" preserveAspectRatio="none">
+        <svg className="map-atlas__drawing" key={career.slug} viewBox="0 0 960 450" fill="none" aria-hidden="true" preserveAspectRatio="none">
           <path d="M0 95H260Q285 95 300 110L570 380Q585 395 610 395H960" stroke="#83233e" strokeWidth="3" opacity=".09" />
           <path d="M250 0V110Q250 140 280 140H665Q690 140 690 170V450" stroke="#48477d" strokeWidth="3" opacity=".1" />
           <path d="M0 380H380Q405 380 425 360L665 120Q680 105 710 105H960" stroke="#904026" strokeWidth="3" opacity=".09" />
-          <path d="M40 270H250Q270 270 285 255L370 215Q385 200 405 200H520Q545 200 560 185L635 110Q650 95 675 95H920" stroke="var(--route-color)" strokeWidth="5" strokeLinecap="round" />
+          <path className="map-atlas__route-build" pathLength="1" d="M40 270H250Q270 270 285 255L370 215Q385 200 405 200H520Q545 200 560 185L635 110Q650 95 675 95H920" stroke="var(--route-color)" strokeWidth="5" strokeLinecap="round" />
           <circle cx="690" cy="95" r="11" fill="var(--color-surface)" stroke="var(--route-color)" strokeWidth="2" opacity=".3" />
         </svg>
-        <ol className="map-atlas__stations" aria-label={`${career.name} stations`}>
+        <ol className="map-atlas__stations" key={stops.map(stop => stop.id).join(',')} aria-label={`${career.name} stations`}>
           {stops.map((station, index) => {
             const point = points[Math.round(index * (points.length - 1) / Math.max(1, stops.length - 1))];
             const active = selectedStation?.id === station.id;
@@ -379,7 +379,7 @@ export function MapFeatureSection({ career, line, stations, selectedStation, que
         <div className="map-atlas__inspector" aria-live="polite">
           {query.isPending ? <p role="status">Loading this path…</p> : query.isError && query.error?.code !== 'LINE_NOT_FOUND' ? <div role="alert"><p>This path couldn’t load.</p><button type="button" className="landing-text-link" onClick={() => query.refetch()}>Try again</button></div> : selectedStation ? <><span className="map-atlas__stop-label">Selected station</span><h3>{selectedStation.name}</h3><p>{selectedStation.description || 'Explore the resources, then test your understanding.'}</p><div className="map-atlas__station-actions"><Link className="landing-text-link" to={`/learning-map?${new URLSearchParams({ path: career.learningLineSlug, station: selectedStation.id })}`}>Open station <ArrowUpRight size={16} aria-hidden="true" /></Link>{line && <Link className="landing-text-link" to={mapUrl}>Explore this path <ArrowUpRight size={16} aria-hidden="true" /></Link>}</div></> : <p>This path’s interactive preview is not available yet. Try the Frontend line or explore career insights.</p>}
         </div>
-        <button type="button" className="map-atlas__try" aria-expanded={demoOpen} aria-controls="map-live-demo" onClick={() => setDemoOpen(open => !open)}><SlidersHorizontal size={18} aria-hidden="true" /><span>{demoOpen ? 'Close live preview' : `Try ${career.name} live`}</span><ArrowRight size={17} aria-hidden="true" /></button>
+        <button type="button" className="map-atlas__try" data-landing-motion aria-expanded={demoOpen} aria-controls="map-live-demo" onClick={() => setDemoOpen(open => !open)}><SlidersHorizontal size={18} aria-hidden="true" /><span>{demoOpen ? 'Close live preview' : `Try ${career.name} live`}</span><ArrowRight size={17} aria-hidden="true" /></button>
       </div>
       {demoOpen && <aside id="map-live-demo" className="map-feature__sandbox map-atlas__demo" key={career.slug} aria-label={`${career.name} interactive sandbox`}><div className="map-feature__sandbox-head"><span className="map-feature__sandbox-label">A small taste of {career.name}</span><h3>{meta.headline}</h3><p>{meta.prompt}</p></div><div className="map-feature__sandbox-card"><Sandbox /></div><p className="landing-caption">An interactive example. Quiz progress is saved only in your account.</p></aside>}
     </div>

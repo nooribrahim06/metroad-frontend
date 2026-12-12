@@ -167,6 +167,36 @@ it('lets guests filter salary insights by role and experience level', async () =
   expect(salaries.getByText('Not available')).toBeInTheDocument();
 });
 
+it('uses role identifiers supplied by the public filters API', async () => {
+  server.use(http.get('*/api/v1/insights/filters', () => HttpResponse.json({
+    years: [], countries: [], technologies: [], orgSizes: [],
+    roles: [{ slug: 'platform-engineer', name: 'Platform Engineer' }],
+  })));
+  const seenRoles = [];
+  server.use(http.get('*/api/v1/insights/salary-distribution', ({ request }) => {
+    seenRoles.push(new URL(request.url).searchParams.get('role'));
+    return HttpResponse.json({ sampleSize: 0, currency: 'USD', period: 'year', p25: null, median: null, p75: null, suppressed: true });
+  }));
+  const user = userEvent.setup();
+  home();
+  const salaries = within(await screen.findByRole('region', { name: /Understand the work/i }));
+  await user.click(await salaries.findByRole('button', { name: 'Platform Engineer' }));
+  expect(await salaries.findByText('No salary responses are available yet.')).toBeInTheDocument();
+  expect(seenRoles).toContain('platform-engineer');
+  expect(salaries.queryByRole('button', { name: 'Backend' })).not.toBeInTheDocument();
+});
+
+it('keeps salary analytics usable when the API has no role filters', async () => {
+  server.use(http.get('*/api/v1/insights/filters', () => HttpResponse.json({
+    years: [], countries: [], roles: [], technologies: [], orgSizes: [],
+  })));
+  home();
+  const salaries = within(await screen.findByRole('region', { name: /Understand the work/i }));
+  expect(await salaries.findByText('No role filters are available yet.')).toBeInTheDocument();
+  expect(salaries.getByRole('button', { name: 'All roles' })).toBeInTheDocument();
+  expect(await salaries.findByText('$47,200')).toBeInTheDocument();
+});
+
 it('lets guests preview interactive job skill matching and directs them to sign in', async () => {
   vi.stubEnv('VITE_ENABLE_MOCKS', 'true');
   let requests = 0;

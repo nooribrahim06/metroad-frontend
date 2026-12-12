@@ -79,7 +79,7 @@ export function MetroHero({ career = DEFAULT_CAREER, onCycleCareer }) {
       <div ref={stage} className="metro-hero__stage">
         <HeroMetroBackdrop career={career.slug} />
         <div className="metro-hero__inner">
-          <div ref={copy} className="metro-hero__copy">
+          <div ref={copy} className="metro-hero__copy" data-landing-copy>
             <p className="eyebrow">DevAtlas · Tech Career Navigator</p>
             <h1 id="transit-title" aria-label="Find your direction in tech.">
               Find your <em className="editorial">direction</em> in tech.

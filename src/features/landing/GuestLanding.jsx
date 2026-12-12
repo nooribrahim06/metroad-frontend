@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useGuestCopyMotion } from './useGuestCopyMotion';
 import { careerLines, getCareerLine } from '../career-lines';
 import { PageContainer } from '../../shared/components';
 import { useLearningMap } from '../learning-map/hooks';
@@ -14,6 +16,8 @@ import './landing.css';
 const orderedCycle = ['frontend', 'backend', 'devops', 'ai'];
 
 export function GuestLanding() {
+  const rootRef = useRef(null);
+  useGuestCopyMotion(rootRef);
   const [params, setParams] = useSearchParams();
   const career = getCareerLine(params.get('line')) || getCareerLine('frontend');
   const exhibit = exhibits[career.slug];
@@ -67,7 +71,7 @@ export function GuestLanding() {
   }
 
   return (
-    <>
+    <div ref={rootRef} className="guest-experience">
       <MetroHero career={career} onCycleCareer={cycleCareer} />
       <PageContainer className="transit-home guest-landing">
         <MapFeatureSection
@@ -83,6 +87,6 @@ export function GuestLanding() {
         <JobsPreviewSection authQuery={authQuery} />
         <JourneyAccountSection career={career} authQuery={authQuery} />
       </PageContainer>
-    </>
+    </div>
   );
 }

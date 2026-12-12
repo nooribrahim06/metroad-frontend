@@ -6,7 +6,7 @@ import './journey-account.css';
 export function JourneyAccountSection({ career, authQuery }) {
   const exhibit = exhibits[career.slug];
   return <section className="landing-account journey-account journey-pass" aria-labelledby="landing-account-title" style={{ '--journey-ink': exhibit.ink, '--journey-tint': exhibit.tint }}>
-    <div className="journey-pass__body">
+    <div className="journey-pass__body" data-landing-copy>
       <span className="journey-pass__edition"><TrainFront size={17} aria-hidden="true" /> DevAtlas · Your journey pass</span>
       <h2 id="landing-account-title">Make this <em className="editorial">your journey.</em></h2>
       <p>A direction to explore. Progress worth keeping.</p>
