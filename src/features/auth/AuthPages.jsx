@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BarChart3, Check, CircleAlert, Eye, EyeOff, Github, LockKeyhole, Mail, Map, RefreshCw, UserRound, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleAlert, Eye, EyeOff, Github, LockKeyhole, Mail, RefreshCw, X } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { createMockVerificationToken, getMockVerificationEmail, isAuthMockEnabled, login, register, resendVerification, startOAuth, verifyEmail } from './authService';
 import { useAuth } from './AuthProvider';
-import { AuthIllustration } from './AuthIllustration';
 import './auth.css';
 
 const PASSWORD_RULES = [
@@ -17,28 +16,15 @@ function hasRetryDelay(error) {
   return error?.code === 'RATE_LIMITED' || error?.code === 'ACCOUNT_LOCKED';
 }
 
-function BrandIllustration() {
-  return (
-    <div className="auth-art" aria-hidden="true">
-      <AuthIllustration />
-    </div>
-  );
-}
-
 function AuthAside({ signup = false }) {
   return (
     <aside className="auth-aside">
+      <span className="auth-aside__globe" aria-hidden="true" />
+      <span className="auth-aside__orb" aria-hidden="true" />
       <div className="auth-aside__copy">
-        <p className="auth-eyebrow">YOUR DEVATLAS JOURNEY</p>
-        <h1>{signup ? <>Start your <em>next chapter.</em></> : <>Welcome <em>back.</em></>}</h1>
-        <p className="auth-aside__lead">{signup ? 'Discover your path in tech, build the right skills and take the next step in your career.' : 'Your roadmap, career insights and learning progress are right where you left them.'}</p>
+        <h1>{signup ? 'Hello, friend.' : 'Welcome back.'}</h1>
+        <p>{signup ? 'Your journey with DevAtlas starts here.' : 'Pick up where you left off.'}</p>
       </div>
-      <BrandIllustration />
-      <ul className="auth-benefits">
-        <li><span><Map size={20} aria-hidden="true" /></span><p><strong>Explore your career path</strong><small>Navigate interactive learning roadmaps.</small></p></li>
-        <li><span><BarChart3 size={20} aria-hidden="true" /></span><p><strong>Make informed decisions</strong><small>Discover real career and salary insights.</small></p></li>
-        <li><span><UserRound size={20} aria-hidden="true" /></span><p><strong>Track your progress</strong><small>Keep your learning journey in one place.</small></p></li>
-      </ul>
     </aside>
   );
 }
@@ -113,7 +99,12 @@ function getErrorMessage(error) {
 }
 
 function SplitAuthPage({ signup = false, children }) {
-  return <div className="auth-split page-enter"><AuthAside signup={signup} /><section className="auth-form-panel">{children}</section></div>;
+  return (
+    <div className={`auth-split page-enter${signup ? ' auth-split--signup' : ' auth-split--signin'}`}>
+      <AuthAside signup={signup} />
+      <section className="auth-form-panel">{children}</section>
+    </div>
+  );
 }
 
 function FormHeading({ signup = false }) {
