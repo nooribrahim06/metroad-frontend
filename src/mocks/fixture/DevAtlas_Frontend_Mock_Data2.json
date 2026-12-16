@@ -1,0 +1,1144 @@
+{
+  "_meta": {
+    "name": "DevAtlas frontend API mock data",
+    "version": 1,
+    "generatedAgainst": "DevAtlas API OpenAPI 1.0.0",
+    "baseUrl": "/api/v1",
+    "notes": [
+      "Every route body follows the currently implemented backend response shape.",
+      "The access tokens, Cloudinary signature and API key are deliberately non-functional mock values.",
+      "The refresh token is an HttpOnly cookie and is therefore not included in auth response bodies.",
+      "Recommendations are not included because no recommendations endpoint is implemented yet.",
+      "Use each named scenario independently; mutation scenarios describe the response after that request, not one continuously mutated database."
+    ]
+  },
+  "actors": {
+    "learner": {
+      "credentials": {
+        "email": "nour.learner@devatlas.test",
+        "password": "DevAtlas123"
+      },
+      "userId": "11111111-1111-4111-8111-111111111111",
+      "profileId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+    },
+    "administrator": {
+      "credentials": {
+        "email": "admin@devatlas.test",
+        "password": "AdminAtlas123"
+      },
+      "userId": "22222222-2222-4222-8222-222222222222"
+    },
+    "advisor": {
+      "credentials": {
+        "email": "advisor@devatlas.test",
+        "password": "AdvisorAtlas123"
+      },
+      "userId": "33333333-3333-4333-8333-333333333333"
+    }
+  },
+  "requestExamples": {
+    "register": {
+      "email": "new.learner@devatlas.test",
+      "password": "NewLearner123"
+    },
+    "login": {
+      "email": "nour.learner@devatlas.test",
+      "password": "DevAtlas123"
+    },
+    "createProfile": {
+      "fullName": "Nour Ibrahim",
+      "countryCode": "EGY",
+      "careerRoleIds": [5, 28],
+      "major": "Biomedical Engineering",
+      "headline": "Biomedical engineering student exploring backend development",
+      "bio": "Building DevAtlas while learning data systems and backend engineering.",
+      "avatarUpload": null,
+      "yearsOfExperience": 1,
+      "githubUrl": "https://github.com/nour-devatlas",
+      "linkedinUrl": "https://www.linkedin.com/in/nour-devatlas",
+      "portfolioUrl": null
+    },
+    "updateProfile": {
+      "headline": "Backend developer and biomedical engineering student",
+      "bio": null,
+      "careerRoleIds": [5]
+    },
+    "deleteProfile": {
+      "password": "DevAtlas123"
+    },
+    "submitQuizPassed": {
+      "answers": [
+        { "questionId": "web-fundamentals-q01", "selectedOptionIndex": 4 },
+        { "questionId": "web-fundamentals-q02", "selectedOptionIndex": 2 },
+        { "questionId": "web-fundamentals-q03", "selectedOptionIndex": 4 },
+        { "questionId": "web-fundamentals-q04", "selectedOptionIndex": 1 },
+        { "questionId": "web-fundamentals-q05", "selectedOptionIndex": 3 }
+      ]
+    },
+    "submitQuizFailed": {
+      "answers": [
+        { "questionId": "web-fundamentals-q01", "selectedOptionIndex": 4 },
+        { "questionId": "web-fundamentals-q02", "selectedOptionIndex": 2 },
+        { "questionId": "web-fundamentals-q03", "selectedOptionIndex": 1 },
+        { "questionId": "web-fundamentals-q04", "selectedOptionIndex": 2 },
+        { "questionId": "web-fundamentals-q05", "selectedOptionIndex": 1 }
+      ]
+    },
+    "submitResource": {
+      "title": "MDN HTTP Guide",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+      "resourceType": "documentation",
+      "description": "A structured reference for HTTP concepts and headers."
+    },
+    "approveResource": {
+      "decision": "approved"
+    },
+    "rejectResource": {
+      "decision": "rejected",
+      "reason": "The resource is outdated and no longer maintained."
+    },
+    "assignRole": {
+      "role": "advisor",
+      "reason": "Assigned to review learner-submitted station resources."
+    }
+  },
+  "routes": {
+    "GET /health": {
+      "success": {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "service": "devatlas-api"
+        }
+      }
+    },
+    "POST /api/v1/auth/register": {
+      "createdWithoutProfile": {
+        "status": 201,
+        "body": {
+          "accessToken": "mock.jwt.access-token.new-learner",
+          "user": {
+            "userId": "44444444-4444-4444-8444-444444444444",
+            "role": "learner",
+            "email": "new.learner@devatlas.test",
+            "emailVerified": false,
+            "hasProfile": false,
+            "providers": ["email"],
+            "lastLoginAt": null,
+            "createdAt": "2026-12-10T08:00:00.000Z"
+          }
+        }
+      }
+    },
+    "POST /api/v1/auth/login": {
+      "success": {
+        "status": 200,
+        "body": {
+          "accessToken": "mock.jwt.access-token.learner",
+          "user": {
+            "userId": "11111111-1111-4111-8111-111111111111",
+            "role": "learner",
+            "email": "nour.learner@devatlas.test",
+            "emailVerified": true,
+            "hasProfile": true,
+            "providers": ["email", "google"],
+            "lastLoginAt": "2026-12-10T08:30:00.000Z",
+            "createdAt": "2026-11-25T10:00:00.000Z"
+          }
+        }
+      },
+      "invalidCredentials": {
+        "status": 401,
+        "body": {
+          "error": {
+            "code": "INVALID_CREDENTIALS",
+            "message": "Invalid email or password."
+          }
+        }
+      },
+      "accountLocked": {
+        "status": 423,
+        "body": {
+          "error": {
+            "code": "ACCOUNT_LOCKED",
+            "message": "Too many failed login attempts. Please try again later.",
+            "details": {
+              "retryAfterSeconds": 900
+            }
+          }
+        }
+      }
+    },
+    "POST /api/v1/auth/refresh": {
+      "success": {
+        "status": 200,
+        "body": {
+          "accessToken": "mock.jwt.rotated-access-token.learner",
+          "user": {
+            "userId": "11111111-1111-4111-8111-111111111111",
+            "role": "learner",
+            "email": "nour.learner@devatlas.test",
+            "emailVerified": true,
+            "hasProfile": true,
+            "providers": ["email", "google"],
+            "lastLoginAt": "2026-12-10T08:30:00.000Z",
+            "createdAt": "2026-11-25T10:00:00.000Z"
+          }
+        }
+      }
+    },
+    "POST /api/v1/auth/logout": {
+      "success": {
+        "status": 200,
+        "body": { "loggedOut": true }
+      }
+    },
+    "POST /api/v1/auth/logout-all": {
+      "success": {
+        "status": 200,
+        "body": {
+          "loggedOut": true,
+          "revokedCount": 3
+        }
+      }
+    },
+    "GET /api/v1/auth/me": {
+      "authenticatedLearner": {
+        "status": 200,
+        "body": {
+          "user": {
+            "userId": "11111111-1111-4111-8111-111111111111",
+            "role": "learner",
+            "email": "nour.learner@devatlas.test",
+            "emailVerified": true,
+            "hasProfile": true,
+            "providers": ["email", "google"],
+            "lastLoginAt": "2026-12-10T08:30:00.000Z",
+            "createdAt": "2026-11-25T10:00:00.000Z"
+          }
+        }
+      }
+    },
+    "GET /api/v1/profile/options": {
+      "success": {
+        "status": 200,
+        "body": {
+          "countries": [
+            { "value": "EGY", "label": "Egypt" },
+            { "value": "DEU", "label": "Germany" },
+            { "value": "GBR", "label": "United Kingdom" },
+            { "value": "USA", "label": "United States" }
+          ],
+          "careerRoles": [
+            { "value": 5, "label": "Backend" },
+            { "value": 9, "label": "Data engineer" },
+            { "value": 23, "label": "DevOps" },
+            { "value": 28, "label": "Frontend" }
+          ]
+        }
+      }
+    },
+    "GET /api/v1/users/me/profile": {
+      "profilePresent": {
+        "status": 200,
+        "body": {
+          "profile": {
+            "profileId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "fullName": "Nour Ibrahim",
+            "countryCode": "EGY",
+            "careerRoleIds": [5, 28],
+            "major": "Biomedical Engineering",
+            "headline": "Biomedical engineering student exploring backend development",
+            "bio": "Building DevAtlas while learning data systems and backend engineering.",
+            "avatarUrl": "https://res.cloudinary.com/devatlas-test/image/upload/v1796889600/devatlas/users/11111111-1111-4111-8111-111111111111/avatar.webp",
+            "experienceLevel": "junior",
+            "yearsOfExperience": 1,
+            "githubUrl": "https://github.com/nour-devatlas",
+            "linkedinUrl": "https://www.linkedin.com/in/nour-devatlas",
+            "portfolioUrl": null,
+            "updatedAt": "2026-12-10T08:45:00.000Z"
+          }
+        }
+      },
+      "onboardingRequired": {
+        "status": 200,
+        "body": { "profile": null }
+      }
+    },
+    "POST /api/v1/users/me/profile": {
+      "created": {
+        "status": 201,
+        "body": {
+          "profile": {
+            "profileId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "fullName": "Nour Ibrahim",
+            "countryCode": "EGY",
+            "careerRoleIds": [5, 28],
+            "major": "Biomedical Engineering",
+            "headline": "Biomedical engineering student exploring backend development",
+            "bio": "Building DevAtlas while learning data systems and backend engineering.",
+            "avatarUrl": null,
+            "experienceLevel": "junior",
+            "yearsOfExperience": 1,
+            "githubUrl": "https://github.com/nour-devatlas",
+            "linkedinUrl": "https://www.linkedin.com/in/nour-devatlas",
+            "portfolioUrl": null,
+            "updatedAt": "2026-12-10T08:45:00.000Z"
+          }
+        }
+      }
+    },
+    "PATCH /api/v1/users/me/profile": {
+      "updated": {
+        "status": 200,
+        "body": {
+          "profile": {
+            "profileId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "fullName": "Nour Ibrahim",
+            "countryCode": "EGY",
+            "careerRoleIds": [5],
+            "major": "Biomedical Engineering",
+            "headline": "Backend developer and biomedical engineering student",
+            "bio": null,
+            "avatarUrl": "https://res.cloudinary.com/devatlas-test/image/upload/v1796889600/devatlas/users/11111111-1111-4111-8111-111111111111/avatar.webp",
+            "experienceLevel": "junior",
+            "yearsOfExperience": 1,
+            "githubUrl": "https://github.com/nour-devatlas",
+            "linkedinUrl": "https://www.linkedin.com/in/nour-devatlas",
+            "portfolioUrl": null,
+            "updatedAt": "2026-12-10T09:00:00.000Z"
+          }
+        }
+      }
+    },
+    "DELETE /api/v1/users/me/profile": {
+      "deleted": {
+        "status": 204,
+        "body": null
+      },
+      "wrongPassword": {
+        "status": 401,
+        "body": {
+          "error": {
+            "code": "INVALID_CREDENTIALS",
+            "message": "Invalid email or password."
+          }
+        }
+      },
+      "cloudinaryFailure": {
+        "status": 502,
+        "body": {
+          "error": {
+            "code": "AVATAR_DELETION_FAILED",
+            "message": "The profile avatar could not be deleted. Please try again."
+          }
+        }
+      }
+    },
+    "POST /api/v1/uploads/avatar/signature": {
+      "success": {
+        "status": 200,
+        "body": {
+          "uploadUrl": "https://api.cloudinary.com/v1_1/devatlas-test/image/upload",
+          "cloudName": "devatlas-test",
+          "apiKey": "mock-public-api-key",
+          "resourceType": "image",
+          "expiresAt": "2026-12-10T10:00:00.000Z",
+          "parameters": {
+            "format": "webp",
+            "invalidate": true,
+            "overwrite": true,
+            "public_id": "devatlas/users/11111111-1111-4111-8111-111111111111/avatar",
+            "timestamp": 1796893200,
+            "transformation": "c_fill,g_auto,h_512,w_512",
+            "signature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      }
+    },
+    "GET /api/v1/map?line=frontend": {
+      "success": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "lineCount": 1,
+            "stationCount": 6,
+            "filteredByLine": "frontend"
+          },
+          "lines": [
+            {
+              "lineId": "frontend",
+              "slug": "frontend",
+              "title": "Frontend Developer",
+              "colorHex": "#E8590C",
+              "displayOrder": 1,
+              "preferredLane": 0,
+              "careerRoles": [
+                { "roleId": 28, "slug": "frontend", "name": "Frontend" }
+              ],
+              "stops": [
+                { "stationId": "frontend-start", "position": 1, "isMandatory": true },
+                { "stationId": "web-fundamentals", "position": 2, "isMandatory": true },
+                { "stationId": "git", "position": 3, "isMandatory": true },
+                { "stationId": "http-web", "position": 4, "isMandatory": true },
+                { "stationId": "html", "position": 5, "isMandatory": true },
+                { "stationId": "css", "position": 6, "isMandatory": true }
+              ]
+            }
+          ],
+          "stations": [
+            {
+              "stationId": "frontend-start",
+              "slug": "frontend-start",
+              "title": "Frontend Career Start",
+              "kind": "start",
+              "description": "Describe the responsibilities, common deliverables, and boundaries of a Frontend Developer. Review the Frontend Developer route and identify the skills and projects required to complete it.",
+              "gridColumn": 0,
+              "gridRow": 0,
+              "topologicalRank": null,
+              "difficulty": "beginner",
+              "estimatedTimeMinutes": 30,
+              "prerequisiteCount": 0,
+              "isTransferStation": false,
+              "lineIds": ["frontend"],
+              "learningOutcomes": [
+                { "outcomeNumber": 1, "outcomeText": "Describe the responsibilities, common deliverables, and boundaries of a Frontend Developer." },
+                { "outcomeNumber": 2, "outcomeText": "Review the Frontend Developer route and identify the skills and projects required to complete it." }
+              ],
+              "resources": [
+                {
+                  "resourceId": "frontend-start-roadmap-overview",
+                  "displayOrder": 1,
+                  "title": "Frontend Developer Roadmap",
+                  "url": "https://roadmap.sh/frontend",
+                  "resourceType": "other",
+                  "description": "Role overview and learning route for Frontend Developer."
+                }
+              ],
+              "hasQuiz": false,
+              "quiz": {
+                "available": false,
+                "questionCount": 0,
+                "passRequiredCorrect": null,
+                "passThresholdPercent": null
+              }
+            },
+            {
+              "stationId": "web-fundamentals",
+              "slug": "web-fundamentals",
+              "title": "Web Foundations",
+              "kind": "station",
+              "description": "Trace a browser request through DNS, HTTP, and page rendering. Use browser developer tools to inspect network requests and diagnose a failed page load.",
+              "gridColumn": 10,
+              "gridRow": 0,
+              "topologicalRank": null,
+              "difficulty": "beginner",
+              "estimatedTimeMinutes": 180,
+              "prerequisiteCount": 1,
+              "isTransferStation": false,
+              "lineIds": ["frontend"],
+              "learningOutcomes": [
+                { "outcomeNumber": 1, "outcomeText": "Trace a browser request through DNS, HTTP, and page rendering." },
+                { "outcomeNumber": 2, "outcomeText": "Use browser developer tools to inspect network requests and diagnose a failed page load." }
+              ],
+              "resources": [
+                {
+                  "resourceId": "web-fundamentals-resource-1",
+                  "displayOrder": 1,
+                  "title": "Introduction to Internet",
+                  "url": "https://roadmap.sh/guides/what-is-internet",
+                  "resourceType": "article",
+                  "description": "Selected learning resource for the Web Foundations station."
+                }
+              ],
+              "hasQuiz": true,
+              "quiz": {
+                "available": true,
+                "questionCount": 5,
+                "passRequiredCorrect": 4,
+                "passThresholdPercent": 80
+              }
+            },
+            {
+              "stationId": "git",
+              "slug": "git",
+              "title": "Git",
+              "kind": "interchange",
+              "description": "Create commits, branches, merges, and a clean collaborative history. Resolve a merge conflict and explain when to use merge, rebase, or revert.",
+              "gridColumn": 20,
+              "gridRow": 22,
+              "topologicalRank": null,
+              "difficulty": "beginner",
+              "estimatedTimeMinutes": 300,
+              "prerequisiteCount": 5,
+              "isTransferStation": true,
+              "lineIds": ["backend", "devops", "frontend", "mobile", "qa-automation"],
+              "learningOutcomes": [
+                { "outcomeNumber": 1, "outcomeText": "Create commits, branches, merges, and a clean collaborative history." },
+                { "outcomeNumber": 2, "outcomeText": "Resolve a merge conflict and explain when to use merge, rebase, or revert." }
+              ],
+              "resources": [
+                {
+                  "resourceId": "git-resource-1",
+                  "displayOrder": 1,
+                  "title": "Git by Example - Learn Version Control with Bite-sized Lessons",
+                  "url": "https://antonz.org/git-by-example/",
+                  "resourceType": "article",
+                  "description": "Selected learning resource for the Git station."
+                }
+              ],
+              "hasQuiz": true,
+              "quiz": {
+                "available": true,
+                "questionCount": 5,
+                "passRequiredCorrect": 4,
+                "passThresholdPercent": 80
+              }
+            },
+            {
+              "stationId": "http-web",
+              "slug": "http-web",
+              "title": "HTTP & the Web",
+              "kind": "interchange",
+              "description": "Explain HTTP methods, status codes, headers, cookies, caching, TLS, and the request lifecycle. Inspect and reproduce an HTTP request while identifying client- and server-side failures.",
+              "gridColumn": 50,
+              "gridRow": 25,
+              "topologicalRank": null,
+              "difficulty": "beginner",
+              "estimatedTimeMinutes": 300,
+              "prerequisiteCount": 3,
+              "isTransferStation": true,
+              "lineIds": ["backend", "cybersecurity", "frontend", "mobile", "qa-automation"],
+              "learningOutcomes": [
+                { "outcomeNumber": 1, "outcomeText": "Explain HTTP methods, status codes, headers, cookies, caching, TLS, and the request lifecycle." },
+                { "outcomeNumber": 2, "outcomeText": "Inspect and reproduce an HTTP request while identifying client- and server-side failures." }
+              ],
+              "resources": [],
+              "hasQuiz": true,
+              "quiz": { "available": true, "questionCount": 5, "passRequiredCorrect": 4, "passThresholdPercent": 80 }
+            },
+            {
+              "stationId": "html",
+              "slug": "html",
+              "title": "HTML",
+              "kind": "station",
+              "description": "Create a semantic, accessible HTML document using appropriate elements and forms. Validate document structure and fix common markup and accessibility errors.",
+              "gridColumn": 60,
+              "gridRow": 0,
+              "topologicalRank": null,
+              "difficulty": "beginner",
+              "estimatedTimeMinutes": 360,
+              "prerequisiteCount": 1,
+              "isTransferStation": false,
+              "lineIds": ["frontend"],
+              "learningOutcomes": [],
+              "resources": [],
+              "hasQuiz": true,
+              "quiz": { "available": true, "questionCount": 5, "passRequiredCorrect": 4, "passThresholdPercent": 80 }
+            },
+            {
+              "stationId": "css",
+              "slug": "css",
+              "title": "CSS",
+              "kind": "station",
+              "description": "Build responsive layouts using the cascade, box model, Flexbox, and Grid. Diagnose specificity, overflow, and responsive-layout problems.",
+              "gridColumn": 70,
+              "gridRow": 0,
+              "topologicalRank": null,
+              "difficulty": "beginner",
+              "estimatedTimeMinutes": 480,
+              "prerequisiteCount": 1,
+              "isTransferStation": false,
+              "lineIds": ["frontend"],
+              "learningOutcomes": [],
+              "resources": [],
+              "hasQuiz": true,
+              "quiz": { "available": true, "questionCount": 5, "passRequiredCorrect": 4, "passThresholdPercent": 80 }
+            }
+          ]
+        }
+      }
+    },
+    "GET /api/v1/map/progress": {
+      "mixedProgress": {
+        "status": 200,
+        "body": {
+          "summary": {
+            "totalQuizStations": 76,
+            "verifiedStations": 3,
+            "verificationPercent": 3.95
+          },
+          "stations": [
+            { "stationId": "web-fundamentals", "verified": true, "quizScorePercent": 100, "verifiedAt": "2026-12-06T12:00:00.000Z" },
+            { "stationId": "git", "verified": true, "quizScorePercent": 80, "verifiedAt": "2026-12-07T12:00:00.000Z" },
+            { "stationId": "http-web", "verified": false, "quizScorePercent": 60, "verifiedAt": null },
+            { "stationId": "html", "verified": true, "quizScorePercent": 80, "verifiedAt": "2026-12-09T12:00:00.000Z" }
+          ]
+        }
+      },
+      "noProgress": {
+        "status": 200,
+        "body": {
+          "summary": {
+            "totalQuizStations": 76,
+            "verifiedStations": 0,
+            "verificationPercent": 0
+          },
+          "stations": []
+        }
+      }
+    },
+    "GET /api/v1/map/stations/web-fundamentals": {
+      "success": {
+        "status": 200,
+        "body": {
+          "station": {
+            "stationId": "web-fundamentals",
+            "slug": "web-fundamentals",
+            "title": "Web Foundations",
+            "kind": "station",
+            "gridColumn": 10,
+            "gridRow": 0,
+            "topologicalRank": null,
+            "prerequisiteCount": 1,
+            "description": "Trace a browser request through DNS, HTTP, and page rendering. Use browser developer tools to inspect network requests and diagnose a failed page load.",
+            "difficulty": "beginner",
+            "estimatedTimeMinutes": 180,
+            "lines": [
+              { "lineId": "frontend", "slug": "frontend", "title": "Frontend Developer", "colorHex": "#E8590C", "position": 2, "isMandatory": true }
+            ]
+          },
+          "learningOutcomes": [
+            { "outcomeNumber": 1, "outcomeText": "Trace a browser request through DNS, HTTP, and page rendering." },
+            { "outcomeNumber": 2, "outcomeText": "Use browser developer tools to inspect network requests and diagnose a failed page load." }
+          ],
+          "resources": [
+            {
+              "resourceId": "web-fundamentals-resource-1",
+              "displayOrder": 1,
+              "title": "Introduction to Internet",
+              "url": "https://roadmap.sh/guides/what-is-internet",
+              "resourceType": "article",
+              "description": "Selected learning resource for the Web Foundations station."
+            },
+            {
+              "resourceId": "web-fundamentals-resource-2",
+              "displayOrder": 2,
+              "title": "How does the Internet Work?",
+              "url": "https://cs.fyi/guide/how-does-internet-work",
+              "resourceType": "article",
+              "description": "Selected learning resource for the Web Foundations station."
+            }
+          ],
+          "quiz": {
+            "available": true,
+            "questionCount": 5,
+            "passRequiredCorrect": 4,
+            "passThresholdPercent": 80
+          }
+        }
+      }
+    },
+    "GET /api/v1/map/stations/web-fundamentals/prerequisites-map": {
+      "success": {
+        "status": 200,
+        "body": {
+          "targetStationId": "web-fundamentals",
+          "maxLevel": 1,
+          "nodes": [
+            {
+              "stationId": "frontend-start",
+              "slug": "frontend-start",
+              "title": "Frontend Career Start",
+              "kind": "start",
+              "difficulty": "beginner",
+              "estimatedTimeMinutes": 30,
+              "topologicalRank": null,
+              "level": 0,
+              "isTarget": false,
+              "lines": [
+                { "lineId": "frontend", "slug": "frontend", "title": "Frontend Developer", "colorHex": "#E8590C" }
+              ]
+            },
+            {
+              "stationId": "web-fundamentals",
+              "slug": "web-fundamentals",
+              "title": "Web Foundations",
+              "kind": "station",
+              "difficulty": "beginner",
+              "estimatedTimeMinutes": 180,
+              "topologicalRank": null,
+              "level": 1,
+              "isTarget": true,
+              "lines": [
+                { "lineId": "frontend", "slug": "frontend", "title": "Frontend Developer", "colorHex": "#E8590C" }
+              ]
+            }
+          ],
+          "edges": [
+            { "source": "frontend-start", "target": "web-fundamentals" }
+          ]
+        }
+      }
+    },
+    "GET /api/v1/map/stations/web-fundamentals/quiz": {
+      "success": {
+        "status": 200,
+        "body": {
+          "stationId": "web-fundamentals",
+          "stationTitle": "Web Foundations",
+          "questionCount": 5,
+          "passRequiredCorrect": 4,
+          "passThresholdPercent": 80,
+          "questions": [
+            {
+              "questionId": "web-fundamentals-q01",
+              "questionNumber": 1,
+              "questionText": "When a browser visits an unfamiliar domain, what does DNS supply before the browser can contact the web server?",
+              "options": [
+                { "optionIndex": 1, "optionText": "The page layout rules" },
+                { "optionIndex": 2, "optionText": "An HTTP response status" },
+                { "optionIndex": 3, "optionText": "The HTML document" },
+                { "optionIndex": 4, "optionText": "An IP address for the host" }
+              ]
+            },
+            {
+              "questionId": "web-fundamentals-q02",
+              "questionNumber": 2,
+              "questionText": "On an uncached page load, how does a browser obtain a stylesheet linked from the HTML document?",
+              "options": [
+                { "optionIndex": 1, "optionText": "It reads the stylesheet from the HTTP status code" },
+                { "optionIndex": 2, "optionText": "It sends another HTTP request for the stylesheet" },
+                { "optionIndex": 3, "optionText": "It asks DNS for the stylesheet contents" },
+                { "optionIndex": 4, "optionText": "It waits for the server to render the stylesheet into pixels" }
+              ]
+            },
+            {
+              "questionId": "web-fundamentals-q03",
+              "questionNumber": 3,
+              "questionText": "The page document loads, but a logo is missing. Which developer-tools view first reveals whether the image request returned 404?",
+              "options": [
+                { "optionIndex": 1, "optionText": "Application cookie list" },
+                { "optionIndex": 2, "optionText": "Performance CPU profile" },
+                { "optionIndex": 3, "optionText": "Elements accessibility tree" },
+                { "optionIndex": 4, "optionText": "Network request list" }
+              ]
+            },
+            {
+              "questionId": "web-fundamentals-q04",
+              "questionNumber": 4,
+              "questionText": "A page stays blank. The Network panel shows that its JavaScript bundle returned 500. What should the developer investigate first?",
+              "options": [
+                { "optionIndex": 1, "optionText": "The server response and logs for the bundle request" },
+                { "optionIndex": 2, "optionText": "Whether the browser has disabled image rendering" },
+                { "optionIndex": 3, "optionText": "The DNS lookup time of the successful document request" },
+                { "optionIndex": 4, "optionText": "The CSS specificity rules for the page" }
+              ]
+            },
+            {
+              "questionId": "web-fundamentals-q05",
+              "questionNumber": 5,
+              "questionText": "A page loads slowly and its document request finishes quickly, but a stylesheet remains pending for several seconds. What is the most useful next step?",
+              "options": [
+                { "optionIndex": 1, "optionText": "Increase the stylesheet's CSS selector specificity" },
+                { "optionIndex": 2, "optionText": "Optimize the HTML heading hierarchy" },
+                { "optionIndex": 3, "optionText": "Inspect the stylesheet request timing and server response" },
+                { "optionIndex": 4, "optionText": "Inspect only the initial document's DNS timing" }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "POST /api/v1/map/stations/web-fundamentals/quiz/submit": {
+      "passed": {
+        "status": 200,
+        "body": {
+          "passed": true,
+          "correctCount": 5,
+          "questionCount": 5,
+          "incorrectQuestionIds": []
+        }
+      },
+      "failed": {
+        "status": 200,
+        "body": {
+          "passed": false,
+          "correctCount": 2,
+          "questionCount": 5,
+          "incorrectQuestionIds": ["web-fundamentals-q03", "web-fundamentals-q04", "web-fundamentals-q05"]
+        }
+      }
+    },
+    "POST /api/v1/map/stations/http-web/resource-submissions": {
+      "created": {
+        "status": 201,
+        "body": {
+          "submission": {
+            "resourceId": "55555555-5555-4555-8555-555555555555",
+            "stationId": "http-web",
+            "title": "MDN HTTP Guide",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+            "resourceType": "documentation",
+            "description": "A structured reference for HTTP concepts and headers.",
+            "status": "pending",
+            "rejectionReason": null,
+            "submittedAt": "2026-12-10T09:15:00.000Z",
+            "reviewedAt": null
+          }
+        }
+      }
+    },
+    "GET /api/v1/map/resource-submissions/me": {
+      "allStatuses": {
+        "status": 200,
+        "body": {
+          "submissions": [
+            {
+              "resourceId": "55555555-5555-4555-8555-555555555555",
+              "station": { "stationId": "http-web", "title": "HTTP & the Web" },
+              "title": "MDN HTTP Guide",
+              "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+              "resourceType": "documentation",
+              "description": "A structured reference for HTTP concepts and headers.",
+              "status": "pending",
+              "rejectionReason": null,
+              "submittedAt": "2026-12-10T09:15:00.000Z",
+              "reviewedAt": null
+            },
+            {
+              "resourceId": "66666666-6666-4666-8666-666666666666",
+              "station": { "stationId": "git", "title": "Git" },
+              "title": "Pro Git Book",
+              "url": "https://git-scm.com/book/en/v2",
+              "resourceType": "book",
+              "description": null,
+              "status": "approved",
+              "rejectionReason": null,
+              "submittedAt": "2026-12-08T10:00:00.000Z",
+              "reviewedAt": "2026-12-09T10:00:00.000Z"
+            },
+            {
+              "resourceId": "77777777-7777-4777-8777-777777777777",
+              "station": { "stationId": "html", "title": "HTML" },
+              "title": "Old HTML Tutorial",
+              "url": "https://example.com/old-html-tutorial",
+              "resourceType": "article",
+              "description": "An older tutorial submitted for review.",
+              "status": "rejected",
+              "rejectionReason": "The resource is outdated and no longer maintained.",
+              "submittedAt": "2026-12-07T10:00:00.000Z",
+              "reviewedAt": "2026-12-08T10:00:00.000Z"
+            }
+          ],
+          "pagination": {
+            "page": 1,
+            "limit": 20,
+            "total": 3,
+            "totalPages": 1,
+            "hasNextPage": false,
+            "hasPreviousPage": false
+          }
+        }
+      },
+      "empty": {
+        "status": 200,
+        "body": {
+          "submissions": [],
+          "pagination": {
+            "page": 1,
+            "limit": 20,
+            "total": 0,
+            "totalPages": 0,
+            "hasNextPage": false,
+            "hasPreviousPage": false
+          }
+        }
+      }
+    },
+    "GET /api/v1/map/resource-reviews": {
+      "pendingQueue": {
+        "status": 200,
+        "body": {
+          "submissions": [
+            {
+              "resourceId": "55555555-5555-4555-8555-555555555555",
+              "station": { "stationId": "http-web", "title": "HTTP & the Web" },
+              "title": "MDN HTTP Guide",
+              "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+              "resourceType": "documentation",
+              "description": "A structured reference for HTTP concepts and headers.",
+              "submittedBy": {
+                "userId": "11111111-1111-4111-8111-111111111111",
+                "displayName": "Nour Ibrahim"
+              },
+              "submittedAt": "2026-12-10T09:15:00.000Z"
+            }
+          ],
+          "pagination": {
+            "page": 1,
+            "limit": 20,
+            "total": 1,
+            "totalPages": 1,
+            "hasNextPage": false,
+            "hasPreviousPage": false
+          }
+        }
+      }
+    },
+    "POST /api/v1/map/resource-submissions/55555555-5555-4555-8555-555555555555/decision": {
+      "approved": {
+        "status": 200,
+        "body": {
+          "submission": {
+            "resourceId": "55555555-5555-4555-8555-555555555555",
+            "stationId": "http-web",
+            "status": "approved",
+            "displayOrder": 4,
+            "rejectionReason": null,
+            "reviewedBy": "33333333-3333-4333-8333-333333333333",
+            "reviewedAt": "2026-12-10T09:30:00.000Z"
+          }
+        }
+      },
+      "rejected": {
+        "status": 200,
+        "body": {
+          "submission": {
+            "resourceId": "55555555-5555-4555-8555-555555555555",
+            "stationId": "http-web",
+            "status": "rejected",
+            "displayOrder": null,
+            "rejectionReason": "The resource is outdated and no longer maintained.",
+            "reviewedBy": "33333333-3333-4333-8333-333333333333",
+            "reviewedAt": "2026-12-10T09:30:00.000Z"
+          }
+        }
+      }
+    },
+    "GET /api/v1/insights/filters": {
+      "success": {
+        "status": 200,
+        "body": {
+          "years": [2024, 2025, 2026],
+          "countries": [
+            { "code": "EGY", "name": "Egypt" },
+            { "code": "USA", "name": "United States" }
+          ],
+          "roles": [
+            { "slug": "backend", "name": "Backend Developer" },
+            { "slug": "frontend", "name": "Frontend Developer" },
+            { "slug": "devops", "name": "DevOps Engineer" },
+            { "slug": "ai-engineer", "name": "AI Engineer" }
+          ],
+          "technologies": [
+            { "id": 23, "name": "JavaScript" },
+            { "id": 47, "name": "Python" },
+            { "id": 61, "name": "PostgreSQL" },
+            { "id": 76, "name": "Docker" }
+          ],
+          "orgSizes": [
+            { "id": 1, "label": "Just me - I am a freelancer, sole proprietor, etc." },
+            { "id": 3, "label": "20 to 99 employees" },
+            { "id": 6, "label": "1,000 to 4,999 employees" }
+          ]
+        }
+      }
+    },
+    "GET /api/v1/insights/salary-distribution": {
+      "populated": {
+        "status": 200,
+        "body": {
+          "sampleSize": 846,
+          "currency": "USD",
+          "period": "year",
+          "p25": 28500,
+          "median": 47200,
+          "p75": 73500,
+          "suppressed": false
+        }
+      },
+      "suppressed": {
+        "status": 200,
+        "body": {
+          "sampleSize": 12,
+          "currency": "USD",
+          "period": "year",
+          "p25": null,
+          "median": null,
+          "p75": null,
+          "suppressed": true
+        }
+      }
+    },
+    "GET /api/v1/insights/salary-by-experience": {
+      "success": {
+        "status": 200,
+        "body": {
+          "currency": "USD",
+          "period": "year",
+          "groups": [
+            { "bracketId": 1, "bracketLabel": "0-2 years", "seniorityLabel": "Entry level", "minYears": 0, "maxYears": 2, "sampleSize": 240, "medianSalary": 31500, "suppressed": false },
+            { "bracketId": 2, "bracketLabel": "3-5 years", "seniorityLabel": "Mid level", "minYears": 3, "maxYears": 5, "sampleSize": 318, "medianSalary": 52800, "suppressed": false },
+            { "bracketId": 3, "bracketLabel": "6-10 years", "seniorityLabel": "Senior", "minYears": 6, "maxYears": 10, "sampleSize": 190, "medianSalary": 78200, "suppressed": false },
+            { "bracketId": 4, "bracketLabel": "11+ years", "seniorityLabel": "Experienced", "minYears": 11, "maxYears": null, "sampleSize": 14, "medianSalary": null, "suppressed": true }
+          ]
+        }
+      }
+    },
+    "GET /api/v1/insights/salary-trend": {
+      "success": {
+        "status": 200,
+        "body": {
+          "currency": "USD",
+          "period": "year",
+          "years": [
+            { "year": 2024, "sampleSize": 390, "medianSalary": 43800, "suppressed": false },
+            { "year": 2025, "sampleSize": 421, "medianSalary": 46100, "suppressed": false },
+            { "year": 2026, "sampleSize": 448, "medianSalary": 47200, "suppressed": false }
+          ]
+        }
+      }
+    },
+    "GET /api/v1/insights/top-technologies": {
+      "success": {
+        "status": 200,
+        "body": {
+          "cohortSize": 846,
+          "technologies": [
+            { "techId": 23, "techName": "JavaScript", "slug": "javascript", "category": "language", "respondents": 610, "denominator": 801, "percentage": 76.2 },
+            { "techId": 61, "techName": "PostgreSQL", "slug": "postgresql", "category": "database", "respondents": 502, "denominator": 780, "percentage": 64.4 },
+            { "techId": 76, "techName": "Docker", "slug": "docker", "category": "platform", "respondents": 470, "denominator": 792, "percentage": 59.3 }
+          ]
+        }
+      },
+      "empty": {
+        "status": 200,
+        "body": {
+          "cohortSize": 0,
+          "technologies": []
+        }
+      }
+    },
+    "PATCH /api/v1/admin/users/11111111-1111-4111-8111-111111111111/role": {
+      "changed": {
+        "status": 200,
+        "body": {
+          "user": {
+            "userId": "11111111-1111-4111-8111-111111111111",
+            "email": "nour.learner@devatlas.test",
+            "role": "advisor",
+            "isGuest": false,
+            "isActive": true
+          },
+          "changed": true
+        }
+      },
+      "unchanged": {
+        "status": 200,
+        "body": {
+          "user": {
+            "userId": "11111111-1111-4111-8111-111111111111",
+            "email": "nour.learner@devatlas.test",
+            "role": "learner",
+            "isGuest": false,
+            "isActive": true
+          },
+          "changed": false
+        }
+      }
+    }
+  },
+  "sharedErrors": {
+    "unauthorized": {
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "Authentication required."
+        }
+      }
+    },
+    "invalidAccessToken": {
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "INVALID_ACCESS_TOKEN",
+          "message": "Access token is missing, invalid, or expired."
+        }
+      }
+    },
+    "forbidden": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "You are not allowed to perform this action."
+        }
+      }
+    },
+    "validationError": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Invalid request body.",
+          "details": [
+            {
+              "path": "body.fullName",
+              "message": "Full name must contain at least 2 characters."
+            }
+          ]
+        }
+      }
+    },
+    "stationNotFound": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "STATION_NOT_FOUND",
+          "message": "No map station was found for ID 'missing-station'."
+        }
+      }
+    },
+    "quizNotFound": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "QUIZ_NOT_FOUND",
+          "message": "Station 'frontend-start' does not have a quiz."
+        }
+      }
+    },
+    "resourceAlreadySubmitted": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "RESOURCE_ALREADY_SUBMITTED",
+          "message": "This resource URL has already been submitted for the station."
+        }
+      }
+    },
+    "rateLimited": {
+      "status": 429,
+      "body": {
+        "error": {
+          "code": "RATE_LIMIT_EXCEEDED",
+          "message": "Too many requests. Please try again later.",
+          "details": {
+            "retryAfterSeconds": 60
+          }
+        }
+      }
+    },
+    "serverError": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": "INTERNAL_SERVER_ERROR",
+          "message": "Something went wrong."
+        }
+      }
+    }
+  }
+}

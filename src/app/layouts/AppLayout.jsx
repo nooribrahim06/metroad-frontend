@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, LogOut, Menu, ShieldCheck, UserRound, X } from 'lucide-react';
+import { BarChart3, BookOpen, ChevronDown, House, LogIn, LogOut, Map, Menu, Scale, TrainFront, UserRound, X } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { getMyProfile } from '../../features/profile/profileApi';
 import { useAuth } from '../../features/auth/AuthProvider';
 import './AppLayout.css';
+import { useAuthSession } from '../../shared/auth/useAuthSession';
 
 function BrandMark() {
   return (
@@ -20,13 +22,15 @@ function BrandMark() {
 }
 
 export function AppLayout() {
+  const mapSession = useAuthSession();
   const [menuPath, setMenuPath] = useState(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [signOutLoading, setSignOutLoading] = useState(false);
   const [signOutError, setSignOutError] = useState('');
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const { session, adminVerified, signOut } = useAuth();
+  const { session: accountSession, adminVerified, signOut } = useAuth();
+  const session = accountSession || mapSession;
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const profileQuery = useQuery({ queryKey: ['my-profile'], queryFn: ({ signal }) => getMyProfile({ signal }), retry: false, enabled: Boolean(session) });
@@ -114,6 +118,14 @@ export function AppLayout() {
     }
   }
 
+  const navItems = [
+    { to: '/', end: true, label: session ? 'My journey' : 'Home', icon: session ? TrainFront : House },
+    { to: '/learning-map', label: 'Learning map', icon: Map },
+    { to: '/salaries/analytics', label: 'Career insights', icon: BarChart3 },
+    { to: '/salaries/compare', label: 'Compare careers', icon: Scale },
+    { to: '/salaries/sources', label: 'Sources', icon: BookOpen },
+  ];
+
   return (
     <div className={isLearningMap ? 'app-shell app-shell--map' : 'app-shell'} onKeyDown={closeOnEscape}>
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -124,12 +136,19 @@ export function AppLayout() {
             {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
           <nav id="primary-navigation" className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Primary navigation">
-            <NavLink to="/" end onClick={() => setMenuPath(null)}>Overview</NavLink>
-            <NavLink to="/learning-map" onClick={() => setMenuPath(null)}>Learning map</NavLink>
-            <NavLink to="/salaries/analytics" onClick={() => setMenuPath(null)}>Career insights</NavLink>
-            <NavLink to="/salaries/compare" onClick={() => setMenuPath(null)}>Compare careers</NavLink>
-            <NavLink to="/salaries/sources" onClick={() => setMenuPath(null)}>Sources</NavLink>
-            {session?.user?.role === 'administrator' && adminVerified && <NavLink to="/admin" onClick={() => setMenuPath(null)}><ShieldCheck size={17} aria-hidden="true" />Admin Portal</NavLink>}
+            {navItems.map(({ to, end, label, icon: NavIcon }) => (
+              <NavLink key={to} to={to} end={end} onClick={() => setMenuPath(null)}>
+                <NavIcon size={16} strokeWidth={1.9} aria-hidden="true" />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+            {!session && (
+              <Link className="mobile-auth-link" to={`/sign-in?${new URLSearchParams({ returnTo: location.pathname + location.search })}`} onClick={() => setMenuPath(null)}>
+                <LogIn size={16} strokeWidth={1.9} aria-hidden="true" />
+                <span>Sign in</span>
+              </Link>
+            )}
+            {session?.user?.role === 'administrator' && adminVerified && <NavLink to="/admin" onClick={() => setMenuPath(null)}><ShieldCheck size={17} aria-hidden="true" /><span>Admin Portal</span></NavLink>}
           </nav>
           {session ? <div className="account-menu">
             <button className="account-menu__trigger" type="button" aria-expanded={accountOpen} aria-haspopup="menu" onClick={() => { setAccountOpen((open) => !open); setMenuPath(null); }}>
@@ -144,10 +163,10 @@ export function AppLayout() {
               <Link to="/profile" role="menuitem" onClick={() => setAccountOpen(false)}><UserRound size={17} aria-hidden="true" /> Profile</Link>
               <button type="button" role="menuitem" className="account-menu__logout" onClick={requestSignOut}><LogOut size={17} aria-hidden="true" /> Log out</button>
             </div>}
-          </div> : <div className="app-auth-links"><Link to="/sign-in">Sign in</Link><Link to="/sign-up">Create account</Link></div>}
+          </div> : <div className="app-auth-links"><Link to={`/sign-in?${new URLSearchParams({ returnTo: location.pathname + location.search })}`}>Sign in</Link><Link to={`/sign-up?${new URLSearchParams({ returnTo: location.pathname + location.search })}`}>Create account</Link></div>}
         </PageContainer>
       </header>
-      <main id="main-content" ref={mainRef} tabIndex={-1}><Outlet /></main>
+      <main id="main-content" ref={mainRef} tabIndex={-1}><Outlet context={{ profile, profileStatus: profileQuery.status, profileError: profileQuery.error, retryProfile: profileQuery.refetch }} /></main>
       {!isLearningMap && <footer className="site-footer">
         <PageContainer className="site-footer__content">
           <Link className="brand brand--footer" to="/"><BrandMark /><span>DevAtlas</span></Link>

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowUpRight,
+  CheckCircle2,
   ChevronRight,
   GitBranch,
   Maximize2,
@@ -241,6 +242,7 @@ export function MetroOverview({
                     data-muted={muted}
                     data-shared={shared}
                     data-kind={kind}
+                    data-verified={station.verified || undefined}
                     data-label-above={labelAbove}
                     style={{ left: `${x / layout.data.width * 100}%`, top: `${y / layout.data.height * 100}%` }}
                     onClick={() => onOpenStation(id)}
@@ -248,6 +250,7 @@ export function MetroOverview({
                     <span className="learning-map__station-dot" aria-hidden="true" />
                     <span className="learning-map__map-label">{station.name}</span>
                     {shared && <span className="sr-only">, shared station</span>}
+                    {station.verified && <span className="sr-only">, verified</span>}
                   </button>
                 );
               })}
@@ -266,6 +269,7 @@ export function MetroOverview({
                   aria-hidden="true"
                 />
                 <strong className="learning-map__preview-name">{selectedStation.name}</strong>
+                {selectedStation.verified && <span className="map-verified"><CheckCircle2 size={14} aria-hidden="true" /> Verified{selectedStation.quizScorePercent != null ? ` · ${selectedStation.quizScorePercent}% best` : ''}</span>}
                 {selectedStation.kind === 'start' && (
                   <span className="learning-map__step-badge learning-map__step-badge--start">Start</span>
                 )}
@@ -307,6 +311,7 @@ export function MetroOverview({
             <span><i data-choice="true" aria-hidden="true" /> Choice junction</span>
           )}
           <span><i data-selected="true" aria-hidden="true" /> Selected</span>
+          {[...stationsById.values()].some(station => station.verified) && <span><i data-verified="true" aria-hidden="true" /> Quiz verified</span>}
           {activeLine ? (
             <button type="button" className="learning-map__open-guide" onClick={() => onOpenLine(activeLine, selectedStop)}>
               {activeLine.name} guided path <ChevronRight size={16} aria-hidden="true" />

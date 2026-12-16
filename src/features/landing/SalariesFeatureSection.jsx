@@ -1,0 +1,225 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, BarChart3, Layers } from 'lucide-react';
+import { careerLines } from '../career-lines';
+import { getSalaryAnalytics } from '../salaries/analyticsApi';
+import { useInsightFilters } from '../salaries/insightFiltersHooks';
+import './salaries-feature.css';
+
+function formatUsd(value) {
+  if (value == null) return '—';
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+export function SalariesFeatureSection() {
+  const [role, setRole] = useState('');
+  const [selectedBracketId, setSelectedBracketId] = useState('all');
+  const filtersQuery = useInsightFilters();
+  const roleOptions = [
+    { slug: '', label: 'All roles' },
+    ...(filtersQuery.data?.roles || []).map((role) => ({
+      slug: role.slug,
+      label: careerLines.find((line) => line.slug === role.slug || line.learningLineSlug === role.slug)?.name || role.name,
+    })),
+  ];
+
+  const query = useQuery({
+    queryKey: ['landing-insights', role || 'all'],
+    queryFn: ({ signal }) => getSalaryAnalytics(role ? { role } : {}, { signal }),
+    retry: false,
+    staleTime: 60000,
+  });
+
+  const distribution = query.data?.distribution;
+  const groups = query.data?.experience?.groups || [];
+  const activeGroup = groups.find((item) => String(item.bracketId) === String(selectedBracketId));
+  const technologies = (query.data?.technologies?.technologies || []).slice(0, 4);
+  const sample = import.meta.env.VITE_ENABLE_MOCKS === 'true';
+
+  const activeHeadlineSalary = activeGroup
+    ? activeGroup.suppressed || activeGroup.medianSalary == null
+      ? 'Not available'
+      : formatUsd(activeGroup.medianSalary)
+    : distribution?.suppressed || distribution?.median == null
+      ? 'Not available'
+      : formatUsd(distribution.median);
+
+  const bracketUnit = activeGroup?.bracketLabel?.includes('year') ? activeGroup.bracketLabel : `${activeGroup?.bracketLabel} yrs`;
+  const headlineSubtitle = activeGroup
+    ? activeGroup.suppressed
+      ? `Too few responses for ${bracketUnit} in this cohort.`
+      : `Median compensation for ${activeGroup.seniorityLabel || bracketUnit} (${bracketUnit}) · ${activeGroup.sampleSize} responses`
+    : distribution?.sampleSize === 0
+      ? 'No salary responses are available yet.'
+      : distribution?.suppressed
+      ? 'There are too few responses to publish this salary.'
+      : `Median annual compensation across ${distribution?.sampleSize ?? 0} responses`;
+
+  const p25 = distribution?.p25;
+  const median = distribution?.median;
+  const p75 = distribution?.p75;
+  const span = p75 != null && p25 != null && p75 > p25 ? p75 - p25 : 1;
+  const medianPercent = median != null && p25 != null && p75 != null
+    ? Math.max(8, Math.min(92, ((median - p25) / span) * 100))
+    : 50;
+
+  return (
+    <section id="landing-salaries" className="salaries-feature" aria-labelledby="landing-salaries-title">
+      <div className="salaries-feature__layout">
+        <div className="salaries-feature__copy" data-landing-copy>
+          <p className="eyebrow">02 · Salaries & Market Insights</p>
+          <h2 id="landing-salaries-title">
+            Understand the work <em className="editorial">Compare the numbers.</em>
+          </h2>
+          <p>
+            Switch between tech paths and experience brackets to explore real salary distributions and the tools developers use most.
+          </p>
+
+          <div className="salaries-feature__filters" data-landing-motion>
+            <div>
+              <span className="salaries-feature__filter-label">Choose role</span>
+              <div className="salaries-feature__pills" role="group" aria-label="Filter salary insights by role">
+                {roleOptions.map((option) => (
+                  <button
+                    key={option.slug || 'all'}
+                    type="button"
+                    aria-pressed={role === option.slug}
+                    onClick={() => {
+                      setRole(option.slug);
+                      setSelectedBracketId('all');
+                    }}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              {filtersQuery.isPending && <p role="status" className="landing-caption">Loading available roles…</p>}
+              {filtersQuery.isError && <div role="status" className="landing-caption">
+                Role filters couldn’t load. You can still view all roles.{' '}
+                <button type="button" className="landing-text-link" onClick={() => filtersQuery.refetch()}>Retry role filters</button>
+              </div>}
+              {filtersQuery.isSuccess && filtersQuery.data.roles.length === 0 && (
+                <p className="landing-caption">No role filters are available yet.</p>
+              )}
+            </div>
+
+            {groups.length > 0 && (
+              <div>
+                <span className="salaries-feature__filter-label">Experience level</span>
+                <div className="salaries-feature__pills" role="group" aria-label="Filter salary insights by experience">
+                  <button
+                    type="button"
+                    aria-pressed={selectedBracketId === 'all'}
+                    onClick={() => setSelectedBracketId('all')}
+                  >
+                    All levels
+                  </button>
+                  {groups.map((group) => (
+                    <button
+                      key={group.bracketId}
+                      type="button"
+                      aria-pressed={String(selectedBracketId) === String(group.bracketId)}
+                      onClick={() => setSelectedBracketId(String(group.bracketId))}
+                    >
+                      {group.seniorityLabel || `${group.bracketLabel} yrs`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="salaries-feature__links">
+            <Link className="landing-button" to="/salaries/analytics">
+              <BarChart3 size={17} aria-hidden="true" /> Explore salary analytics
+            </Link>
+            <Link className="landing-text-link" to="/salaries/compare">
+              Compare all careers <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="salaries-feature__card">
+          <div className="salaries-feature__card-top">
+            <span className="landing-kicker">
+              {sample ? 'Sample salary data' : 'Salary distribution'} · USD / year
+            </span>
+            <span className="salaries-feature__role-tag">
+              {roleOptions.find((item) => item.slug === role)?.label || 'All roles'}
+            </span>
+          </div>
+
+          {query.isPending ? (
+            <p className="salaries-feature__state" role="status">
+              Loading salary insights…
+            </p>
+          ) : query.isError ? (
+            <div className="salaries-feature__state" role="alert">
+              <p>Salary insights couldn’t load.</p>
+              <button type="button" className="landing-text-link" onClick={() => query.refetch()}>
+                Try again
+              </button>
+            </div>
+          ) : (
+            <>
+              <strong className="salaries-feature__figure numeric">{activeHeadlineSalary}</strong>
+              <p className="salaries-feature__subtitle">{headlineSubtitle}</p>
+
+              {!distribution?.suppressed && p25 != null && p75 != null && <div className="salaries-feature__range-box">
+                <div className="salaries-feature__track" aria-hidden="true">
+                  <span className="salaries-feature__fill" />
+                  <span
+                    className="salaries-feature__marker"
+                    style={{ left: `${medianPercent}%` }}
+                  />
+                </div>
+                <div className="salaries-feature__percentiles">
+                  <span>
+                    25th percentile
+                    <b className="numeric">{distribution?.suppressed ? '—' : formatUsd(p25)}</b>
+                  </span>
+                  <span>
+                    75th percentile
+                    <b className="numeric">{distribution?.suppressed ? '—' : formatUsd(p75)}</b>
+                  </span>
+                </div>
+              </div>}
+
+              {technologies.length > 0 && (
+                <div className="salaries-feature__tech">
+                  <span className="salaries-feature__tech-title">
+                    <Layers size={14} aria-hidden="true" /> Top tools in this cohort
+                  </span>
+                  <ul>
+                    {technologies.map((tech) => (
+                      <li key={tech.techId}>
+                        <div className="salaries-feature__tech-row">
+                          <span>{tech.techName}</span>
+                          <small className="numeric">{Math.round(tech.percentage)}%</small>
+                        </div>
+                        <div className="salaries-feature__tech-bar" aria-hidden="true">
+                          <span style={{ width: `${Math.min(100, tech.percentage)}%` }} />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          )}
+
+          <small className="salaries-feature__footnote">
+            {sample
+              ? 'Illustrative data for exploring the interface.'
+              : 'Group statistics are not individual salary predictions.'}
+          </small>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,6 +1,9 @@
+import { safeReturnTo } from '../../shared/auth/returnTo';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { getCareerLine } from '../career-lines';
 import { ArrowLeft, BarChart3, Bookmark, BriefcaseBusiness, Camera, ChevronDown, ExternalLink, FileText, Github, Globe, GraduationCap, Link as LinkIcon, Linkedin, MapPin, Network, PencilLine, Plus, Search, Trash2, Upload, UserRound, UserRoundCog, X } from 'lucide-react';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
@@ -579,14 +582,27 @@ function ProfileDetails({ profile, options, onEdit, onDelete, deleting, deleteEr
 
 export function MyProfile() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const journeyLine = getCareerLine(searchParams.get('line'));
   const profileQuery = useQuery({ queryKey: PROFILE_KEY, queryFn: ({ signal }) => getMyProfile({ signal }) });
   const optionsQuery = useQuery({ queryKey: ['profile-options'], queryFn: ({ signal }) => getProfileOptions({ signal }), staleTime: 5 * 60 * 1000 });
   const [editing, setEditing] = useState(false);
   const saveMutation = useMutation({
     mutationFn: ({ payload, isCreate }) => isCreate ? createMyProfile(payload) : updateMyProfile(payload),
-    onSuccess: (profile) => {
+    onSuccess: (profile, { isCreate }) => {
       queryClient.setQueryData(PROFILE_KEY, profile);
       setEditing(false);
+      queryClient.invalidateQueries({ queryKey: ['job-recommendations'] });
+      queryClient.invalidateQueries({ queryKey: ['map-personal'] });
+      const returnTo = safeReturnTo(searchParams.get('returnTo'));
+      if (isCreate && returnTo) { navigate(returnTo, { replace: true }); return; }
+      if (isCreate && journeyLine) {
+        const destination = new URLSearchParams({ line: journeyLine.slug });
+        const station = searchParams.get('station');
+        if (station) destination.set('station', station);
+        navigate('/?' + destination, { replace: true });
+      }
     },
     onError: (error) => {
       if (error?.status === 404 || error?.status === 409) {

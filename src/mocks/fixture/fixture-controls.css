@@ -1,0 +1,7 @@
+.fixture-controls { position: fixed; bottom: 12px; right: 12px; z-index: 10000; font: 13px/1.5 sans-serif; color: #222; }
+.fixture-controls button { padding: 8px 12px; background: #fff; color: #222; border: 1px solid #999; border-radius: 6px; cursor: pointer; }
+.fixture-controls__panel { background: #fff; border: 1px solid #aaa; border-radius: 8px; padding: 16px; margin-top: 8px; width: min(410px, calc(100vw - 24px)); max-height: 65vh; overflow: auto; box-shadow: 0 4px 20px #0003; }
+.fixture-controls label { display: block; margin: 10px 0; }
+.fixture-controls select { display: block; width: 100%; padding: 7px; color: #222; background: #fff; }
+.fixture-controls__panel > button { margin: 4px 4px 4px 0; }
+.fixture-controls details p { overflow-wrap: anywhere; }

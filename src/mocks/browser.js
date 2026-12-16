@@ -1,4 +1,9 @@
 import { setupWorker } from 'msw/browser';
 import { handlers } from './handlers';
+import { fixtureMocksEnabled } from './config';
 
-export const worker = setupWorker(...handlers);
+const activeHandlers = fixtureMocksEnabled
+  ? (await import('./fixture/handlers')).fixtureHandlers
+  : handlers;
+
+export const worker = setupWorker(...activeHandlers);

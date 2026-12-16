@@ -22,6 +22,33 @@ Useful commands:
 
 Development and production both use API responses. During local development Vite forwards `/api` requests to `http://localhost:3000`; start DevAtlas-api first. MSW fixtures remain available to automated frontend tests only.
 
+## Guest landing page with a real backend
+
+Start the backend with PostgreSQL and Redis available, then run `npm run dev:api`.
+This loads `.env.api`, disables mocks, and forwards `/api` to `http://127.0.0.1:3000`.
+For a different backend address, set `DEVATLAS_API_PROXY` in `.env.local` before
+starting Vite. Keep `VITE_API_BASE_URL=/api` and `VITE_ENABLE_MOCKS=false`.
+
+The guest page reads these public endpoints:
+
+- `GET /api/v1/map?line=<slug>` for station names, descriptions, and links.
+  The configured slugs are `frontend`, `backend`, `devops`, and `ml-engineer` (AI / ML).
+- `GET /api/v1/insights/filters` for available role identifiers and labels.
+- `GET /api/v1/insights/salary-distribution`, `/salary-by-experience`,
+  `/salary-trend`, and `/top-technologies` under the same insights prefix.
+
+The backend must contain the published map and survey data. An unpublished line
+shows an empty state; an empty or suppressed salary cohort shows `Not available`.
+The frontend never substitutes sample stations or salary figures in API mode.
+Personal job recommendations remain disabled until their authenticated endpoint
+is available; they are not required for guest browsing. Session checking uses
+`POST /api/v1/auth/refresh`; a guest without a refresh cookie should receive 401.
+
+Heading motion follows scrolling and stops when scrolling stops. The map and
+preview button also animate, with reduced-motion support. For a deployed build,
+configure the hosting server to forward `/api` to the backend; Vite's development
+proxy does not run in production.
+
 ## Screens to try
 
 | Route | Purpose |

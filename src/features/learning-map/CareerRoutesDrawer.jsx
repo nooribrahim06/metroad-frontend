@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,7 +19,46 @@ export function CareerRoutesDrawer({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia?.('(max-width: 1024px)').matches ?? false);
+  const triggerRef = useRef(null);
+  const drawerRef = useRef(null);
   const drawerId = useId();
+
+  useEffect(() => {
+    const media = window.matchMedia?.('(max-width: 1024px)');
+    if (!media) return;
+    const update = () => setIsMobile(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen || !isMobile) return;
+    const drawer = drawerRef.current;
+    const trigger = triggerRef.current;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    drawer.querySelector('button:not([disabled])')?.focus();
+    function keydown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        setMobileOpen(false);
+      }
+      if (event.key === 'Tab') {
+        const buttons = [...drawer.querySelectorAll('button:not([disabled])')].filter(button => button.getClientRects().length);
+        const first = buttons[0]; const last = buttons.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    }
+    document.addEventListener('keydown', keydown);
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener('keydown', keydown);
+      if (drawer.contains(document.activeElement)) trigger?.focus({ preventScroll: true });
+    };
+  }, [mobileOpen, isMobile]);
 
   const currentSelection = activeLineId ?? selectedLineId;
 
@@ -43,6 +82,7 @@ export function CareerRoutesDrawer({
       {/* Mobile Drawer Trigger Bar */}
       <div className="career-drawer-mobile-bar">
         <button
+          ref={triggerRef}
           type="button"
           className="career-drawer-mobile-toggle"
           aria-expanded={mobileOpen}
@@ -66,15 +106,26 @@ export function CareerRoutesDrawer({
 
       {/* Navigation Drawer */}
       <nav
+        ref={drawerRef}
         id={drawerId}
         className={`career-drawer ${mobileOpen ? 'is-mobile-open' : ''} ${collapsed ? 'is-collapsed' : ''}`}
         aria-label="Career routes drawer"
+        role={isMobile && mobileOpen ? 'dialog' : undefined}
+        aria-modal={isMobile && mobileOpen ? true : undefined}
+        aria-hidden={isMobile && !mobileOpen ? true : undefined}
+        inert={isMobile && !mobileOpen ? true : undefined}
       >
         <div className="career-drawer__header">
           <div className="career-drawer__title-wrap">
             <Layers size={18} aria-hidden="true" className="career-drawer__header-icon" />
             {!collapsed && <h2>Career routes</h2>}
           </div>
+          <button
+            type="button"
+            className="career-drawer__mobile-close"
+            aria-label="Close career routes"
+            onClick={() => setMobileOpen(false)}
+          ><X size={20} aria-hidden="true" /></button>
           <button
             type="button"
             className="career-drawer__collapse-btn"
