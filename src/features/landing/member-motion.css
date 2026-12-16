@@ -1,0 +1,124 @@
+.verification-track {
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #534c45;
+}
+
+.member-route ol { position: relative; }
+
+/* One moving locator spans a single column of the six-stop window. */
+.member-route ol[data-selected="true"]::after {
+  content: '';
+  position: absolute;
+  inset: -6px auto auto 0;
+  width: calc(100% / 6);
+  height: 56px;
+  pointer-events: none;
+  color: var(--journey-ink);
+  background: radial-gradient(circle, transparent 24px, currentColor 25px 26px, transparent 27px);
+  opacity: .48;
+  transform: translateX(calc(var(--current-stop) * 100%));
+}
+
+@keyframes train-arrival {
+  from { transform: translate(-24%, -6%) scale(.76); opacity: 0; }
+  30% { opacity: 1; }
+  80% { transform: translate(1%, 0) scale(1.01); }
+  to { transform: none; }
+}
+
+@keyframes city-arrival {
+  from { opacity: 0; transform: translateX(12%); }
+}
+
+@keyframes reveal-verification {
+  from { transform: scaleX(.01); }
+}
+
+@keyframes station-arrival {
+  from { opacity: 0; transform: translateY(8px) scale(.94); }
+}
+
+@keyframes station-detail-arrival {
+  from { transform: translateX(8px); opacity: 0; }
+}
+
+@keyframes member-fade {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .member-home--v2 { --stop-delay: 50ms; }
+  .departure-city svg {
+    animation: city-arrival calc(2 * var(--motion-entrance)) var(--ease-standard) backwards;
+  }
+  .departure-train {
+    transform-origin: 50% 75%;
+    animation: train-arrival calc(4 * var(--motion-entrance)) var(--ease-standard) backwards;
+  }
+  .member-pass__stub strong, .member-home--v2 .journey-start {
+    animation: station-arrival var(--motion-entrance) var(--ease-standard);
+    transform-origin: left center;
+  }
+  .verification-track progress {
+    transform-origin: left;
+    animation: reveal-verification calc(2 * var(--motion-entrance)) var(--ease-standard) backwards;
+  }
+  .member-route li {
+    animation: station-arrival var(--motion-entrance) var(--ease-standard) backwards;
+    animation-delay: calc(var(--stop-index) * var(--stop-delay));
+  }
+  .member-route ol::after {
+    transition: transform var(--motion-entrance) var(--ease-standard);
+    animation: member-fade var(--motion-normal) calc(5 * var(--stop-delay)) backwards;
+  }
+  .member-home--v2 .journey-inspector > * {
+    animation: station-detail-arrival var(--motion-normal) var(--ease-standard);
+  }
+  .member-home--v2 :is(.journey-line-check, .journey-station-list button > svg) {
+    animation: station-arrival var(--motion-normal) var(--ease-standard);
+  }
+  .member-home--v2 .journey-bookmark svg {
+    transition: transform var(--motion-slow) var(--ease-standard);
+  }
+  .member-home--v2 .journey-bookmark[aria-pressed=true] svg { transform: rotate(-12deg) scale(1.15); }
+  .member-home--v2 :is(.journey-lines button, .journey-filters button, .member-route__dot, .member-pass__stub .landing-button, .departure-action, .journey-bookmark) {
+    transition: transform var(--motion-fast) var(--ease-standard);
+  }
+  .member-home--v2 :is(.journey-lines button, .journey-filters button, .member-pass__stub .landing-button, .departure-action, .journey-bookmark):active {
+    transform: scale(.96);
+    transition-duration: var(--motion-press);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .departure-train img, .departure-city svg, .member-home--v2 .landing-text-link svg, .member-pass__stub .landing-button svg {
+      transition: transform var(--motion-entrance) var(--ease-standard);
+    }
+    .departure-train img { transform-origin: 50% 75%; }
+    .member-departure:has(.landing-button:hover, .departure-city:hover) .departure-train img {
+      transform: translateX(6%) scale(1.08);
+    }
+    .member-departure:has(.landing-button:hover, .departure-city:hover) .departure-city svg {
+      transform: translateX(-5%);
+    }
+    .member-home--v2 :is(.landing-text-link, .member-pass__stub .landing-button):hover svg {
+      transform: translate(3px, -3px);
+    }
+    .member-home--v2 .journey-lines button:hover:not(:active) { transform: translateY(-3px); }
+    .member-route button:hover:not([aria-pressed=true]) .member-route__dot { transform: scale(1.1); }
+  }
+
+  .member-home--v2:has(:focus-visible) :is(.journey-inspector > *, .journey-line-check, .journey-bookmark svg, .journey-start, .departure-train, .departure-city svg, .member-pass__stub strong, .member-route li, .journey-station-list button > svg),
+  .member-home--v2:has(:focus-visible) .member-route ol::after {
+    animation-duration: 0s;
+    animation-delay: 0s;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member-home--v2 .departure-city, .member-home--v2 .journey-inspector {
+    animation: member-fade var(--motion-fast);
+  }
+}

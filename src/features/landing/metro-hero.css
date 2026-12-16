@@ -1,0 +1,50 @@
+.metro-hero { --hero-header: 73px; --scroll-rush: 0; position: relative; height: calc(175svh - var(--hero-header)); background: radial-gradient(circle at 72% 46%, color-mix(in srgb, var(--train-tint, var(--color-accent-soft)) 58%, var(--color-page)), var(--color-page) 68%); }
+.app-shell:has(.metro-hero) .site-header { position: sticky; top: 0; }
+.metro-hero__stage { position: sticky; top: var(--hero-header); height: calc(100svh - var(--hero-header)); overflow: clip; isolation: isolate; }
+.metro-hero__backdrop { position: absolute; z-index: 0; inset: -3%; opacity: .23; pointer-events: none; user-select: none; mask-image: radial-gradient(ellipse at 78% 46%, #000 18%, #0008 58%, transparent 90%); }
+.metro-hero__backdrop-map { display: block; width: 100%; height: 100%; animation: metro-map-drift 32s ease-in-out infinite alternate; animation-play-state: paused; }
+.metro-hero__backdrop-map[data-animate=true] { animation-play-state: running; }
+.metro-hero__backdrop-route { opacity: .45; transition: opacity var(--motion-slow); }
+.metro-hero__backdrop-route[data-active=true] { opacity: 1; }
+.metro-hero__backdrop-label { font: 11px var(--font-mono); letter-spacing: .02em; opacity: .75; }
+.metro-hero__backdrop-interchange { opacity: .55; }
+@keyframes metro-map-drift { from { transform: translate3d(-7px, 4px, 0); } to { transform: translate3d(7px, -6px, 0); } }
+.metro-hero__inner { position: static; width: min(100% - 64px, 1200px); height: 100%; margin-inline: auto; display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); align-items: center; gap: 20px; }
+.metro-hero__copy { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: flex-start; max-width: 510px; padding-bottom: 18px; }
+.metro-hero__copy .eyebrow { margin-bottom: 18px; }
+.metro-hero .metro-hero__copy h1 { margin: 0 0 18px; max-width: 13ch; color: var(--color-text); font-family: var(--font-sans); font-size: clamp(40px, 4.6vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -.045em; text-wrap: balance; }
+.metro-hero__lead { max-width: 38ch; margin: 0 0 28px; color: var(--color-text-muted); font-size: clamp(15px, 1.25vw, 18px); line-height: 1.6; }
+.metro-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.metro-hero .metro-hero__cta { min-height: 48px; gap: 12px; padding: 12px 22px; font-size: 15px; border-radius: 7px; }
+/* One full-width canvas: the cab can actually fill the viewport as it approaches. */
+.metro-hero__camera { position: absolute; inset: 0; height: 100%; z-index: 3; }
+.metro-hero__stage-3d, .metro-3d-host { width: 100%; height: 100%; }
+.metro-3d-host { position: relative; }
+.metro-train-trigger { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.metro-train-trigger:focus-visible { outline: 2px solid var(--train-ink); outline-offset: -5px; border-radius: 12px; }
+.metro-3d-viewport { width: 100%; height: 100%; opacity: 0; }
+.metro-3d-viewport[data-loaded=true] { opacity: 1; }
+.metro-3d-canvas { display: block; width: 100% !important; height: 100% !important; }
+.metro-3d-poster { position: absolute; top: 50%; left: 73%; transform: translate(-50%, -50%); width: 400px; max-width: 42%; height: 86%; object-fit: contain; pointer-events: none; }
+.metro-train-hint { position: absolute; bottom: 26px; left: 73%; transform: translateX(-50%); z-index: 4; display: inline-flex; align-items: center; gap: 7px; max-width: 90%; padding: 8px 14px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--train-ink); font: 500 11px/1.2 var(--font-mono); white-space: nowrap; }
+.metro-hero__scroll-cue { position: absolute; left: 50%; bottom: 24px; z-index: 5; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 8px 14px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text-muted); font: 500 11px var(--font-mono); text-decoration: none; }
+.metro-hero__scroll-cue:hover { color: var(--color-primary); border-color: var(--color-primary); }
+#landing-map { scroll-margin-top: 86px; }
+@media (max-width: 900px) {
+  .metro-hero__backdrop { opacity: .17; mask-image: linear-gradient(180deg, transparent 8%, #0005 38%, #000 75%, transparent); }
+  .metro-hero { --hero-header: 65px; height: calc(160svh - var(--hero-header)); }
+  .metro-hero__inner { width: calc(100% - 40px); grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding-top: 22px; gap: 8px; }
+  .metro-hero__copy { align-self: start; padding-bottom: 0; }
+  .metro-hero__copy .eyebrow { margin-bottom: 10px; }
+  .metro-hero .metro-hero__copy h1 { font-size: clamp(32px, 8.6vw, 48px); margin-bottom: 10px; }
+  .metro-hero__lead { margin-bottom: 18px; font-size: 14px; }
+  .metro-3d-poster { left: 50%; top: 67%; max-width: 80%; height: 60%; }
+  .metro-train-hint { bottom: 70px; left: 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .metro-hero__backdrop-map { animation: none; }
+  .metro-hero__backdrop-signal { display: none; }
+  .metro-hero__backdrop-route { transition: none; }
+  .metro-hero { height: auto; }
+  .metro-hero__stage { position: relative; top: auto; height: max(650px, calc(100svh - var(--hero-header))); }
+}

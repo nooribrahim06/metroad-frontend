@@ -1,0 +1,7 @@
+.map-preview-controls { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1.25rem; padding:.7rem max(1rem,calc((100vw - 1200px)/2)); background:#fff7e7; color:#5d4321; border-bottom:1px solid #e8d8b8; font: .8rem/1.5 var(--font-sans); }
+.map-preview-controls > div { display:grid; }
+.map-preview-controls strong { font-size:.9rem; }
+.map-preview-controls label, .map-preview-controls nav { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; }
+.map-preview-controls select { min-height:2.75rem; max-width:100%; padding:.45rem .6rem; border:1px solid #c5ab80; border-radius:.4rem; background:#fff; color:#5d4321; font:inherit; }
+.map-preview-controls a { display:inline-flex; align-items:center; min-height:2.75rem; color:#6e3b16; text-underline-offset:3px; }
+@media(max-width:600px) { .map-preview-controls { align-items:start; }.map-preview-controls nav { width:100%;gap:.5rem 1rem; } }

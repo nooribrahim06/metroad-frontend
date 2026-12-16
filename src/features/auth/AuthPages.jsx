@@ -5,6 +5,7 @@ import { createMockVerificationToken, getMockVerificationEmail, isAuthMockEnable
 import { useAuth } from './AuthProvider';
 import { AuthIllustration } from './AuthIllustration';
 import './auth.css';
+import { safeReturnTo, onboardingPath } from '../../shared/auth/returnTo';
 
 const PASSWORD_RULES = [
   { label: 'At least 8 characters', test: (value) => value.length >= 8 },
@@ -142,7 +143,7 @@ export function SignUpPage() {
       const session = await startOAuth(provider, outcome);
       if (session?.redirecting) return;
       setSession(session);
-      navigate(session.requiresOnboarding ? '/profile' : '/', { replace: true });
+      navigate(session.requiresOnboarding ? onboardingPath(safeReturnTo(searchParams.get('returnTo')) || '/') : safeReturnTo(searchParams.get('returnTo')) || '/', { replace: true });
     } catch (error) {
       setAlert(getErrorMessage(error));
     } finally { setLoading(false); }
@@ -162,7 +163,7 @@ export function SignUpPage() {
     try {
       const session = await register({ email: values.email, password: values.password });
       setSession(session);
-      navigate(session.requiresOnboarding ? '/profile' : '/', { replace: true });
+      navigate(session.requiresOnboarding ? onboardingPath(safeReturnTo(searchParams.get('returnTo')) || '/') : safeReturnTo(searchParams.get('returnTo')) || '/', { replace: true });
     } catch (error) {
       const [title, message] = getErrorMessage(error);
       if (error.fields && typeof error.fields === 'object') setErrors((current) => ({ ...current, ...error.fields }));
@@ -183,7 +184,7 @@ export function SignUpPage() {
         <PasswordField id="confirm-password" label="Confirm password" value={values.confirmPassword} onChange={(event) => setValues({ ...values, confirmPassword: event.target.value })} error={errors.confirmPassword} autoComplete="new-password" />
         <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Creating account…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Create account'} <ArrowRight size={18} aria-hidden="true" /></button>
       </form>
-      <p className="auth-switch">Already have an account? <Link to="/sign-in">Sign in</Link></p>
+      <p className="auth-switch">Already have an account? <Link to={`/sign-in?${new URLSearchParams({ returnTo: safeReturnTo(searchParams.get('returnTo')) || '/' })}`}>Sign in</Link></p>
       <p className="auth-guest-link">Or <Link to="/">continue as a guest</Link></p>
     </SplitAuthPage>
   );
@@ -202,7 +203,9 @@ export function SignInPage() {
 
   async function finishLogin(session) {
     setSession(session);
-    const destination = session.requiresOnboarding ? '/profile' : location.state?.from?.pathname || '/';
+    const from = location.state?.from;
+    const returnTo = safeReturnTo(searchParams.get('returnTo')) || safeReturnTo(from ? from.pathname + (from.search || '') : null) || '/';
+    const destination = session.requiresOnboarding ? onboardingPath(returnTo) : returnTo;
     navigate(destination, { replace: true });
   }
 
@@ -252,7 +255,7 @@ export function SignInPage() {
         <PasswordField id="signin-password" value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} error={errors.password} autoComplete="current-password" />
         <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Signing in…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Sign in'} <ArrowRight size={18} aria-hidden="true" /></button>
       </form>
-      <p className="auth-switch">New to DevAtlas? <Link to="/sign-up">Create an account</Link></p>
+      <p className="auth-switch">New to DevAtlas? <Link to={`/sign-up?${new URLSearchParams({ returnTo: safeReturnTo(searchParams.get('returnTo')) || '/' })}`}>Create an account</Link></p>
       <p className="auth-guest-link">Or <Link to="/">continue as a guest</Link></p>
     </SplitAuthPage>
   );
@@ -283,8 +286,8 @@ export function OAuthCallbackPage() {
       setError('We couldn’t confirm your sign-in. Please try again.');
       return;
     }
-    navigate(session.requiresOnboarding ? '/profile' : '/', { replace: true });
-  }, [providerError, loading, session, navigate]);
+    navigate(session.requiresOnboarding ? onboardingPath(safeReturnTo(new URLSearchParams(location.search).get('returnTo')) || '/') : safeReturnTo(new URLSearchParams(location.search).get('returnTo')) || '/', { replace: true });
+  }, [providerError, loading, session, navigate, location.search]);
 
   if (error) return <StandaloneCard state="error"><h1>Sign-in <em>failed.</em></h1><p className="auth-mail-lead">{error}</p><Link className="auth-submit" to="/sign-in">Back to sign in <ArrowRight size={17} aria-hidden="true" /></Link></StandaloneCard>;
   return <StandaloneCard><h1>Finishing your <em>sign in…</em></h1><p className="auth-mail-lead">We’re confirming your account with DevAtlas.</p><div className="auth-progress" role="status">Please keep this page open.</div></StandaloneCard>;

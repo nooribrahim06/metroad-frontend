@@ -1,11 +1,14 @@
 import { apiClient, setApiAccessToken } from '../../shared/api/client';
 import { apiUrl } from '../../shared/api/config';
+import { fixtureMocksEnabled } from '../../mocks/config';
+import { getAuthSession, registerSessionRefresher, setAuthSession } from '../../shared/auth/session';
+import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 
 const MOCK_DELAY_MS = 320;
 const MOCK_RESEND_SECONDS = 60;
 const MOCK_STATE_KEY = 'devatlas:mock-auth-state';
 const AUTH_BASE = '/v1/auth';
-export const isAuthMockEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS === 'true';
+export const isAuthMockEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS === 'true' && !fixtureMocksEnabled;
 const seedAccounts = isAuthMockEnabled ? [
   ['returning@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false, role: 'learner' }],
   ['unverified@example.com', { password: 'DevAtlas123!', verified: false, requiresOnboarding: true, role: 'learner' }],
@@ -70,6 +73,7 @@ function mapApiSession(payload) {
     throw new AuthError('INVALID_SESSION', 'The server returned an invalid session.');
   }
   setApiAccessToken(data.accessToken);
+  setAuthSession({ accessToken: data.accessToken, userId: id, user, source: 'backend', permissions: getBackendMapCapabilities(user.role) });
   return {
     user: {
       id,
@@ -260,6 +264,7 @@ export async function logout() {
     }));
     if (data?.loggedOut !== true) throw new AuthError('INVALID_RESPONSE', 'The server did not confirm that you were logged out.');
     setApiAccessToken(null);
+    setAuthSession(null);
     return data;
   } catch (error) { throw normalizeAuthError(error); }
 }
@@ -292,6 +297,7 @@ export function getMockVerificationEmail(token) {
 
 export async function startOAuth(provider, outcome = 'success') {
   if (!['google', 'github'].includes(provider)) throw new AuthError('OAUTH_FAILED', 'This sign-in provider is not available.');
+  if (fixtureMocksEnabled) throw new AuthError('OAUTH_FAILED', 'OAuth redirects are not included in this mock dataset. Use one of the test accounts.');
   if (!isAuthMockEnabled) {
     window.location.assign(apiUrl(`${AUTH_BASE.slice(1)}/${provider}`));
     return { redirecting: true };
@@ -310,10 +316,20 @@ export async function startOAuth(provider, outcome = 'success') {
 export async function getCurrentSession(outcome = 'success') {
   if (!isAuthMockEnabled) {
     if (!pendingSessionRequest) {
+      const previous = getAuthSession();
+      const currentAccount = () => {
+        const current = getAuthSession();
+        return current ? {
+          user: { ...current.user, id: current.userId },
+          requiresOnboarding: current.user?.hasProfile === false,
+        } : null;
+      };
       pendingSessionRequest = apiClient(`${AUTH_BASE}/refresh`, { method: 'POST', credentials: 'include' })
-        .then((session) => mapApiSession(session))
+        .then((session) => getAuthSession() === previous ? mapApiSession(session) : currentAccount())
         .catch((error) => {
+          if (getAuthSession() !== previous) return currentAccount();
           setApiAccessToken(null);
+          setAuthSession(null);
           throw normalizeAuthError(error);
         })
         .finally(() => {
@@ -327,3 +343,8 @@ export async function getCurrentSession(outcome = 'success') {
   if (outcome === 'session-error') throw new AuthError('SESSION_ERROR', 'We couldn’t confirm your session after authentication.');
   return pendingOAuthSession;
 }
+
+registerSessionRefresher(async () => {
+  try { await getCurrentSession(); return getAuthSession(); }
+  catch { return null; }
+});

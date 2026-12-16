@@ -1,0 +1,27 @@
+{
+  "results": [
+    "quiz-feedback at 390px",
+    "server grade displays missed questions without revealing correct options",
+    "quiz submission updates server progress",
+    "submissions at 1440px",
+    "submissions at 390px",
+    "resource submission appears as pending",
+    "reviews at 390px",
+    "review approval removes pending resource",
+    "learner at 1440px",
+    "learner at 390px",
+    "learner at 320px",
+    "verification survives reload and approved source is public",
+    "overview at 1440px",
+    "overview at 390px",
+    "overview at 320px",
+    "mobile drawer supports keyboard focus and Escape",
+    "submission-pages at 390px",
+    "numbered submission pages append and status filtering resets pagination",
+    "management at 1440px",
+    "management at 390px",
+    "management at 320px",
+    "administrator creates station, outcomes, five questions, and publishes"
+  ],
+  "errors": []
+}

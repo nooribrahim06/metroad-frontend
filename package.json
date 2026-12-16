@@ -4,13 +4,16 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --mode mock",
+    "dev": "vite --mode api",
     "dev:api": "vite --mode api",
+    "preview:map": "node scripts/preview-map.mjs",
+    "dev:live": "node scripts/live-map.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "dev:mock": "vite --mode mock"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -26,7 +29,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.2.0",
-    "recharts": "^3.10.1"
+    "recharts": "^3.10.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

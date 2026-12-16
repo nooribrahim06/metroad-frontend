@@ -1,4 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { getAuthSession, subscribeAuthSession } from '../../shared/auth/session';
 import { AuthProvider } from '../../features/auth/AuthProvider';
 
 const queryClient = new QueryClient({
@@ -16,5 +18,17 @@ const queryClient = new QueryClient({
 });
 
 export function AppProviders({ children }) {
+  useEffect(() => {
+    const identity = session => session ? `${session.userId}:${session.permissions.join(',')}` : 'guest';
+    let previous = identity(getAuthSession());
+    return subscribeAuthSession(() => {
+      const next = identity(getAuthSession());
+      if (previous === next) return;
+      previous = next;
+      const filters = { predicate: query => ['map-personal', 'map-admin', 'my-profile', 'job-recommendations'].includes(query.queryKey[0]) };
+      queryClient.cancelQueries(filters);
+      queryClient.removeQueries(filters);
+    });
+  }, []);
   return <QueryClientProvider client={queryClient}><AuthProvider>{children}</AuthProvider></QueryClientProvider>;
 }
