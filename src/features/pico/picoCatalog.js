@@ -184,7 +184,7 @@ export function getRoutePicoScene({ pathname, search, isAuthenticated, userName,
           ? `Tracking your ${resolvedName} line. Click any stop to resume or verify your next skill.`
           : 'Pick a career line below to check your progress and jump to your next station.',
         tips: [
-          `Bookmark stations on your ${resolvedName} board to save them for later.`,
+          `Use the To do filter on your ${resolvedName} board to find quizzes you haven’t passed yet.`,
           `Pass ${resolvedName} station quizzes to raise your overall map verification score.`,
           'Switch between Frontend, Backend, DevOps, and AI / ML anytime.',
         ],

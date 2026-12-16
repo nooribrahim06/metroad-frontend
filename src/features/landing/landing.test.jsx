@@ -277,6 +277,9 @@ it('separates API recommendations from resume history and keeps the global progr
   const user = userEvent.setup();
   home();
   expect(await screen.findByText('3 of 76 quiz stations verified', {}, { timeout: 15000 })).toBeInTheDocument();
+  const filters = within(await screen.findByRole('group', { name: 'Filter stations' }));
+  expect(filters.getAllByRole('button').map(button => button.textContent)).toEqual(['All', 'To do', 'Passed']);
+  expect(screen.queryByRole('button', { name: /save station/i })).not.toBeInTheDocument();
   expect(screen.getByRole('progressbar', { name: 'Overall map verification' })).toHaveAttribute('value', '3.95');
   expect(await screen.findByRole('link', { name: 'Start station' })).toHaveAttribute('href', '/learning-map?path=frontend&station=css');
   expect(screen.getByRole('link', { name: 'Continue learning' })).toHaveAttribute('href', '/learning-map?path=frontend&station=html');

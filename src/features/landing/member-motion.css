@@ -120,17 +120,13 @@
   .member-home--v2 .journey-inspector > * {
     animation: station-detail-arrival var(--motion-normal) var(--ease-standard);
   }
-  .member-home--v2 :is(.journey-line-check, .journey-station-list button > svg) {
+  .member-home--v2 .journey-line-check {
     animation: station-arrival var(--motion-normal) var(--ease-standard);
   }
-  .member-home--v2 .journey-bookmark svg {
-    transition: transform var(--motion-slow) var(--ease-standard);
-  }
-  .member-home--v2 .journey-bookmark[aria-pressed=true] svg { transform: rotate(-12deg) scale(1.15); }
-  .member-home--v2 :is(.journey-lines button, .journey-filters button, .member-route__dot, .member-pass__stub .landing-button, .departure-action, .journey-bookmark) {
+  .member-home--v2 :is(.journey-lines button, .journey-filters button, .member-route__dot, .member-pass__stub .landing-button, .departure-action) {
     transition: transform var(--motion-fast) var(--ease-standard);
   }
-  .member-home--v2 :is(.journey-lines button, .journey-filters button, .member-pass__stub .landing-button, .departure-action, .journey-bookmark):active {
+  .member-home--v2 :is(.journey-lines button, .journey-filters button, .member-pass__stub .landing-button, .departure-action):active {
     transform: scale(.96);
     transition-duration: var(--motion-press);
   }
@@ -154,7 +150,7 @@
     .member-route button:hover:not([aria-pressed=true]) .member-route__dot { transform: scale(1.1); }
   }
 
-  .member-home--v2:has(:focus-visible) :is(.journey-inspector > *, .journey-line-check, .journey-bookmark svg, .journey-start, .departure-pico, .departure-skyline, .member-pass__stub strong, .member-route li, .journey-station-list button > svg),
+  .member-home--v2:has(:focus-visible) :is(.journey-inspector > *, .journey-line-check, .journey-start, .departure-pico, .departure-skyline, .member-pass__stub strong, .member-route li),
   .member-home--v2:has(:focus-visible) .member-route ol::after {
     animation-duration: 0s;
     animation-delay: 0s;

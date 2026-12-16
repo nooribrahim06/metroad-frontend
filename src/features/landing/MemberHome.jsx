@@ -122,7 +122,6 @@ export default function MemberHome({ profile, preview = false }) {
     career,
     journey,
     onOpen: id => changeJourney({ opened: { line: career.slug, id } }),
-    onBookmark: (id, save) => changeJourney({ bookmark: { id, save } }),
     onPass: () => {},
   };
   const displayName = profile?.fullName?.trim().split(/\s+/)[0] || 'traveler';

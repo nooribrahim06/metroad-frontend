@@ -747,7 +747,7 @@
   border-radius: 12px;
   background: var(--color-page);
 }
-.member-home--v2 .journey-secondary, .member-home--v2 .journey-bookmark {
+.member-home--v2 .journey-secondary {
   border-radius: 12px;
   border-width: 1.5px;
   border-bottom-width: 3px;

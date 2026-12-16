@@ -1,14 +1,12 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Check, Circle, Clock3, MapPin, Sparkles, TrainFront } from 'lucide-react';
+import { Check, Circle, Clock3, MapPin, Sparkles, TrainFront } from 'lucide-react';
 import { StationQuiz } from '../learning-map/StationQuiz';
 import { useStationPrerequisites } from '../learning-map/hooks';
-import { usePico } from '../pico';
 
 const filters = [
   { id: 'all', label: 'All' },
   { id: 'remaining', label: 'To do' },
-  { id: 'saved', label: 'Saved' },
   { id: 'passed', label: 'Passed' },
 ];
 
@@ -106,7 +104,7 @@ function StationPrerequisites({ station, career, stationsOnLine, passed, onInspe
   );
 }
 
-function StationDetail({ station, career, passed, stationsOnLine, bookmarked, preview, heading, onBookmark, onOpen, onPass, onInspect }) {
+function StationDetail({ station, career, passed, stationsOnLine, preview, heading, onOpen, onPass, onInspect }) {
   const [showPrerequisites, setShowPrerequisites] = useState(false);
   const complete = passed.has(station.id);
   return (
@@ -119,15 +117,6 @@ function StationDetail({ station, career, passed, stationsOnLine, bookmarked, pr
           </p>
           <h3 ref={heading} tabIndex={-1} id="journey-station-title">{station.name}</h3>
         </div>
-        <button
-          type="button"
-          className="journey-bookmark"
-          aria-label="Save station"
-          aria-pressed={bookmarked}
-          onClick={() => onBookmark(station.id, !bookmarked)}
-        >
-          <Bookmark size={18} aria-hidden="true" /> {bookmarked ? 'Saved' : 'Save'}
-        </button>
       </div>
       <p>{station.description}</p>
       <div className="journey-station-meta">
@@ -180,14 +169,11 @@ function RouteWindow({ steps, selectedId, passed, onInspect }) {
   </nav>;
 }
 
-export function JourneyBoard({ career, steps, journey, preview, hideSummary = false, onOpen, onBookmark, onPass, recommendedId, progressUnavailable }) {
+export function JourneyBoard({ career, steps, journey, preview, hideSummary = false, onOpen, onPass, recommendedId, progressUnavailable }) {
   const [filter, setFilter] = useState('all');
   const [selection, setSelection] = useState(null);
   const heading = useRef(null);
-  const savedControl = useRef(null);
-  const { react } = usePico();
   const passed = new Set(journey.passed);
-  const saved = new Set(journey.saved);
   const assessed = steps.filter(station => station.hasQuiz);
   const stationsOnLine = new Set(steps.map(station => station.id));
   const next = preview ? assessed.find(station => !passed.has(station.id)) : assessed.find(station => station.id === recommendedId && !passed.has(station.id));
@@ -195,7 +181,6 @@ export function JourneyBoard({ career, steps, journey, preview, hideSummary = fa
   const visible = steps.filter(station => {
     if (filter === 'passed') return passed.has(station.id);
     if (filter === 'remaining') return station.hasQuiz && !passed.has(station.id);
-    if (filter === 'saved') return saved.has(station.id);
     return true;
   });
   const preferred = selection ?? next?.id ?? resume?.id;
@@ -212,22 +197,6 @@ export function JourneyBoard({ career, steps, journey, preview, hideSummary = fa
     }
   }
 
-  function bookmark(id, save) {
-    onBookmark(id, save);
-    const target = steps.find(item => item.id === id);
-    react({
-      state: save ? 'celebrating' : 'idle_hello',
-      careerSlug: career.slug,
-      title: save ? 'Saved to your pocket!' : 'Removed bookmark',
-      message: save
-        ? `${target?.name || 'This station'} is bookmarked under your Saved filter.`
-        : `${target?.name || 'This station'} was removed from Saved.`,
-      openBubble: false,
-      durationMs: 3200,
-    });
-    if (filter === 'saved' && !save) savedControl.current?.focus();
-  }
-
   function recordPass(id, savedJourney) {
     if (filter === 'remaining') setFilter('all');
     setSelection(id);
@@ -242,10 +211,9 @@ export function JourneyBoard({ career, steps, journey, preview, hideSummary = fa
         <div className="journey-explorer-heading">
           <h2 id="journey-explorer-title">Explore your stations</h2>
           <div className="journey-filters" role="group" aria-label="Filter stations">
-            {filters.filter(item => !progressUnavailable || ['all', 'saved'].includes(item.id)).map(item => (
+            {filters.filter(item => !progressUnavailable || item.id === 'all').map(item => (
               <button
                 key={item.id}
-                ref={item.id === 'saved' ? savedControl : undefined}
                 type="button"
                 aria-pressed={item.id === filter}
                 onClick={() => setFilter(item.id)}
@@ -268,7 +236,6 @@ export function JourneyBoard({ career, steps, journey, preview, hideSummary = fa
                   >
                     <span className="journey-station-marker">{passed.has(item.id) ? <Check size={13} aria-hidden="true" /> : <Circle size={10} aria-hidden="true" />}</span>
                     <span><strong>{item.name}</strong><small>{progressUnavailable ? 'Progress unavailable' : passed.has(item.id) ? 'Quiz passed' : item.id === next?.id ? 'Recommended' : item.hasQuiz ? 'Quiz available' : 'Learning resources'}</small></span>
-                    {saved.has(item.id) && <Bookmark size={15} aria-label="Saved" />}
                   </button>
                 </li>
               ))}
@@ -279,17 +246,15 @@ export function JourneyBoard({ career, steps, journey, preview, hideSummary = fa
               career={career}
               passed={passed}
               stationsOnLine={stationsOnLine}
-              bookmarked={saved.has(station.id)}
               preview={preview}
               heading={heading}
-              onBookmark={bookmark}
               onOpen={onOpen}
               onPass={recordPass}
               onInspect={inspect}
             />
           </div>
         ) : (
-          <p className="journey-message">{filter === 'saved' ? 'Save a station and it will appear here.' : filter === 'passed' ? 'Quizzes you pass on this line will appear here.' : 'There are no remaining quizzes on this line.'}</p>
+          <p className="journey-message">{filter === 'passed' ? 'Quizzes you pass on this line will appear here.' : 'There are no remaining quizzes on this line.'}</p>
         )}
       </section>
     </>
