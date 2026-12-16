@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { ArrowRight, BarChart3, Globe2, Info, Users } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Badge, EmptyState, PageContainer, StatCard } from '../../shared/components';
 import { getCareerLine } from '../career-lines';
+import { usePico } from '../pico';
 import { formatNumber, formatSalary, observationLabel, visibleSalary } from './format';
 import { useSalaryInsights } from './hooks';
 import { CareerLineLinks, DatasetNotice, SalaryFilters, SalaryRequestState, ScopeLine, SourceNote } from './components/SalaryPrimitives';
@@ -9,10 +11,30 @@ import './salaries.css';
 
 export function CareerInsights({ careerSlug }) {
   const career = getCareerLine(careerSlug);
-  const query = useSalaryInsights(career.slug);
+  const query = useSalaryInsights(career?.slug);
   const navigate = useNavigate();
+  const { setActiveCareer, react } = usePico();
+  const observation = query.data?.observations.find((row) => row.careerSlug === career?.slug);
+
+  useEffect(() => {
+    setActiveCareer(career?.slug ?? null);
+  }, [career?.slug, setActiveCareer]);
+
+  useEffect(() => {
+    if (!career || !observation) return;
+    if (observation.status !== 'AVAILABLE') {
+      react({
+        state: 'thinking',
+        careerSlug: career.slug,
+        title: 'Cohort withheld for accuracy',
+        message: observation.reason || 'Sample size is too small to publish reliable percentiles for this year.',
+        openBubble: false,
+        durationMs: 5000,
+      });
+    }
+  }, [career, observation, react]);
+
   if (!career) return <PageContainer className="salary-page"><EmptyState title="Career path not found" explanation="Choose one of the four DevAtlas career paths." action={<Link className="button button--primary" to="/salaries/backend">Explore Backend</Link>} /></PageContainer>;
-  const observation = query.data?.observations.find((row) => row.careerSlug === career.slug);
   const available = observation?.status === 'AVAILABLE';
   const salaryRangeAvailable = available && observation.p25 !== null && observation.p75 !== null;
   const status = observationLabel(observation);

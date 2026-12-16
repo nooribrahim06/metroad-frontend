@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, BriefcaseBusiness, Check, Lock } from 'lucide-react';
+import { PicoSprite } from '../pico';
 import { exhibits } from './exhibits';
 import { jobRecommendationsEnabled } from './jobRecommendationsApi';
 import './jobs-preview.css';
@@ -50,6 +51,25 @@ const sampleRoles = [
 ];
 
 export function JobsPreviewSection({ authQuery }) {
+  if (import.meta.env.VITE_ENABLE_MOCKS !== 'true') {
+    const available = jobRecommendationsEnabled();
+    return <section id="landing-jobs" className="jobs-preview jobs-preview--live" aria-labelledby="landing-jobs-title">
+      <div className="jobs-preview__intro" data-landing-copy>
+        <p className="eyebrow">03 · Career directions</p>
+        <h2 id="landing-jobs-title">See where your <em className="editorial">skills lead.</em></h2>
+        <p>{available ? 'Sign in to explore recommendations based on your learning progress.' : 'Personal career matching isn’t available yet. Explore career insights to compare your options.'}</p>
+        <div className="jobs-preview__actions">
+          {available && <Link className="landing-button" to={`/sign-in?${authQuery}`}>Sign in for job matches <ArrowUpRight size={17} aria-hidden="true" /></Link>}
+          <Link className={available ? 'landing-text-link' : 'landing-button'} to="/salaries/analytics">Explore career insights <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        </div>
+      </div>
+    </section>;
+  }
+
+  return <SampleJobs authQuery={authQuery} />;
+}
+
+function SampleJobs({ authQuery }) {
   const [selectedSkills, setSelectedSkills] = useState(['html-css', 'javascript']);
 
   function toggleSkill(skillId) {
@@ -70,21 +90,6 @@ export function JobsPreviewSection({ authQuery }) {
 
   const topRole = rankedRoles[0];
   const topExhibit = exhibits[topRole.slug];
-
-  if (import.meta.env.VITE_ENABLE_MOCKS !== 'true') {
-    const available = jobRecommendationsEnabled();
-    return <section id="landing-jobs" className="jobs-preview jobs-preview--live" aria-labelledby="landing-jobs-title">
-      <div className="jobs-preview__intro" data-landing-copy>
-        <p className="eyebrow">03 · Career directions</p>
-        <h2 id="landing-jobs-title">See where your <em className="editorial">skills lead.</em></h2>
-        <p>{available ? 'Sign in to explore recommendations based on your learning progress.' : 'Personal career matching isn’t available yet. Explore career insights to compare your options.'}</p>
-        <div className="jobs-preview__actions">
-          {available && <Link className="landing-button" to={`/sign-in?${authQuery}`}>Sign in for job matches <ArrowUpRight size={17} aria-hidden="true" /></Link>}
-          <Link className={available ? 'landing-text-link' : 'landing-button'} to="/salaries/analytics">Explore career insights <ArrowUpRight size={17} aria-hidden="true" /></Link>
-        </div>
-      </div>
-    </section>;
-  }
 
   return (
     <section id="landing-jobs" className="jobs-preview" aria-labelledby="landing-jobs-title">
@@ -147,17 +152,36 @@ export function JobsPreviewSection({ authQuery }) {
             <span className="jobs-preview__badge">Requires sign-in</span>
           </div>
 
-          <article className="jobs-preview__highlight">
+          <article className="jobs-preview__highlight" data-perfect={topRole.score === 100}>
             <div className="jobs-preview__role-top">
               <div>
                 <small>Top matching direction</small>
                 <h3>{topRole.title}</h3>
               </div>
-              <strong className="numeric">{topRole.score}% match</strong>
+              <strong key={`${topRole.id}:${topRole.score}`} className="numeric">{topRole.score}% match</strong>
             </div>
             <p>{topRole.summary}</p>
             <div className="jobs-preview__meter" aria-hidden="true">
               <span style={{ width: `${topRole.score}%` }} />
+            </div>
+
+            <div className="jobs-preview__pico-verdict" aria-hidden="true">
+              <PicoSprite
+                state={topRole.score === 100 ? 'victory' : topRole.score >= 60 ? 'pointing' : topRole.score > 0 ? 'ai_coach' : 'thinking'}
+                size={42}
+                careerSlug={topRole.slug}
+                interactive
+                decorative
+              />
+              <span>
+                {topRole.score === 100
+                  ? `Full dream-fit unlocked for ${topRole.title}!`
+                  : topRole.score >= 60
+                    ? 'Super warm match — add one more skill to max it out!'
+                    : topRole.score > 0
+                      ? 'Great combo starter! Keep flipping skill chips.'
+                      : 'No skills active yet — tap some chips to test your superpowers!'}
+              </span>
             </div>
 
             <div className="jobs-preview__skills-split">

@@ -8,6 +8,7 @@
 .dashboard-card small { color: var(--color-text-muted); font-size: 12px; }
 .dashboard-card > .landing-text-link { margin-top: auto; font-size: 14px; }
 .dashboard-progress { background: #282522; color: #fff9ee; border-color: #282522; }
+.dashboard-progress__top { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; }
 .dashboard-progress .dashboard-card-label, .dashboard-progress p, .dashboard-progress small { color: #d8cfc4; }
 .dashboard-progress-number { font-size: clamp(44px, 4.8vw, 66px); line-height: 1; letter-spacing: -.06em; margin-top: 10px; }
 .dashboard-progress-number > span { font-size: 25px; margin-left: 4px; font-weight: 400; color: #e2d9ce; }

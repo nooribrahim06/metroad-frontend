@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { createMockVerificationToken, getMockVerificationEmail, isAuthMockEnabled, login, register, resendVerification, startOAuth, verifyEmail } from './authService';
 import { useAuth } from './AuthProvider';
 import { AuthIllustration } from './AuthIllustration';
+import { PicoSprite } from '../pico';
 import './auth.css';
 import { safeReturnTo, onboardingPath } from '../../shared/auth/returnTo';
 
@@ -57,23 +58,23 @@ function AuthAlert({ title, message, tone = 'error', children }) {
   return <div className={`auth-alert auth-alert--${tone}`} role="alert"><CircleAlert size={18} aria-hidden="true" /><div><strong>{title}</strong><p>{message}</p>{children}</div></div>;
 }
 
-function PasswordField({ id, label = 'Password', value, onChange, error, autoComplete, showRequirements = false }) {
+function PasswordField({ id, label = 'Password', value, onChange, onFocus, onBlur, error, autoComplete, showRequirements = false }) {
   const [visible, setVisible] = useState(false);
   return (
     <div className={`auth-field${error ? ' has-error' : ''}`}>
       <label htmlFor={id}>{label}</label>
-      <div className="auth-input-wrap"><LockKeyhole size={17} aria-hidden="true" /><input id={id} type={visible ? 'text' : 'password'} value={value} onChange={onChange} autoComplete={autoComplete} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : showRequirements ? `${id}-requirements` : undefined} placeholder="Enter your password" /><button className="auth-reveal" type="button" onClick={() => setVisible((current) => !current)} aria-label={visible ? 'Hide password' : 'Show password'}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
+      <div className="auth-input-wrap"><LockKeyhole size={17} aria-hidden="true" /><input id={id} type={visible ? 'text' : 'password'} value={value} onChange={onChange} onFocus={onFocus} onBlur={onBlur} autoComplete={autoComplete} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : showRequirements ? `${id}-requirements` : undefined} placeholder="Enter your password" /><button className="auth-reveal" type="button" onClick={() => setVisible((current) => !current)} aria-label={visible ? 'Hide password' : 'Show password'}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
       {showRequirements && <ul className="auth-password-rules" id={`${id}-requirements`}>{PASSWORD_RULES.map((rule) => <li key={rule.label} className={rule.test(value) ? 'is-met' : ''}>{rule.test(value) ? <Check size={13} /> : <span />} {rule.label}</li>)}</ul>}
       {error && <p className="auth-field-error" id={`${id}-error`}>{error}</p>}
     </div>
   );
 }
 
-function EmailField({ value, onChange, error, id = 'email', autoComplete = 'email' }) {
+function EmailField({ value, onChange, onFocus, onBlur, error, id = 'email', autoComplete = 'email' }) {
   return (
     <div className={`auth-field${error ? ' has-error' : ''}`}>
       <label htmlFor={id}>Email address</label>
-      <div className="auth-input-wrap"><Mail size={17} aria-hidden="true" /><input id={id} type="email" value={value} onChange={onChange} autoComplete={autoComplete} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} placeholder="you@example.com" /></div>
+      <div className="auth-input-wrap"><Mail size={17} aria-hidden="true" /><input id={id} type="email" value={value} onChange={onChange} onFocus={onFocus} onBlur={onBlur} autoComplete={autoComplete} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} placeholder="you@example.com" /></div>
       {error && <p className="auth-field-error" id={`${id}-error`}>{error}</p>}
     </div>
   );
@@ -125,6 +126,44 @@ function SocialDivider() {
   return <div className="auth-divider"><span>or continue with email</span></div>;
 }
 
+function AuthPicoBanner({ state, title, message, onTap }) {
+  return (
+    <div className="pico-inline-banner">
+      <PicoSprite state={state} size={58} interactive onClick={onTap} />
+      <div className="pico-inline-banner__copy">
+        <strong>{title}</strong>
+        <p>{message}</p>
+      </div>
+    </div>
+  );
+}
+
+function getAuthPicoCue({ loading, hasError, activeField, emailValid, strongPassword, signup, tapped }) {
+  if (loading) {
+    return { state: 'lets_go_running', title: 'Checking your ticket…', message: signup ? 'Setting up your DevAtlas pass.' : 'Confirming your account session.' };
+  }
+  if (hasError) {
+    return { state: 'disappointed', title: 'Let’s double-check that', message: 'Fix the highlighted details and try again.' };
+  }
+  if (activeField === 'password') {
+    if (signup && strongPassword) {
+      return { state: 'celebrating', title: 'Strong password!', message: 'Every security check is met — looking solid.' };
+    }
+    return { state: 'thinking', title: 'Privacy mode on', message: 'Pico is looking away while you type your password.' };
+  }
+  if (activeField === 'email' && emailValid) {
+    return { state: 'pointing', title: 'Email looks good!', message: 'Ready for the next step whenever you are.' };
+  }
+  if (tapped) {
+    return { state: 'ai_coach', title: 'Pico’s tip', message: signup ? 'Your account unlocks progress tracking, station quizzes, and saved routes.' : 'Welcome back! Your progress and bookmarked stations are waiting.' };
+  }
+  return {
+    state: 'idle_hello',
+    title: signup ? 'Welcome aboard!' : 'Good to see you!',
+    message: signup ? 'Create your pass to save learning progress across stations.' : 'Sign in to pick up right at your last metro stop.',
+  };
+}
+
 export function SignUpPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -132,8 +171,19 @@ export function SignUpPage() {
   const [errors, setErrors] = useState({});
   const [alert, setAlert] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [activeField, setActiveField] = useState(null);
+  const [tapped, setTapped] = useState(false);
   const [cooldown, setCooldown] = useAuthCooldown();
   const { setSession } = useAuth();
+  const authCue = getAuthPicoCue({
+    loading,
+    hasError: Boolean(alert || Object.keys(errors).length),
+    activeField,
+    emailValid: validateEmail(values.email),
+    strongPassword: PASSWORD_RULES.every((rule) => rule.test(values.password)),
+    signup: true,
+    tapped,
+  });
 
   async function chooseProvider(provider) {
     setAlert(null);
@@ -175,13 +225,14 @@ export function SignUpPage() {
   return (
     <SplitAuthPage signup>
       <FormHeading signup />
+      <AuthPicoBanner {...authCue} onTap={() => setTapped((prev) => !prev)} />
       {alert && <AuthAlert title={alert[0]} message={alert[1]} />}
       <SocialButtons onChoose={chooseProvider} disabled={loading} />
       <SocialDivider />
       <form className="auth-form" onSubmit={submit} noValidate>
-        <EmailField value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} error={errors.email} />
-        <PasswordField id="signup-password" value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} error={errors.password} autoComplete="new-password" showRequirements />
-        <PasswordField id="confirm-password" label="Confirm password" value={values.confirmPassword} onChange={(event) => setValues({ ...values, confirmPassword: event.target.value })} error={errors.confirmPassword} autoComplete="new-password" />
+        <EmailField value={values.email} onFocus={() => setActiveField('email')} onBlur={() => setActiveField(null)} onChange={(event) => setValues({ ...values, email: event.target.value })} error={errors.email} />
+        <PasswordField id="signup-password" value={values.password} onFocus={() => setActiveField('password')} onBlur={() => setActiveField(null)} onChange={(event) => setValues({ ...values, password: event.target.value })} error={errors.password} autoComplete="new-password" showRequirements />
+        <PasswordField id="confirm-password" label="Confirm password" value={values.confirmPassword} onFocus={() => setActiveField('password')} onBlur={() => setActiveField(null)} onChange={(event) => setValues({ ...values, confirmPassword: event.target.value })} error={errors.confirmPassword} autoComplete="new-password" />
         <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Creating account…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Create account'} <ArrowRight size={18} aria-hidden="true" /></button>
       </form>
       <p className="auth-switch">Already have an account? <Link to={`/sign-in?${new URLSearchParams({ returnTo: safeReturnTo(searchParams.get('returnTo')) || '/' })}`}>Sign in</Link></p>
@@ -198,8 +249,19 @@ export function SignInPage() {
   const [errors, setErrors] = useState({});
   const [alert, setAlert] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [activeField, setActiveField] = useState(null);
+  const [tapped, setTapped] = useState(false);
   const [cooldown, setCooldown] = useAuthCooldown();
   const { setSession } = useAuth();
+  const authCue = getAuthPicoCue({
+    loading,
+    hasError: Boolean(alert || Object.keys(errors).length),
+    activeField,
+    emailValid: validateEmail(values.email),
+    strongPassword: false,
+    signup: false,
+    tapped,
+  });
 
   async function finishLogin(session) {
     setSession(session);
@@ -245,14 +307,15 @@ export function SignInPage() {
   return (
     <SplitAuthPage>
       <FormHeading />
+      <AuthPicoBanner {...authCue} onTap={() => setTapped((prev) => !prev)} />
       {alert && <AuthAlert title={alert[0]} message={alert[1]}>
         {alert[0] === 'Verify your email first.' && <Link className="auth-alert-link" to="/check-email" state={{ email: values.email }}>Go to Check your email</Link>}
       </AuthAlert>}
       <SocialButtons onChoose={chooseProvider} disabled={loading} />
       <SocialDivider />
       <form className="auth-form" onSubmit={submit} noValidate>
-        <EmailField value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} error={errors.email} />
-        <PasswordField id="signin-password" value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} error={errors.password} autoComplete="current-password" />
+        <EmailField value={values.email} onFocus={() => setActiveField('email')} onBlur={() => setActiveField(null)} onChange={(event) => setValues({ ...values, email: event.target.value })} error={errors.email} />
+        <PasswordField id="signin-password" value={values.password} onFocus={() => setActiveField('password')} onBlur={() => setActiveField(null)} onChange={(event) => setValues({ ...values, password: event.target.value })} error={errors.password} autoComplete="current-password" />
         <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Signing in…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Sign in'} <ArrowRight size={18} aria-hidden="true" /></button>
       </form>
       <p className="auth-switch">New to DevAtlas? <Link to={`/sign-up?${new URLSearchParams({ returnTo: safeReturnTo(searchParams.get('returnTo')) || '/' })}`}>Create an account</Link></p>

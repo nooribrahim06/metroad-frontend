@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Check, Circle, Clock3, MapPin, TrainFront } from 'lucide-react';
+import { Bookmark, Check, Circle, Clock3, MapPin, Sparkles, TrainFront } from 'lucide-react';
 import { StationQuiz } from '../learning-map/StationQuiz';
 import { useStationPrerequisites } from '../learning-map/hooks';
+import { usePico } from '../pico';
 
 const filters = [
   { id: 'all', label: 'All' },
@@ -112,7 +113,10 @@ function StationDetail({ station, career, passed, stationsOnLine, bookmarked, pr
     <section className="journey-inspector" aria-labelledby="journey-station-title">
       <div className="journey-inspector-head">
         <div>
-          <p className="transit-label">{complete ? 'Quiz passed' : 'Station details'}</p>
+          <p className="transit-label">
+            {complete && <Sparkles size={13} aria-hidden="true" />}
+            <span>{complete ? 'Quiz passed' : 'Station details'}</span>
+          </p>
           <h3 ref={heading} tabIndex={-1} id="journey-station-title">{station.name}</h3>
         </div>
         <button
@@ -161,8 +165,12 @@ function StationDetail({ station, career, passed, stationsOnLine, bookmarked, pr
 function RouteWindow({ steps, selectedId, passed, onInspect }) {
   const selectedIndex = Math.max(0, steps.findIndex(step => step.id === selectedId));
   const first = Math.max(0, Math.min(selectedIndex - 2, steps.length - 6));
+  const passedCount = steps.filter(step => passed.has(step.id)).length;
   return <nav className="member-route" aria-label="Your nearby stations">
-    <span className="member-route__label">A few stops on your route</span>
+    <div className="member-route__head">
+      <span className="member-route__label"><TrainFront size={14} aria-hidden="true" /> A few stops on your route</span>
+      <span className="member-route__counter">{passedCount} / {steps.length} verified</span>
+    </div>
     <ol style={{ '--current-stop': selectedId == null ? undefined : selectedIndex - first }} data-selected={selectedId != null}>{steps.slice(first, first + 6).map((step, index) => <li key={step.id} style={{ '--stop-index': index }} data-current={step.id === selectedId} data-passed={passed.has(step.id)}>
       <button type="button" aria-label={`Jump to ${step.name}`} aria-pressed={step.id === selectedId} onClick={() => onInspect(step.id)}>
         <span className="member-route__dot">{passed.has(step.id) ? <Check size={16} aria-hidden="true" /> : String(first + index + 1).padStart(2, '0')}</span>
@@ -177,6 +185,7 @@ export function JourneyBoard({ career, steps, journey, preview, hideSummary = fa
   const [selection, setSelection] = useState(null);
   const heading = useRef(null);
   const savedControl = useRef(null);
+  const { react } = usePico();
   const passed = new Set(journey.passed);
   const saved = new Set(journey.saved);
   const assessed = steps.filter(station => station.hasQuiz);
@@ -205,6 +214,17 @@ export function JourneyBoard({ career, steps, journey, preview, hideSummary = fa
 
   function bookmark(id, save) {
     onBookmark(id, save);
+    const target = steps.find(item => item.id === id);
+    react({
+      state: save ? 'celebrating' : 'idle_hello',
+      careerSlug: career.slug,
+      title: save ? 'Saved to your pocket!' : 'Removed bookmark',
+      message: save
+        ? `${target?.name || 'This station'} is bookmarked under your Saved filter.`
+        : `${target?.name || 'This station'} was removed from Saved.`,
+      openBubble: false,
+      durationMs: 3200,
+    });
     if (filter === 'saved' && !save) savedControl.current?.focus();
   }
 

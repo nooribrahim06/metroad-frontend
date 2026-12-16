@@ -1,0 +1,1034 @@
+/* ==========================================================================
+   Pico — DevAtlas Interactive Mascot Styles
+   ========================================================================== */
+
+.pico-sprite {
+  --pico-size: 128px;
+  --pico-accent: var(--color-primary);
+  --pico-accent-soft: var(--color-accent-soft);
+  --pico-tx: 0px;
+  --pico-ty: 0px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--pico-size);
+  height: var(--pico-size);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.pico-sprite--interactive {
+  cursor: pointer;
+}
+
+.pico-sprite__halo {
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, var(--pico-accent-soft) 0%, color-mix(in srgb, var(--pico-accent) 16%, transparent) 72%, transparent 100%);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pico-accent) 22%, transparent);
+  transition: transform 260ms var(--ease-standard), box-shadow 260ms var(--ease-standard), background 260ms var(--ease-standard);
+}
+
+.pico-sprite__stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  transform: translate3d(var(--pico-tx), var(--pico-ty), 0);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.pico-sprite__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgb(36 21 27 / 0.14));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms var(--ease-standard);
+}
+
+.pico-sprite--interactive:hover .pico-sprite__halo {
+  transform: scale(1.05);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pico-accent) 36%, transparent), 0 8px 20px color-mix(in srgb, var(--pico-accent) 16%, transparent);
+}
+
+.pico-sprite--interactive:hover .pico-sprite__img {
+  transform: translateY(-3px) scale(1.03);
+}
+
+.pico-sprite--interactive:active .pico-sprite__img {
+  transform: translateY(1px) scale(0.97);
+}
+
+.pico-sprite__badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 3;
+  min-width: 1.5rem;
+  height: 1.35rem;
+  padding-inline: 0.38rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-surface);
+  background: var(--pico-accent);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  box-shadow: 0 3px 8px rgb(36 21 27 / 0.2);
+}
+
+/* State-specific subtle organic motion (calm breathing + single crisp gestures) */
+@media (prefers-reduced-motion: no-preference) {
+  .pico-sprite[data-state='idle_hello'] .pico-sprite__img,
+  .pico-sprite[data-state='ai_coach'] .pico-sprite__img,
+  .pico-sprite[data-state='progress_dashboard'] .pico-sprite__img {
+    animation: pico-breathe 4.2s ease-in-out infinite;
+  }
+
+  .pico-sprite[data-state='pointing'] .pico-sprite__img {
+    animation: pico-gesture-point 520ms cubic-bezier(0.22, 1.25, 0.36, 1) 1;
+  }
+
+  .pico-sprite[data-state='thinking'] .pico-sprite__img {
+    animation: pico-gesture-think 650ms cubic-bezier(0.22, 1, 0.36, 1) 1, pico-breathe 4.6s ease-in-out 650ms infinite;
+  }
+
+  .pico-sprite[data-state='celebrating'] .pico-sprite__img,
+  .pico-sprite[data-state='victory'] .pico-sprite__img {
+    animation: pico-gesture-cheer 580ms cubic-bezier(0.22, 1.35, 0.36, 1) 1, pico-breathe 3.8s ease-in-out 580ms infinite;
+  }
+
+  .pico-sprite[data-state='disappointed'] .pico-sprite__img {
+    animation: pico-gesture-sigh 620ms ease-out 1;
+  }
+
+  .pico-sprite[data-state='lets_go_running'] .pico-sprite__img {
+    animation: pico-gesture-dash 480ms cubic-bezier(0.22, 1.25, 0.36, 1) 1, pico-breathe-light 2.2s ease-in-out 480ms infinite;
+  }
+}
+
+/* Sparkle particles */
+.pico-sprite__sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pico-sprite__sparkles i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pico-accent);
+  opacity: 0;
+  animation: pico-sparkle 820ms var(--ease-standard) forwards;
+}
+
+.pico-sprite__sparkles i:nth-child(1) { top: 10%; left: 14%; background: #f0b342; animation-delay: 0ms; }
+.pico-sprite__sparkles i:nth-child(2) { top: 8%; right: 16%; background: var(--pico-accent); animation-delay: 80ms; }
+.pico-sprite__sparkles i:nth-child(3) { bottom: 20%; left: 8%; background: #247c78; animation-delay: 130ms; }
+.pico-sprite__sparkles i:nth-child(4) { bottom: 18%; right: 10%; background: #5151a6; animation-delay: 50ms; }
+
+@keyframes pico-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes pico-breathe-light {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes pico-gesture-point {
+  0% { transform: translateX(0); }
+  45% { transform: translateX(5px) translateY(-2px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes pico-gesture-think {
+  0% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-3px) rotate(-2.5deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes pico-gesture-cheer {
+  0% { transform: translateY(3px) scale(0.95); }
+  50% { transform: translateY(-9px) scale(1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes pico-gesture-sigh {
+  0% { transform: translateY(-2px); }
+  50% { transform: translateY(3px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes pico-gesture-dash {
+  0% { transform: translateX(-6px) scale(0.96); }
+  55% { transform: translateX(3px) translateY(-3px) scale(1.02); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes pico-sparkle {
+  0% { opacity: 0; transform: scale(0.3) translateY(6px); }
+  45% { opacity: 1; transform: scale(1.15) translateY(-4px); }
+  100% { opacity: 0; transform: scale(0.4) translateY(-14px); }
+}
+
+/* ==========================================================================
+   Floating Companion Dock, Toast & Interactive Drawer
+   ========================================================================== */
+
+.pico-dock {
+  --pico-accent: var(--color-primary);
+  --pico-accent-soft: var(--color-accent-soft);
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+  pointer-events: none;
+}
+
+.pico-dock > * {
+  pointer-events: auto;
+}
+
+.pico-launcher-row {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.pico-launcher {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.pico-launcher:not(.is-open) {
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 1.5rem;
+  background: transparent;
+  box-shadow: none;
+  padding-bottom: 10px;
+}
+
+.pico-launcher:not(.is-open) .pico-sprite__halo {
+  display: none;
+}
+
+.pico-launcher:not(.is-open) .pico-sprite__img {
+  filter: drop-shadow(0 8px 14px rgb(36 21 27 / 0.22));
+}
+
+.pico-launcher__mascot {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate3d(var(--pico-scroll-x, 0px), var(--pico-scroll-y, 0px), 0)
+    rotate(var(--pico-scroll-tilt, 0deg))
+    scale(var(--pico-scroll-scale, 1));
+  transition: transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  will-change: transform;
+}
+
+.pico-launcher:not(.is-open):hover .pico-launcher__mascot {
+  transform: translate3d(var(--pico-scroll-x, 0px), calc(var(--pico-scroll-y, 0px) - 5px), 0)
+    scale(1.06);
+}
+
+.pico-launcher:not(.is-open):active .pico-launcher__mascot {
+  transform: translateY(2px) scale(0.96);
+}
+
+.pico-launcher.is-open {
+  width: 50px;
+  height: 50px;
+  min-height: 50px;
+  border-radius: 50%;
+  background: var(--pico-accent);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 10px 24px rgb(36 21 27 / 0.22);
+}
+
+.pico-launcher.is-open:hover {
+  transform: scale(1.06) rotate(90deg);
+}
+
+.pico-launcher__close-orb {
+  display: grid;
+  place-items: center;
+}
+
+.pico-launcher__label {
+  position: relative;
+  margin-top: -12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.18rem 0.6rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid #ffffff;
+  background: var(--pico-accent);
+  color: #ffffff;
+  font-size: 0.69rem;
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgb(36 21 27 / 0.2);
+}
+
+.pico-minimize-fab {
+  position: absolute;
+  top: -4px;
+  left: -6px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  min-height: 1.55rem;
+  padding: 0;
+  border: 1.5px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.pico-launcher-row:hover .pico-minimize-fab,
+.pico-launcher-row:focus-within .pico-minimize-fab {
+  opacity: 1;
+}
+
+.pico-minimize-fab:hover,
+.pico-minimize-fab:focus-visible {
+  opacity: 1;
+  color: var(--pico-accent);
+  border-color: var(--pico-accent);
+}
+
+.pico-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: var(--target-min-size);
+  padding: 0.22rem 0.75rem 0.22rem 0.35rem;
+  border: 2px solid color-mix(in srgb, var(--pico-accent) 32%, var(--color-border));
+  border-bottom-width: 3.5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-standard), border-color 160ms var(--ease-standard);
+}
+
+.pico-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--pico-accent);
+}
+
+.pico-pill__code {
+  padding: 0.14rem 0.42rem;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: var(--font-weight-bold);
+}
+
+/* Reaction Toast Bubble */
+.pico-toast {
+  width: min(21rem, calc(100vw - 2rem));
+  padding: 0.85rem 0.95rem;
+  border: 2px solid color-mix(in srgb, var(--pico-accent) 28%, var(--color-border));
+  border-bottom-width: 4px;
+  border-radius: 1.15rem;
+  background: var(--color-surface);
+  box-shadow: 0 18px 42px rgb(36 21 27 / 0.16);
+  animation: pico-pop-up 220ms var(--ease-standard) both;
+}
+
+.pico-toast__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.pico-toast__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pico-accent);
+}
+
+.pico-toast__title {
+  display: block;
+  font-size: 0.94rem;
+  color: var(--color-text);
+  margin-bottom: 0.2rem;
+}
+
+.pico-toast__text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.pico-toast__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-surface-muted);
+}
+
+.pico-toast__action,
+.pico-toast__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  font-size: 0.8rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.pico-toast__action {
+  color: var(--pico-accent);
+  text-decoration: none;
+}
+
+.pico-toast__action:hover {
+  text-decoration: underline;
+}
+
+.pico-toast__more {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-page);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.pico-toast__more:hover {
+  border-color: var(--pico-accent);
+  color: var(--pico-accent);
+}
+
+/* Interactive Companion Drawer — Modern Zero-Scroll Floating Assistant Card */
+.pico-drawer {
+  width: min(25.5rem, calc(100vw - 1.5rem));
+  overflow: visible;
+  border: 2px solid color-mix(in srgb, var(--pico-accent) 26%, var(--color-border));
+  border-bottom-width: 4px;
+  border-radius: 1.35rem;
+  background: var(--color-surface);
+  box-shadow: 0 24px 60px rgb(36 21 27 / 0.2);
+  animation: pico-pop-up 220ms var(--ease-standard) both;
+}
+
+.pico-drawer__header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: 1.2rem 1.2rem 0 0;
+  background: linear-gradient(135deg, var(--pico-accent) 0%, color-mix(in srgb, var(--pico-accent) 76%, #24151b) 100%);
+  color: #ffffff;
+}
+
+.pico-drawer__avatar-btn {
+  padding: 0;
+  border: 2px solid rgb(255 255 255 / 0.85);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--pico-accent-soft) 100%);
+  border-radius: 50%;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
+  cursor: pointer;
+}
+
+.pico-drawer__avatar-btn .pico-sprite__halo {
+  display: none;
+}
+
+.pico-drawer__identity {
+  min-width: 0;
+}
+
+.pico-drawer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.2rem;
+}
+
+.pico-drawer__tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.pico-drawer__career {
+  padding: 0.1rem 0.48rem;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.2);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.pico-drawer__identity h2 {
+  font-size: 1.05rem;
+  line-height: 1.22;
+  margin: 0;
+  color: #ffffff;
+}
+
+.pico-drawer__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  align-self: start;
+}
+
+.pico-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  min-height: 1.85rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pico-drawer__header .pico-icon-btn {
+  color: rgb(255 255 255 / 0.82);
+}
+
+.pico-drawer__header .pico-icon-btn:hover,
+.pico-drawer__header .pico-icon-btn:focus-visible {
+  background: rgb(255 255 255 / 0.18);
+  color: #ffffff;
+}
+
+.pico-toast .pico-icon-btn:hover,
+.pico-toast .pico-icon-btn:focus-visible {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.pico-drawer__body {
+  display: grid;
+  gap: 0.58rem;
+  padding: 0.72rem 0.85rem 0.82rem;
+}
+
+.pico-drawer__speech {
+  display: grid;
+  gap: 0.38rem;
+  padding: 0.62rem 0.78rem;
+  border-radius: 0.85rem;
+  background: var(--color-page);
+  border: 1px solid var(--color-border);
+}
+
+.pico-drawer__message {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--color-text);
+}
+
+.pico-drawer__tip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--color-border);
+}
+
+.pico-drawer__tip-text {
+  margin: 0;
+  font-size: 0.77rem;
+  line-height: 1.38;
+  color: var(--color-text-muted);
+}
+
+.pico-drawer__tip-badge {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0.08rem 0.38rem;
+  border-radius: 0.35rem;
+  background: var(--pico-accent-soft);
+  color: var(--pico-accent);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.pico-link-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: 1.65rem;
+  padding: 0.15rem 0.45rem;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--pico-accent);
+  font-size: 0.74rem;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.pico-link-btn:hover {
+  background: var(--pico-accent-soft);
+}
+
+.pico-drawer__section {
+  display: grid;
+  gap: 0.34rem;
+}
+
+.pico-drawer__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.pico-drawer__prompts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.34rem;
+}
+
+.pico-prompt-btn {
+  min-height: 2.05rem;
+  padding: 0.34rem 0.55rem;
+  border: 1.5px solid var(--color-border);
+  border-bottom-width: 2.5px;
+  border-radius: 0.72rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.76rem;
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.pico-prompt-btn:hover,
+.pico-prompt-btn.is-active {
+  border-color: var(--pico-accent);
+  background: var(--pico-accent-soft);
+  color: var(--pico-accent);
+  transform: translateY(-1px);
+}
+
+.pico-drawer__moods {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-page);
+  border: 1px solid var(--color-border);
+}
+
+.pico-mood-chip {
+  min-height: 1.85rem;
+  padding: 0.15rem 0.3rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.73rem;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pico-mood-chip:hover {
+  color: var(--color-text);
+  background: rgb(255 255 255 / 0.7);
+}
+
+.pico-mood-chip.is-active {
+  background: var(--pico-accent);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgb(36 21 27 / 0.15);
+}
+
+.pico-drawer__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.pico-action-btn {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-height: 2.3rem;
+  padding: 0.38rem 0.72rem;
+  border: 1.5px solid var(--pico-accent);
+  border-bottom-width: 3px;
+  border-radius: 0.75rem;
+  background: var(--pico-accent);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 140ms ease, background-color 140ms ease, transform 120ms ease;
+}
+
+.pico-action-btn:only-child {
+  grid-column: 1 / -1;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.pico-action-btn:nth-child(2) {
+  background: var(--pico-accent-soft);
+  color: var(--pico-accent);
+  border-color: color-mix(in srgb, var(--pico-accent) 42%, var(--color-border));
+}
+
+.pico-action-btn:nth-child(2):hover {
+  filter: none;
+  background: color-mix(in srgb, var(--pico-accent-soft) 72%, var(--pico-accent) 28%);
+}
+
+@media (max-width: 440px) {
+  .pico-drawer__actions {
+    grid-template-columns: 1fr;
+  }
+
+  .pico-action-btn {
+    white-space: normal;
+  }
+}
+
+.pico-action-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.pico-action-btn:active {
+  transform: translateY(2px);
+}
+
+@media (max-height: 580px) {
+  .pico-drawer {
+    max-height: calc(100dvh - 5.2rem);
+    overflow-y: auto;
+  }
+}
+
+/* ==========================================================================
+   Inline Contextual Pico Callouts (Quiz, Auth, Member Home, 404, Showcase)
+   ========================================================================== */
+
+.pico-inline-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--pico-accent, var(--color-primary)) 25%, var(--color-border));
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--pico-accent-soft, var(--color-accent-soft)) 0%, var(--color-surface) 80%);
+}
+
+.pico-inline-banner__copy {
+  min-width: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.pico-inline-banner__copy strong {
+  font-size: 0.92rem;
+  color: var(--color-text);
+}
+
+.pico-inline-banner__copy p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.pico-not-found {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  padding-block: var(--space-12);
+}
+
+.pico-not-found__card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.pico-not-found__copy {
+  max-width: 44ch;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.pico-not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.pico-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.pico-showcase-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  padding: 0.9rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.pico-showcase-card:hover,
+.pico-showcase-card.is-selected {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
+}
+
+.pico-showcase-card strong {
+  font-size: 0.86rem;
+  color: var(--color-text);
+}
+
+.pico-showcase-card small {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  line-height: 1.35;
+}
+
+@keyframes pico-pop-up {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 640px) {
+  .pico-dock {
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+
+  .pico-launcher .pico-sprite {
+    width: 74px;
+    height: 74px;
+  }
+
+  .pico-minimize-fab {
+    opacity: 1;
+  }
+
+  .pico-drawer__prompts {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Interactive Cursor-Tracking Pico Brand Mark */
+.pico-brand-mark {
+  display: block;
+  flex-shrink: 0;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 2px 5px rgb(163 33 67 / 0.16));
+  transition: transform 200ms cubic-bezier(0.22, 1.4, 0.36, 1), filter 200ms ease;
+}
+
+.pico-brand-mark__head {
+  transform-box: fill-box;
+  transform-origin: center 65%;
+  transform: translate(var(--pico-head-x, 0px), var(--pico-head-y, 0px)) rotate(var(--pico-head-tilt, 0deg));
+  transition: transform 85ms ease-out;
+}
+
+.pico-brand-mark__pupil {
+  transform: translate(var(--pico-eye-x, 0px), var(--pico-eye-y, 0px));
+  transition: transform 55ms ease-out;
+}
+
+.pico-brand-mark__eyes {
+  transform-box: fill-box;
+  transform-origin: center 55%;
+  animation: pico-brand-blink 5.2s ease-in-out infinite;
+}
+
+.pico-brand-mark__wing {
+  transform-box: fill-box;
+  transition: transform 220ms ease;
+}
+
+.pico-brand-mark__wing--left {
+  transform-origin: 90% 82%;
+}
+
+.pico-brand-mark__wing--right {
+  transform-origin: 10% 25%;
+}
+
+.pico-brand-mark__blush {
+  transition: opacity 180ms ease;
+}
+
+:is(.brand, .auth-brand):is(:hover, :focus-visible) .pico-brand-mark,
+.pico-brand-mark:hover {
+  transform: translateY(-2px) scale(1.08) rotate(-3deg);
+  filter: drop-shadow(0 5px 10px rgb(163 33 67 / 0.24));
+}
+
+:is(.brand, .auth-brand):active .pico-brand-mark {
+  transform: translateY(0) scale(0.95);
+}
+
+:is(.brand, .auth-brand):hover .pico-brand-mark__blush {
+  opacity: 0.96;
+}
+
+:is(.brand, .auth-brand):hover .pico-brand-mark__wing--left {
+  animation: pico-wing-flap-left 360ms ease-in-out infinite alternate;
+}
+
+:is(.brand, .auth-brand):hover .pico-brand-mark__wing--right {
+  animation: pico-wing-flap-right 360ms ease-in-out infinite alternate;
+}
+
+@keyframes pico-brand-blink {
+  0%, 88%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  90% {
+    transform: scaleY(0.08);
+  }
+  94% {
+    transform: scaleY(0.14);
+  }
+  96% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes pico-wing-flap-left {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(15deg); }
+}
+
+@keyframes pico-wing-flap-right {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-15deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pico-sprite__stage,
+  .pico-sprite__img,
+  .pico-sprite__halo,
+  .pico-sprite__sparkles i,
+  .pico-toast,
+  .pico-drawer,
+  .pico-launcher,
+  .pico-launcher__mascot,
+  .pico-pill,
+  .pico-showcase-card,
+  .pico-brand-mark,
+  .pico-brand-mark__head,
+  .pico-brand-mark__pupil,
+  .pico-brand-mark__eyes,
+  .pico-brand-mark__wing {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

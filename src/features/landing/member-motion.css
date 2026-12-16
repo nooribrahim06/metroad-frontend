@@ -21,11 +21,36 @@
   transform: translateX(calc(var(--current-stop) * 100%));
 }
 
-@keyframes train-arrival {
-  from { transform: translate(-24%, -6%) scale(.76); opacity: 0; }
-  30% { opacity: 1; }
-  80% { transform: translate(1%, 0) scale(1.01); }
-  to { transform: none; }
+@keyframes pico-departure-enter {
+  from { opacity: 0; transform: translateY(18px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bubble-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.92); }
+  65% { opacity: 1; transform: translateY(-2px) scale(1.02); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cloud-drift {
+  0%, 100% { margin-left: 0; }
+  50% { margin-left: 10px; }
+}
+
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 0.85; transform: scale(1.15); }
+}
+
+@keyframes spark-shoot {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.6); }
+  25% { opacity: 1; transform: translate(calc(-50% + var(--spark-x, 0px) * 0.4), -12px) scale(1.15); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--spark-x, 0px)), -44px) scale(0.8); }
+}
+
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--journey-ink) 20%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--journey-ink) 8%, transparent); }
 }
 
 @keyframes city-arrival {
@@ -50,13 +75,32 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .member-home--v2 { --stop-delay: 50ms; }
-  .departure-city svg {
+  .member-home--v2 .dashboard-card:nth-child(1) {
+    animation: station-arrival 340ms var(--ease-standard) 40ms backwards;
+  }
+  .member-home--v2 .dashboard-card:nth-child(2) {
+    animation: station-arrival 340ms var(--ease-standard) 110ms backwards;
+  }
+  .journey-path-vibe {
+    animation: station-detail-arrival 260ms var(--ease-standard) backwards;
+  }
+  .departure-skyline {
     animation: city-arrival calc(2 * var(--motion-entrance)) var(--ease-standard) backwards;
   }
-  .departure-train {
-    transform-origin: 50% 75%;
-    animation: train-arrival calc(4 * var(--motion-entrance)) var(--ease-standard) backwards;
+  .departure-pico {
+    transform-origin: 50% 85%;
+    animation: pico-departure-enter 480ms cubic-bezier(0.22, 1.24, 0.36, 1) backwards;
   }
+  .departure-bubble {
+    transform-origin: 50% 100%;
+    animation: bubble-pop 340ms cubic-bezier(0.22, 1.25, 0.36, 1) backwards;
+  }
+  .departure-cloud--one { animation: cloud-drift 6s ease-in-out infinite; }
+  .departure-cloud--two { animation: cloud-drift 7.5s ease-in-out 1.2s infinite reverse; }
+  .departure-star--one { animation: star-twinkle 3.2s ease-in-out infinite; }
+  .departure-star--two { animation: star-twinkle 4s ease-in-out 0.9s infinite; }
+  .departure-spark-pop { animation: spark-shoot 820ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .departure-live-dot { animation: live-pulse 2.4s ease-in-out infinite; }
   .member-pass__stub strong, .member-home--v2 .journey-start {
     animation: station-arrival var(--motion-entrance) var(--ease-standard);
     transform-origin: left center;
@@ -92,15 +136,16 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .departure-train img, .departure-city svg, .member-home--v2 .landing-text-link svg, .member-pass__stub .landing-button svg {
-      transition: transform var(--motion-entrance) var(--ease-standard);
+    .departure-pico .pico-sprite, .member-home--v2 .landing-text-link svg, .member-pass__stub .landing-button svg {
+      transition: transform var(--motion-normal) var(--ease-standard);
     }
-    .departure-train img { transform-origin: 50% 75%; }
-    .member-departure:has(.landing-button:hover, .departure-city:hover) .departure-train img {
-      transform: translateX(6%) scale(1.08);
+    .departure-pico .pico-sprite { transform-origin: 50% 85%; }
+    .member-departure[data-cta-hovered='true'] .departure-pico .pico-sprite {
+      transform: translateY(-5px) scale(1.03);
     }
-    .member-departure:has(.landing-button:hover, .departure-city:hover) .departure-city svg {
-      transform: translateX(-5%);
+    .member-departure[data-cta-hovered='true'] .departure-shadow {
+      transform: scale(0.86);
+      opacity: 0.72;
     }
     .member-home--v2 :is(.landing-text-link, .member-pass__stub .landing-button):hover svg {
       transform: translate(3px, -3px);
@@ -109,7 +154,7 @@
     .member-route button:hover:not([aria-pressed=true]) .member-route__dot { transform: scale(1.1); }
   }
 
-  .member-home--v2:has(:focus-visible) :is(.journey-inspector > *, .journey-line-check, .journey-bookmark svg, .journey-start, .departure-train, .departure-city svg, .member-pass__stub strong, .member-route li, .journey-station-list button > svg),
+  .member-home--v2:has(:focus-visible) :is(.journey-inspector > *, .journey-line-check, .journey-bookmark svg, .journey-start, .departure-pico, .departure-skyline, .member-pass__stub strong, .member-route li, .journey-station-list button > svg),
   .member-home--v2:has(:focus-visible) .member-route ol::after {
     animation-duration: 0s;
     animation-delay: 0s;
@@ -118,7 +163,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .member-home--v2 .departure-city, .member-home--v2 .journey-inspector {
+  .member-home--v2 .departure-stage, .member-home--v2 .journey-inspector {
     animation: member-fade var(--motion-fast);
   }
 }
