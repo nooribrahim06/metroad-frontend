@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Activity, BriefcaseBusiness, Building2, CircleUserRound, Code2, LayoutDashboard, Layers3 } from 'lucide-react';
+import { Activity, BarChart3, BriefcaseBusiness, Building2, CircleUserRound, Code2, LayoutDashboard, Layers3, ScrollText } from 'lucide-react';
 
 const navigation = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -8,6 +8,8 @@ const navigation = [
   { to: '/admin/technologies', label: 'Technologies', icon: Code2 },
   { to: '/admin/career-roles', label: 'Career roles', icon: BriefcaseBusiness },
   { to: '/admin/resource-reviews', label: 'Resource reviews', icon: Layers3 },
+  { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
+  { to: '/admin/audit-logs', label: 'Audit logs', icon: ScrollText },
 ];
 
 export function AdminLayout({ children }) {

@@ -57,3 +57,7 @@ export const deleteCareerRole = (id) => protectedRequest(`${ADMIN}/career-roles/
 
 export const getResourceReviews = (params, options = {}) => protectedRequest(`${MAP}/resource-reviews${queryString(params)}`, options);
 export const decideResourceReview = (id, body) => protectedRequest(`${MAP}/resource-submissions/${encodeURIComponent(id)}/decision`, { method: 'POST', body });
+
+export const getAuditLogs = (params, options = {}) => protectedRequest(`${ADMIN}/audit-logs${queryString(params)}`, options);
+export const getAuditLogOptions = (options = {}) => protectedRequest(`${ADMIN}/audit-logs/options`, options);
+export const getAuditLog = (id, options = {}) => protectedRequest(`${ADMIN}/audit-logs/${encodeURIComponent(id)}`, options);

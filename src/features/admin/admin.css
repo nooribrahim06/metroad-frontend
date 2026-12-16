@@ -207,6 +207,12 @@
 .admin-compact-row > small { flex: 0 0 auto; color: #79656f; font-size: .62rem; }
 .admin-assignment-count { flex: 0 0 auto; color: #51404a; font-size: .65rem; }
 .admin-compact-row .admin-pill { flex: 0 0 auto; padding: .15rem .4rem; font-size: .62rem; }
+.admin-audit-list { padding: 0 .8rem .6rem; }
+.admin-audit-row { display: flex; min-width: 0; min-height: 3.2rem; align-items: center; gap: .55rem; padding: .45rem .1rem; border-top: 1px solid #f1e5e9; }
+.admin-audit-row__copy { display: grid; min-width: 0; flex: 1; gap: .12rem; }
+.admin-audit-row__copy strong, .admin-audit-row__copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-audit-row__copy strong { color: #35242c; font-size: .73rem; }
+.admin-audit-row__copy small { color: #79656f; font-size: .64rem; }
 .admin-compact-arrow { color: #a32143; }
 .admin-contract-note { font-size: .73rem; }
 .admin-main:has(.admin-dashboard-page) { padding-block-start: .4rem; }
