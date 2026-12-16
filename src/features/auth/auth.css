@@ -165,6 +165,10 @@
 }
 
 /* Centerpiece Interactive Mascot & Speech Bubble */
+.auth-split {
+  --auth-pico-size: clamp(185px, min(40vh, 100vh - 390px), 360px);
+}
+
 .auth-stage__mascot {
   position: relative;
   z-index: 1;
@@ -182,8 +186,8 @@
   position: absolute;
   top: 42%;
   left: 50%;
-  width: clamp(11rem, 26vh, 16.5rem);
-  height: clamp(11rem, 26vh, 16.5rem);
+  width: var(--auth-pico-size);
+  height: var(--auth-pico-size);
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(circle, rgb(255 255 255 / 0.88) 0%, rgb(255 255 255 / 0.35) 56%, transparent 74%);
@@ -195,7 +199,7 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  width: min(100%, clamp(185px, 28vh, 268px));
+  width: min(100%, var(--auth-pico-size));
   aspect-ratio: 1 / 1;
   padding: 0;
   border: 0;
@@ -1054,8 +1058,11 @@
     padding-block: 0.1rem;
   }
 
+  .auth-split {
+    --auth-pico-size: clamp(118px, 21vw, 158px);
+  }
+
   .pico-auth-rig {
-    width: 100px;
     flex-shrink: 0;
   }
 
@@ -1100,8 +1107,8 @@
     gap: 0.5rem;
   }
 
-  .pico-auth-rig {
-    width: 132px;
+  .auth-split {
+    --auth-pico-size: clamp(144px, 20svh, 176px);
   }
 
   .auth-speech-bubble {
