@@ -27,6 +27,16 @@ const PICO_AUTH_IMAGES = {
     png: '/assets/pico_auth/pico_loading_watch.png',
     offsetX: '0%',
   },
+  verifyContract: {
+    webp: '/assets/pico_auth/pico_verify_contract.webp',
+    png: '/assets/pico_auth/pico_verify_contract.png',
+    offsetX: '0%',
+  },
+  resetKey: {
+    webp: '/assets/pico_auth/pico_reset_key.webp',
+    png: '/assets/pico_auth/pico_reset_key.png',
+    offsetX: '0%',
+  },
   idle: {
     webp: '/assets/pico_auth/pico_idle_yawn.webp',
     png: '/assets/pico_auth/pico_idle_yawn.png',
@@ -55,6 +65,10 @@ function resolveSpriteKey(mood) {
       return 'peekMask';
     case 'loading':
       return 'loading';
+    case 'verify_contract':
+      return 'verifyContract';
+    case 'reset_key':
+      return 'resetKey';
     case 'idle':
       return 'idle';
     case 'error':
@@ -94,6 +108,8 @@ export function PicoAuthRig({
   const rightLidRef = useRef(null);
   const yawnBubbleRef = useRef(null);
   const confettiRef = useRef(null);
+  const verifySparkleRef = useRef(null);
+  const keySparkleRef = useRef(null);
 
   const moodRef = useRef(mood);
   moodRef.current = mood;
@@ -127,6 +143,7 @@ export function PicoAuthRig({
   const gazeQuickRef = useRef(null);
 
   useEffect(() => {
+    if (isTestEnv) return undefined;
     const ctx = gsap.context(() => {
       gazeQuickRef.current = {
         lx: gsap.quickTo(leftPupilRef.current, 'x', { duration: 0.18, ease: 'power3.out' }),
@@ -140,7 +157,7 @@ export function PicoAuthRig({
     }, stageRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [isTestEnv]);
 
   // Viewport pointer gaze tracking (pupils + subtle lean)
   useEffect(() => {
@@ -307,6 +324,7 @@ export function PicoAuthRig({
 
   // Master state GSAP animations
   useEffect(() => {
+    if (isTestEnv) return undefined;
     const ctx = gsap.context(() => {
       gsap.killTweensOf([
         rigBodyRef.current,
@@ -315,10 +333,12 @@ export function PicoAuthRig({
         rightLidRef.current,
         yawnBubbleRef.current,
         confettiRef.current,
+        verifySparkleRef.current,
+        keySparkleRef.current,
       ]);
 
       const dur = reducedMotion ? 0.01 : 0.28;
-      gsap.set([yawnBubbleRef.current, confettiRef.current], { autoAlpha: 0 });
+      gsap.set([yawnBubbleRef.current, confettiRef.current, verifySparkleRef.current, keySparkleRef.current], { autoAlpha: 0 });
       gsap.set([leftLidRef.current, rightLidRef.current], { scaleY: 0, transformOrigin: '50% 0%' });
 
       const resetPose = () => {
@@ -449,6 +469,50 @@ export function PicoAuthRig({
         return;
       }
 
+      if (mood === 'verify_contract') {
+        resetPose();
+        gsap.set(verifySparkleRef.current, { autoAlpha: 1, scale: 0.9, transformOrigin: '28% 54%' });
+        if (!reducedMotion) {
+          gsap.timeline({ repeat: -1 })
+            .to(rigBodyRef.current, { y: -5, rotation: -2.4, scaleY: 1.018, duration: 0.9, ease: 'sine.inOut', transformOrigin: '50% 90%' })
+            .to(rigBodyRef.current, { y: 1, rotation: 1.9, scaleY: 0.992, duration: 0.9, ease: 'sine.inOut' });
+          gsap.to(shadowRef.current, {
+            scaleX: 0.9,
+            opacity: 0.14,
+            duration: 0.9,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          });
+          gsap.timeline({ repeat: -1 })
+            .to(verifySparkleRef.current, { y: -6, scale: 1.08, rotation: 6, duration: 1.0, ease: 'sine.inOut' })
+            .to(verifySparkleRef.current, { y: 2, scale: 0.92, rotation: -4, duration: 1.0, ease: 'sine.inOut' });
+        }
+        return;
+      }
+
+      if (mood === 'reset_key') {
+        resetPose();
+        gsap.set(keySparkleRef.current, { autoAlpha: 1, scale: 0.9, transformOrigin: '80% 34%' });
+        if (!reducedMotion) {
+          gsap.timeline({ repeat: -1 })
+            .to(rigBodyRef.current, { y: -6, rotation: 2.3, scaleY: 1.02, duration: 0.85, ease: 'sine.inOut', transformOrigin: '50% 90%' })
+            .to(rigBodyRef.current, { y: 1, rotation: -1.8, scaleY: 0.99, duration: 0.85, ease: 'sine.inOut' });
+          gsap.to(shadowRef.current, {
+            scaleX: 0.89,
+            opacity: 0.14,
+            duration: 0.85,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          });
+          gsap.timeline({ repeat: -1 })
+            .to(keySparkleRef.current, { y: -5, scale: 1.12, rotation: -8, duration: 0.9, ease: 'sine.inOut' })
+            .to(keySparkleRef.current, { y: 2, scale: 0.9, rotation: 6, duration: 0.9, ease: 'sine.inOut' });
+        }
+        return;
+      }
+
       if (mood === 'success') {
         resetPose();
         gsap.set(confettiRef.current, { autoAlpha: 1, scale: 0.6, transformOrigin: '50% 50%' });
@@ -501,7 +565,7 @@ export function PicoAuthRig({
     }, stageRef);
 
     return () => ctx.revert();
-  }, [mood, mirrored, reducedMotion]);
+  }, [mood, mirrored, reducedMotion, isTestEnv]);
 
   // Playful glide hop when mirroring between Sign in and Create account
   useEffect(() => {
@@ -597,6 +661,20 @@ export function PicoAuthRig({
             <circle cx="422" cy="108" r="7" fill="#68b6e6" />
             <path d="M84 196l7 13 14 2-10 10 3 14-14-7-14 7 3-14-10-10 14-2z" fill="#f8b63a" />
             <path d="M428 190l6 11 12 2-9 8 2 12-11-6-11 6 2-12-9-8 12-2z" fill="#b9244f" />
+          </g>
+
+          {/* Inspection sparkles & stamp glints for verify_contract */}
+          <g ref={verifySparkleRef} opacity="0">
+            <path d="M72 178l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#f8b63a" />
+            <path d="M168 192l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#287354" />
+            <circle cx="116" cy="364" r="5" fill="#f8b63a" opacity="0.85" />
+          </g>
+
+          {/* Golden key sparkles for reset_key */}
+          <g ref={keySparkleRef} opacity="0">
+            <path d="M438 110l5 10 10 5-10 5-5 10-5-10-10-5 10-5z" fill="#f8b63a" />
+            <path d="M388 86l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#68b6e6" />
+            <circle cx="94" cy="166" r="5" fill="#f8b63a" opacity="0.85" />
           </g>
         </svg>
 

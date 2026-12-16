@@ -18,6 +18,19 @@ function formatUsd(value) {
   }).format(value);
 }
 
+function landingRoleOptions(roles = []) {
+  const options = [{ slug: '', label: 'All roles' }];
+  const remaining = new Map(roles.map((role) => [role.slug, role.name]));
+  for (const line of careerLines) {
+    const slug = [line.slug, line.learningLineSlug].find((key) => remaining.has(key));
+    if (!slug) continue;
+    options.push({ slug, label: line.name });
+    remaining.delete(line.slug);
+    remaining.delete(line.learningLineSlug);
+  }
+  return [...options, ...Array.from(remaining, ([slug, label]) => ({ slug, label }))].slice(0, 5);
+}
+
 export function SalariesFeatureSection() {
   const [role, setRole] = useState('');
   const [selectedBracketId, setSelectedBracketId] = useState('all');
@@ -34,13 +47,7 @@ export function SalariesFeatureSection() {
   }, [enabled]);
 
   const filtersQuery = useInsightFilters({ enabled });
-  const roleOptions = [
-    { slug: '', label: 'All roles' },
-    ...(filtersQuery.data?.roles || []).map((role) => ({
-      slug: role.slug,
-      label: careerLines.find((line) => line.slug === role.slug || line.learningLineSlug === role.slug)?.name || role.name,
-    })),
-  ];
+  const roleOptions = landingRoleOptions(filtersQuery.data?.roles);
 
   const query = useQuery({
     enabled,

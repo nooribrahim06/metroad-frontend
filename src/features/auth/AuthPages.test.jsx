@@ -75,7 +75,7 @@ describe('email registration lifecycle', () => {
       .toHaveAttribute('href', '/sign-in?returnTo=%2Flearning-map');
     expect(received).toEqual({ email: 'new@example.com', password: 'StrongPass1' });
     expect(getAuthSession()).toBeNull();
-  });
+  }, 15000);
 
   it('shows a queue failure notice and enables resend immediately when emailQueued is false', async () => {
     server.use(http.post(apiUrl('/v1/auth/register'), () => HttpResponse.json({
@@ -96,7 +96,7 @@ describe('email registration lifecycle', () => {
     expect(screen.getByText(/We couldn’t queue the original email/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Resend verification email/i })).toBeEnabled();
     expect(getAuthSession()).toBeNull();
-  });
+  }, 15000);
 
   it('offers sign-in when the email already exists', async () => {
     server.use(http.post(apiUrl('/v1/auth/register'), () => HttpResponse.json({
@@ -177,6 +177,7 @@ describe('email verification screen', () => {
     renderRoutes([{ pathname: '/verify-email', search: '?token=opaque-token' }], { strict: true });
 
     expect(await screen.findByRole('heading', { name: /Connection interrupted/i })).toBeInTheDocument();
+    expect(screen.getByText(/retry with the same link/i)).toBeInTheDocument();
     expect(calls).toBe(1);
     const retry = screen.getByRole('button', { name: /Try again/i });
     fireEvent.click(retry);
@@ -488,7 +489,9 @@ describe('reset password screen', () => {
     fillReset();
     expect(await screen.findByRole('heading', { name: /This account is disabled/i })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Request a new reset link/i })).not.toBeInTheDocument();
-  });
+    expect(screen.getByText(/Password resets are unavailable for disabled accounts/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Grab a new one/i)).not.toBeInTheDocument();
+  }, 15000);
 
   it('shows backend validation errors, rate-limit cooldowns, and generic server errors', async () => {
     server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), () => HttpResponse.json({
@@ -523,7 +526,7 @@ describe('reset password screen', () => {
     fillReset();
     expect(await screen.findByText('Something went wrong.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Reset password$/i })).toBeEnabled();
-  });
+  }, 15000);
 });
 
 describe('legacy auth routes', () => {

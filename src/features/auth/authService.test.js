@@ -173,11 +173,12 @@ describe('email registration and verification contract', () => {
     }));
 
     setAuthSession(null);
-    setApiAccessToken(null);
+    setApiAccessToken('stale-token');
     await expect(verifyEmail('opaque-token')).resolves.toEqual(emailVerification);
     expect(received).toEqual({ token: 'opaque-token' });
     expect(authorization).toBeNull();
     expect(getAuthSession()).toBeNull();
+    setApiAccessToken(null);
   });
 
   it('maps invalid, expired, used, and superseded tokens to one backend error code', async () => {
@@ -201,10 +202,11 @@ describe('email registration and verification contract', () => {
     }));
 
     setAuthSession(null);
-    setApiAccessToken(null);
+    setApiAccessToken('stale-token');
     await expect(resendVerification('new@example.com')).resolves.toEqual(accepted);
     expect(received).toEqual({ email: 'new@example.com' });
     expect(authorization).toBeNull();
+    setApiAccessToken(null);
   });
 
   it('establishes a session at login and evaluates hasProfile for onboarding', async () => {
