@@ -42,7 +42,7 @@
 .site-footer__content { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5) var(--space-8); padding-inline-end: clamp(1rem, 7vw, 6.25rem); }
 .site-footer p { margin: 0; }
 .brand--footer { font-size: var(--text-base); }
-.brand--footer svg { width: 40px; height: auto; }
+.brand--footer .pico-brand-mark { width: 40px; height: 40px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: var(--space-5); }
 .footer-links a { color: var(--color-text-muted); }
 .skip-link { position: fixed; top: var(--space-2); left: var(--space-2); z-index: 100; padding: var(--space-3) var(--space-4); background: var(--color-surface); border: 2px solid var(--color-focus); border-radius: var(--radius-sm); transform: translateY(-180%); }
@@ -97,7 +97,7 @@
 @media (max-width: 480px) {
   .site-header__content { padding-inline: 16px; gap: 8px; }
   .site-header .brand { font-size: 1.15rem; gap: .45rem; }
-  .site-header .brand svg { width: 42px; height: auto; }
+  .site-header .brand .pico-brand-mark { width: 42px; height: 42px; }
   .app-auth-links a:first-child { display: none; }
   .site-nav.is-open .mobile-auth-link { display: inline-flex; }
 }
