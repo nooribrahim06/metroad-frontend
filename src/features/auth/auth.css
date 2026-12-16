@@ -149,8 +149,7 @@
 }
 
 .auth-stage h1 em,
-.auth-form-heading h2 em,
-.auth-standalone h1 em {
+.auth-form-heading h2 em {
   color: var(--color-primary);
   font-family: var(--font-serif);
   font-weight: 500;
@@ -328,6 +327,34 @@
 
 .auth-speech-bubble--success strong {
   color: var(--color-success);
+}
+
+.auth-speech-bubble--verify_contract {
+  border-color: #e6cbb2;
+  background: #fffaf4;
+}
+
+.auth-speech-bubble--verify_contract::before {
+  border-color: #e6cbb2;
+  background: #fffaf4;
+}
+
+.auth-speech-bubble--verify_contract strong {
+  color: #8f471e;
+}
+
+.auth-speech-bubble--reset_key {
+  border-color: #e6d3a5;
+  background: #fffcf2;
+}
+
+.auth-speech-bubble--reset_key::before {
+  border-color: #e6d3a5;
+  background: #fffcf2;
+}
+
+.auth-speech-bubble--reset_key strong {
+  color: #8c5a12;
 }
 
 /* Simple, clean DevAtlas metro-line strip at bottom of stage */
@@ -807,141 +834,70 @@
   font-weight: 700;
 }
 
-/* Standalone verification / callback cards */
-.auth-standalone {
-  position: relative;
-  display: grid;
-  width: min(100%, 72rem);
-  height: 100%;
-  max-height: 44rem;
-  min-height: 0;
-  place-items: center;
-  padding: 1.5rem 1rem;
-  overflow: auto;
-  border: 1px solid #efd6de;
-  border-radius: 1.4rem;
-  background: radial-gradient(ellipse at 50% 44%, #fffdfd 0 24%, transparent 62%), linear-gradient(135deg, #fcf3f5, #f8ecef);
+/* Flow pages inside unified split stage (Check email, Verify, Forgot/Reset password, OAuth) */
+.auth-form-panel--flow {
+  overflow-y: visible;
 }
 
-.auth-mail-card {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  width: min(25rem, calc(100% - 1rem));
-  flex-direction: column;
+.auth-form-inner--flow {
+  gap: clamp(0.65rem, 1.4vh, 1rem);
+}
+
+.auth-flow-badge {
+  display: inline-flex;
   align-items: center;
-  padding: clamp(1.2rem, 2.4vw, 1.75rem);
-  border: 1px solid #ecd2db;
-  border-radius: 1.25rem;
-  background: #fffdfd;
-  box-shadow: 0 16px 42px rgb(112 45 67 / 0.08);
-  text-align: center;
+  align-self: flex-start;
+  gap: 0.4rem;
+  padding: 0.3rem 0.72rem;
+  border: 1px solid #ecd6de;
+  border-radius: var(--radius-pill);
+  background: #fbf3f6;
+  color: #9e2044;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
-.auth-mail-art {
-  position: relative;
-  display: grid;
-  width: 5.5rem;
-  height: 4.5rem;
-  place-items: center;
-  margin-bottom: 0.35rem;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, #f7e1e8 0 50%, transparent 52%);
-  color: #c34d70;
+.auth-flow-badge--success {
+  border-color: #b7decb;
+  background: #eff9f4;
+  color: #217151;
 }
 
-.auth-mail-art > svg {
-  padding: 0.45rem;
-  border: 1px solid #d88da2;
-  border-radius: 0.5rem;
-  background: #fff;
-  fill: #f6dce4;
-}
-
-.auth-mail-art > span {
-  position: absolute;
-  right: 0.45rem;
-  bottom: 0.65rem;
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: var(--color-primary);
-  color: #fff;
-}
-
-.auth-mail-art--success > span {
-  background: #217151;
-}
-
-.auth-mail-art--invalid > span {
-  background: #b51d49;
-}
-
-.auth-standalone h1 {
-  max-width: 100%;
-  font-size: clamp(1.75rem, 3.4vw, 2.15rem);
-  letter-spacing: -0.045em;
-}
-
-.auth-mail-lead {
-  max-width: 28rem;
-  margin: 0.45rem 0 0.9rem;
-  color: #806c74;
-  font-size: 0.92rem;
-  line-height: 1.5;
+.auth-flow-badge--error {
+  border-color: #efb4c1;
+  background: #fff3f6;
+  color: #b51d49;
 }
 
 .auth-email-chip {
   display: inline-flex;
-  min-height: 3rem;
+  align-self: flex-start;
+  max-width: 100%;
+  min-height: 2.55rem;
   align-items: center;
-  gap: 0.6rem;
-  margin: 0.2rem 0;
-  padding: 0.5rem 1rem;
+  gap: 0.55rem;
+  padding: 0.4rem 0.9rem;
   border: 1px solid #efd4dc;
-  border-radius: 0.6rem;
+  border-radius: 0.65rem;
   background: #fbf1f4;
   color: #b01845;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .auth-mail-instructions {
-  max-width: 27rem;
-  margin: 0.35rem 0 0.9rem;
+  margin: 0;
   color: #806c74;
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-
-.auth-mail-card > .auth-form {
-  width: 100%;
-  text-align: left;
-}
-
-.auth-mail-card > .auth-submit {
-  max-width: 100%;
-}
-
-.auth-mail-card > .auth-alert {
-  width: 100%;
-  margin: 0.2rem 0 0.65rem;
-  text-align: left;
+  font-size: 0.85rem;
+  line-height: 1.48;
 }
 
 .auth-recovery-form {
   display: grid;
   width: 100%;
-  gap: 0.8rem;
-  text-align: left;
-}
-
-.auth-recovery-form .auth-submit {
-  margin-top: 0.2rem;
+  gap: 0.72rem;
 }
 
 .auth-recovery-form .auth-field {
@@ -950,42 +906,56 @@
 
 .auth-inline-note {
   width: 100%;
-  margin-bottom: 0.7rem;
-  padding: 0.75rem;
+  padding: 0.65rem 0.8rem;
   border: 1px solid #c8e2d5;
-  border-radius: 0.55rem;
+  border-radius: 0.6rem;
   background: #eff8f3;
   color: #216744;
-  font-size: 0.85rem;
-  text-align: left;
+  font-size: 0.83rem;
+}
+
+.auth-flow-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.15rem;
 }
 
 .auth-text-button,
 .auth-dev-link {
-  margin-top: 0.65rem;
+  padding: 0;
   border: 0;
   background: transparent;
   color: #ae2148;
-  font-size: 0.85rem;
+  font-size: 0.83rem;
   font-weight: 700;
+  text-align: left;
   text-decoration: underline;
   text-underline-offset: 0.2rem;
   cursor: pointer;
 }
 
 .auth-dev-link {
-  color: #816d76;
-  font-size: 0.75rem;
+  align-self: flex-start;
+  color: #6f5b63;
+  font-size: 0.78rem;
+}
+
+.auth-dev-link:hover,
+.auth-text-button:hover {
+  color: var(--color-primary);
 }
 
 .auth-back-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  margin-top: 1rem;
+  align-self: flex-start;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
   color: #a32143;
-  font-size: 0.87rem;
+  font-size: 0.84rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -995,25 +965,12 @@
 }
 
 .auth-progress {
-  margin-top: 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   color: #806c74;
-  font-size: 0.9rem;
-}
-
-.auth-mail-orbit {
-  position: absolute;
-  width: min(34vw, 29rem);
-  aspect-ratio: 1.45;
-  border: 1px solid #f0c7d2;
-  border-radius: 50%;
-}
-
-.auth-mail-orbit--one {
-  transform: rotate(18deg);
-}
-
-.auth-mail-orbit--two {
-  transform: rotate(-23deg);
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
 /* Mobile & Tablet: Pico shrinks neatly and sits ABOVE the form instead of hiding */
@@ -1129,6 +1086,25 @@
 
   .auth-socials {
     grid-template-columns: 1fr;
+  }
+
+  .auth-password-rules {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.28rem;
+  }
+}
+
+@media (max-height: 620px) and (min-width: 861px) {
+  .auth-site {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .auth-split {
+    height: auto;
+    max-height: none;
   }
 }
 
