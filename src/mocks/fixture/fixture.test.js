@@ -4,7 +4,7 @@ import { fixtureHandlers } from './handlers';
 import { fixtureData as data, resetFixtureMocks, selectFixtureScenario } from './scenarios';
 import { apiClient, setApiAccessToken } from '../../shared/api/client';
 import { getAuthSession, setAuthSession } from '../../shared/auth/session';
-import { login, register, getCurrentSession, logout } from '../../features/auth/authService';
+import { login, register, verifyEmail, getCurrentSession, logout, requestPasswordReset, confirmPasswordReset } from '../../features/auth/authService';
 import { getMyProfile, getProfileOptions, createMyProfile, updateMyProfile, deleteMyProfile, getAvatarUploadConfig, uploadAvatarDirect } from '../../features/profile/profileApi';
 import { getLearningMap, getMapProgress, getStationQuiz, submitStationQuiz, getResourceSubmissions, decideResource, submitStationResource } from '../../features/learning-map/api';
 import { getSalaryAnalytics } from '../../features/salaries/analyticsApi';
@@ -56,7 +56,19 @@ it('uses the supplied profile, IDs and local signed-upload mock', async () => {
 });
 
 it('advances onboarding through supplied profile snapshots and handles the empty 204 deletion', async () => {
-  await register(data.requestExamples.register);
+  const registration = await register(data.requestExamples.register);
+  expect(registration).toMatchObject({
+    status: 'pending_email_verification',
+    email: data.requestExamples.register.email,
+    emailQueued: true,
+  });
+  expect(getAuthSession()).toBeNull();
+  await expect(login(data.requestExamples.register)).rejects.toMatchObject({ code: 'EMAIL_NOT_VERIFIED' });
+  const token = `mock-preview.${btoa(encodeURIComponent(registration.email))}.${Date.now()}`;
+  const verified = await verifyEmail(token);
+  expect(verified.emailVerified).toBe(true);
+  expect(getAuthSession()).toBeNull();
+  await login(data.requestExamples.register);
   expect(await getMyProfile()).toBeNull();
   const created = await createMyProfile(data.requestExamples.createProfile);
   expect(await getMyProfile()).toEqual(created);
@@ -65,6 +77,43 @@ it('advances onboarding through supplied profile snapshots and handles the empty
   expect(await getMyProfile()).toEqual(updated);
   await deleteMyProfile(data.requestExamples.register.password);
   expect(await getMyProfile()).toBeNull();
+});
+
+it('runs the password reset lifecycle for a fixture account without creating a session', async () => {
+  const email = data.actors.learner.credentials.email;
+  const originalPassword = data.actors.learner.credentials.password;
+  const accepted = { message: 'If the account exists, a password reset email will be sent.' };
+  await expect(requestPasswordReset(email)).resolves.toEqual(accepted);
+  await expect(requestPasswordReset('missing@example.com')).resolves.toEqual(accepted);
+  await expect(requestPasswordReset('bad')).rejects.toMatchObject({
+    code: 'VALIDATION_ERROR',
+    status: 400,
+    fields: { email: 'Email must be a valid email address.' },
+  });
+
+  const token = `mock-preview-reset.${btoa(encodeURIComponent(email))}.${Date.now()}`;
+  await expect(confirmPasswordReset({ token, newPassword: 'weak' })).rejects.toMatchObject({
+    code: 'VALIDATION_ERROR',
+    status: 400,
+    fields: { newPassword: expect.any(String) },
+  });
+  const reset = await confirmPasswordReset({ token, newPassword: 'NewStrongPass1' });
+  expect(reset).toMatchObject({ completed: true });
+  expect(typeof reset.resetAt).toBe('string');
+  expect(getAuthSession()).toBeNull();
+
+  await expect(confirmPasswordReset({ token, newPassword: 'AnotherStrong1' })).rejects.toMatchObject({
+    code: 'INVALID_PASSWORD_RESET_TOKEN',
+    status: 400,
+  });
+  const unknownToken = `mock-preview-reset.${btoa(encodeURIComponent('missing@example.com'))}.1700000000000`;
+  await expect(confirmPasswordReset({ token: unknownToken, newPassword: 'NewStrongPass1' })).rejects.toMatchObject({
+    code: 'INVALID_PASSWORD_RESET_TOKEN',
+    status: 400,
+  });
+  await expect(login({ email, password: originalPassword })).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+  await login({ email, password: 'NewStrongPass1' });
+  expect(getAuthSession()).toMatchObject({ userId: data.actors.learner.userId });
 });
 
 it('uses named progress, passing and failing quiz scenarios without grading different data', async () => {
