@@ -202,7 +202,7 @@
 .journey-station-list li + li { border-top: 1px solid #e9dfd3; }
 .journey-station-list button {
   display: grid;
-  grid-template-columns: 21px minmax(0, 1fr) auto;
+  grid-template-columns: 21px minmax(0, 1fr);
   align-items: center;
   width: 100%;
   padding: 9px 11px;
@@ -221,19 +221,6 @@
 .journey-inspector { padding: clamp(16px, 2.5vw, 30px); border-inline-start: 1px solid #e0d4c6; }
 .journey-inspector-head { display: flex; gap: 8px; align-items: start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 10px; }
 .journey-inspector-head h3 { margin-top: 6px; font-size: clamp(23px, 2.6vw, 34px); line-height: 1.12; letter-spacing: -.04em; }
-.journey-bookmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  border-radius: 5px;
-  padding: 5px 10px;
-  color: var(--journey-ink);
-  background: none;
-  border: 1px solid color-mix(in srgb, var(--journey-ink) 58%, transparent);
-}
-.journey-bookmark[aria-pressed=true] { background: var(--journey-tint); border-color: var(--journey-ink); }
-.journey-bookmark[aria-pressed=true] svg { fill: currentColor; }
 .journey-station-meta { display: flex; flex-wrap: wrap; gap: 4px 13px; font-size: .88rem; color: #67594d; }
 .journey-station-meta span { display: inline-flex; gap: 5px; align-items: center; }
 .journey-station-meta:not(:empty) { margin-top: 9px; }

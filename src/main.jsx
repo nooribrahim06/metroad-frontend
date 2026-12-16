@@ -8,9 +8,7 @@ async function startApp() {
   if (import.meta.env.VITE_ENABLE_MOCKS === 'true') {
     const { worker } = await import('./mocks/browser');
     await worker.start({ onUnhandledRequest: 'bypass' });
-    if (import.meta.env.DEV && import.meta.env.VITE_MOCK_DATA === 'fixture') {
-      PreviewControls = (await import('./mocks/fixture/FixtureControls')).FixtureControls;
-    } else if (import.meta.env.DEV && import.meta.env.VITE_MAP_PREVIEW === 'true') {
+    if (import.meta.env.DEV && import.meta.env.VITE_MAP_PREVIEW === 'true') {
       const [{ initializeMapPreview }, { MapPreviewControls }] = await Promise.all([
         import('./mocks/mapPreviewSession'), import('./mocks/MapPreviewControls'),
       ]);

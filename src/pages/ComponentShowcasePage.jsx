@@ -4,6 +4,7 @@ import {
   Badge, Button, Card, EmptyState, ErrorState, LoadingState,
   PageContainer, Select, StatCard, Tabs,
 } from '../shared/components';
+import { PICO_STATE_LIST, PicoSprite, usePico } from '../features/pico';
 import './showcase.css';
 
 const exampleOptions = [
@@ -19,6 +20,8 @@ export function ComponentShowcasePage() {
   const [feedback, setFeedback] = useState('Choose an action to try its feedback.');
   const [retried, setRetried] = useState(false);
   const [hasItem, setHasItem] = useState(false);
+  const [picoState, setPicoState] = useState('idle_hello');
+  const { react } = usePico();
 
   return (
     <PageContainer className="showcase-page">
@@ -121,6 +124,36 @@ export function ComponentShowcasePage() {
         <div className="showcase-grid showcase-grid--two">
           <ErrorState title="A read-only error example" message="An action is only shown when a retry is available." />
           <EmptyState title="No matching items" explanation="Optional actions can be omitted when there is no next action." />
+        </div>
+      </section>
+
+      <section className="showcase-section" aria-labelledby="showcase-pico">
+        <div className="showcase-section__heading">
+          <span className="showcase-index">05</span>
+          <div><h2 id="showcase-pico">Meet Pico, your interactive guide.</h2><p>Select any approved expression to preview Pico’s motion and trigger a live companion reaction.</p></div>
+        </div>
+        <div className="pico-showcase-grid">
+          {PICO_STATE_LIST.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`pico-showcase-card${picoState === item.id ? ' is-selected' : ''}`}
+              aria-pressed={picoState === item.id}
+              onClick={() => {
+                setPicoState(item.id);
+                react({
+                  state: item.id,
+                  title: item.label,
+                  message: item.alt,
+                  durationMs: 4500,
+                });
+              }}
+            >
+              <PicoSprite state={item.id} size={96} interactive decorative />
+              <strong>{item.label}</strong>
+              <small>{item.alt}</small>
+            </button>
+          ))}
         </div>
       </section>
     </PageContainer>

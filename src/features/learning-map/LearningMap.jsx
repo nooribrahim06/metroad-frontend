@@ -32,6 +32,7 @@ import { useMapProgress } from './hooks';
 import { useAuthSession } from '../../shared/auth/useAuthSession';
 import { hasPermission } from '../../shared/auth/session';
 import { supportsMapCapability } from '../../shared/auth/backendPolicy';
+import { usePico } from '../pico';
 import './learning-map.css';
 import './map-personal.css';
 
@@ -289,6 +290,14 @@ export function LearningMap({ map }) {
   const activeLineId = activeLine?.id;
   const activeCareer = careerLines.find(career => career.learningLineSlug === activeLine?.slug)?.slug;
   const expanded = selection?.lineId !== activeLineId || selection?.id !== stationId || selection?.expanded !== false;
+  const { react, setActiveCareer } = usePico();
+
+  useEffect(() => {
+    const lineForAccent = activeCareer
+      ?? careerLines.find((career) => career.learningLineSlug === currentLine?.slug)?.slug
+      ?? null;
+    setActiveCareer(lineForAccent);
+  }, [activeCareer, currentLine?.slug, setActiveCareer]);
 
   const containerRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -376,6 +385,18 @@ export function LearningMap({ map }) {
     setSelection({ id: stopId ?? line.stationIds[0] });
     setSelectedLineFilter(line.id);
     if (path !== line.slug || stationParam !== (stopId ?? null)) setPath(line.slug, stopId);
+    const careerSlug = careerLines.find((career) => career.learningLineSlug === line.slug)?.slug ?? null;
+    const stopName = stopId ? stationsById.get(stopId)?.name : null;
+    react({
+      state: stopName ? 'lets_go_running' : 'pointing',
+      careerSlug,
+      title: stopName ? `Stop: ${stopName}` : `${line.name} line`,
+      message: stopName
+        ? 'Study the learning outcomes and resources, then verify with the quiz.'
+        : `Exploring ${line.stationIds.length} stops along the ${line.name} route.`,
+      openBubble: false,
+      durationMs: 4200,
+    });
   }
 
   function showAtlas() {
@@ -409,6 +430,17 @@ export function LearningMap({ map }) {
     setSelectedLineFilter(nextFilter);
     if (nextFilter && line?.stationIds.length && !line.stationIds.includes(atlasStation.id)) {
       setSelection({ id: line.stationIds[0] });
+    }
+    if (nextFilter && line) {
+      const careerSlug = careerLines.find((career) => career.learningLineSlug === line.slug)?.slug ?? null;
+      react({
+        state: 'pointing',
+        careerSlug,
+        title: `Filtering ${line.name}`,
+        message: 'Click any highlighted station to inspect prerequisites and resources.',
+        openBubble: false,
+        durationMs: 3600,
+      });
     }
   }
 

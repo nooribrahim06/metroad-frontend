@@ -1,21 +1,73 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUpRight, Sparkles } from 'lucide-react';
-import { MetroTrain3D } from './MetroTrain3D';
+import { ArrowDown, ArrowUpRight, Sparkles, Volume2 } from 'lucide-react';
+import { careerLines } from '../career-lines';
+import { PicoSprite } from '../pico';
 import { HeroMetroBackdrop } from './HeroMetroBackdrop';
 import { exhibits } from './exhibits';
 import './metro-hero.css';
 
+function TrainPoster() {
+  return (
+    <div className="metro-3d-host">
+      <img className="metro-3d-poster" src="/images/metro-train-v4.png" alt="" />
+    </div>
+  );
+}
+
+const MetroTrain3D = lazy(async () => {
+  if (typeof window.WebGL2RenderingContext === 'undefined') return { default: TrainPoster };
+  try {
+    return await import('./MetroTrain3D');
+  } catch {
+    return { default: TrainPoster };
+  }
+});
+
 const DEFAULT_CAREER = { slug: 'frontend', name: 'Frontend' };
 
-export function MetroHero({ career = DEFAULT_CAREER, onCycleCareer }) {
+const HERO_QUIPS = {
+  frontend: [
+    'Centered a div on the first try! (Don’t check git blame.)',
+    'CSS Grid alignment looking crispy today.',
+    'Warning: hovering these pixels may spark joy.',
+  ],
+  backend: [
+    '200 OK · Zero dropped packets · Maximum coffee pressure.',
+    'SELECT * FROM cool_careers WHERE coffee = TRUE;',
+    'APIs humming cleanly behind the curtain.',
+  ],
+  devops: [
+    'Works on my container. Friday-proof deploy ready!',
+    'Green pipelines only — no pushing to main blindly.',
+    'Spinning up Docker faster than you can say YAML.',
+  ],
+  ai: [
+    '99.4% confident you’re going to love this map.',
+    'Model trained on curiosity, snacks, and clean datasets.',
+    'Zero hallucinations — just verified career stops.',
+  ],
+};
+
+const HERO_STATES = {
+  frontend: 'idle_hello',
+  backend: 'pointing',
+  devops: 'lets_go_running',
+  ai: 'ai_coach',
+};
+
+export function MetroHero({ career = DEFAULT_CAREER, onCycleCareer, onSelectCareer }) {
   const section = useRef(null);
   const copy = useRef(null);
   const stage = useRef(null);
   const scrollProgressRef = useRef(0);
   const [surgeTrigger, setSurgeTrigger] = useState(0);
+  const [boops, setBoops] = useState(0);
 
   const exhibit = exhibits[career.slug] || exhibits.frontend;
+  const quips = HERO_QUIPS[career.slug] || HERO_QUIPS.frontend;
+  const currentQuip = quips[boops % quips.length];
+  const picoState = boops > 0 && boops % 3 === 0 ? 'celebrating' : (HERO_STATES[career.slug] || 'idle_hello');
 
   useEffect(() => {
     const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -67,14 +119,17 @@ export function MetroHero({ career = DEFAULT_CAREER, onCycleCareer }) {
     onCycleCareer?.();
   }
 
+  function handleCopilotTap() {
+    setBoops((count) => count + 1);
+  }
+
   return (
     <section
       ref={section}
       className="metro-hero"
       aria-labelledby="transit-title"
+      data-career={career.slug}
       style={{ '--train-ink': exhibit.ink, '--train-tint': exhibit.tint, '--train-accent': exhibit.accent }}
-
-
     >
       <div ref={stage} className="metro-hero__stage">
         <HeroMetroBackdrop career={career.slug} />
@@ -87,6 +142,26 @@ export function MetroHero({ career = DEFAULT_CAREER, onCycleCareer }) {
             <p className="metro-hero__lead">
               Follow interactive metro learning maps, explore real salary data, and preview where your skills lead.
             </p>
+            <div className="hero-line-switch" role="group" aria-label="Preview a metro career track">
+              {careerLines.map((line) => {
+                const active = line.slug === career.slug;
+                const lineExhibit = exhibits[line.slug];
+                return (
+                  <button
+                    key={line.slug}
+                    type="button"
+                    className={`hero-line-pill${active ? ' is-active' : ''}`}
+                    aria-pressed={active}
+                    aria-label={`Switch hero line to ${line.name}`}
+                    style={{ '--pill-ink': lineExhibit.ink, '--pill-tint': lineExhibit.tint }}
+                    onClick={() => onSelectCareer?.(line.slug)}
+                  >
+                    <span className="hero-line-pill__code" aria-hidden="true">{lineExhibit.code}</span>
+                    <span>{line.name}</span>
+                  </button>
+                );
+              })}
+            </div>
             <div className="metro-hero__actions">
               <a className="landing-button metro-hero__cta" href="#landing-map">
                 Explore the map <ArrowUpRight size={18} aria-hidden="true" />
@@ -95,6 +170,21 @@ export function MetroHero({ career = DEFAULT_CAREER, onCycleCareer }) {
                 Compare careers
               </Link>
             </div>
+            <button
+              type="button"
+              className="hero-pico-copilot"
+              onClick={handleCopilotTap}
+              aria-label={`Pico co-pilot note for ${career.name}: ${currentQuip}`}
+            >
+              <PicoSprite state={picoState} size={52} careerSlug={career.slug} interactive decorative />
+              <span className="hero-pico-copilot__copy">
+                <span className="hero-pico-copilot__tag">
+                  <b>Pico · {exhibit.code}</b>
+                  <span>{boops > 0 ? `${boops} tap${boops > 1 ? 's' : ''}!` : 'Tap for wisdom'}</span>
+                </span>
+                <strong>{currentQuip}</strong>
+              </span>
+            </button>
           </div>
 
           <div className="metro-hero__camera">
@@ -105,16 +195,22 @@ export function MetroHero({ career = DEFAULT_CAREER, onCycleCareer }) {
                 onClick={handleTrainInteract}
                 aria-label={`Interactive metro train showing ${career.name} line. Activate to switch line.`}
               >
-                <MetroTrain3D
-                  career={career}
-                  express={false}
-                  scrollProgressRef={scrollProgressRef}
-
-                  surgeTrigger={surgeTrigger}
-                />
+                <Suspense fallback={<div className="metro-3d-host" aria-hidden="true" />}>
+                  <MetroTrain3D
+                    career={career}
+                    express={false}
+                    scrollProgressRef={scrollProgressRef}
+                    surgeTrigger={surgeTrigger}
+                  />
+                </Suspense>
+                {surgeTrigger > 0 && (
+                  <span key={surgeTrigger} className="metro-train-honk" aria-hidden="true">
+                    <Volume2 size={13} /> CHOO CHOO · {exhibit.code}!
+                  </span>
+                )}
                 <span className="metro-train-hint">
                   <Sparkles size={13} aria-hidden="true" />
-                  {exhibit.code} {career.name} · Switch line
+                  {exhibit.code} {career.name} · Click train to switch
                 </span>
               </button>
             </div>

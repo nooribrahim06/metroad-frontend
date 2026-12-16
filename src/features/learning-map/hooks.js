@@ -4,8 +4,9 @@ import { hasPermission } from '../../shared/auth/session';
 import { supportsMapCapability } from '../../shared/auth/backendPolicy';
 import { getLearningMap, getStationPrerequisites, getStationQuiz, getMapProgress, getMapRecommendations, getResourceSubmissions } from './api';
 
-export function useLearningMap(line) {
+export function useLearningMap(line, { enabled = true } = {}) {
   return useQuery({
+    enabled,
     queryKey: ['career-map', 'contract-v2', line ?? null],
     queryFn: ({ signal }) => getLearningMap({ line, signal }),
   });

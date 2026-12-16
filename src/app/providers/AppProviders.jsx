@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { getAuthSession, subscribeAuthSession } from '../../shared/auth/session';
 import { AuthProvider } from '../../features/auth/AuthProvider';
+import { PicoProvider } from '../../features/pico';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,5 +31,5 @@ export function AppProviders({ children }) {
       queryClient.removeQueries(filters);
     });
   }, []);
-  return <QueryClientProvider client={queryClient}><AuthProvider>{children}</AuthProvider></QueryClientProvider>;
+  return <QueryClientProvider client={queryClient}><AuthProvider><PicoProvider>{children}</PicoProvider></AuthProvider></QueryClientProvider>;
 }

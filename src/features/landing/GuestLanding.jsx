@@ -1,31 +1,30 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useGuestCopyMotion } from './useGuestCopyMotion';
 import { careerLines, getCareerLine } from '../career-lines';
 import { PageContainer } from '../../shared/components';
 import { useLearningMap } from '../learning-map/hooks';
+import { usePico } from '../pico';
 import { MetroHero } from './MetroHero';
 import { MapFeatureSection } from './MapFeatureSection';
 import { SalariesFeatureSection } from './SalariesFeatureSection';
 import { JobsPreviewSection } from './JobsPreviewSection';
 import { JourneyAccountSection } from './JourneyAccountSection';
 import { exhibits } from './exhibits';
-import './transit.css';
-import './landing.css';
+import { useRouteStations } from './useRouteStations';
+import './guest-refresh.css';
 
 const orderedCycle = ['frontend', 'backend', 'devops', 'ai'];
 
-export function GuestLanding() {
+export default function GuestLanding() {
   const rootRef = useRef(null);
   useGuestCopyMotion(rootRef);
   const [params, setParams] = useSearchParams();
   const career = getCareerLine(params.get('line')) || getCareerLine('frontend');
   const exhibit = exhibits[career.slug];
   const query = useLearningMap(career.learningLineSlug);
-  const line = query.data?.lines.find((item) => item.slug === career.learningLineSlug);
-  const stations = (line?.stationIds || [])
-    .map((id) => query.data.stations.find((item) => item.id === id))
-    .filter(Boolean);
+  const { react, setActiveCareer } = usePico();
+  const { line, stations } = useRouteStations(query.data, career.learningLineSlug);
 
   const sampleStation = stations.find((station) => station.id === exhibit.station);
   const selectedStation =
@@ -39,7 +38,22 @@ export function GuestLanding() {
   })}`;
   const authQuery = new URLSearchParams({ returnTo });
 
+  useEffect(() => {
+    setActiveCareer(career.slug);
+  }, [career.slug, setActiveCareer]);
+
   function selectCareer(slug) {
+    const nextCareer = getCareerLine(slug);
+    if (nextCareer) {
+      react({
+        state: 'pointing',
+        careerSlug: nextCareer.slug,
+        title: `Switched to ${nextCareer.name} line`,
+        message: nextCareer.description,
+        action: { label: `Explore ${nextCareer.name} map`, to: `/learning-map?path=${nextCareer.learningLineSlug}` },
+        durationMs: 4200,
+      });
+    }
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
@@ -52,6 +66,17 @@ export function GuestLanding() {
   }
 
   function selectStation(stationId) {
+    const station = stations.find((item) => item.id === stationId);
+    if (station) {
+      react({
+        state: 'lets_go_running',
+        careerSlug: career.slug,
+        title: `Next stop: ${station.name}`,
+        message: 'Check the preview details or jump straight into resources & quiz.',
+        action: { label: 'Open station', to: `/learning-map?path=${career.learningLineSlug}&station=${station.id}` },
+        durationMs: 4200,
+      });
+    }
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
@@ -72,7 +97,7 @@ export function GuestLanding() {
 
   return (
     <div ref={rootRef} className="guest-experience">
-      <MetroHero career={career} onCycleCareer={cycleCareer} />
+      <MetroHero career={career} onCycleCareer={cycleCareer} onSelectCareer={selectCareer} />
       <PageContainer className="transit-home guest-landing">
         <MapFeatureSection
           career={career}

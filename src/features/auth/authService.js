@@ -9,11 +9,11 @@ const MOCK_RESEND_SECONDS = 60;
 const MOCK_STATE_KEY = 'devatlas:mock-auth-state';
 const AUTH_BASE = '/v1/auth';
 export const isAuthMockEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS === 'true' && !fixtureMocksEnabled;
-const seedAccounts = isAuthMockEnabled ? [
-  ['returning@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false, role: 'learner' }],
-  ['unverified@example.com', { password: 'DevAtlas123!', verified: false, requiresOnboarding: true, role: 'learner' }],
-  ['admin@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false, role: 'administrator' }],
-] : [];
+const seedAccounts = [
+  ['returning@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false }],
+  ['unverified@example.com', { password: 'DevAtlas123!', verified: false, requiresOnboarding: true }],
+  ...(isAuthMockEnabled ? [['admin@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false, role: 'administrator' }]] : []),
+];
 
 function readMockState() {
   if (!isAuthMockEnabled || typeof window === 'undefined') return {};
@@ -24,8 +24,10 @@ function readMockState() {
 const savedMockState = readMockState();
 const accounts = new Map([...seedAccounts, ...(savedMockState.accounts || [])]);
 const verificationTokens = new Map(savedMockState.verificationTokens || []);
+const passwordResetTokens = new Map(savedMockState.passwordResetTokens || []);
 const resendTimes = new Map(savedMockState.resendTimes || []);
 let nextToken = savedMockState.nextToken || 1;
+let nextResetToken = savedMockState.nextResetToken || 1;
 let pendingOAuthSession = null;
 let pendingSessionRequest = null;
 
@@ -35,8 +37,10 @@ function persistMockState() {
     window.sessionStorage.setItem(MOCK_STATE_KEY, JSON.stringify({
       accounts: [...accounts],
       verificationTokens: [...verificationTokens],
+      passwordResetTokens: [...passwordResetTokens],
       resendTimes: [...resendTimes],
       nextToken,
+      nextResetToken,
     }));
   } catch { /* The active-tab mock can continue in memory if storage is unavailable. */ }
 }
@@ -75,12 +79,7 @@ function mapApiSession(payload) {
   setApiAccessToken(data.accessToken);
   setAuthSession({ accessToken: data.accessToken, userId: id, user, source: 'backend', permissions: getBackendMapCapabilities(user.role) });
   return {
-    user: {
-      id,
-      email: user.email || '',
-      emailVerified: Boolean(user.emailVerified),
-      role: typeof user.role === 'string' ? user.role : null,
-    },
+    user: { id, email: user.email || '', emailVerified: Boolean(user.emailVerified) },
     requiresOnboarding: typeof user.hasProfile === 'boolean' ? !user.hasProfile : Boolean(data.requiresOnboarding),
   };
 }
@@ -88,15 +87,20 @@ function mapApiSession(payload) {
 function normalizeAuthError(error) {
   if (error instanceof AuthError) return error;
   const details = error?.details;
-  const body = details?.error ?? details;
-  const apiCode = body?.code || error?.code || 'SERVER_ERROR';
-  const detailsList = Array.isArray(body?.details) ? body.details : null;
+  const envelope = Array.isArray(details) ? null : (details?.error ?? details);
+  const apiCode = envelope?.code || error?.code || 'SERVER_ERROR';
+  const detailsList = Array.isArray(details)
+    ? details
+    : Array.isArray(envelope?.details) ? envelope.details : null;
   const fields = detailsList
-    ? Object.fromEntries(detailsList.map((detail) => [detail.path?.split('.').at(-1), detail.message]).filter(([key]) => key))
-    : body?.fields;
+    ? Object.fromEntries(detailsList
+      .map((detail) => [detail?.path?.split('.').at(-1), detail?.message])
+      .filter(([key, message]) => key && message))
+    : envelope?.fields;
+  const retryDetails = envelope?.details && !Array.isArray(envelope.details) ? envelope.details : {};
   return new AuthError(apiCode === 'RATE_LIMIT_EXCEEDED' ? 'RATE_LIMITED' : apiCode,
-    body?.message || error?.message || 'DevAtlas couldn’t complete your request.', {
-    retryAfterSeconds: body?.details?.retryAfterSeconds ?? body?.retryAfterSeconds,
+    envelope?.message || error?.message || 'DevAtlas couldn’t complete your request.', {
+    retryAfterSeconds: retryDetails.retryAfterSeconds ?? envelope?.retryAfterSeconds ?? error?.retryAfterSeconds,
     fields,
     status: error?.status,
   });
@@ -121,6 +125,16 @@ function createToken(email) {
   return token;
 }
 
+function issueMockPasswordResetToken(email) {
+  for (const [existingToken, tokenEmail] of passwordResetTokens) {
+    if (tokenEmail === email) passwordResetTokens.delete(existingToken);
+  }
+  const token = `mock-password-reset-${nextResetToken++}`;
+  passwordResetTokens.set(token, email);
+  persistMockState();
+  return token;
+}
+
 function makeSession(email, requiresOnboarding, role = 'learner') {
   return {
     user: { id: `mock-${email}`, email, emailVerified: true, role },
@@ -131,12 +145,16 @@ function makeSession(email, requiresOnboarding, role = 'learner') {
 export async function register({ email, password }) {
   if (!isAuthMockEnabled) {
     try {
-      const data = await apiClient(`${AUTH_BASE}/register`, {
+      const response = await apiClient(`${AUTH_BASE}/register`, {
         method: 'POST',
         body: { email, password },
         credentials: 'include',
       });
-      return mapApiSession(data);
+      if (response?.registration?.status !== 'pending_email_verification'
+        || typeof response.registration.email !== 'string') {
+        throw new AuthError('INVALID_RESPONSE', 'The server returned an invalid registration result.');
+      }
+      return response.registration;
     } catch (error) { throw normalizeAuthError(error); }
   }
   requireDevelopmentMock();
@@ -146,9 +164,17 @@ export async function register({ email, password }) {
 
   const normalizedEmail = email.trim().toLowerCase();
   if (accounts.has(normalizedEmail)) throw new AuthError('EMAIL_ALREADY_EXISTS', 'An account with this email already exists.');
-  accounts.set(normalizedEmail, { password, verified: true, requiresOnboarding: true });
+  accounts.set(normalizedEmail, { password, verified: false, requiresOnboarding: true });
+  createToken(normalizedEmail);
+  const emailQueued = normalizedEmail !== 'queue-failed@example.com';
   persistMockState();
-  return makeSession(normalizedEmail, true, 'learner');
+  return {
+    status: 'pending_email_verification',
+    email: normalizedEmail,
+    emailQueued,
+    expiresAt: emailQueued ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : null,
+    resendAfterSeconds: emailQueued ? MOCK_RESEND_SECONDS : 0,
+  };
 }
 
 export async function login({ email, password }) {
@@ -172,67 +198,88 @@ export async function login({ email, password }) {
   if (!account || account.password !== password) {
     throw new AuthError('INVALID_CREDENTIALS', 'Incorrect email or password.');
   }
+  if (!account.verified) {
+    throw new AuthError('EMAIL_NOT_VERIFIED', 'Verify your email address before signing in.', { status: 403 });
+  }
   return makeSession(normalizedEmail, account.requiresOnboarding, account.role || 'learner');
 }
 
 export async function verifyEmail(token) {
   if (!isAuthMockEnabled) {
-    throw new AuthError('VERIFICATION_UNAVAILABLE', 'Email verification is not connected yet.');
+    try {
+      const response = await apiClient(`${AUTH_BASE}/email-verification/confirm`, {
+        method: 'POST',
+        body: { token },
+      });
+      if (response?.emailVerification?.emailVerified !== true) {
+        throw new AuthError('INVALID_RESPONSE', 'The server returned an invalid verification result.');
+      }
+      return response.emailVerification;
+    } catch (error) { throw normalizeAuthError(error); }
   }
   requireDevelopmentMock();
   await wait();
 
+  const invalidToken = () => new AuthError('INVALID_EMAIL_VERIFICATION_TOKEN', 'This verification link is invalid or has expired.');
   const scenarios = {
     'demo-success': null,
     'demo-already-verified': null,
-    'demo-expired': ['VERIFICATION_TOKEN_EXPIRED', 'This verification link has expired.'],
-    'demo-invalid': ['VERIFICATION_TOKEN_INVALID', 'This verification link is invalid.'],
-    'demo-used': ['VERIFICATION_TOKEN_USED', 'This verification link has already been used.'],
+    'demo-expired': ['INVALID_EMAIL_VERIFICATION_TOKEN', 'This verification link is invalid or has expired.'],
+    'demo-invalid': ['INVALID_EMAIL_VERIFICATION_TOKEN', 'This verification link is invalid or has expired.'],
+    'demo-used': ['INVALID_EMAIL_VERIFICATION_TOKEN', 'This verification link is invalid or has expired.'],
     'demo-rate-limited': ['RATE_LIMITED', 'Please wait before trying to verify your email again.'],
     'demo-server-error': ['SERVER_ERROR', 'Something went wrong while verifying your email.'],
     'demo-network-error': ['NETWORK_ERROR', 'Check your internet connection and try again.'],
   };
   if (Object.hasOwn(scenarios, token) && scenarios[token]) throw new AuthError(...scenarios[token]);
+  const verifiedAt = () => new Date().toISOString();
   if (token === 'demo-success') {
     const email = 'verified@example.com';
     accounts.set(email, { password: 'DevAtlas123!', verified: true, requiresOnboarding: true });
     persistMockState();
-    return { emailVerified: true, nextStep: 'SIGN_IN', email };
+    return { emailVerified: true, verifiedAt: verifiedAt() };
   }
   if (token === 'demo-already-verified') {
     const email = 'already-verified@example.com';
     accounts.set(email, { password: 'DevAtlas123!', verified: true, requiresOnboarding: false });
     persistMockState();
-    return { emailVerified: true, alreadyVerified: true, nextStep: 'SIGN_IN', email };
+    return { emailVerified: true, verifiedAt: verifiedAt() };
   }
 
   if (token.startsWith('mock-preview.')) {
     const email = getMockVerificationEmail(token);
-    if (!email) throw new AuthError('VERIFICATION_TOKEN_INVALID', 'This verification link is invalid.');
-    const account = accounts.get(email);
-    if (!account) throw new AuthError('VERIFICATION_TOKEN_INVALID', 'This verification link is invalid.');
+    const account = email && accounts.get(email);
+    if (!account) throw invalidToken();
     account.verified = true;
     for (const [existingToken, tokenEmail] of verificationTokens) {
       if (tokenEmail === email) verificationTokens.delete(existingToken);
     }
     persistMockState();
-    return { emailVerified: true, nextStep: 'SIGN_IN', email };
+    return { emailVerified: true, verifiedAt: verifiedAt() };
   }
 
   const email = verificationTokens.get(token);
   const account = email && accounts.get(email);
-  if (!account) throw new AuthError('VERIFICATION_TOKEN_INVALID', 'This verification link is invalid.');
-  if (account.verified) throw new AuthError('VERIFICATION_TOKEN_USED', 'This verification link has already been used.');
+  if (!account || account.verified) throw invalidToken();
 
   account.verified = true;
   verificationTokens.delete(token);
   persistMockState();
-  return { emailVerified: true, nextStep: 'SIGN_IN', email };
+  return { emailVerified: true, verifiedAt: verifiedAt() };
 }
 
 export async function resendVerification(email) {
   if (!isAuthMockEnabled) {
-    throw new AuthError('VERIFICATION_UNAVAILABLE', 'Email verification is not connected yet.');
+    try {
+      const response = await apiClient(`${AUTH_BASE}/email-verification/request`, {
+        method: 'POST',
+        body: { email },
+      });
+      if (typeof response?.message !== 'string') {
+        throw new AuthError('INVALID_RESPONSE', 'The server returned an invalid resend result.');
+      }
+      return response;
+    } catch (error) { throw normalizeAuthError(error); }
   }
   requireDevelopmentMock();
   await wait();
@@ -241,18 +288,75 @@ export async function resendVerification(email) {
 
   const normalizedEmail = email.trim().toLowerCase();
   const now = Date.now();
-  const retryAt = resendTimes.get(normalizedEmail) ?? 0;
-  if (retryAt > now) {
-    throw new AuthError('RATE_LIMITED', 'Please wait before requesting another verification email.', {
-      retryAfterSeconds: Math.ceil((retryAt - now) / 1000),
-    });
-  }
-
   const account = accounts.get(normalizedEmail);
-  if (account && !account.verified) createToken(normalizedEmail);
+  if (account && !account.verified && (resendTimes.get(normalizedEmail) ?? 0) <= now) {
+    createToken(normalizedEmail);
+  }
   resendTimes.set(normalizedEmail, now + MOCK_RESEND_SECONDS * 1000);
   persistMockState();
-  return { retryAfterSeconds: MOCK_RESEND_SECONDS };
+  return { message: 'If the account requires verification, an email will be sent.' };
+}
+
+export async function requestPasswordReset(email) {
+  if (!isAuthMockEnabled) {
+    try {
+      const response = await apiClient(`${AUTH_BASE}/password-reset/request`, {
+        method: 'POST',
+        body: { email },
+        omitAccessToken: true,
+      });
+      return {
+        message: typeof response?.message === 'string'
+          ? response.message
+          : 'If the account exists, a password reset email will be sent.',
+      };
+    } catch (error) { throw normalizeAuthError(error); }
+  }
+  requireDevelopmentMock();
+  await wait();
+  const error = scenarioError(email, 'password-reset-request');
+  if (error) throw error;
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const account = accounts.get(normalizedEmail);
+  if (account?.password) issueMockPasswordResetToken(normalizedEmail);
+  return { message: 'If the account exists, a password reset email will be sent.' };
+}
+
+export async function confirmPasswordReset({ token, newPassword }) {
+  if (!isAuthMockEnabled) {
+    try {
+      const response = await apiClient(`${AUTH_BASE}/password-reset/confirm`, {
+        method: 'POST',
+        body: { token, newPassword },
+        omitAccessToken: true,
+      });
+      const passwordReset = response?.passwordReset;
+      if (passwordReset?.completed !== true || typeof passwordReset.resetAt !== 'string') {
+        throw new AuthError('INVALID_RESPONSE', 'The server returned an invalid password reset result.');
+      }
+      return passwordReset;
+    } catch (error) { throw normalizeAuthError(error); }
+  }
+  requireDevelopmentMock();
+  await wait();
+
+  const invalidToken = () => new AuthError('INVALID_PASSWORD_RESET_TOKEN', 'Password reset token is invalid or expired.');
+  let email = passwordResetTokens.get(token);
+  if (!email && token?.startsWith('mock-preview-reset.')) {
+    try { email = decodeURIComponent(atob(token.split('.')[1])); }
+    catch { email = null; }
+  }
+  if (!email) throw invalidToken();
+  const account = accounts.get(email);
+  if (!account) throw invalidToken();
+
+  account.password = newPassword;
+  for (const [existingToken, tokenEmail] of passwordResetTokens) {
+    if (tokenEmail === email) passwordResetTokens.delete(existingToken);
+  }
+  persistMockState();
+  return { completed: true, resetAt: new Date().toISOString() };
 }
 
 export async function logout() {
@@ -285,6 +389,16 @@ export function createMockVerificationToken(email) {
   else accounts.set(normalizedEmail, { password: '', verified: false, requiresOnboarding: true });
   persistMockState();
   return `mock-preview.${btoa(encodeURIComponent(normalizedEmail))}.${Date.now()}`;
+}
+
+export function createMockPasswordResetToken(email) {
+  const normalizedEmail = email?.trim().toLowerCase();
+  if (!normalizedEmail) return null;
+  if (isAuthMockEnabled) {
+    if (!accounts.has(normalizedEmail)) return null;
+    return issueMockPasswordResetToken(normalizedEmail);
+  }
+  return `mock-preview-reset.${btoa(encodeURIComponent(normalizedEmail))}.${Date.now()}`;
 }
 
 export function getMockVerificationEmail(token) {

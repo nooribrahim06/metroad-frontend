@@ -6,20 +6,9 @@ import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react
 import { PageContainer } from '../../shared/components/PageContainer';
 import { getMyProfile } from '../../features/profile/profileApi';
 import { useAuth } from '../../features/auth/AuthProvider';
+import { PicoBrandMark, PicoCompanion } from '../../features/pico';
 import './AppLayout.css';
 import { useAuthSession } from '../../shared/auth/useAuthSession';
-
-function BrandMark() {
-  return (
-    <svg viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true">
-      <path d="M16 5v12L6 26m10-9 10 9" stroke="currentColor" strokeWidth="2" />
-      <circle cx="16" cy="5" r="3" fill="var(--color-page)" stroke="currentColor" strokeWidth="2" />
-      <circle cx="16" cy="17" r="3" fill="var(--color-page)" stroke="currentColor" strokeWidth="2" />
-      <circle cx="6" cy="26" r="3" fill="var(--color-page)" stroke="currentColor" strokeWidth="2" />
-      <circle cx="26" cy="26" r="3" fill="var(--color-page)" stroke="currentColor" strokeWidth="2" />
-    </svg>
-  );
-}
 
 export function AppLayout() {
   const mapSession = useAuthSession();
@@ -131,7 +120,7 @@ export function AppLayout() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
         <PageContainer className="site-header__content">
-          <Link className="brand" to="/" aria-label="DevAtlas home"><BrandMark /><span>DevAtlas</span></Link>
+          <Link className="brand" to="/" aria-label="DevAtlas home"><PicoBrandMark size={52} /><span>DevAtlas</span></Link>
           <button className="menu-toggle" ref={menuButton} type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} onClick={() => setMenuPath(menuOpen ? null : locationKey)}>
             {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
@@ -169,7 +158,7 @@ export function AppLayout() {
       <main id="main-content" ref={mainRef} tabIndex={-1}><Outlet context={{ profile, profileStatus: profileQuery.status, profileError: profileQuery.error, retryProfile: profileQuery.refetch }} /></main>
       {!isLearningMap && <footer className="site-footer">
         <PageContainer className="site-footer__content">
-          <Link className="brand brand--footer" to="/"><BrandMark /><span>DevAtlas</span></Link>
+          <Link className="brand brand--footer" to="/"><PicoBrandMark size={40} /><span>DevAtlas</span></Link>
           <p>A little perspective. A clearer direction.</p>
           <div className="footer-links">
             <Link to="/salaries/sources">Sources & methodology</Link>
@@ -189,6 +178,7 @@ export function AppLayout() {
           </div>
         </section>
       </div>}
+      <PicoCompanion profile={profile} />
     </div>
   );
 }

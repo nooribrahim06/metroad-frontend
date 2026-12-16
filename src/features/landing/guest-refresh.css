@@ -1,0 +1,660 @@
+/* ==========================================================================
+   Guest Landing Refresh — Playful Transit Studio Aesthetics & Motion
+   ========================================================================== */
+
+/* Shared tactile CTA lift for guest buttons */
+.guest-experience .landing-button {
+  border-radius: 0.9rem;
+  border-bottom: 4px solid color-mix(in srgb, var(--color-primary) 72%, #24151b);
+  box-shadow: 0 8px 20px rgb(163 33 67 / 0.16);
+  transition: transform 170ms cubic-bezier(0.22, 1.35, 0.36, 1), background-color 150ms ease, box-shadow 170ms ease;
+}
+
+.guest-experience .landing-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgb(163 33 67 / 0.22);
+}
+
+.guest-experience .landing-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 10px rgb(163 33 67 / 0.14);
+}
+
+.guest-experience .landing-button svg {
+  transition: transform 180ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.guest-experience .landing-button:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* ==========================================================================
+   00 · Metro Hero Stage — Dynamic Career Switcher, Honk & Pico Co-Pilot
+   ========================================================================== */
+.metro-hero {
+  background:
+    radial-gradient(circle at 75% 42%, color-mix(in srgb, var(--train-tint, var(--color-accent-soft)) 72%, var(--color-page)), transparent 58%),
+    radial-gradient(circle at 14% 18%, color-mix(in srgb, var(--train-accent, #f8be71) 18%, transparent), transparent 46%),
+    var(--color-page);
+  transition: background 420ms ease;
+}
+
+.metro-hero__backdrop {
+  opacity: 0.31;
+}
+
+.metro-hero__copy .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--train-ink) 26%, var(--color-border));
+  background: color-mix(in srgb, var(--train-tint) 42%, var(--color-surface));
+  color: var(--train-ink);
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.metro-hero .metro-hero__copy h1 {
+  margin-bottom: 12px;
+}
+
+.metro-hero__lead {
+  margin-bottom: 18px;
+}
+
+.metro-hero__copy h1 .editorial {
+  position: relative;
+  display: inline-block;
+  color: var(--train-ink);
+  transition: color 240ms ease;
+}
+
+.metro-hero__copy h1 .editorial::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: 0.04em;
+  height: 0.14em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--train-accent, var(--train-ink)) 48%, transparent);
+  z-index: -1;
+}
+
+/* Hero interactive career pills */
+.hero-line-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-bottom: 1rem;
+}
+
+.hero-line-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 2.3rem;
+  padding: 0.32rem 0.75rem 0.32rem 0.42rem;
+  border: 1.5px solid var(--color-border);
+  border-bottom-width: 3px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.22, 1.4, 0.36, 1), border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.hero-line-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--pill-ink);
+  color: var(--pill-ink);
+}
+
+.hero-line-pill:active {
+  transform: translateY(1px);
+}
+
+.hero-line-pill.is-active {
+  border-color: var(--pill-ink);
+  background: color-mix(in srgb, var(--pill-tint) 65%, var(--color-surface));
+  color: var(--pill-ink);
+  box-shadow: 0 6px 16px rgb(36 21 27 / 0.08);
+}
+
+.hero-line-pill__code {
+  display: grid;
+  place-items: center;
+  min-width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 999px;
+  background: var(--pill-ink);
+  color: #fff;
+  font: 700 0.68rem/1 var(--font-mono);
+}
+
+/* Playful Pico Co-Pilot card in Hero */
+.hero-pico-copilot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(100%, 27.5rem);
+  margin-top: 1.2rem;
+  padding: 0.55rem 0.9rem 0.55rem 0.6rem;
+  border: 1.5px solid color-mix(in srgb, var(--train-ink) 28%, var(--color-border));
+  border-bottom-width: 3.5px;
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--train-tint) 24%, var(--color-surface));
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgb(36 21 27 / 0.08);
+  transition: transform 180ms cubic-bezier(0.22, 1.4, 0.36, 1), border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.hero-pico-copilot:hover {
+  transform: translateY(-3px) rotate(-0.5deg);
+  border-color: var(--train-ink);
+  box-shadow: 0 16px 32px rgb(36 21 27 / 0.12);
+}
+
+.hero-pico-copilot:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.hero-pico-copilot__copy {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.hero-pico-copilot__tag {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: 700 0.68rem/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hero-pico-copilot__tag b {
+  padding: 0.16rem 0.45rem;
+  border-radius: 999px;
+  background: var(--train-ink);
+  color: #fff;
+}
+
+.hero-pico-copilot__tag span {
+  color: var(--train-ink);
+}
+
+.hero-pico-copilot__copy strong {
+  font-size: 0.86rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* Honk pop badge next to 3D train */
+.metro-train-honk {
+  position: absolute;
+  top: 18%;
+  left: 72%;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.78rem;
+  border: 2px solid var(--train-ink);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--train-ink);
+  font: 700 0.72rem/1 var(--font-mono);
+  box-shadow: 0 10px 24px rgb(36 21 27 / 0.14);
+  pointer-events: none;
+  animation: guest-honk-pop 1400ms cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+
+.metro-train-hint {
+  border-width: 1.5px;
+  border-color: color-mix(in srgb, var(--train-ink) 35%, var(--color-border));
+  box-shadow: 0 10px 24px rgb(36 21 27 / 0.1);
+  font-weight: 700;
+  transition: transform 180ms ease, border-color 160ms ease;
+}
+
+.metro-train-trigger:hover .metro-train-hint {
+  transform: translateX(-50%) translateY(-3px);
+  border-color: var(--train-ink);
+}
+
+.metro-hero__scroll-cue {
+  border-width: 1.5px;
+  box-shadow: 0 8px 18px rgb(36 21 27 / 0.08);
+  animation: guest-scroll-bob 2.2s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   01 · Map Feature Playground & Interactive Sandboxes
+   ========================================================================== */
+.guest-landing .map-atlas__sheet {
+  border-radius: 1.35rem;
+  border: 2px solid color-mix(in srgb, var(--route-color) 24%, var(--color-border));
+  border-bottom-width: 5px;
+  box-shadow: 0 20px 44px rgb(36 21 27 / 0.07);
+  overflow: visible;
+}
+
+.guest-landing .map-atlas__toolbar {
+  border-radius: 1.25rem 1.25rem 0 0;
+}
+
+.guest-landing .map-atlas__canvas {
+  height: clamp(250px, 22vw, 285px);
+  background-image: radial-gradient(color-mix(in srgb, var(--route-color) 12%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.guest-landing .map-atlas__bottom {
+  border-radius: 0 0 1.2rem 1.2rem;
+}
+
+.guest-landing .map-atlas__sheet:has(.map-atlas__demo) .map-atlas__bottom {
+  border-radius: 0;
+}
+
+.guest-landing .map-atlas__demo {
+  border-radius: 0 0 1.2rem 1.2rem;
+}
+
+.guest-landing .map-atlas__station:hover .map-feature__node {
+  transform: scale(1.1);
+}
+
+.guest-landing .map-atlas__station:hover {
+  z-index: 4;
+}
+
+.guest-landing .map-atlas__station[data-active="true"] .map-feature__node {
+  box-shadow:
+    0 0 0 5px var(--color-surface),
+    0 0 0 9px color-mix(in srgb, var(--route-color) 22%, transparent);
+  animation: guest-node-pulse 2.2s ease-out infinite;
+}
+
+.guest-landing .map-atlas__inspector-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.guest-landing .map-atlas__try {
+  border: 2px solid var(--route-color);
+  border-bottom-width: 4px;
+  border-radius: 0.95rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--route-color) 18%, transparent);
+  transition: transform 180ms cubic-bezier(0.22, 1.4, 0.36, 1), background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.guest-landing .map-atlas__try:hover {
+  transform: translateY(-2px);
+}
+
+.guest-landing .map-atlas__try:active {
+  transform: translateY(2px);
+}
+
+.guest-landing .map-atlas__demo {
+  animation: guest-sandbox-unfold 280ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.guest-landing .sandbox-pico-react {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.85rem;
+  border: 1px dashed color-mix(in srgb, var(--route-color, var(--color-primary)) 35%, var(--color-border));
+  background: color-mix(in srgb, var(--route-tint, var(--color-accent-soft)) 30%, var(--color-page));
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--color-text);
+}
+
+.guest-landing .sandbox-pico-react[data-mood="fail"] {
+  border-color: #d94865;
+  background: #fdf0f3;
+  color: #9e1c3f;
+}
+
+.guest-landing .sandbox-pico-react[data-mood="win"] {
+  border-color: #15803d;
+  background: #eefbf3;
+  color: #166534;
+}
+
+/* ==========================================================================
+   02 · Salaries & Market Insights — Responsive Kinetic Card
+   ========================================================================== */
+.guest-landing .salaries-feature__pills button {
+  border-width: 1.5px;
+  border-bottom-width: 3px;
+  font-weight: 650;
+  transition: transform 160ms cubic-bezier(0.22, 1.4, 0.36, 1), border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.guest-landing .salaries-feature__pills button:hover {
+  transform: translateY(-2px);
+  border-color: var(--salary-ink, var(--color-primary));
+}
+
+.guest-landing .salaries-feature__pills button[aria-pressed="true"] {
+  border-color: var(--salary-ink, var(--color-primary));
+  background: var(--salary-ink, var(--color-primary));
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--salary-ink, var(--color-primary)) 22%, transparent);
+}
+
+.guest-landing .salaries-feature__card {
+  border: 2px solid color-mix(in srgb, var(--salary-ink, var(--color-primary)) 22%, var(--color-border));
+  border-bottom-width: 5px;
+  border-radius: 1.35rem;
+  background:
+    radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--salary-tint, var(--color-accent-soft)) 45%, transparent), transparent 52%),
+    var(--color-surface);
+  box-shadow: 0 20px 44px rgb(36 21 27 / 0.08);
+  transition: transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1), border-color 220ms ease;
+}
+
+.guest-landing .salaries-feature__card:hover {
+  transform: translateY(-3px);
+}
+
+.guest-landing .salaries-feature__role-tag {
+  background: color-mix(in srgb, var(--salary-tint, var(--color-accent-soft)) 70%, #fff);
+  color: var(--salary-ink, var(--color-primary));
+  border: 1px solid color-mix(in srgb, var(--salary-ink, var(--color-primary)) 25%, transparent);
+}
+
+.guest-landing .salaries-feature__figure {
+  color: var(--salary-ink, var(--color-primary));
+  animation: guest-figure-pop 300ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.guest-landing .salaries-feature__pico-note {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.05rem;
+  padding: 0.45rem 0.72rem;
+  border-radius: 0.85rem;
+  background: var(--color-page);
+  border: 1px solid var(--color-border);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.guest-landing .salaries-feature__fill {
+  background: linear-gradient(90deg, var(--salary-tint, var(--color-accent-soft)), var(--salary-ink, var(--color-primary)));
+}
+
+.guest-landing .salaries-feature__marker {
+  background: var(--salary-ink, var(--color-primary));
+  animation: guest-marker-pulse 2.2s ease-out infinite;
+}
+
+.guest-landing .salaries-feature__tech-bar span {
+  background: var(--salary-ink, var(--color-primary));
+  transform-origin: left center;
+  animation: guest-bar-grow 520ms var(--ease-standard) both;
+}
+
+/* ==========================================================================
+   03 · Job Matching Arcade
+   ========================================================================== */
+.guest-landing .jobs-preview__chips button {
+  border-width: 1.5px;
+  border-bottom-width: 3px;
+  border-radius: 0.85rem;
+  font-weight: 650;
+  transition: transform 160ms cubic-bezier(0.22, 1.45, 0.36, 1), border-color 150ms ease, background-color 150ms ease;
+}
+
+.guest-landing .jobs-preview__chips button:hover {
+  transform: translateY(-2px);
+}
+
+.guest-landing .jobs-preview__chips button[aria-pressed="true"] {
+  box-shadow: 0 6px 14px rgb(163 33 67 / 0.14);
+}
+
+.guest-landing .jobs-preview__board {
+  border: 2px solid color-mix(in srgb, var(--job-ink) 28%, var(--color-border));
+  border-bottom-width: 5px;
+  border-radius: 1.35rem;
+  box-shadow: 0 20px 44px rgb(36 21 27 / 0.08);
+  transition: background-color 260ms ease, border-color 260ms ease;
+}
+
+.guest-landing .jobs-preview__highlight {
+  border-radius: 1rem;
+  border-width: 1.5px;
+  transition: border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.guest-landing .jobs-preview__highlight[data-perfect="true"] {
+  border-color: var(--job-ink);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--job-ink) 16%, transparent), var(--shadow-sm);
+}
+
+.guest-landing .jobs-preview__role-top strong {
+  animation: guest-figure-pop 280ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.guest-landing .jobs-preview__meter span {
+  background: linear-gradient(
+    90deg,
+    var(--job-ink),
+    color-mix(in srgb, var(--job-ink) 74%, #ffffff),
+    var(--job-ink)
+  );
+  background-size: 200% 100%;
+  animation: guest-meter-sheen 2.4s linear infinite;
+}
+
+.guest-landing .jobs-preview__pico-verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--job-tint) 38%, var(--color-page));
+  border: 1px dashed color-mix(in srgb, var(--job-ink) 32%, transparent);
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--job-ink);
+}
+
+/* ==========================================================================
+   04 · Boarding Pass CTA Ticket
+   ========================================================================== */
+.landing-account.journey-pass {
+  border-width: 2px;
+  border-bottom-width: 5px;
+  border-radius: 1.35rem;
+  background:
+    radial-gradient(circle at 86% 24%, color-mix(in srgb, var(--journey-tint) 65%, transparent), transparent 46%),
+    color-mix(in srgb, var(--journey-tint) 18%, var(--color-page));
+  box-shadow: 0 20px 44px rgb(36 21 27 / 0.08);
+  transition: transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 220ms ease;
+}
+
+.landing-account.journey-pass:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 26px 52px rgb(36 21 27 / 0.12);
+}
+
+.journey-pass__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.journey-pass__line,
+.journey-pass__perk {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--journey-ink) 28%, var(--color-border));
+  font: 700 0.72rem/1.1 var(--font-mono);
+  color: var(--journey-ink);
+}
+
+.journey-pass__perk {
+  color: var(--color-text-muted);
+  border-color: var(--color-border);
+}
+
+.journey-pass__mascot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-bottom: 0.25rem;
+}
+
+.journey-pass__stamp {
+  padding: 0.24rem 0.6rem;
+  border: 2px dashed var(--journey-ink);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--journey-tint) 48%, #fff);
+  color: var(--journey-ink);
+  font: 800 0.65rem/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  transform: rotate(-6deg);
+  transition: transform 220ms cubic-bezier(0.22, 1.4, 0.36, 1), background-color 180ms ease;
+}
+
+.journey-pass[data-stamped="true"] .journey-pass__stamp {
+  background: var(--journey-ink);
+  color: #fff;
+  transform: rotate(3deg) scale(1.08);
+}
+
+/* Keyframes */
+@keyframes guest-honk-pop {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+  18% { opacity: 1; transform: translate(-50%, -4px) scale(1.06); }
+  80% { opacity: 1; transform: translate(-50%, -8px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -18px) scale(0.95); }
+}
+
+@keyframes guest-scroll-bob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(5px); }
+}
+
+@keyframes guest-node-pulse {
+  0% {
+    box-shadow:
+      0 0 0 5px var(--color-surface),
+      0 0 0 5px color-mix(in srgb, var(--route-color) 36%, transparent);
+  }
+  70% {
+    box-shadow:
+      0 0 0 5px var(--color-surface),
+      0 0 0 13px color-mix(in srgb, var(--route-color) 0%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 0 5px var(--color-surface),
+      0 0 0 5px transparent;
+  }
+}
+
+@keyframes guest-sandbox-unfold {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes guest-figure-pop {
+  from { opacity: 0.45; transform: translateY(6px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes guest-marker-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--salary-ink, var(--color-primary)) 32%, transparent), 0 2px 6px rgb(36 21 27 / 0.25); }
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--salary-ink, var(--color-primary)) 0%, transparent), 0 2px 6px rgb(36 21 27 / 0.25); }
+}
+
+@keyframes guest-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes guest-meter-sheen {
+  0% { background-position: 0% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@media (max-width: 900px) {
+  .metro-train-honk {
+    top: 52%;
+    left: 50%;
+  }
+
+  .hero-pico-copilot {
+    max-width: 100%;
+    margin-top: 0.85rem;
+  }
+}
+
+@media (max-width: 650px) {
+  .guest-landing .map-atlas__canvas {
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guest-experience .landing-button,
+  .guest-experience .landing-button svg,
+  .hero-line-pill,
+  .hero-pico-copilot,
+  .metro-train-honk,
+  .metro-train-hint,
+  .metro-hero__scroll-cue,
+  .guest-landing .map-feature__node,
+  .guest-landing .map-atlas__station[data-active="true"] .map-feature__node,
+  .guest-landing .map-atlas__runner,
+  .guest-landing .map-atlas__try,
+  .guest-landing .map-atlas__demo,
+  .guest-landing .salaries-feature__pills button,
+  .guest-landing .salaries-feature__card,
+  .guest-landing .salaries-feature__figure,
+  .guest-landing .salaries-feature__marker,
+  .guest-landing .salaries-feature__tech-bar span,
+  .guest-landing .jobs-preview__chips button,
+  .guest-landing .jobs-preview__role-top strong,
+  .guest-landing .jobs-preview__meter span,
+  .landing-account.journey-pass,
+  .journey-pass__stamp {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .guest-landing .map-atlas__runner {
+    display: none;
+  }
+}
