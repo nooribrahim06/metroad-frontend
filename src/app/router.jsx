@@ -14,12 +14,12 @@ import { DataSourcesPage } from '../pages/DataSourcesPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { MyProfilePage } from '../pages/MyProfilePage';
 import { LoadingState } from '../shared/components';
+import { safeReturnTo } from '../shared/auth/returnTo';
 import { useAuthSession } from '../shared/auth/useAuthSession';
 
 const LearningMapPage = lazy(() => import('../pages/LearningMapPage'));
 const ResourceWorkspace = lazy(() => import('../features/learning-map/ResourceWorkspace'));
 const MapManagement = lazy(() => import('../features/learning-map/MapManagement'));
-const AuthPage = lazy(() => import('../pages/AuthPage'));
 
 function AccountRequired({ children }) {
   const { session, loading } = useAuth();
@@ -28,12 +28,21 @@ function AccountRequired({ children }) {
   return session ? children : <Navigate to="/sign-in" replace state={{ from: location }} />;
 }
 
+function LegacyAuthRedirect({ to }) {
+  const location = useLocation();
+  const returnTo = safeReturnTo(new URLSearchParams(location.search).get('returnTo'));
+  const search = returnTo ? `?${new URLSearchParams({ returnTo })}` : '';
+  return <Navigate to={`${to}${search}`} replace />;
+}
+
 export function AppRouter() {
   const session = useAuthSession();
   const sessionKey = session ? `${session.userId}:${session.permissions.join(',')}` : 'guest';
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/login" element={<LegacyAuthRedirect to="/sign-in" />} />
+        <Route path="/register" element={<LegacyAuthRedirect to="/sign-up" />} />
         <Route element={<AuthLayout />}>
           <Route path="/sign-up" element={<SignUpPage />} />
           <Route path="/sign-in" element={<SignInPage />} />
@@ -43,8 +52,6 @@ export function AppRouter() {
         </Route>
         <Route element={<AppLayout />}>
           <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<Suspense fallback={<LoadingState message="Loading sign in…" />}><AuthPage /></Suspense>} />
-          <Route path="/register" element={<Suspense fallback={<LoadingState message="Loading account setup…" />}><AuthPage register /></Suspense>} />
           <Route path="/home-preview" element={<MemberHomePreview />} />
           <Route path="/learning-map" element={
             <Suspense fallback={<LoadingState message="Loading the learning map…" />}>

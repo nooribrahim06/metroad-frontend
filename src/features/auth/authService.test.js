@@ -2,8 +2,8 @@ import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { server } from '../../mocks/server';
 import { apiUrl } from '../../shared/api/config';
-import { getCurrentSession, login, logout } from './authService';
-import { apiClient } from '../../shared/api/client';
+import { getCurrentSession, login, logout, register, resendVerification, verifyEmail } from './authService';
+import { apiClient, setApiAccessToken } from '../../shared/api/client';
 import { getAuthSession, setAuthSession } from '../../shared/auth/session';
 
 describe('getCurrentSession', () => {
@@ -97,4 +97,135 @@ it('does not restore a signed-out map account when an earlier refresh finishes l
   finishRefresh();
   await expect(refreshing).resolves.toBeNull();
   expect(getAuthSession()).toBeNull();
+});
+
+describe('email registration and verification contract', () => {
+  const registration = {
+    status: 'pending_email_verification',
+    email: 'new@example.com',
+    emailQueued: true,
+    expiresAt: '2026-12-15T15:50:00.000Z',
+    resendAfterSeconds: 60,
+  };
+
+  it('accepts a pending registration response without requiring a session', async () => {
+    let body;
+    server.use(http.post(apiUrl('/v1/auth/register'), async ({ request }) => {
+      body = await request.json();
+      return HttpResponse.json({ registration }, { status: 201 });
+    }));
+
+    setAuthSession(null);
+    setApiAccessToken(null);
+    await expect(register({ email: registration.email, password: 'StrongPass1' })).resolves.toEqual(registration);
+    expect(body).toEqual({ email: registration.email, password: 'StrongPass1' });
+    expect(getAuthSession()).toBeNull();
+  });
+
+  it('returns the queue-failed registration result and enables an immediate resend', async () => {
+    const queuedFailure = { ...registration, emailQueued: false, expiresAt: null, resendAfterSeconds: 0 };
+    server.use(http.post(apiUrl('/v1/auth/register'), () => HttpResponse.json({ registration: queuedFailure }, { status: 201 })));
+
+    await expect(register({ email: registration.email, password: 'StrongPass1' })).resolves.toEqual(queuedFailure);
+    expect(getAuthSession()).toBeNull();
+  });
+
+  it('does not set an access token during registration', async () => {
+    const authorizationHeaders = [];
+    server.use(
+      http.post(apiUrl('/v1/auth/register'), () => HttpResponse.json({ registration }, { status: 201 })),
+      http.get(apiUrl('/v1/probe'), ({ request }) => {
+        authorizationHeaders.push(request.headers.get('Authorization'));
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+
+    setAuthSession(null);
+    setApiAccessToken(null);
+    await register({ email: registration.email, password: 'StrongPass1' });
+    await apiClient('/v1/probe');
+    expect(authorizationHeaders).toEqual([null]);
+  });
+
+  it('maps direct backend validation detail arrays to form fields', async () => {
+    server.use(http.post(apiUrl('/v1/auth/register'), () => HttpResponse.json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid request body.',
+        details: [{ path: 'body.email', message: 'Email must be a valid email address.' }],
+      },
+    }, { status: 400 })));
+
+    await expect(register({ email: 'bad', password: 'StrongPass1' })).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+      fields: { email: 'Email must be a valid email address.' },
+    });
+  });
+
+  it('confirms an email token with a public request and parses emailVerification', async () => {
+    const emailVerification = { emailVerified: true, verifiedAt: '2026-12-14T15:50:00.000Z' };
+    let received;
+    let authorization;
+    server.use(http.post(apiUrl('/v1/auth/email-verification/confirm'), async ({ request }) => {
+      received = await request.json();
+      authorization = request.headers.get('Authorization');
+      return HttpResponse.json({ emailVerification });
+    }));
+
+    setAuthSession(null);
+    setApiAccessToken(null);
+    await expect(verifyEmail('opaque-token')).resolves.toEqual(emailVerification);
+    expect(received).toEqual({ token: 'opaque-token' });
+    expect(authorization).toBeNull();
+    expect(getAuthSession()).toBeNull();
+  });
+
+  it('maps invalid, expired, used, and superseded tokens to one backend error code', async () => {
+    server.use(http.post(apiUrl('/v1/auth/email-verification/confirm'), () => HttpResponse.json({
+      error: { code: 'INVALID_EMAIL_VERIFICATION_TOKEN', message: 'The verification link is invalid or has expired.' },
+    }, { status: 400 })));
+
+    await expect(verifyEmail('opaque-token')).rejects.toMatchObject({
+      code: 'INVALID_EMAIL_VERIFICATION_TOKEN',
+    });
+  });
+
+  it('sends a public resend request and accepts the generic message response', async () => {
+    let received;
+    let authorization;
+    const accepted = { message: 'If the account requires verification, an email will be sent.' };
+    server.use(http.post(apiUrl('/v1/auth/email-verification/request'), async ({ request }) => {
+      received = await request.json();
+      authorization = request.headers.get('Authorization');
+      return HttpResponse.json(accepted, { status: 202 });
+    }));
+
+    setAuthSession(null);
+    setApiAccessToken(null);
+    await expect(resendVerification('new@example.com')).resolves.toEqual(accepted);
+    expect(received).toEqual({ email: 'new@example.com' });
+    expect(authorization).toBeNull();
+  });
+
+  it('establishes a session at login and evaluates hasProfile for onboarding', async () => {
+    const user = { userId: 'learner-2', email: 'new@example.com', role: 'learner', emailVerified: true, hasProfile: false };
+    server.use(http.post(apiUrl('/v1/auth/login'), () => HttpResponse.json({ accessToken: 'login-token', user })));
+
+    const result = await login({ email: user.email, password: 'StrongPass1' });
+    expect(result).toMatchObject({ requiresOnboarding: true });
+    expect(getAuthSession()).toMatchObject({ userId: 'learner-2', accessToken: 'login-token', source: 'backend' });
+  });
+
+  it('surfaces EMAIL_NOT_VERIFIED from login without creating a session', async () => {
+    server.use(http.post(apiUrl('/v1/auth/login'), () => HttpResponse.json({
+      error: { code: 'EMAIL_NOT_VERIFIED', message: 'Verify your email address before signing in.' },
+    }, { status: 403 })));
+
+    setAuthSession(null);
+    await expect(login({ email: 'new@example.com', password: 'StrongPass1' })).rejects.toMatchObject({
+      code: 'EMAIL_NOT_VERIFIED',
+      status: 403,
+    });
+    expect(getAuthSession()).toBeNull();
+  });
 });

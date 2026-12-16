@@ -8,6 +8,7 @@ const response = scenario => scenario.status === 204
 const error = name => response(data.sharedErrors[name]);
 const loginRoute = 'POST /api/v1/auth/login';
 const profileRoute = 'GET /api/v1/users/me/profile';
+const accountsKey = 'devatlas:fixture:accounts';
 
 function currentSession(request) {
   const session = readStored(sessionKey);
@@ -45,16 +46,52 @@ async function resolveRoute(route, request) {
 
   if (route === loginRoute) {
     const body = await request.json().catch(() => ({}));
+    const email = body.email?.trim().toLowerCase();
     const actor = Object.keys(data.actors).find(name => {
       const credentials = data.actors[name].credentials;
-      return credentials.email === body.email?.trim().toLowerCase() && credentials.password === body.password;
+      return credentials.email === email && credentials.password === body.password;
     });
-    if (!actor) return response(data.routes[loginRoute].invalidCredentials);
-    return HttpResponse.json(authenticate(scenario.body, actor), { status: scenario.status });
+    if (actor) return HttpResponse.json(authenticate(scenario.body, actor), { status: scenario.status });
+    const account = readStored(accountsKey, {})[email];
+    if (!account || account.password !== body.password) return response(data.routes[loginRoute].invalidCredentials);
+    if (!account.verified) {
+      return HttpResponse.json({ error: {
+        code: 'EMAIL_NOT_VERIFIED', message: 'Verify your email address before signing in.',
+      } }, { status: 403 });
+    }
+    const user = {
+      ...data.routes[loginRoute].success.body.user,
+      userId: account.userId,
+      email: account.email,
+      role: 'learner',
+      emailVerified: true,
+      hasProfile: false,
+    };
+    return HttpResponse.json(authenticate({ accessToken: `mock.jwt.access-token.${account.userId}`, user }), { status: scenario.status });
   }
   if (route === 'POST /api/v1/auth/register') {
+    const body = await request.json().catch(() => ({}));
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : data.requestExamples.register.email;
+    const accounts = readStored(accountsKey, {});
+    if (accounts[email] || Object.values(data.actors).some(entry => entry.credentials.email === email)) {
+      return HttpResponse.json({ error: {
+        code: 'EMAIL_ALREADY_EXISTS', message: 'An account with this email already exists.',
+      } }, { status: 409 });
+    }
+    storeValue(accountsKey, {
+      ...accounts,
+      [email]: { email, password: body.password, verified: false, userId: '44444444-4444-4444-8444-444444444444' },
+    });
     storeValue(profileKey, null);
-    return HttpResponse.json(authenticate(scenario.body), { status: scenario.status });
+    return HttpResponse.json({
+      registration: {
+        status: 'pending_email_verification',
+        email,
+        emailQueued: true,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        resendAfterSeconds: 60,
+      },
+    }, { status: scenario.status });
   }
   if (route === 'POST /api/v1/auth/refresh') {
     const session = readStored(sessionKey);
@@ -110,6 +147,37 @@ const upload = data.routes['POST /api/v1/uploads/avatar/signature'].success.body
 
 export const fixtureHandlers = [
   ...routes,
+  http.post('*/api/v1/auth/email-verification/request', async ({ request }) => {
+    const body = await request.json().catch(() => ({}));
+    if (typeof body.email !== 'string' || !body.email.includes('@')) {
+      return HttpResponse.json({ error: {
+        code: 'VALIDATION_ERROR', message: 'Invalid request body.',
+        details: [{ path: 'body.email', message: 'Email must be a valid email address.' }],
+      } }, { status: 400 });
+    }
+    return HttpResponse.json({ message: 'If the account requires verification, an email will be sent.' }, { status: 202 });
+  }),
+  http.post('*/api/v1/auth/email-verification/confirm', async ({ request }) => {
+    const body = await request.json().catch(() => ({}));
+    if (typeof body.token !== 'string' || !body.token) {
+      return HttpResponse.json({ error: {
+        code: 'VALIDATION_ERROR', message: 'Invalid request body.',
+        details: [{ path: 'body.token', message: 'Token is required.' }],
+      } }, { status: 400 });
+    }
+    const invalid = () => HttpResponse.json({ error: {
+      code: 'INVALID_EMAIL_VERIFICATION_TOKEN', message: 'The verification link is invalid or has expired.',
+    } }, { status: 400 });
+    if (!body.token.startsWith('mock-preview.')) return invalid();
+    let email;
+    try { email = decodeURIComponent(atob(body.token.split('.')[1])).trim().toLowerCase(); }
+    catch { return invalid(); }
+    const accounts = readStored(accountsKey, {});
+    const account = accounts[email];
+    if (!account) return invalid();
+    storeValue(accountsKey, { ...accounts, [email]: { ...account, verified: true } });
+    return HttpResponse.json({ emailVerification: { emailVerified: true, verifiedAt: new Date().toISOString() } });
+  }),
   // The signed upload stays local; fixture credentials never reach Cloudinary.
   http.post(upload.uploadUrl, () => HttpResponse.json({
     public_id: upload.parameters.public_id,

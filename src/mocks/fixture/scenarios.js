@@ -39,7 +39,7 @@ export function fixtureScenario(route, fallback) {
 }
 
 export function resetFixtureMocks() {
-  for (const key of [settingsKey, sessionKey, profileKey]) {
+  for (const key of [settingsKey, sessionKey, profileKey, 'devatlas:fixture:accounts']) {
     try { sessionStorage.removeItem(key); } catch { /* Storage is optional. */ }
   }
 }

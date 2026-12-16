@@ -4,7 +4,7 @@ import { fixtureHandlers } from './handlers';
 import { fixtureData as data, resetFixtureMocks, selectFixtureScenario } from './scenarios';
 import { apiClient, setApiAccessToken } from '../../shared/api/client';
 import { getAuthSession, setAuthSession } from '../../shared/auth/session';
-import { login, register, getCurrentSession, logout } from '../../features/auth/authService';
+import { login, register, verifyEmail, getCurrentSession, logout } from '../../features/auth/authService';
 import { getMyProfile, getProfileOptions, createMyProfile, updateMyProfile, deleteMyProfile, getAvatarUploadConfig, uploadAvatarDirect } from '../../features/profile/profileApi';
 import { getLearningMap, getMapProgress, getStationQuiz, submitStationQuiz, getResourceSubmissions, decideResource, submitStationResource } from '../../features/learning-map/api';
 import { getSalaryAnalytics } from '../../features/salaries/analyticsApi';
@@ -56,7 +56,19 @@ it('uses the supplied profile, IDs and local signed-upload mock', async () => {
 });
 
 it('advances onboarding through supplied profile snapshots and handles the empty 204 deletion', async () => {
-  await register(data.requestExamples.register);
+  const registration = await register(data.requestExamples.register);
+  expect(registration).toMatchObject({
+    status: 'pending_email_verification',
+    email: data.requestExamples.register.email,
+    emailQueued: true,
+  });
+  expect(getAuthSession()).toBeNull();
+  await expect(login(data.requestExamples.register)).rejects.toMatchObject({ code: 'EMAIL_NOT_VERIFIED' });
+  const token = `mock-preview.${btoa(encodeURIComponent(registration.email))}.${Date.now()}`;
+  const verified = await verifyEmail(token);
+  expect(verified.emailVerified).toBe(true);
+  expect(getAuthSession()).toBeNull();
+  await login(data.requestExamples.register);
   expect(await getMyProfile()).toBeNull();
   const created = await createMyProfile(data.requestExamples.createProfile);
   expect(await getMyProfile()).toEqual(created);

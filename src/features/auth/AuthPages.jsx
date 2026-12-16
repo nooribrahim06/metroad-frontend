@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BarChart3, Check, CircleAlert, Eye, EyeOff, Github, LockKeyhole, Mail, Map, RefreshCw, UserRound, X } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { createMockVerificationToken, getMockVerificationEmail, isAuthMockEnabled, login, register, resendVerification, startOAuth, verifyEmail } from './authService';
+import { createMockVerificationToken, isAuthMockEnabled, login, register, resendVerification, startOAuth, verifyEmail } from './authService';
+import { fixtureMocksEnabled } from '../../mocks/config';
 import { useAuth } from './AuthProvider';
 import { AuthIllustration } from './AuthIllustration';
 import './auth.css';
@@ -101,15 +102,19 @@ function useAuthCooldown() {
 
 function getErrorMessage(error) {
   if (error?.code === 'INVALID_CREDENTIALS') return ['Incorrect email or password.', 'Check your credentials and try again.'];
+  if (error?.code === 'EMAIL_NOT_VERIFIED') return ['Verify your email first.', 'Open the verification link in your inbox, then sign in again.'];
   if (error?.code === 'EMAIL_ALREADY_EXISTS') return ['An account already exists.', 'Sign in with this email, or continue with a provider linked to this account.'];
+  if (error?.code === 'ACCOUNT_DISABLED') return ['This account is disabled.', 'Contact DevAtlas support if you believe this is a mistake.'];
   if (error?.code === 'ACCOUNT_LOCKED') return ['Sign-in temporarily locked.', error.message];
   if (error?.code === 'RATE_LIMITED') return ['Too many attempts.', 'Please wait before trying again. Your account details have not changed.'];
   if (error?.code === 'NETWORK_ERROR') return ['Unable to connect.', 'Check your internet connection and try again. Your request could not be confirmed.'];
+  if (error?.code === 'INVALID_EMAIL_VERIFICATION_TOKEN') return ['Verification link invalid or expired.', 'Request a new verification email and use the newest link.'];
+  if (error?.code === 'VALIDATION_ERROR') return ['Check your details.', error.message || 'Some of the fields you entered need attention.'];
   if (error?.code === 'OAUTH_CANCELLED') return ['Sign-in cancelled.', 'You cancelled the Google or GitHub sign-in process. You can try again or use email and password.'];
   if (error?.code === 'SESSION_ERROR') return ['We couldn’t finish signing you in.', 'We couldn’t confirm your session after authentication. Try again to check your session, or return to sign in.'];
   if (error?.code === 'OAUTH_FAILED') return ['Unable to sign in with your provider.', error.message];
   if (error?.code === 'OAUTH_PROVIDER_NOT_CONFIGURED') return ['Provider sign-in is not configured.', 'The API needs its Google or GitHub OAuth credentials configured.'];
-  if (error?.code === 'SERVER_ERROR') return ['Something went wrong.', 'DevAtlas couldn’t complete your request. Please try again in a moment.'];
+  if (error?.code === 'SERVER_ERROR' || error?.code === 'INTERNAL_SERVER_ERROR') return ['Something went wrong.', 'DevAtlas couldn’t complete your request. Please try again in a moment.'];
   return ['We couldn’t complete your request.', error?.message || 'Please try again in a moment.'];
 }
 
@@ -161,13 +166,25 @@ export function SignUpPage() {
 
     setLoading(true);
     try {
-      const session = await register({ email: values.email, password: values.password });
-      setSession(session);
-      navigate(session.requiresOnboarding ? onboardingPath(safeReturnTo(searchParams.get('returnTo')) || '/') : safeReturnTo(searchParams.get('returnTo')) || '/', { replace: true });
+      const registration = await register({ email: values.email, password: values.password });
+      navigate('/check-email', {
+        replace: true,
+        state: {
+          email: registration.email,
+          emailQueued: registration.emailQueued,
+          expiresAt: registration.expiresAt,
+          resendAfterSeconds: registration.resendAfterSeconds,
+          returnTo: safeReturnTo(searchParams.get('returnTo')),
+        },
+      });
     } catch (error) {
       const [title, message] = getErrorMessage(error);
       if (error.fields && typeof error.fields === 'object') setErrors((current) => ({ ...current, ...error.fields }));
-      setAlert([error.code === 'REGISTRATION_REJECTED' ? 'We couldn’t create your account.' : title, error.code === 'REGISTRATION_REJECTED' ? error.message : message]);
+      setAlert([
+        error.code === 'REGISTRATION_REJECTED' ? 'We couldn’t create your account.' : title,
+        error.code === 'REGISTRATION_REJECTED' ? error.message : message,
+        error.code,
+      ]);
       if (hasRetryDelay(error)) setCooldown(error.retryAfterSeconds || 60);
     } finally { setLoading(false); }
   }
@@ -175,7 +192,9 @@ export function SignUpPage() {
   return (
     <SplitAuthPage signup>
       <FormHeading signup />
-      {alert && <AuthAlert title={alert[0]} message={alert[1]} />}
+      {alert && <AuthAlert title={alert[0]} message={alert[1]}>
+        {alert[2] === 'EMAIL_ALREADY_EXISTS' && <Link className="auth-alert-link" to={`/sign-in?${new URLSearchParams({ returnTo: safeReturnTo(searchParams.get('returnTo')) || '/' })}`} state={{ email: values.email }}>Sign in instead</Link>}
+      </AuthAlert>}
       <SocialButtons onChoose={chooseProvider} disabled={loading} />
       <SocialDivider />
       <form className="auth-form" onSubmit={submit} noValidate>
@@ -194,7 +213,7 @@ export function SignInPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const [values, setValues] = useState({ email: '', password: '' });
+  const [values, setValues] = useState({ email: location.state?.email || '', password: '' });
   const [errors, setErrors] = useState({});
   const [alert, setAlert] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -217,7 +236,7 @@ export function SignInPage() {
       if (session?.redirecting) return;
       await finishLogin(session);
     } catch (error) {
-      setAlert(getErrorMessage(error));
+      setAlert([...getErrorMessage(error), error.code]);
       if (hasRetryDelay(error)) setCooldown(error.retryAfterSeconds || 60);
     }
     finally { setLoading(false); }
@@ -237,7 +256,7 @@ export function SignInPage() {
       await finishLogin(await login(values));
     } catch (error) {
       if (error.fields && typeof error.fields === 'object') setErrors((current) => ({ ...current, ...error.fields }));
-      setAlert(getErrorMessage(error));
+      setAlert([...getErrorMessage(error), error.code]);
       if (hasRetryDelay(error)) setCooldown(error.retryAfterSeconds || 60);
     } finally { setLoading(false); }
   }
@@ -246,7 +265,7 @@ export function SignInPage() {
     <SplitAuthPage>
       <FormHeading />
       {alert && <AuthAlert title={alert[0]} message={alert[1]}>
-        {alert[0] === 'Verify your email first.' && <Link className="auth-alert-link" to="/check-email" state={{ email: values.email }}>Go to Check your email</Link>}
+        {alert[2] === 'EMAIL_NOT_VERIFIED' && <Link className="auth-alert-link" to="/check-email" state={{ email: values.email, returnTo: safeReturnTo(searchParams.get('returnTo')) }}>Go to Check your email</Link>}
       </AuthAlert>}
       <SocialButtons onChoose={chooseProvider} disabled={loading} />
       <SocialDivider />
@@ -293,17 +312,26 @@ export function OAuthCallbackPage() {
   return <StandaloneCard><h1>Finishing your <em>sign in…</em></h1><p className="auth-mail-lead">We’re confirming your account with DevAtlas.</p><div className="auth-progress" role="status">Please keep this page open.</div></StandaloneCard>;
 }
 
+const RESEND_COOLDOWN_SECONDS = 60;
+
 export function CheckEmailPage() {
   const location = useLocation();
-  const initialEmail = location.state?.email || '';
+  const [searchParams] = useSearchParams();
+  const state = location.state || {};
+  const initialEmail = state.email || searchParams.get('email') || '';
+  const returnTo = safeReturnTo(state.returnTo) || safeReturnTo(searchParams.get('returnTo'));
   const originalEmail = useRef(initialEmail);
   const [email, setEmail] = useState(initialEmail);
   const [recovery, setRecovery] = useState(!initialEmail);
+  const [queueFailed, setQueueFailed] = useState(state.emailQueued === false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [cooldown, setCooldown] = useState(0);
+  const [cooldown, setCooldown] = useState(
+    state.emailQueued === false ? 0 : Math.max(0, Number(state.resendAfterSeconds) || 0),
+  );
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const signInPath = returnTo ? `/sign-in?${new URLSearchParams({ returnTo })}` : '/sign-in';
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -324,12 +352,20 @@ export function CheckEmailPage() {
     setMessage('');
     setLoading(true);
     try {
-      const result = await resendVerification(email);
-      setMessage('If verification is required for this email, a new link will be sent.');
-      setCooldown(result.retryAfterSeconds || 60);
+      await resendVerification(email);
+      setMessage('If this account requires verification, a new link will be sent.');
+      setQueueFailed(false);
+      setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch (requestError) {
-      setError(requestError.code === 'RATE_LIMITED' ? `Please wait before requesting another email. Try again in ${requestError.retryAfterSeconds || 60} seconds.` : requestError.message);
-      if (requestError.code === 'RATE_LIMITED') setCooldown(requestError.retryAfterSeconds || 60);
+      if (requestError.code === 'RATE_LIMITED') {
+        const retryAfter = Math.max(1, Number(requestError.retryAfterSeconds) || RESEND_COOLDOWN_SECONDS);
+        setError(`Please wait before requesting another email. Try again in ${retryAfter} seconds.`);
+        setCooldown(retryAfter);
+      } else if (requestError.code === 'VALIDATION_ERROR') {
+        setError(requestError.fields?.email || 'Enter a valid email address.');
+      } else {
+        setError('DevAtlas couldn’t request a new link right now. Please try again in a moment.');
+      }
     } finally { setLoading(false); }
   }
 
@@ -338,67 +374,58 @@ export function CheckEmailPage() {
     if (token) navigate(`/verify-email?token=${encodeURIComponent(token)}`);
   }
 
+  const lead = recovery
+    ? 'Enter the email address you used to register to request a new verification link.'
+    : 'If this account requires verification, a new link will be sent to the email address below.';
+
   return (
     <StandaloneCard>
       <h1>Check your <em>email</em></h1>
-      <p className="auth-mail-lead">{recovery ? 'Enter the email address you used to register to request a new verification link.' : 'We sent a verification link to the email address below.'}</p>
+      <p className="auth-mail-lead">{lead}</p>
+      {queueFailed && <AuthAlert title="We couldn’t queue the original email." message="Your account was created, but we couldn’t queue the first verification message. Request a new link now." tone="neutral" />}
       {recovery ? <><form className="auth-recovery-form" onSubmit={resend}><EmailField id="recovery-email" value={email} onChange={(event) => setEmail(event.target.value)} error={error === 'Enter the email address you used to register.' ? error : ''} /><p className="auth-mail-instructions">Open the link in your inbox to verify your account. Check your spam folder if you can’t find it.</p>
         {message && <div className="auth-inline-note" role="status">{message}</div>}
         {error && error !== 'Enter the email address you used to register.' && <AuthAlert title="Couldn’t request a new link." message={error} />}
         <button className="auth-submit auth-submit--outline" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Sending…' : cooldown > 0 ? `Resend available in ${formatCountdown(cooldown)}` : message ? 'Resend verification email' : 'Send verification email'} <RefreshCw size={16} aria-hidden="true" /></button></form>
-        {originalEmail.current && <button className="auth-text-button" type="button" onClick={() => { setEmail(originalEmail.current); setRecovery(false); setError(''); setMessage(''); setCooldown(0); }}>Back to verification email</button>}
+        {originalEmail.current && <button className="auth-text-button" type="button" onClick={() => { setEmail(originalEmail.current); setRecovery(false); setError(''); setMessage(''); }}>Back to verification email</button>}
       </> : <>
         <div className="auth-email-chip"><Mail size={17} aria-hidden="true" />{email}</div>
         <p className="auth-mail-instructions">Open the link in your inbox to verify your account. Check your spam folder if you can’t find it.</p>
         {message && <div className="auth-inline-note" role="status">{message}</div>}
         {error && <AuthAlert title="Couldn’t request a new link." message={error} />}
         {cooldown > 0 ? <>{!message && !error && <AuthAlert title="Please wait before resending." message="You can request another verification email after the cooldown ends." tone="neutral" />}<button className="auth-submit" disabled>Resend available in {formatCountdown(cooldown)}</button></> : <button className="auth-submit auth-submit--outline" onClick={resend} disabled={loading}>{loading ? 'Sending…' : 'Resend verification email'} <RefreshCw size={16} aria-hidden="true" /></button>}
-        <button className="auth-text-button" type="button" onClick={() => { setRecovery(true); setError(''); setMessage(''); setCooldown(0); }}>Use a different email</button>
+        <button className="auth-text-button" type="button" onClick={() => { setRecovery(true); setError(''); setMessage(''); setCooldown(0); setQueueFailed(false); }}>Use a different email</button>
       </>}
-      {isAuthMockEnabled && email && <button className="auth-dev-link" type="button" onClick={openMockLink}>Open mock verification link</button>}
-      <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to sign in</Link>
+      {(isAuthMockEnabled || fixtureMocksEnabled) && email && <button className="auth-dev-link" type="button" onClick={openMockLink}>Open mock verification link</button>}
+      <Link className="auth-back-link" to={signInPath}><ArrowLeft size={15} aria-hidden="true" /> Back to sign in</Link>
     </StandaloneCard>
   );
 }
 
 const VERIFY_COPY = {
-  expired: ['Verification link expired.', 'This verification link is no longer valid. Request a new link to finish setting up your DevAtlas account.'],
-  invalid: ['Invalid verification link.', 'This link is missing or invalid. Check the original email or request a new verification link.'],
-  used: ['This link has already been used.', 'A used link does not confirm your email status. Request a new link to continue safely.'],
+  invalid: ['Verification link invalid or expired.', 'This verification link is invalid or has expired. Request a new verification email and use the newest link.'],
+  disabled: ['This account is disabled.', 'This account has been disabled, so this verification link can’t be used. Contact DevAtlas support if you think this is a mistake.'],
   rateLimited: ['Too many attempts.', 'Please wait before trying to verify your email again.'],
   serverError: ['We couldn’t verify your email.', 'Something went wrong while verifying your email. Please try again in a moment.'],
   networkError: ['Connection interrupted.', 'We couldn’t connect to DevAtlas to verify your email. Check your internet connection and try again.'],
-  unavailable: ['Email verification is coming later.', 'This step is not connected to the API yet.'],
 };
 
 function verifyStatus(code) {
-  if (code === 'VERIFICATION_TOKEN_EXPIRED') return 'expired';
-  if (code === 'VERIFICATION_TOKEN_USED') return 'used';
   if (code === 'RATE_LIMITED') return 'rateLimited';
   if (code === 'NETWORK_ERROR') return 'networkError';
-  if (code === 'SERVER_ERROR') return 'serverError';
-  if (code === 'VERIFICATION_UNAVAILABLE') return 'unavailable';
+  if (code === 'SERVER_ERROR' || code === 'INTERNAL_SERVER_ERROR') return 'serverError';
+  if (code === 'ACCOUNT_DISABLED') return 'disabled';
   return 'invalid';
-}
-
-function readVerificationSuccess() {
-  try {
-    const value = window.sessionStorage.getItem('devatlas.emailVerificationSuccess');
-    return value ? JSON.parse(value) : null;
-  } catch { return null; }
 }
 
 export function VerifyEmailPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const token = searchParams.get('token');
-  const savedResult = searchParams.get('result') === 'success' ? readVerificationSuccess() : null;
-  const savedEmail = savedResult?.email || '';
-  const [status, setStatus] = useState(token ? 'verifying' : savedResult ? 'success' : 'invalid');
-  const [email, setEmail] = useState(savedEmail);
+  const tokenRef = useRef(searchParams.get('token'));
+  const startedRef = useRef(false);
+  const inFlight = useRef(null);
+  const [status, setStatus] = useState(tokenRef.current ? 'verifying' : 'invalid');
   const [remaining, setRemaining] = useState(45);
   const [attempt, setAttempt] = useState(0);
-  const inFlight = useRef(null);
-  const tokenRef = useRef(token);
   const navigate = useNavigate();
 
   const runVerification = useCallback(async () => {
@@ -407,26 +434,29 @@ export function VerifyEmailPage() {
     if (inFlight.current) return inFlight.current;
 
     setStatus('verifying');
-    let verified = false;
     const request = verifyEmail(currentToken)
-      .then((result) => {
-        verified = true;
-        const verifiedEmail = result.email || '';
-        window.sessionStorage.setItem('devatlas.emailVerificationSuccess', JSON.stringify({ email: verifiedEmail }));
-        setEmail(verifiedEmail);
+      .then(() => {
+        tokenRef.current = null;
         setStatus('success');
-        setSearchParams({ result: 'success' }, { replace: true });
+        setSearchParams({}, { replace: true });
       })
-      .catch((error) => { setEmail(getMockVerificationEmail(currentToken)); setStatus(verifyStatus(error.code)); })
-      .finally(() => {
-        inFlight.current = null;
-        if (!verified) setSearchParams({}, { replace: true });
-      });
+      .catch((error) => {
+        const nextStatus = verifyStatus(error.code);
+        if (!['rateLimited', 'serverError', 'networkError'].includes(nextStatus)) tokenRef.current = null;
+        if (nextStatus === 'rateLimited') setRemaining(Math.max(1, Number(error.retryAfterSeconds) || 45));
+        setStatus(nextStatus);
+        setSearchParams({}, { replace: true });
+      })
+      .finally(() => { inFlight.current = null; });
     inFlight.current = request;
     return request;
   }, [setSearchParams]);
 
-  useEffect(() => { if (tokenRef.current) runVerification(); }, [runVerification]);
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    if (tokenRef.current) runVerification();
+  }, [runVerification]);
   useEffect(() => {
     if (status !== 'rateLimited' || remaining <= 0) return undefined;
     const timer = window.setTimeout(() => setRemaining((value) => value - 1), 1000);
@@ -435,11 +465,11 @@ export function VerifyEmailPage() {
 
   const copy = VERIFY_COPY[status];
   if (status === 'verifying') return <StandaloneCard state="pending"><h1>Verifying your <em>email…</em></h1><p className="auth-mail-lead">We’re confirming your email address.</p><div className="auth-progress" role="status">Please keep this page open.</div></StandaloneCard>;
-  if (status === 'success') return <StandaloneCard state="success"><h1>Email <em>verified.</em></h1><p className="auth-mail-lead">Your email has been verified{email ? ` for ${email}` : ''}. Sign in to continue.</p><Link className="auth-submit" to="/sign-in">Go to sign in <ArrowRight size={17} aria-hidden="true" /></Link></StandaloneCard>;
+  if (status === 'success') return <StandaloneCard state="success"><h1>Email <em>verified.</em></h1><p className="auth-mail-lead">Your email has been verified. Sign in to continue.</p><Link className="auth-submit" to="/sign-in">Go to sign in <ArrowRight size={17} aria-hidden="true" /></Link></StandaloneCard>;
   return (
     <StandaloneCard state={status === 'invalid' ? 'invalid' : 'error'}>
       <h1>{copy[0]}</h1><p className="auth-mail-lead">{copy[1]}</p>
-      {status === 'rateLimited' ? <button className="auth-submit" disabled={remaining > 0} onClick={() => { setRemaining(45); setStatus('verifying'); setAttempt((value) => value + 1); runVerification(); }}>{remaining > 0 ? `Try again in ${formatCountdown(remaining)}` : 'Try again'}</button> : (status === 'serverError' || status === 'networkError') ? <button className="auth-submit" onClick={() => { setAttempt((value) => value + 1); runVerification(); }}>Try again <RefreshCw size={16} aria-hidden="true" /></button> : status === 'unavailable' ? null : <button className="auth-submit" onClick={() => navigate('/check-email', { state: { email } })}>Request a new link</button>}
+      {status === 'rateLimited' ? <button className="auth-submit" disabled={remaining > 0} onClick={() => { setRemaining(45); setAttempt((value) => value + 1); runVerification(); }}>{remaining > 0 ? `Try again in ${formatCountdown(remaining)}` : 'Try again'}</button> : (status === 'serverError' || status === 'networkError') ? <button className="auth-submit" onClick={() => { setAttempt((value) => value + 1); runVerification(); }}>Try again <RefreshCw size={16} aria-hidden="true" /></button> : status === 'disabled' ? null : <button className="auth-submit" onClick={() => navigate('/check-email')}>Request a new link</button>}
       <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to sign in</Link>
       {attempt > 0 && <span className="sr-only" aria-live="polite">Verification attempt {attempt + 1}</span>}
     </StandaloneCard>
