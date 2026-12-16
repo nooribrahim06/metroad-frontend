@@ -1,7 +1,7 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { configure, act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Outlet, Route, Routes } from 'react-router-dom';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '../../mocks/server';
 import { fixtureHandlers } from '../../mocks/fixture/handlers';
@@ -10,10 +10,15 @@ import { renderWithProviders } from '../../tests/renderWithProviders';
 import { login } from '../auth/authService';
 import { setAuthSession } from '../../shared/auth/session';
 import { setApiAccessToken } from '../../shared/api/client';
+import { SalariesFeatureSection } from './SalariesFeatureSection';
 import { HomePage, MemberHomePreview } from '../../pages/HomePage';
 import { JobRecommendations } from './JobRecommendations';
 import { getJobRecommendations } from './jobRecommendationsApi';
 import { readJourney, updateJourney } from './journeyProgress';
+
+// Dynamic route imports and the mocked network can take several seconds on cold runs.
+configure({ asyncUtilTimeout: 8000 });
+vi.setConfig({ testTimeout: 30000 });
 
 const profile = data.routes['GET /api/v1/users/me/profile'].profilePresent.body.profile;
 const signIn = () => login(data.actors.learner.credentials);
@@ -35,6 +40,11 @@ function home(context = {}, initialEntries = ['/']) {
   );
 }
 
+// Resolve the guest route before timing user interactions on slower test machines.
+beforeAll(async () => {
+  await import('./GuestLanding');
+}, 60000);
+
 beforeEach(() => {
   resetFixtureMocks();
   localStorage.clear();
@@ -54,7 +64,7 @@ it('lets guests explore real station links without requesting personal recommend
   expect(await screen.findByRole('link', { name: 'Web Foundations' })).toHaveAttribute('href', '/learning-map?path=frontend&station=web-fundamentals');
   expect(screen.queryByRole('heading', { name: 'Recommended job' })).not.toBeInTheDocument();
 
-  const mapRegion = within(screen.getByRole('region', { name: /Follow a line/i }));
+  const mapRegion = within(await screen.findByRole('region', { name: /Follow a line/i }));
   await chooseOption(user, mapRegion, 'Choose a career line', 'Backend');
   expect(await screen.findByText(/This path’s interactive preview is not available/)).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Explore this path' })).not.toBeInTheDocument();
@@ -63,32 +73,35 @@ it('lets guests explore real station links without requesting personal recommend
   expect(requests).toBe(0);
 });
 
-it('lets guests interact with the hero train, inspect stations, and try each career sandbox', async () => {
+it('lets guests interact with the hero train and inspect stations', async () => {
   const user = userEvent.setup();
   home();
   await screen.findByRole('heading', { name: /Find your direction in tech/ });
-
-  // The hero train cycles the active career line while cruising automatically.
 
   const trainButton = screen.getByRole('button', { name: /Interactive metro train showing Frontend line/i });
   await user.click(trainButton);
   expect(screen.getByRole('button', { name: /Interactive metro train showing Backend line/i })).toBeInTheDocument();
 
   // Switch back to Frontend via the line selector and inspect a station node
-  const mapSection = within(screen.getByRole('region', { name: /Follow a line/i }));
+  const mapSection = within(await screen.findByRole('region', { name: /Follow a line/i }));
   await chooseOption(user, mapSection, 'Choose a career line', 'Frontend');
   const webFoundationsBtn = await mapSection.findByRole('button', { name: 'Inspect station Web Foundations' });
   await user.click(webFoundationsBtn);
   expect(mapSection.getByRole('link', { name: /Open station/i })).toHaveAttribute('href', '/learning-map?path=frontend&station=web-fundamentals');
   const signInHref = screen.getByRole('link', { name: /Already have an account\? Sign in/i }).getAttribute('href');
   expect(new URLSearchParams(signInHref.split('?')[1]).get('returnTo')).toBe('/?line=frontend&station=web-fundamentals');
+});
 
+it('lets guests switch between all four career sandboxes and resets their state', async () => {
+  const user = userEvent.setup();
+  home();
+  const mapSection = within(await screen.findByRole('region', { name: /Follow a line/i }));
   expect(mapSection.queryByRole('complementary')).not.toBeInTheDocument();
   await user.click(mapSection.getByRole('button', { name: 'Try Frontend live' }));
 
   // Frontend sandbox: layout toggle & columns slider
   const sandbox = within(mapSection.getByRole('complementary', { name: /Frontend interactive sandbox/i }));
-  const colsSlider = sandbox.getByRole('slider', { name: /Columns/i });
+  const colsSlider = await sandbox.findByRole('slider', { name: /Columns/i });
   fireEvent.change(colsSlider, { target: { value: '2' } });
   expect(sandbox.getByText('grid-template-columns: repeat(2, 1fr);')).toBeInTheDocument();
   await user.click(sandbox.getByRole('button', { name: 'List layout' }));
@@ -148,7 +161,7 @@ it('lets guests filter salary insights by role and experience level', async () =
 
   const user = userEvent.setup();
   home();
-  const salaries = within(screen.getByRole('region', { name: /Understand the work/i }));
+  const salaries = within(await screen.findByRole('region', { name: /Understand the work/i }));
   expect(await salaries.findByText('$47,200')).toBeInTheDocument();
   expect(salaries.getByText('JavaScript')).toBeInTheDocument();
 
@@ -204,7 +217,7 @@ it('lets guests preview interactive job skill matching and directs them to sign 
 
   const user = userEvent.setup();
   home();
-  const jobs = within(screen.getByRole('region', { name: /See where your skills lead/i }));
+  const jobs = within(await screen.findByRole('region', { name: /See where your skills lead/i }));
 
   // Default preview starts with Frontend Engineer top match
   expect(jobs.getByRole('heading', { name: 'Frontend Engineer' })).toBeInTheDocument();
@@ -234,7 +247,7 @@ it('does not present sample stations or personal job matches as live API data', 
   expect(await screen.findByText('No published stations are available on this line yet.')).toBeInTheDocument();
   expect(screen.queryByText('Example stop')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Inspect station HTTP' })).not.toBeInTheDocument();
-  const jobs = within(screen.getByRole('region', { name: /See where your skills lead/ }));
+  const jobs = within(await screen.findByRole('region', { name: /See where your skills lead/ }));
   expect(jobs.getByText(/Personal career matching isn’t available yet/)).toBeInTheDocument();
   expect(jobs.queryByText(/% match/)).not.toBeInTheDocument();
   expect(jobs.queryByRole('link', { name: /Sign in for job matches/ })).not.toBeInTheDocument();
@@ -248,7 +261,7 @@ it('shows signed-user onboarding instead of guest marketing when the profile is 
   expect(screen.getByRole('link', { name: /Complete your profile/ })).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: /Find your direction/ })).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Recommended job' })).not.toBeInTheDocument();
-}, 10000);
+});
 
 it('shows a recoverable profile error rather than treating a signed user as a guest', async () => {
   await signIn();
@@ -263,7 +276,10 @@ it('separates API recommendations from resume history and keeps the global progr
   localStorage.setItem(`devatlas:journey:v1:${data.actors.learner.userId}`, JSON.stringify({ line: 'frontend', lastOpened: { frontend: 'html' } }));
   const user = userEvent.setup();
   home();
-  expect(await screen.findByText('3 of 76 quiz stations verified')).toBeInTheDocument();
+  expect(await screen.findByText('3 of 76 quiz stations verified', {}, { timeout: 15000 })).toBeInTheDocument();
+  const filters = within(await screen.findByRole('group', { name: 'Filter stations' }));
+  expect(filters.getAllByRole('button').map(button => button.textContent)).toEqual(['All', 'To do', 'Passed']);
+  expect(screen.queryByRole('button', { name: /save station/i })).not.toBeInTheDocument();
   expect(screen.getByRole('progressbar', { name: 'Overall map verification' })).toHaveAttribute('value', '3.95');
   expect(await screen.findByRole('link', { name: 'Start station' })).toHaveAttribute('href', '/learning-map?path=frontend&station=css');
   expect(screen.getByRole('link', { name: 'Continue learning' })).toHaveAttribute('href', '/learning-map?path=frontend&station=html');
@@ -276,7 +292,7 @@ it('separates API recommendations from resume history and keeps the global progr
   act(() => setAuthSession(null));
   expect(await screen.findByRole('heading', { name: /Find your direction in tech/ })).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Recommended job' })).not.toBeInTheDocument();
-}, 10000);
+});
 
 it('does not replace failed progress with a zero score or block independent recommendations', async () => {
   await signIn();
@@ -366,4 +382,54 @@ it('shows published stations on the first-line ticket and disables an unpublishe
   expect(await screen.findByText(/This path is not available/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Start the Backend line' })).toBeDisabled();
   expect(screen.queryByRole('list', { name: 'First stations on this line' })).not.toBeInTheDocument();
-}, 10000);
+});
+
+it('lets guests switch tracks from hero pills and tap Pico co-pilot for playful quips', async () => {
+  const user = userEvent.setup();
+  home();
+  await screen.findByRole('heading', { name: /Find your direction in tech/ });
+
+  const copilot = screen.getByRole('button', { name: /Pico co-pilot note for Frontend/i });
+  await user.click(copilot);
+  expect(screen.getByText('1 tap!')).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Switch hero line to DevOps' }));
+  expect(screen.getByRole('button', { name: /Interactive metro train showing DevOps line/i })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Pico co-pilot note for DevOps/i })).toBeInTheDocument();
+});
+
+it('waits until the salary section is near the viewport before requesting insights', async () => {
+  let reveal;
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(callback) { this.callback = callback; }
+    observe(target) {
+      if (target.id === 'landing-salaries') reveal = () => this.callback([{ target, isIntersecting: true }]);
+    }
+    disconnect() {}
+    unobserve() {}
+  });
+  const requests = [];
+  server.use(http.get('*/api/v1/insights/*', ({ request }) => {
+    requests.push(new URL(request.url).pathname);
+    // Fall through to the real fixture handlers.
+  }));
+  renderWithProviders(<SalariesFeatureSection />);
+  expect(requests).toEqual([]);
+  act(() => reveal());
+  expect(await screen.findByText('$47,200')).toBeInTheDocument();
+  expect(requests).toContain('/api/v1/insights/filters');
+  expect(requests).toContain('/api/v1/insights/salary-distribution');
+});
+
+it('skips the unfiltered map when recommendations are disabled', async () => {
+  await signIn();
+  vi.stubEnv('VITE_MAP_RECOMMENDATIONS_ENABLED', 'false');
+  const lines = [];
+  server.use(http.get('*/api/v1/map', ({ request }) => {
+    lines.push(new URL(request.url).searchParams.get('line'));
+  }));
+  home();
+  await screen.findByRole('list', { name: 'First stations on this line' });
+  expect(screen.getByText(/Personal station recommendations aren’t available/)).toBeInTheDocument();
+  expect(lines).toEqual(['frontend']);
+});

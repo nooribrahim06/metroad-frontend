@@ -7,6 +7,7 @@ import { SalaryChart } from './components/SalaryChart';
 import { useCareerComparison } from './comparisonHooks';
 import { useInsightFilters } from './insightFiltersHooks';
 import { makeInsightFilterOptions } from './insightFiltersApi';
+import { usePico } from '../pico';
 import './salaries.css';
 import './salary-comparison.css';
 
@@ -54,7 +55,22 @@ function ComparisonResults({ query, filterData }) {
 export function CompareCareers() {
   const query = useCareerComparison();
   const filterQuery = useInsightFilters();
+  const { react } = usePico();
   const filterOptions = filterQuery.data ? makeInsightFilterOptions(filterQuery.data) : null;
+
+  function applyComparisonFilters(nextFilters) {
+    query.applyFilters(nextFilters);
+    const hasFilter = Boolean(nextFilters.year || nextFilters.country);
+    react({
+      state: hasFilter ? 'progress_dashboard' : 'ai_coach',
+      title: hasFilter ? 'Comparison updated' : 'Filters reset',
+      message: hasFilter
+        ? `Showing side-by-side numbers${nextFilters.year ? ` for ${nextFilters.year}` : ''}${nextFilters.country ? ` (${nextFilters.country})` : ''}.`
+        : 'Comparing all available survey years and countries.',
+      openBubble: false,
+      durationMs: 3800,
+    });
+  }
   return <PageContainer className="salary-page salary-comparison-page">
     <header className="comparison-hero">
       <svg className="comparison-hero__metro" viewBox="0 0 420 220" fill="none" aria-hidden="true">
@@ -103,7 +119,7 @@ export function CompareCareers() {
     </header>
     {filterQuery.error ? <ErrorState title="Filter options could not be loaded" message={filterQuery.error.message} error={filterQuery.error} onRetry={() => filterQuery.refetch()} /> : <>
       {filterQuery.isPending && <LoadingState message="Loading available filters…" />}
-      {filterOptions && <ComparisonFilters key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={query.applyFilters} />}
+      {filterOptions && <ComparisonFilters key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={applyComparisonFilters} />}
       {query.isFetching && !query.isPending && <p role="status" className="comparison-refreshing">Updating comparison…</p>}
       {filterQuery.data && <ComparisonResults query={query} filterData={filterQuery.data} />}
     </>}

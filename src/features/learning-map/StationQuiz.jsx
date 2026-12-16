@@ -8,8 +8,9 @@ import { Check, ChevronLeft, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { submitStationQuiz } from './api';
 import { useStationQuiz } from './hooks';
 import { LearningMapDialog } from './LearningMapDialog';
+import { PicoSprite, usePico } from '../pico';
 
-function QuizForm({ stationId, onPass }) {
+function QuizForm({ stationId, stationTitle, onPass }) {
   const session = useAuthSession();
   const formId = useId();
   const viewRef = useRef(null);
@@ -17,6 +18,7 @@ function QuizForm({ stationId, onPass }) {
   const [questionIndex, setQuestionIndex] = useState(0);
   const quiz = useStationQuiz(stationId);
   const queryClient = useQueryClient();
+  const { react } = usePico();
   const submission = useMutation({
     mutationKey: ['map-station-quiz-submit', stationId],
     mutationFn: ({ choices }) => submitStationQuiz(stationId, choices),
@@ -25,7 +27,31 @@ function QuizForm({ stationId, onPass }) {
         queryClient.invalidateQueries({ queryKey: ['map-personal', session.userId] }),
         queryClient.invalidateQueries({ queryKey: ['job-recommendations', session.userId] }),
       ]);
-      if (result.passed) onPass?.(stationId);
+      if (result.passed) {
+        const perfect = result.correctCount !== undefined && result.correctCount === result.questionCount;
+        react({
+          state: perfect ? 'victory' : 'celebrating',
+          title: perfect ? 'Perfect quiz score!' : 'Station verified!',
+          message: `You passed ${stationTitle || 'this station'} (${result.correctCount ?? ''}/${result.questionCount ?? ''}).`,
+          durationMs: 6000,
+        });
+        onPass?.(stationId);
+      } else {
+        react({
+          state: 'disappointed',
+          title: 'Almost there!',
+          message: 'Review the missed items and retry — your best score stays saved.',
+          durationMs: 5200,
+        });
+      }
+    },
+    onError: () => {
+      react({
+        state: 'disappointed',
+        title: 'Submission interrupted',
+        message: 'Could not submit your quiz right now. Try again in a moment.',
+        durationMs: 4500,
+      });
     },
   });
 
@@ -62,8 +88,16 @@ function QuizForm({ stationId, onPass }) {
   if (submission.isSuccess) {
     const { passed, correctCount, questionCount, incorrectQuestionIds = [] } = submission.data;
     const missedQuestions = questions.filter(question => incorrectQuestionIds.includes(question.questionId));
+    const perfect = passed && correctCount !== undefined && correctCount === questionCount;
     return (
       <div className="learning-map__quiz-result">
+        <div className="pico-inline-banner">
+          <PicoSprite state={perfect ? 'victory' : passed ? 'celebrating' : 'disappointed'} size={68} decorative />
+          <div className="pico-inline-banner__copy">
+            <strong>{perfect ? 'Pico is cheering — 100% score!' : passed ? 'Way to go — station verified!' : 'Don’t sweat it — you’ve got this!'}</strong>
+            <p>{passed ? 'Your progress on the metro map is now updated.' : 'Check the missed questions below and take another run.'}</p>
+          </div>
+        </div>
         <p ref={viewRef} tabIndex={-1} data-passed={passed}>
           <strong>{passed ? 'Passed' : 'Try again'}</strong>
           {correctCount !== undefined && ` · ${correctCount} / ${questionCount} correct`}
@@ -78,8 +112,24 @@ function QuizForm({ stationId, onPass }) {
     );
   }
 
+  const quizPicoState = submission.isPending ? 'thinking' : complete ? 'pointing' : 'lets_go_running';
+  const quizPicoText = submission.isPending
+    ? 'Checking your answers…'
+    : complete
+      ? 'All questions answered — ready to submit!'
+      : answeredCount > 0
+        ? `Great momentum — ${questions.length - answeredCount} left to go.`
+        : 'Pick an option below to get rolling.';
+
   return (
     <form className="learning-map__quiz" onSubmit={submit}>
+      <div className="pico-inline-banner">
+        <PicoSprite state={quizPicoState} size={56} decorative />
+        <div className="pico-inline-banner__copy">
+          <strong>Pico’s quiz check</strong>
+          <p>{quizPicoText}</p>
+        </div>
+      </div>
       <div className="learning-map__quiz-overview">
         <div className="learning-map__quiz-progress">
           <span aria-live="polite">{answeredCount} of {questions.length} answered</span>
@@ -161,6 +211,7 @@ export function StationQuiz({ stationId, stationTitle, quiz, onPass }) {
   const session = useAuthSession();
   const headingId = useId();
   const [open, setOpen] = useState(false);
+  const { react } = usePico();
 
   return (
     <section className="learning-map__quiz-card" aria-labelledby={headingId}>
@@ -172,7 +223,16 @@ export function StationQuiz({ stationId, stationTitle, quiz, onPass }) {
             className="learning-map__action-button learning-map__action-button--primary"
             type="button"
             aria-haspopup="dialog"
-            onClick={() => setOpen(true)}
+            onClick={() => {
+              setOpen(true);
+              react({
+                state: 'lets_go_running',
+                title: `Quiz started: ${stationTitle}`,
+                message: `Answer ${quiz.questionCount} questions — you need ${quiz.passRequiredCorrect} to verify this stop.`,
+                openBubble: false,
+                durationMs: 4000,
+              });
+            }}
           >
             Take quiz
           </button>
@@ -185,7 +245,7 @@ export function StationQuiz({ stationId, stationTitle, quiz, onPass }) {
               variant="quiz"
               onClose={() => setOpen(false)}
             >
-              <QuizForm key={session?.userId ?? 'guest'} stationId={stationId} onPass={onPass} />
+              <QuizForm key={session?.userId ?? 'guest'} stationId={stationId} stationTitle={stationTitle} onPass={onPass} />
             </LearningMapDialog>,
             document.fullscreenElement ?? document.body,
           )}

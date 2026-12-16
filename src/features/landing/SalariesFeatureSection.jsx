@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, BarChart3, Layers } from 'lucide-react';
 import { careerLines } from '../career-lines';
+import { PicoSprite } from '../pico';
+import { exhibits } from './exhibits';
 import { getSalaryAnalytics } from '../salaries/analyticsApi';
 import { useInsightFilters } from '../salaries/insightFiltersHooks';
 import './salaries-feature.css';
@@ -19,7 +21,19 @@ function formatUsd(value) {
 export function SalariesFeatureSection() {
   const [role, setRole] = useState('');
   const [selectedBracketId, setSelectedBracketId] = useState('all');
-  const filtersQuery = useInsightFilters();
+  const sectionRef = useRef(null);
+  const [enabled, setEnabled] = useState(() => typeof IntersectionObserver === 'undefined');
+
+  useEffect(() => {
+    if (enabled) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setEnabled(true);
+    }, { rootMargin: '600px 0px' });
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, [enabled]);
+
+  const filtersQuery = useInsightFilters({ enabled });
   const roleOptions = [
     { slug: '', label: 'All roles' },
     ...(filtersQuery.data?.roles || []).map((role) => ({
@@ -29,6 +43,7 @@ export function SalariesFeatureSection() {
   ];
 
   const query = useQuery({
+    enabled,
     queryKey: ['landing-insights', role || 'all'],
     queryFn: ({ signal }) => getSalaryAnalytics(role ? { role } : {}, { signal }),
     retry: false,
@@ -67,9 +82,18 @@ export function SalariesFeatureSection() {
   const medianPercent = median != null && p25 != null && p75 != null
     ? Math.max(8, Math.min(92, ((median - p25) / span) * 100))
     : 50;
+  const normalizedRole = role === 'ml-engineer' ? 'ai' : role;
+  const activeExhibit = exhibits[normalizedRole] || null;
+  const isSuppressedView = activeHeadlineSalary === 'Not available';
 
   return (
-    <section id="landing-salaries" className="salaries-feature" aria-labelledby="landing-salaries-title">
+    <section
+      ref={sectionRef}
+      id="landing-salaries"
+      className="salaries-feature"
+      aria-labelledby="landing-salaries-title"
+      style={activeExhibit ? { '--salary-ink': activeExhibit.ink, '--salary-tint': activeExhibit.tint } : undefined}
+    >
       <div className="salaries-feature__layout">
         <div className="salaries-feature__copy" data-landing-copy>
           <p className="eyebrow">02 · Salaries & Market Insights</p>
@@ -167,8 +191,30 @@ export function SalariesFeatureSection() {
             </div>
           ) : (
             <>
-              <strong className="salaries-feature__figure numeric">{activeHeadlineSalary}</strong>
+              <strong
+                key={`${role}:${selectedBracketId}:${activeHeadlineSalary}`}
+                className="salaries-feature__figure numeric"
+              >
+                {activeHeadlineSalary}
+              </strong>
               <p className="salaries-feature__subtitle">{headlineSubtitle}</p>
+
+              <div className="salaries-feature__pico-note" aria-hidden="true">
+                <PicoSprite
+                  state={isSuppressedView ? 'thinking' : 'progress_dashboard'}
+                  size={40}
+                  careerSlug={normalizedRole || undefined}
+                  interactive
+                  decorative
+                />
+                <span>
+                  {isSuppressedView
+                    ? 'Rare cohort alert — DevAtlas hides tiny samples instead of guessing!'
+                    : activeGroup
+                      ? 'Sweet spot insight — transparent numbers, zero crystal-ball math.'
+                      : 'Tap roles or brackets on the left to watch the salary pulse move!'}
+                </span>
+              </div>
 
               {!distribution?.suppressed && p25 != null && p75 != null && <div className="salaries-feature__range-box">
                 <div className="salaries-feature__track" aria-hidden="true">
