@@ -18,7 +18,7 @@ export class ApiError extends Error {
 }
 
 export async function apiClient(path, options = {}) {
-  const { body, headers: suppliedHeaders, authenticated = false, retriedAfterRefresh = false, ...requestOptions } = options;
+  const { body, headers: suppliedHeaders, authenticated = false, omitAccessToken = false, retriedAfterRefresh = false, ...requestOptions } = options;
   const headers = new Headers(suppliedHeaders);
   const session = getAuthSession();
   if (authenticated) {
@@ -26,7 +26,7 @@ export async function apiClient(path, options = {}) {
     headers.set('Authorization', `Bearer ${session.accessToken}`);
   }
   if (!headers.has('Accept')) headers.set('Accept', 'application/json');
-  if (apiAccessToken && !headers.has('Authorization')) {
+  if (apiAccessToken && !omitAccessToken && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${apiAccessToken}`);
   }
 

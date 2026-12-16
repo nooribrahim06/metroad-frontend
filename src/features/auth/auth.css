@@ -677,7 +677,7 @@
 
 .auth-password-bars {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 0.3rem;
 }
 
@@ -817,7 +817,7 @@
   min-height: 0;
   place-items: center;
   padding: 1.5rem 1rem;
-  overflow: hidden;
+  overflow: auto;
   border: 1px solid #efd6de;
   border-radius: 1.4rem;
   background: radial-gradient(ellipse at 50% 44%, #fffdfd 0 24%, transparent 62%), linear-gradient(135deg, #fcf3f5, #f8ecef);
@@ -916,6 +916,11 @@
   color: #806c74;
   font-size: 0.92rem;
   line-height: 1.5;
+}
+
+.auth-mail-card > .auth-form {
+  width: 100%;
+  text-align: left;
 }
 
 .auth-mail-card > .auth-submit {
@@ -1134,3 +1139,7 @@
     transition: none;
   }
 }
+
+.auth-forgot-row { display: flex; justify-content: flex-end; margin: -.25rem 0 0; }
+.auth-forgot-row a { color: #b01845; font-size: .8rem; font-weight: 700; text-decoration: none; }
+.auth-forgot-row a:hover { text-decoration: underline; }

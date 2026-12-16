@@ -8,6 +8,9 @@ const response = scenario => scenario.status === 204
 const error = name => response(data.sharedErrors[name]);
 const loginRoute = 'POST /api/v1/auth/login';
 const profileRoute = 'GET /api/v1/users/me/profile';
+const accountsKey = 'devatlas:fixture:accounts';
+const passwordOverridesKey = 'devatlas:fixture:password-overrides';
+const usedPasswordResetTokensKey = 'devatlas:fixture:used-password-reset-tokens';
 
 function currentSession(request) {
   const session = readStored(sessionKey);
@@ -45,16 +48,54 @@ async function resolveRoute(route, request) {
 
   if (route === loginRoute) {
     const body = await request.json().catch(() => ({}));
+    const email = body.email?.trim().toLowerCase();
+    const passwordOverrides = readStored(passwordOverridesKey, {});
     const actor = Object.keys(data.actors).find(name => {
       const credentials = data.actors[name].credentials;
-      return credentials.email === body.email?.trim().toLowerCase() && credentials.password === body.password;
+      const password = passwordOverrides[credentials.email] ?? credentials.password;
+      return credentials.email === email && password === body.password;
     });
-    if (!actor) return response(data.routes[loginRoute].invalidCredentials);
-    return HttpResponse.json(authenticate(scenario.body, actor), { status: scenario.status });
+    if (actor) return HttpResponse.json(authenticate(scenario.body, actor), { status: scenario.status });
+    const account = readStored(accountsKey, {})[email];
+    if (!account || account.password !== body.password) return response(data.routes[loginRoute].invalidCredentials);
+    if (!account.verified) {
+      return HttpResponse.json({ error: {
+        code: 'EMAIL_NOT_VERIFIED', message: 'Verify your email address before signing in.',
+      } }, { status: 403 });
+    }
+    const user = {
+      ...data.routes[loginRoute].success.body.user,
+      userId: account.userId,
+      email: account.email,
+      role: 'learner',
+      emailVerified: true,
+      hasProfile: false,
+    };
+    return HttpResponse.json(authenticate({ accessToken: `mock.jwt.access-token.${account.userId}`, user }), { status: scenario.status });
   }
   if (route === 'POST /api/v1/auth/register') {
+    const body = await request.json().catch(() => ({}));
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : data.requestExamples.register.email;
+    const accounts = readStored(accountsKey, {});
+    if (accounts[email] || Object.values(data.actors).some(entry => entry.credentials.email === email)) {
+      return HttpResponse.json({ error: {
+        code: 'EMAIL_ALREADY_EXISTS', message: 'An account with this email already exists.',
+      } }, { status: 409 });
+    }
+    storeValue(accountsKey, {
+      ...accounts,
+      [email]: { email, password: body.password, verified: false, userId: '44444444-4444-4444-8444-444444444444' },
+    });
     storeValue(profileKey, null);
-    return HttpResponse.json(authenticate(scenario.body), { status: scenario.status });
+    return HttpResponse.json({
+      registration: {
+        status: 'pending_email_verification',
+        email,
+        emailQueued: true,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        resendAfterSeconds: 60,
+      },
+    }, { status: scenario.status });
   }
   if (route === 'POST /api/v1/auth/refresh') {
     const session = readStored(sessionKey);
@@ -110,6 +151,106 @@ const upload = data.routes['POST /api/v1/uploads/avatar/signature'].success.body
 
 export const fixtureHandlers = [
   ...routes,
+  http.post('*/api/v1/auth/email-verification/request', async ({ request }) => {
+    const body = await request.json().catch(() => ({}));
+    if (typeof body.email !== 'string' || !body.email.includes('@')) {
+      return HttpResponse.json({ error: {
+        code: 'VALIDATION_ERROR', message: 'Invalid request body.',
+        details: [{ path: 'body.email', message: 'Email must be a valid email address.' }],
+      } }, { status: 400 });
+    }
+    return HttpResponse.json({ message: 'If the account requires verification, an email will be sent.' }, { status: 202 });
+  }),
+  http.post('*/api/v1/auth/email-verification/confirm', async ({ request }) => {
+    const body = await request.json().catch(() => ({}));
+    if (typeof body.token !== 'string' || !body.token) {
+      return HttpResponse.json({ error: {
+        code: 'VALIDATION_ERROR', message: 'Invalid request body.',
+        details: [{ path: 'body.token', message: 'Token is required.' }],
+      } }, { status: 400 });
+    }
+    const invalid = () => HttpResponse.json({ error: {
+      code: 'INVALID_EMAIL_VERIFICATION_TOKEN', message: 'The verification link is invalid or has expired.',
+    } }, { status: 400 });
+    if (!body.token.startsWith('mock-preview.')) return invalid();
+    let email;
+    try { email = decodeURIComponent(atob(body.token.split('.')[1])).trim().toLowerCase(); }
+    catch { return invalid(); }
+    const accounts = readStored(accountsKey, {});
+    const account = accounts[email];
+    if (!account) return invalid();
+    storeValue(accountsKey, { ...accounts, [email]: { ...account, verified: true } });
+    return HttpResponse.json({ emailVerification: { emailVerified: true, verifiedAt: new Date().toISOString() } });
+  }),
+  http.post('*/api/v1/auth/password-reset/request', async ({ request }) => {
+    const body = await request.json().catch(() => ({}));
+    const rawEmail = body?.email;
+    const details = [];
+    if (typeof rawEmail !== 'string' || !rawEmail.trim()) {
+      details.push({ path: 'body.email', message: 'Email is required.' });
+    } else {
+      const email = rawEmail.trim();
+      if (email.length > 320) details.push({ path: 'body.email', message: 'Email cannot exceed 320 characters.' });
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) details.push({ path: 'body.email', message: 'Email must be a valid email address.' });
+    }
+    if (details.length) {
+      return HttpResponse.json({
+        error: { code: 'VALIDATION_ERROR', message: 'Invalid request body.', details },
+      }, { status: 400 });
+    }
+    return HttpResponse.json({
+      message: 'If the account exists, a password reset email will be sent.',
+    }, { status: 202 });
+  }),
+  http.post('*/api/v1/auth/password-reset/confirm', async ({ request }) => {
+    const body = await request.json().catch(() => ({}));
+    const details = [];
+    const rawToken = body?.token;
+    const token = typeof rawToken === 'string' ? rawToken.trim() : '';
+    if (typeof rawToken !== 'string' || !token) {
+      details.push({ path: 'body.token', message: 'Password reset token is required.' });
+    } else if (token.length < 32 || token.length > 256) {
+      details.push({ path: 'body.token', message: 'Password reset token is invalid.' });
+    }
+    const newPassword = body?.newPassword;
+    if (typeof newPassword !== 'string') {
+      details.push({ path: 'body.newPassword', message: 'Password is required.' });
+    } else {
+      if (newPassword.length < 8) details.push({ path: 'body.newPassword', message: 'Password must be at least 8 characters long.' });
+      if (newPassword.length > 128) details.push({ path: 'body.newPassword', message: 'Password cannot exceed 128 characters.' });
+      if (!/[a-z]/.test(newPassword)) details.push({ path: 'body.newPassword', message: 'Password must contain at least one lowercase letter.' });
+      if (!/[A-Z]/.test(newPassword)) details.push({ path: 'body.newPassword', message: 'Password must contain at least one uppercase letter.' });
+      if (!/[0-9]/.test(newPassword)) details.push({ path: 'body.newPassword', message: 'Password must contain at least one number.' });
+    }
+    if (details.length) {
+      return HttpResponse.json({
+        error: { code: 'VALIDATION_ERROR', message: 'Invalid request body.', details },
+      }, { status: 400 });
+    }
+    const invalidToken = () => HttpResponse.json({
+      error: { code: 'INVALID_PASSWORD_RESET_TOKEN', message: 'Password reset token is invalid or expired.' },
+    }, { status: 400 });
+    const usedTokens = readStored(usedPasswordResetTokensKey, {});
+    if (!token.startsWith('mock-preview-reset.') || usedTokens[token]) return invalidToken();
+    let email;
+    try { email = decodeURIComponent(atob(token.split('.')[1])).trim().toLowerCase(); }
+    catch { return invalidToken(); }
+    const storedAccounts = readStored(accountsKey, {});
+    const actor = Object.values(data.actors).find(entry => entry.credentials.email === email);
+    const account = storedAccounts[email];
+    if (!account && !actor) return invalidToken();
+    if (account) {
+      storeValue(accountsKey, { ...storedAccounts, [email]: { ...account, password: newPassword } });
+    }
+    if (actor) {
+      const overrides = readStored(passwordOverridesKey, {});
+      storeValue(passwordOverridesKey, { ...overrides, [email]: newPassword });
+    }
+    storeValue(usedPasswordResetTokensKey, { ...usedTokens, [token]: true });
+    return HttpResponse.json({
+      passwordReset: { completed: true, resetAt: new Date().toISOString() },
+    });
+  }),
   // The signed upload stays local; fixture credentials never reach Cloudinary.
   http.post(upload.uploadUrl, () => HttpResponse.json({
     public_id: upload.parameters.public_id,

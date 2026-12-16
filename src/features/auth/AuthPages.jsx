@@ -2,23 +2,32 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, CircleAlert, Eye, EyeOff, Github, LockKeyhole, Mail, RefreshCw, X } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { createMockVerificationToken, getMockVerificationEmail, isAuthMockEnabled, login, register, resendVerification, startOAuth, verifyEmail } from './authService';
+import { confirmPasswordReset, createMockPasswordResetToken, createMockVerificationToken, isAuthMockEnabled, login, register, requestPasswordReset, resendVerification, startOAuth, verifyEmail } from './authService';
+import { fixtureMocksEnabled } from '../../mocks/config';
 import { useAuth } from './AuthProvider';
 import { PicoAuthRig } from './PicoAuthRig';
 import './auth.css';
 import { safeReturnTo, onboardingPath } from '../../shared/auth/returnTo';
 
 const PASSWORD_RULES = [
-  { label: '8+ chars', test: (value) => value.length >= 8 },
-  { label: 'Lowercase', test: (value) => /[a-z]/.test(value) },
-  { label: 'Uppercase', test: (value) => /[A-Z]/.test(value) },
-  { label: 'Number', test: (value) => /\d/.test(value) },
+  { label: 'At least 8 characters', test: (value) => value.length >= 8 },
+  { label: 'At least one lowercase letter', test: (value) => /[a-z]/.test(value) },
+  { label: 'At least one uppercase letter', test: (value) => /[A-Z]/.test(value) },
+  { label: 'At least one number', test: (value) => /\d/.test(value) },
+  { label: 'At most 128 characters', test: (value) => value.length > 0 && value.length <= 128 },
 ];
+
+function passwordError(value) {
+  return value.length > 128 || !PASSWORD_RULES.every((rule) => rule.test(value))
+    ? 'Use 8–128 characters, including an uppercase letter, a lowercase letter, and a number.'
+    : '';
+}
 
 const GREETING_DURATION_MS = 2600;
 const IDLE_TIMEOUT_MS = 9500;
 const SUCCESS_CELEBRATION_MS = 900;
 const MIRROR_SPRING = { type: 'spring', stiffness: 280, damping: 28, mass: 0.9 };
+
 
 function hasRetryDelay(error) {
   return error?.code === 'RATE_LIMITED' || error?.code === 'ACCOUNT_LOCKED';
@@ -26,6 +35,14 @@ function hasRetryDelay(error) {
 
 function validateEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+function emailFieldError(value) {
+  const trimmed = value.trim();
+  if (!trimmed) return 'Enter your email address.';
+  if (trimmed.length > 320) return 'Email cannot exceed 320 characters.';
+  if (!validateEmail(trimmed)) return 'Enter a valid email address.';
+  return '';
 }
 
 function formatCountdown(seconds) {
@@ -46,15 +63,20 @@ function useAuthCooldown() {
 
 function getErrorMessage(error) {
   if (error?.code === 'INVALID_CREDENTIALS') return ['Incorrect email or password.', 'Check your credentials and try again.'];
+  if (error?.code === 'EMAIL_NOT_VERIFIED') return ['Verify your email first.', 'Open the verification link in your inbox, then sign in again.'];
   if (error?.code === 'EMAIL_ALREADY_EXISTS') return ['An account already exists.', 'Sign in with this email, or continue with a provider linked to this account.'];
+  if (error?.code === 'ACCOUNT_DISABLED') return ['This account is disabled.', 'Contact DevAtlas support if you believe this is a mistake.'];
   if (error?.code === 'ACCOUNT_LOCKED') return ['Sign-in temporarily locked.', error.message];
   if (error?.code === 'RATE_LIMITED') return ['Too many attempts.', 'Please wait before trying again. Your account details have not changed.'];
   if (error?.code === 'NETWORK_ERROR') return ['Unable to connect.', 'Check your internet connection and try again. Your request could not be confirmed.'];
+  if (error?.code === 'INVALID_EMAIL_VERIFICATION_TOKEN') return ['Verification link invalid or expired.', 'Request a new verification email and use the newest link.'];
+  if (error?.code === 'INVALID_PASSWORD_RESET_TOKEN') return ['Reset link invalid or expired.', 'This password reset link is invalid, has expired, or has already been used. Request a new link to reset your password.'];
+  if (error?.code === 'VALIDATION_ERROR') return ['Check your details.', error.message || 'Some of the fields you entered need attention.'];
   if (error?.code === 'OAUTH_CANCELLED') return ['Sign-in cancelled.', 'You cancelled the Google or GitHub sign-in process. You can try again or use email and password.'];
   if (error?.code === 'SESSION_ERROR') return ['We couldn’t finish signing you in.', 'We couldn’t confirm your session after authentication. Try again to check your session, or return to sign in.'];
   if (error?.code === 'OAUTH_FAILED') return ['Unable to sign in with your provider.', error.message];
   if (error?.code === 'OAUTH_PROVIDER_NOT_CONFIGURED') return ['Provider sign-in is not configured.', 'The API needs its Google or GitHub OAuth credentials configured.'];
-  if (error?.code === 'SERVER_ERROR') return ['Something went wrong.', 'DevAtlas couldn’t complete your request. Please try again in a moment.'];
+  if (error?.code === 'SERVER_ERROR' || error?.code === 'INTERNAL_SERVER_ERROR') return ['Something went wrong.', 'DevAtlas couldn’t complete your request. Please try again in a moment.'];
   return ['We couldn’t complete your request.', error?.message || 'Please try again in a moment.'];
 }
 
@@ -126,7 +148,7 @@ function PasswordField({
   id,
   label = 'Password',
   value,
-  visible,
+  visible: controlledVisible,
   onToggleVisible,
   onChange,
   onFocus,
@@ -135,6 +157,8 @@ function PasswordField({
   autoComplete,
   showRequirements = false,
 }) {
+  const [localVisible, setLocalVisible] = useState(false);
+  const visible = controlledVisible ?? localVisible;
   const metCount = PASSWORD_RULES.filter((rule) => rule.test(value)).length;
   return (
     <div className={`auth-field${error ? ' has-error' : ''}`}>
@@ -158,7 +182,7 @@ function PasswordField({
           className="auth-reveal"
           type="button"
           onMouseDown={(event) => event.preventDefault()}
-          onClick={onToggleVisible}
+          onClick={onToggleVisible ?? (() => setLocalVisible((value) => !value))}
           aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
           aria-pressed={visible}
         >
@@ -270,7 +294,7 @@ export function AuthPortal({ forcedMode = null }) {
   const isSignup = forcedMode ? forcedMode === 'signup' : location.pathname === '/sign-up';
   const mode = isSignup ? 'signup' : 'signin';
 
-  const [values, setValues] = useState({ email: '', password: '', confirmPassword: '' });
+  const [values, setValues] = useState({ email: location.state?.email || '', password: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
   const [alert, setAlert] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -398,6 +422,7 @@ export function AuthPortal({ forcedMode = null }) {
     setBooped((prev) => !prev);
   }
 
+
   async function completeWithCelebration(session) {
     const from = location.state?.from;
     const resolvedReturn =
@@ -436,7 +461,7 @@ export function AuthPortal({ forcedMode = null }) {
       if (session?.redirecting) return;
       await completeWithCelebration(session);
     } catch (error) {
-      setAlert(getErrorMessage(error));
+      setAlert([...getErrorMessage(error), error.code]);
       if (hasRetryDelay(error)) setCooldown(error.retryAfterSeconds || 60);
     } finally {
       setLoading(false);
@@ -466,22 +491,21 @@ export function AuthPortal({ forcedMode = null }) {
 
     setLoading(true);
     try {
-      const authenticate = isSignup ? register : login;
-      const session = await authenticate({ email: values.email.trim(), password: values.password });
+      const credentials = { email: values.email.trim(), password: values.password };
+      if (isSignup) {
+        const { email, emailQueued, expiresAt, resendAfterSeconds } = await register(credentials);
+        navigate('/check-email', {
+          replace: true,
+          state: { email, emailQueued, expiresAt, resendAfterSeconds, returnTo: returnTarget },
+        });
+        return;
+      }
+      const session = await login(credentials);
       await completeWithCelebration(session);
     } catch (error) {
-      if (error.fields && typeof error.fields === 'object') {
-        setErrors((current) => ({ ...current, ...error.fields }));
-      }
-      if (isSignup) {
-        const [title, message] = getErrorMessage(error);
-        setAlert([
-          error.code === 'REGISTRATION_REJECTED' ? 'We couldn’t create your account.' : title,
-          error.code === 'REGISTRATION_REJECTED' ? error.message : message,
-        ]);
-      } else {
-        setAlert(getErrorMessage(error));
-      }
+      if (error.fields && typeof error.fields === 'object') setErrors((current) => ({ ...current, ...error.fields }));
+      setAlert([...getErrorMessage(error), error.code]);
+
       if (hasRetryDelay(error)) setCooldown(error.retryAfterSeconds || 60);
     } finally {
       setLoading(false);
@@ -606,7 +630,10 @@ export function AuthPortal({ forcedMode = null }) {
                   </p>
                 </header>
 
-                {alert && <AuthAlert title={alert[0]} message={alert[1]} />}
+                {alert && <AuthAlert title={alert[0]} message={alert[1]}>
+                  {alert[2] === 'EMAIL_NOT_VERIFIED' && <Link className="auth-alert-link" to="/check-email" state={{ email: values.email, returnTo: returnTarget }}>Go to Check your email</Link>}
+                  {alert[2] === 'EMAIL_ALREADY_EXISTS' && <Link className="auth-alert-link" to={`/sign-in?${new URLSearchParams({ returnTo: returnTarget || '/' })}`} state={{ ...switchState, email: values.email }}>Sign in instead</Link>}
+                </AuthAlert>}
 
                 <SocialButtons onChoose={chooseProvider} disabled={loading || succeeded} />
 
@@ -638,6 +665,7 @@ export function AuthPortal({ forcedMode = null }) {
                     showRequirements={isSignup}
                   />
 
+                  {!isSignup && <div className="auth-forgot-row"><Link to={`/forgot-password${returnQuery}`}>Forgot password?</Link></div>}
                   {isSignup && (
                     <PasswordField
                       id="confirm-password"
@@ -685,6 +713,7 @@ export function AuthPortal({ forcedMode = null }) {
         </motion.section>
       </div>
     </LayoutGroup>
+
   );
 }
 
@@ -742,17 +771,26 @@ export function OAuthCallbackPage() {
   return <StandaloneCard><h1>Finishing your <em>sign in…</em></h1><p className="auth-mail-lead">We’re confirming your account with DevAtlas.</p><div className="auth-progress" role="status">Please keep this page open.</div></StandaloneCard>;
 }
 
+const RESEND_COOLDOWN_SECONDS = 60;
+
 export function CheckEmailPage() {
   const location = useLocation();
-  const initialEmail = location.state?.email || '';
+  const [searchParams] = useSearchParams();
+  const state = location.state || {};
+  const initialEmail = state.email || searchParams.get('email') || '';
+  const returnTo = safeReturnTo(state.returnTo) || safeReturnTo(searchParams.get('returnTo'));
   const originalEmail = useRef(initialEmail);
   const [email, setEmail] = useState(initialEmail);
   const [recovery, setRecovery] = useState(!initialEmail);
+  const [queueFailed, setQueueFailed] = useState(state.emailQueued === false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [cooldown, setCooldown] = useState(0);
+  const [cooldown, setCooldown] = useState(
+    state.emailQueued === false ? 0 : Math.max(0, Number(state.resendAfterSeconds) || 0),
+  );
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const signInPath = returnTo ? `/sign-in?${new URLSearchParams({ returnTo })}` : '/sign-in';
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -773,12 +811,20 @@ export function CheckEmailPage() {
     setMessage('');
     setLoading(true);
     try {
-      const result = await resendVerification(email);
-      setMessage('If verification is required for this email, a new link will be sent.');
-      setCooldown(result.retryAfterSeconds || 60);
+      await resendVerification(email);
+      setMessage('If this account requires verification, a new link will be sent.');
+      setQueueFailed(false);
+      setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch (requestError) {
-      setError(requestError.code === 'RATE_LIMITED' ? `Please wait before requesting another email. Try again in ${requestError.retryAfterSeconds || 60} seconds.` : requestError.message);
-      if (requestError.code === 'RATE_LIMITED') setCooldown(requestError.retryAfterSeconds || 60);
+      if (requestError.code === 'RATE_LIMITED') {
+        const retryAfter = Math.max(1, Number(requestError.retryAfterSeconds) || RESEND_COOLDOWN_SECONDS);
+        setError(`Please wait before requesting another email. Try again in ${retryAfter} seconds.`);
+        setCooldown(retryAfter);
+      } else if (requestError.code === 'VALIDATION_ERROR') {
+        setError(requestError.fields?.email || 'Enter a valid email address.');
+      } else {
+        setError('DevAtlas couldn’t request a new link right now. Please try again in a moment.');
+      }
     } finally { setLoading(false); }
   }
 
@@ -787,67 +833,58 @@ export function CheckEmailPage() {
     if (token) navigate(`/verify-email?token=${encodeURIComponent(token)}`);
   }
 
+  const lead = recovery
+    ? 'Enter the email address you used to register to request a new verification link.'
+    : 'If this account requires verification, a new link will be sent to the email address below.';
+
   return (
     <StandaloneCard>
       <h1>Check your <em>email</em></h1>
-      <p className="auth-mail-lead">{recovery ? 'Enter the email address you used to register to request a new verification link.' : 'We sent a verification link to the email address below.'}</p>
+      <p className="auth-mail-lead">{lead}</p>
+      {queueFailed && <AuthAlert title="We couldn’t queue the original email." message="Your account was created, but we couldn’t queue the first verification message. Request a new link now." tone="neutral" />}
       {recovery ? <><form className="auth-recovery-form" onSubmit={resend}><EmailField id="recovery-email" value={email} onChange={(event) => setEmail(event.target.value)} error={error === 'Enter the email address you used to register.' ? error : ''} /><p className="auth-mail-instructions">Open the link in your inbox to verify your account. Check your spam folder if you can’t find it.</p>
         {message && <div className="auth-inline-note" role="status">{message}</div>}
         {error && error !== 'Enter the email address you used to register.' && <AuthAlert title="Couldn’t request a new link." message={error} />}
         <button className="auth-submit auth-submit--outline" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Sending…' : cooldown > 0 ? `Resend available in ${formatCountdown(cooldown)}` : message ? 'Resend verification email' : 'Send verification email'} <RefreshCw size={16} aria-hidden="true" /></button></form>
-        {originalEmail.current && <button className="auth-text-button" type="button" onClick={() => { setEmail(originalEmail.current); setRecovery(false); setError(''); setMessage(''); setCooldown(0); }}>Back to verification email</button>}
+        {originalEmail.current && <button className="auth-text-button" type="button" onClick={() => { setEmail(originalEmail.current); setRecovery(false); setError(''); setMessage(''); }}>Back to verification email</button>}
       </> : <>
         <div className="auth-email-chip"><Mail size={17} aria-hidden="true" />{email}</div>
         <p className="auth-mail-instructions">Open the link in your inbox to verify your account. Check your spam folder if you can’t find it.</p>
         {message && <div className="auth-inline-note" role="status">{message}</div>}
         {error && <AuthAlert title="Couldn’t request a new link." message={error} />}
         {cooldown > 0 ? <>{!message && !error && <AuthAlert title="Please wait before resending." message="You can request another verification email after the cooldown ends." tone="neutral" />}<button className="auth-submit" disabled>Resend available in {formatCountdown(cooldown)}</button></> : <button className="auth-submit auth-submit--outline" onClick={resend} disabled={loading}>{loading ? 'Sending…' : 'Resend verification email'} <RefreshCw size={16} aria-hidden="true" /></button>}
-        <button className="auth-text-button" type="button" onClick={() => { setRecovery(true); setError(''); setMessage(''); setCooldown(0); }}>Use a different email</button>
+        <button className="auth-text-button" type="button" onClick={() => { setRecovery(true); setError(''); setMessage(''); setCooldown(0); setQueueFailed(false); }}>Use a different email</button>
       </>}
-      {isAuthMockEnabled && email && <button className="auth-dev-link" type="button" onClick={openMockLink}>Open mock verification link</button>}
-      <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to sign in</Link>
+      {(isAuthMockEnabled || fixtureMocksEnabled) && email && <button className="auth-dev-link" type="button" onClick={openMockLink}>Open mock verification link</button>}
+      <Link className="auth-back-link" to={signInPath}><ArrowLeft size={15} aria-hidden="true" /> Back to sign in</Link>
     </StandaloneCard>
   );
 }
 
 const VERIFY_COPY = {
-  expired: ['Verification link expired.', 'This verification link is no longer valid. Request a new link to finish setting up your DevAtlas account.'],
-  invalid: ['Invalid verification link.', 'This link is missing or invalid. Check the original email or request a new verification link.'],
-  used: ['This link has already been used.', 'A used link does not confirm your email status. Request a new link to continue safely.'],
+  invalid: ['Verification link invalid or expired.', 'This verification link is invalid or has expired. Request a new verification email and use the newest link.'],
+  disabled: ['This account is disabled.', 'This account has been disabled, so this verification link can’t be used. Contact DevAtlas support if you think this is a mistake.'],
   rateLimited: ['Too many attempts.', 'Please wait before trying to verify your email again.'],
   serverError: ['We couldn’t verify your email.', 'Something went wrong while verifying your email. Please try again in a moment.'],
   networkError: ['Connection interrupted.', 'We couldn’t connect to DevAtlas to verify your email. Check your internet connection and try again.'],
-  unavailable: ['Email verification is coming later.', 'This step is not connected to the API yet.'],
 };
 
 function verifyStatus(code) {
-  if (code === 'VERIFICATION_TOKEN_EXPIRED') return 'expired';
-  if (code === 'VERIFICATION_TOKEN_USED') return 'used';
   if (code === 'RATE_LIMITED') return 'rateLimited';
   if (code === 'NETWORK_ERROR') return 'networkError';
-  if (code === 'SERVER_ERROR') return 'serverError';
-  if (code === 'VERIFICATION_UNAVAILABLE') return 'unavailable';
+  if (code === 'SERVER_ERROR' || code === 'INTERNAL_SERVER_ERROR') return 'serverError';
+  if (code === 'ACCOUNT_DISABLED') return 'disabled';
   return 'invalid';
-}
-
-function readVerificationSuccess() {
-  try {
-    const value = window.sessionStorage.getItem('devatlas.emailVerificationSuccess');
-    return value ? JSON.parse(value) : null;
-  } catch { return null; }
 }
 
 export function VerifyEmailPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const token = searchParams.get('token');
-  const savedResult = searchParams.get('result') === 'success' ? readVerificationSuccess() : null;
-  const savedEmail = savedResult?.email || '';
-  const [status, setStatus] = useState(token ? 'verifying' : savedResult ? 'success' : 'invalid');
-  const [email, setEmail] = useState(savedEmail);
+  const tokenRef = useRef(searchParams.get('token'));
+  const startedRef = useRef(false);
+  const inFlight = useRef(null);
+  const [status, setStatus] = useState(tokenRef.current ? 'verifying' : 'invalid');
   const [remaining, setRemaining] = useState(45);
   const [attempt, setAttempt] = useState(0);
-  const inFlight = useRef(null);
-  const tokenRef = useRef(token);
   const navigate = useNavigate();
 
   const runVerification = useCallback(async () => {
@@ -856,26 +893,30 @@ export function VerifyEmailPage() {
     if (inFlight.current) return inFlight.current;
 
     setStatus('verifying');
-    let verified = false;
     const request = verifyEmail(currentToken)
-      .then((result) => {
-        verified = true;
-        const verifiedEmail = result.email || '';
-        window.sessionStorage.setItem('devatlas.emailVerificationSuccess', JSON.stringify({ email: verifiedEmail }));
-        setEmail(verifiedEmail);
+      .then(() => {
+        tokenRef.current = null;
         setStatus('success');
-        setSearchParams({ result: 'success' }, { replace: true });
       })
-      .catch((error) => { setEmail(getMockVerificationEmail(currentToken)); setStatus(verifyStatus(error.code)); })
-      .finally(() => {
-        inFlight.current = null;
-        if (!verified) setSearchParams({}, { replace: true });
-      });
+      .catch((error) => {
+        const nextStatus = verifyStatus(error.code);
+        if (!['rateLimited', 'serverError', 'networkError'].includes(nextStatus)) tokenRef.current = null;
+        if (nextStatus === 'rateLimited') setRemaining(Math.max(1, Number(error.retryAfterSeconds) || 45));
+        setStatus(nextStatus);
+      })
+      .finally(() => { inFlight.current = null; });
     inFlight.current = request;
     return request;
-  }, [setSearchParams]);
+  }, []);
 
-  useEffect(() => { if (tokenRef.current) runVerification(); }, [runVerification]);
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    if (tokenRef.current) {
+      setSearchParams({}, { replace: true });
+      runVerification();
+    }
+  }, [runVerification, setSearchParams]);
   useEffect(() => {
     if (status !== 'rateLimited' || remaining <= 0) return undefined;
     const timer = window.setTimeout(() => setRemaining((value) => value - 1), 1000);
@@ -884,13 +925,182 @@ export function VerifyEmailPage() {
 
   const copy = VERIFY_COPY[status];
   if (status === 'verifying') return <StandaloneCard state="pending"><h1>Verifying your <em>email…</em></h1><p className="auth-mail-lead">We’re confirming your email address.</p><div className="auth-progress" role="status">Please keep this page open.</div></StandaloneCard>;
-  if (status === 'success') return <StandaloneCard state="success"><h1>Email <em>verified.</em></h1><p className="auth-mail-lead">Your email has been verified{email ? ` for ${email}` : ''}. Sign in to continue.</p><Link className="auth-submit" to="/sign-in">Go to sign in <ArrowRight size={17} aria-hidden="true" /></Link></StandaloneCard>;
+  if (status === 'success') return <StandaloneCard state="success"><h1>Email <em>verified.</em></h1><p className="auth-mail-lead">Your email has been verified. Sign in to continue.</p><Link className="auth-submit" to="/sign-in">Go to sign in <ArrowRight size={17} aria-hidden="true" /></Link></StandaloneCard>;
   return (
     <StandaloneCard state={status === 'invalid' ? 'invalid' : 'error'}>
       <h1>{copy[0]}</h1><p className="auth-mail-lead">{copy[1]}</p>
-      {status === 'rateLimited' ? <button className="auth-submit" disabled={remaining > 0} onClick={() => { setRemaining(45); setStatus('verifying'); setAttempt((value) => value + 1); runVerification(); }}>{remaining > 0 ? `Try again in ${formatCountdown(remaining)}` : 'Try again'}</button> : (status === 'serverError' || status === 'networkError') ? <button className="auth-submit" onClick={() => { setAttempt((value) => value + 1); runVerification(); }}>Try again <RefreshCw size={16} aria-hidden="true" /></button> : status === 'unavailable' ? null : <button className="auth-submit" onClick={() => navigate('/check-email', { state: { email } })}>Request a new link</button>}
+      {status === 'rateLimited' ? <button className="auth-submit" disabled={remaining > 0} onClick={() => { setRemaining(45); setAttempt((value) => value + 1); runVerification(); }}>{remaining > 0 ? `Try again in ${formatCountdown(remaining)}` : 'Try again'}</button> : (status === 'serverError' || status === 'networkError') ? <button className="auth-submit" onClick={() => { setAttempt((value) => value + 1); runVerification(); }}>Try again <RefreshCw size={16} aria-hidden="true" /></button> : status === 'disabled' ? null : <button className="auth-submit" onClick={() => navigate('/check-email')}>Request a new link</button>}
       <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to sign in</Link>
       {attempt > 0 && <span className="sr-only" aria-live="polite">Verification attempt {attempt + 1}</span>}
+    </StandaloneCard>
+  );
+}
+
+const RESET_PASSWORD_CONFIRMATION = 'If an account exists with this email, a password reset link will be sent. Please check your inbox.';
+
+export function ForgotPasswordPage() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnTo = safeReturnTo(searchParams.get('returnTo'));
+  const signInPath = returnTo ? `/sign-in?${new URLSearchParams({ returnTo })}` : '/sign-in';
+  const [values, setValues] = useState({ email: '' });
+  const [errors, setErrors] = useState({});
+  const [alert, setAlert] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [cooldown, setCooldown] = useAuthCooldown();
+
+  async function submit(event) {
+    event.preventDefault();
+    const nextErrors = {};
+    const emailError = emailFieldError(values.email);
+    if (emailError) nextErrors.email = emailError;
+    setErrors(nextErrors);
+    setAlert(null);
+    if (Object.keys(nextErrors).length) return;
+
+    setLoading(true);
+    try {
+      await requestPasswordReset(values.email.trim());
+      setSubmitted(true);
+    } catch (requestError) {
+      if (requestError.fields && typeof requestError.fields === 'object') {
+        setErrors((current) => ({ ...current, ...requestError.fields }));
+      }
+      setAlert([...getErrorMessage(requestError), requestError.code]);
+      if (hasRetryDelay(requestError)) setCooldown(requestError.retryAfterSeconds || 60);
+    } finally { setLoading(false); }
+  }
+
+  function openMockResetLink() {
+    const token = createMockPasswordResetToken(values.email);
+    if (token) navigate(`/reset-password?token=${encodeURIComponent(token)}`);
+  }
+
+  if (submitted) {
+    return (
+      <StandaloneCard>
+        <h1>Check your <em>inbox</em></h1>
+        <p className="auth-mail-lead">{RESET_PASSWORD_CONFIRMATION}</p>
+        {(isAuthMockEnabled || fixtureMocksEnabled) && values.email && (
+          <button className="auth-dev-link" type="button" onClick={openMockResetLink}>Open mock reset link</button>
+        )}
+        <Link className="auth-back-link" to={signInPath}><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
+      </StandaloneCard>
+    );
+  }
+
+  return (
+    <StandaloneCard>
+      <header className="auth-form-heading">
+        <h2>Forgot your <em>password?</em></h2>
+        <p>Enter your registered email address and we'll send you a password reset link if an account exists.</p>
+      </header>
+      {alert && <AuthAlert title={alert[0]} message={alert[1]} />}
+      <form className="auth-form" onSubmit={submit} noValidate>
+        <EmailField value={values.email} onChange={(event) => setValues({ email: event.target.value })} error={errors.email} />
+        <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Sending…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Send reset link'} <ArrowRight size={18} aria-hidden="true" /></button>
+      </form>
+      <Link className="auth-back-link" to={signInPath}><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
+    </StandaloneCard>
+  );
+}
+
+const RESET_STATUS_COPY = {
+  missing: ['Invalid reset link.', 'This password reset link is missing its token. Request a new link to reset your password.'],
+  invalid: ['Reset link invalid or expired.', 'This password reset link is invalid, has expired, or has already been used. Request a new link to reset your password.'],
+  disabled: ['This account is disabled.', 'This account has been disabled, so this password reset link can’t be used. Contact DevAtlas support if you think this is a mistake.'],
+};
+
+export function ResetPasswordPage() {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tokenRef = useRef((searchParams.get('token') || '').trim() || null);
+  const [status, setStatus] = useState(tokenRef.current ? 'form' : 'missing');
+  const [values, setValues] = useState({ newPassword: '', confirmPassword: '' });
+  const [errors, setErrors] = useState({});
+  const [alert, setAlert] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useAuthCooldown();
+  const hasTokenParam = searchParams.has('token');
+
+  useEffect(() => {
+    if (hasTokenParam) setSearchParams({}, { replace: true });
+  }, [hasTokenParam, setSearchParams]);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!tokenRef.current) { setStatus('missing'); return; }
+    const nextErrors = {};
+    if (passwordError(values.newPassword)) nextErrors.newPassword = passwordError(values.newPassword);
+    if (values.confirmPassword !== values.newPassword) nextErrors.confirmPassword = 'Passwords do not match.';
+    setErrors(nextErrors);
+    setAlert(null);
+    if (Object.keys(nextErrors).length) return;
+
+    setLoading(true);
+    try {
+      await confirmPasswordReset({ token: tokenRef.current, newPassword: values.newPassword });
+      tokenRef.current = null;
+      setValues({ newPassword: '', confirmPassword: '' });
+      setStatus('success');
+    } catch (error) {
+      const fields = error.fields && typeof error.fields === 'object' ? error.fields : {};
+      if (error.code === 'INVALID_PASSWORD_RESET_TOKEN' || fields.token) {
+        tokenRef.current = null;
+        setStatus('invalid');
+        return;
+      }
+      if (error.code === 'ACCOUNT_DISABLED') {
+        tokenRef.current = null;
+        setStatus('disabled');
+        return;
+      }
+      const nextFieldErrors = {};
+      if (typeof fields.newPassword === 'string') nextFieldErrors.newPassword = fields.newPassword;
+      if (Object.keys(nextFieldErrors).length) setErrors((current) => ({ ...current, ...nextFieldErrors }));
+      if (error.code !== 'VALIDATION_ERROR' || !Object.keys(nextFieldErrors).length) {
+        setAlert([...getErrorMessage(error), error.code]);
+      }
+      if (hasRetryDelay(error)) setCooldown(error.retryAfterSeconds || 60);
+    } finally { setLoading(false); }
+  }
+
+  if (status === 'success') {
+    return (
+      <StandaloneCard state="success">
+        <h1>Password <em>reset!</em></h1>
+        <p className="auth-mail-lead">Your password has been successfully reset!</p>
+        <button className="auth-submit" type="button" onClick={() => navigate('/sign-in')}>Back to Login <ArrowRight size={17} aria-hidden="true" /></button>
+      </StandaloneCard>
+    );
+  }
+
+  if (status === 'missing' || status === 'invalid' || status === 'disabled') {
+    const copy = RESET_STATUS_COPY[status];
+    return (
+      <StandaloneCard state={status === 'disabled' ? 'error' : 'invalid'}>
+        <h1>{copy[0]}</h1>
+        <p className="auth-mail-lead">{copy[1]}</p>
+        {status !== 'disabled' && <Link className="auth-submit" to="/forgot-password">Request a new reset link <ArrowRight size={17} aria-hidden="true" /></Link>}
+        <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
+      </StandaloneCard>
+    );
+  }
+
+  return (
+    <StandaloneCard>
+      <header className="auth-form-heading">
+        <h2>Choose a <em>new password.</em></h2>
+        <p>Enter and confirm your new password to secure your DevAtlas account.</p>
+      </header>
+      {alert && <AuthAlert title={alert[0]} message={alert[1]} />}
+      <form className="auth-form" onSubmit={submit} noValidate>
+        <PasswordField id="reset-new-password" label="New password" value={values.newPassword} onChange={(event) => setValues({ ...values, newPassword: event.target.value })} error={errors.newPassword} autoComplete="new-password" showRequirements />
+        <PasswordField id="reset-confirm-password" label="Confirm password" value={values.confirmPassword} onChange={(event) => setValues({ ...values, confirmPassword: event.target.value })} error={errors.confirmPassword} autoComplete="new-password" />
+        <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Resetting password…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Reset password'} <ArrowRight size={18} aria-hidden="true" /></button>
+      </form>
+      <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
     </StandaloneCard>
   );
 }
