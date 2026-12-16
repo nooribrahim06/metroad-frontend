@@ -8,7 +8,7 @@ import { apiUrl } from '../../shared/api/config';
 import { setApiAccessToken } from '../../shared/api/client';
 import { getAuthSession, setAuthSession } from '../../shared/auth/session';
 import { AppRouter } from '../../app/router';
-import { CheckEmailPage, SignInPage, SignUpPage, VerifyEmailPage } from './AuthPages';
+import { CheckEmailPage, ForgotPasswordPage, ResetPasswordPage, SignInPage, SignUpPage, VerifyEmailPage } from './AuthPages';
 
 function LocationProbe() {
   const location = useLocation();
@@ -24,6 +24,8 @@ function renderRoutes(initialEntries, { strict = false } = {}) {
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/check-email" element={<CheckEmailPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/profile" element={<div>Onboarding destination</div>} />
         <Route path="/learning-map" element={<div>Learning map destination</div>} />
       </Routes>
@@ -260,6 +262,267 @@ describe('resend and sign-in recovery', () => {
 
     expect(await screen.findByText('Learning map destination')).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/learning-map');
+  });
+});
+
+describe('forgot password screen', () => {
+  it('links from sign-in to the forgot-password screen with the required copy and back link', async () => {
+    renderRoutes(['/sign-in']);
+    const forgotLink = screen.getByRole('link', { name: 'Forgot password?' });
+    expect(forgotLink).toHaveAttribute('href', '/forgot-password');
+    fireEvent.click(forgotLink);
+
+    expect(await screen.findByRole('heading', { level: 2, name: /Forgot your password\?/i })).toBeInTheDocument();
+    expect(screen.getByText("Enter your registered email address and we'll send you a password reset link if an account exists.")).toBeInTheDocument();
+    expect(screen.getByLabelText('Email address')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Back to Login/i })).toHaveAttribute('href', '/sign-in');
+    expect(screen.getByTestId('location')).toHaveTextContent('/forgot-password');
+  });
+
+  it('validates required, format, and maximum length before sending', async () => {
+    let calls = 0;
+    server.use(http.post(apiUrl('/v1/auth/password-reset/request'), () => {
+      calls += 1;
+      return HttpResponse.json({ message: 'Accepted.' }, { status: 202 });
+    }));
+    renderRoutes(['/forgot-password']);
+    const submit = screen.getByRole('button', { name: /Send reset link/i });
+    const email = screen.getByLabelText('Email address');
+
+    fireEvent.click(submit);
+    expect(await screen.findByText('Enter your email address.')).toBeInTheDocument();
+
+    fireEvent.change(email, { target: { value: 'not-an-email' } });
+    fireEvent.click(submit);
+    expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument();
+
+    fireEvent.change(email, { target: { value: `${'a'.repeat(310)}@example.com` } });
+    fireEvent.click(submit);
+    expect(await screen.findByText('Email cannot exceed 320 characters.')).toBeInTheDocument();
+    expect(calls).toBe(0);
+  });
+
+  it('always shows the generic confirmation after a 202 without leaking account state', async () => {
+    let received;
+    let authorization;
+    server.use(http.post(apiUrl('/v1/auth/password-reset/request'), async ({ request }) => {
+      received = await request.json();
+      authorization = request.headers.get('Authorization');
+      return HttpResponse.json({ message: 'A different server message.' }, { status: 202 });
+    }));
+
+    setAuthSession(null);
+    setApiAccessToken('stale-token');
+    renderRoutes(['/forgot-password']);
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'missing@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: /Send reset link/i }));
+
+    expect(await screen.findByText('If an account exists with this email, a password reset link will be sent. Please check your inbox.')).toBeInTheDocument();
+    expect(received).toEqual({ email: 'missing@example.com' });
+    expect(authorization).toBeNull();
+    expect(screen.queryByText(/A different server message/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/doesn’t exist|does not exist|disabled/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Back to Login/i })).toHaveAttribute('href', '/sign-in');
+    setApiAccessToken(null);
+  });
+
+  it('shows a backend validation error instead of the confirmation', async () => {
+    let calls = 0;
+    server.use(http.post(apiUrl('/v1/auth/password-reset/request'), () => {
+      calls += 1;
+      return HttpResponse.json({
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid request body.',
+          details: [{ path: 'body.email', message: 'Email was rejected by the server.' }],
+        },
+      }, { status: 400 });
+    }));
+
+    renderRoutes(['/forgot-password']);
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'new@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: /Send reset link/i }));
+
+    expect(await screen.findByText('Email was rejected by the server.')).toBeInTheDocument();
+    expect(screen.queryByText('If an account exists with this email, a password reset link will be sent. Please check your inbox.')).not.toBeInTheDocument();
+    expect(calls).toBe(1);
+    expect(screen.getByRole('button', { name: /Send reset link/i })).toBeEnabled();
+  });
+
+  it('shows a rate-limit cooldown and a generic server error on forgot-password requests', async () => {
+    server.use(http.post(apiUrl('/v1/auth/password-reset/request'), () => HttpResponse.json({
+      error: {
+        code: 'RATE_LIMIT_EXCEEDED',
+        message: 'Too many requests. Please try again later.',
+        details: { retryAfterSeconds: 30 },
+      },
+    }, { status: 429 })));
+    const first = renderRoutes(['/forgot-password']);
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'new@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: /Send reset link/i }));
+    expect(await screen.findByText('Too many attempts.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Try again in 00:30/i })).toBeDisabled();
+    first.unmount();
+
+    server.use(http.post(apiUrl('/v1/auth/password-reset/request'), () => HttpResponse.json({
+      error: { code: 'INTERNAL_SERVER_ERROR', message: 'Something went wrong.' },
+    }, { status: 500 })));
+    renderRoutes(['/forgot-password']);
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'new@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: /Send reset link/i }));
+    expect(await screen.findByText('Something went wrong.')).toBeInTheDocument();
+    expect(screen.getByText(/DevAtlas couldn’t complete your request/)).toBeInTheDocument();
+  });
+});
+
+describe('reset password screen', () => {
+  function fillReset(newPassword = 'NewStrongPass1', confirmPassword = newPassword) {
+    fireEvent.change(screen.getByLabelText('New password'), { target: { value: newPassword } });
+    fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: confirmPassword } });
+    fireEvent.click(screen.getByRole('button', { name: /^Reset password$/i }));
+  }
+
+  it('shows an invalid-link state when the token is missing', () => {
+    renderRoutes(['/reset-password']);
+    expect(screen.getByRole('heading', { name: /Invalid reset link/i })).toBeInTheDocument();
+    expect(screen.getByText(/missing its token/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Request a new reset link/i })).toHaveAttribute('href', '/forgot-password');
+  });
+
+  it('strips the token from the URL, shows password requirements, toggles visibility, and validates locally', async () => {
+    let calls = 0;
+    server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), () => {
+      calls += 1;
+      return HttpResponse.json({ passwordReset: { completed: true, resetAt: '2026-12-16T15:30:00.000Z' } });
+    }));
+
+    renderRoutes([{ pathname: '/reset-password', search: '?token=opaque-reset-token' }]);
+    expect(screen.getByTestId('location')).toHaveTextContent('/reset-password');
+    expect(screen.getByTestId('location')).not.toHaveTextContent('opaque-reset-token');
+    expect(screen.getByText('At least 8 characters')).toBeInTheDocument();
+    expect(screen.getByText('At least one lowercase letter')).toBeInTheDocument();
+    expect(screen.getByText('At least one uppercase letter')).toBeInTheDocument();
+    expect(screen.getByText('At least one number')).toBeInTheDocument();
+    expect(screen.getByText('At most 128 characters')).toBeInTheDocument();
+
+    const newPassword = screen.getByLabelText('New password');
+    expect(newPassword).toHaveAttribute('type', 'password');
+    const showPassword = screen.getAllByRole('button', { name: 'Show password' })[0];
+    fireEvent.click(showPassword);
+    expect(newPassword).toHaveAttribute('type', 'text');
+    fireEvent.click(showPassword);
+    expect(newPassword).toHaveAttribute('type', 'password');
+
+    fireEvent.change(newPassword, { target: { value: 'NewStrongPass1' } });
+    fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'DifferentPass1' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Reset password$/i }));
+    expect(await screen.findByText('Passwords do not match.')).toBeInTheDocument();
+
+    fillReset('weak', 'weak');
+    expect(await screen.findByText(/Use 8–128 characters/)).toBeInTheDocument();
+    expect(calls).toBe(0);
+  });
+
+  it('submits only token and newPassword publicly, shows success, and returns to login without a session', async () => {
+    let received;
+    let authorization;
+    let calls = 0;
+    server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), async ({ request }) => {
+      calls += 1;
+      received = await request.json();
+      authorization = request.headers.get('Authorization');
+      return HttpResponse.json({ passwordReset: { completed: true, resetAt: '2026-12-16T15:30:00.000Z' } });
+    }));
+
+    const token = `reset-${'a'.repeat(40)}`;
+    setAuthSession(null);
+    setApiAccessToken('stale-token');
+    renderRoutes([{ pathname: '/reset-password', search: `?token=${token}` }]);
+    fillReset();
+
+    expect(await screen.findByText('Your password has been successfully reset!')).toBeInTheDocument();
+    expect(calls).toBe(1);
+    expect(received).toEqual({ token, newPassword: 'NewStrongPass1' });
+    expect(received).not.toHaveProperty('confirmPassword');
+    expect(authorization).toBeNull();
+    expect(getAuthSession()).toBeNull();
+    expect(screen.getByTestId('location')).not.toHaveTextContent(token);
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Login/i }));
+    expect(await screen.findByRole('heading', { level: 2, name: /Sign in/i })).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/sign-in');
+    expect(getAuthSession()).toBeNull();
+    setApiAccessToken(null);
+  });
+
+  it('maps invalid or expired reset tokens to one recovery state', async () => {
+    server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), () => HttpResponse.json({
+      error: { code: 'INVALID_PASSWORD_RESET_TOKEN', message: 'Password reset token is invalid or expired.' },
+    }, { status: 400 })));
+
+    renderRoutes([{ pathname: '/reset-password', search: '?token=opaque-reset-token' }]);
+    fillReset();
+
+    expect(await screen.findByRole('heading', { name: /Reset link invalid or expired/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Request a new reset link/i })).toHaveAttribute('href', '/forgot-password');
+    expect(screen.getByTestId('location')).not.toHaveTextContent('opaque-reset-token');
+  });
+
+  it('maps token validation failures to the invalid-link state and reports disabled accounts', async () => {
+    server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), () => HttpResponse.json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid request body.',
+        details: [{ path: 'body.token', message: 'Password reset token is invalid.' }],
+      },
+    }, { status: 400 })));
+    const tokenFailure = renderRoutes([{ pathname: '/reset-password', search: '?token=short' }]);
+    fillReset();
+    expect(await screen.findByRole('heading', { name: /Reset link invalid or expired/i })).toBeInTheDocument();
+    tokenFailure.unmount();
+
+    server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), () => HttpResponse.json({
+      error: { code: 'ACCOUNT_DISABLED', message: 'This account has been disabled.' },
+    }, { status: 403 })));
+    renderRoutes([{ pathname: '/reset-password', search: '?token=opaque-reset-token' }]);
+    fillReset();
+    expect(await screen.findByRole('heading', { name: /This account is disabled/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Request a new reset link/i })).not.toBeInTheDocument();
+  });
+
+  it('shows backend validation errors, rate-limit cooldowns, and generic server errors', async () => {
+    server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), () => HttpResponse.json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid request body.',
+        details: [{ path: 'body.newPassword', message: 'Password was rejected by the server.' }],
+      },
+    }, { status: 400 })));
+    const validation = renderRoutes([{ pathname: '/reset-password', search: '?token=opaque-reset-token' }]);
+    fillReset();
+    expect(await screen.findByText('Password was rejected by the server.')).toBeInTheDocument();
+    validation.unmount();
+
+    server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), () => HttpResponse.json({
+      error: {
+        code: 'RATE_LIMIT_EXCEEDED',
+        message: 'Too many requests. Please try again later.',
+        details: { retryAfterSeconds: 25 },
+      },
+    }, { status: 429 })));
+    const limited = renderRoutes([{ pathname: '/reset-password', search: '?token=opaque-reset-token' }]);
+    fillReset();
+    expect(await screen.findByText('Too many attempts.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Try again in 00:25/i })).toBeDisabled();
+    limited.unmount();
+
+    server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), () => HttpResponse.json({
+      error: { code: 'INTERNAL_SERVER_ERROR', message: 'Something went wrong.' },
+    }, { status: 500 })));
+    renderRoutes([{ pathname: '/reset-password', search: '?token=opaque-reset-token' }]);
+    fillReset();
+    expect(await screen.findByText('Something went wrong.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Reset password$/i })).toBeEnabled();
   });
 });
 

@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from '../features/auth/AuthLayout';
-import { CheckEmailPage, OAuthCallbackPage, SignInPage, SignUpPage, VerifyEmailPage } from '../features/auth/AuthPages';
+import { CheckEmailPage, ForgotPasswordPage, OAuthCallbackPage, ResetPasswordPage, SignInPage, SignUpPage, VerifyEmailPage } from '../features/auth/AuthPages';
 import { useAuth } from '../features/auth/AuthProvider';
 import { ComponentShowcasePage } from '../pages/ComponentShowcasePage';
 import { HomePage, MemberHomePreview } from '../pages/HomePage';
@@ -48,6 +48,8 @@ export function AppRouter() {
           <Route path="/sign-in" element={<SignInPage />} />
           <Route path="/check-email" element={<CheckEmailPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/auth/callback" element={<OAuthCallbackPage />} />
         </Route>
         <Route element={<AppLayout />}>

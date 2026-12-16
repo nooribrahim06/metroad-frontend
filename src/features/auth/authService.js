@@ -23,8 +23,10 @@ function readMockState() {
 const savedMockState = readMockState();
 const accounts = new Map([...seedAccounts, ...(savedMockState.accounts || [])]);
 const verificationTokens = new Map(savedMockState.verificationTokens || []);
+const passwordResetTokens = new Map(savedMockState.passwordResetTokens || []);
 const resendTimes = new Map(savedMockState.resendTimes || []);
 let nextToken = savedMockState.nextToken || 1;
+let nextResetToken = savedMockState.nextResetToken || 1;
 let pendingOAuthSession = null;
 let pendingSessionRequest = null;
 
@@ -34,8 +36,10 @@ function persistMockState() {
     window.sessionStorage.setItem(MOCK_STATE_KEY, JSON.stringify({
       accounts: [...accounts],
       verificationTokens: [...verificationTokens],
+      passwordResetTokens: [...passwordResetTokens],
       resendTimes: [...resendTimes],
       nextToken,
+      nextResetToken,
     }));
   } catch { /* The active-tab mock can continue in memory if storage is unavailable. */ }
 }
@@ -116,6 +120,16 @@ function createToken(email) {
   }
   const token = `mock-verification-${nextToken++}`;
   verificationTokens.set(token, email);
+  persistMockState();
+  return token;
+}
+
+function issueMockPasswordResetToken(email) {
+  for (const [existingToken, tokenEmail] of passwordResetTokens) {
+    if (tokenEmail === email) passwordResetTokens.delete(existingToken);
+  }
+  const token = `mock-password-reset-${nextResetToken++}`;
+  passwordResetTokens.set(token, email);
   persistMockState();
   return token;
 }
@@ -282,6 +296,68 @@ export async function resendVerification(email) {
   return { message: 'If the account requires verification, an email will be sent.' };
 }
 
+export async function requestPasswordReset(email) {
+  if (!isAuthMockEnabled) {
+    try {
+      const response = await apiClient(`${AUTH_BASE}/password-reset/request`, {
+        method: 'POST',
+        body: { email },
+        omitAccessToken: true,
+      });
+      return {
+        message: typeof response?.message === 'string'
+          ? response.message
+          : 'If the account exists, a password reset email will be sent.',
+      };
+    } catch (error) { throw normalizeAuthError(error); }
+  }
+  requireDevelopmentMock();
+  await wait();
+  const error = scenarioError(email, 'password-reset-request');
+  if (error) throw error;
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const account = accounts.get(normalizedEmail);
+  if (account?.password) issueMockPasswordResetToken(normalizedEmail);
+  return { message: 'If the account exists, a password reset email will be sent.' };
+}
+
+export async function confirmPasswordReset({ token, newPassword }) {
+  if (!isAuthMockEnabled) {
+    try {
+      const response = await apiClient(`${AUTH_BASE}/password-reset/confirm`, {
+        method: 'POST',
+        body: { token, newPassword },
+        omitAccessToken: true,
+      });
+      const passwordReset = response?.passwordReset;
+      if (passwordReset?.completed !== true || typeof passwordReset.resetAt !== 'string') {
+        throw new AuthError('INVALID_RESPONSE', 'The server returned an invalid password reset result.');
+      }
+      return passwordReset;
+    } catch (error) { throw normalizeAuthError(error); }
+  }
+  requireDevelopmentMock();
+  await wait();
+
+  const invalidToken = () => new AuthError('INVALID_PASSWORD_RESET_TOKEN', 'Password reset token is invalid or expired.');
+  let email = passwordResetTokens.get(token);
+  if (!email && token?.startsWith('mock-preview-reset.')) {
+    try { email = decodeURIComponent(atob(token.split('.')[1])); }
+    catch { email = null; }
+  }
+  if (!email) throw invalidToken();
+  const account = accounts.get(email);
+  if (!account) throw invalidToken();
+
+  account.password = newPassword;
+  for (const [existingToken, tokenEmail] of passwordResetTokens) {
+    if (tokenEmail === email) passwordResetTokens.delete(existingToken);
+  }
+  persistMockState();
+  return { completed: true, resetAt: new Date().toISOString() };
+}
+
 export async function logout() {
   if (isAuthMockEnabled) return { loggedOut: true };
   try {
@@ -312,6 +388,16 @@ export function createMockVerificationToken(email) {
   else accounts.set(normalizedEmail, { password: '', verified: false, requiresOnboarding: true });
   persistMockState();
   return `mock-preview.${btoa(encodeURIComponent(normalizedEmail))}.${Date.now()}`;
+}
+
+export function createMockPasswordResetToken(email) {
+  const normalizedEmail = email?.trim().toLowerCase();
+  if (!normalizedEmail) return null;
+  if (isAuthMockEnabled) {
+    if (!accounts.has(normalizedEmail)) return null;
+    return issueMockPasswordResetToken(normalizedEmail);
+  }
+  return `mock-preview-reset.${btoa(encodeURIComponent(normalizedEmail))}.${Date.now()}`;
 }
 
 export function getMockVerificationEmail(token) {

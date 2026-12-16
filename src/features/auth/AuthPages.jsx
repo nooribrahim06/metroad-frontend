@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BarChart3, Check, CircleAlert, Eye, EyeOff, Github, LockKeyhole, Mail, Map, RefreshCw, UserRound, X } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { createMockVerificationToken, isAuthMockEnabled, login, register, resendVerification, startOAuth, verifyEmail } from './authService';
+import { confirmPasswordReset, createMockPasswordResetToken, createMockVerificationToken, isAuthMockEnabled, login, register, requestPasswordReset, resendVerification, startOAuth, verifyEmail } from './authService';
 import { fixtureMocksEnabled } from '../../mocks/config';
 import { useAuth } from './AuthProvider';
 import { AuthIllustration } from './AuthIllustration';
@@ -13,7 +13,14 @@ const PASSWORD_RULES = [
   { label: 'At least one lowercase letter', test: (value) => /[a-z]/.test(value) },
   { label: 'At least one uppercase letter', test: (value) => /[A-Z]/.test(value) },
   { label: 'At least one number', test: (value) => /\d/.test(value) },
+  { label: 'At most 128 characters', test: (value) => value.length > 0 && value.length <= 128 },
 ];
+
+function passwordError(value) {
+  return value.length > 128 || !PASSWORD_RULES.every((rule) => rule.test(value))
+    ? 'Use 8–128 characters, including an uppercase letter, a lowercase letter, and a number.'
+    : '';
+}
 
 function hasRetryDelay(error) {
   return error?.code === 'RATE_LIMITED' || error?.code === 'ACCOUNT_LOCKED';
@@ -84,6 +91,14 @@ function validateEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
+function emailFieldError(value) {
+  const trimmed = value.trim();
+  if (!trimmed) return 'Enter your email address.';
+  if (trimmed.length > 320) return 'Email cannot exceed 320 characters.';
+  if (!validateEmail(trimmed)) return 'Enter a valid email address.';
+  return '';
+}
+
 function formatCountdown(seconds) {
   const minutes = Math.floor(seconds / 60);
   const remainder = seconds % 60;
@@ -109,6 +124,7 @@ function getErrorMessage(error) {
   if (error?.code === 'RATE_LIMITED') return ['Too many attempts.', 'Please wait before trying again. Your account details have not changed.'];
   if (error?.code === 'NETWORK_ERROR') return ['Unable to connect.', 'Check your internet connection and try again. Your request could not be confirmed.'];
   if (error?.code === 'INVALID_EMAIL_VERIFICATION_TOKEN') return ['Verification link invalid or expired.', 'Request a new verification email and use the newest link.'];
+  if (error?.code === 'INVALID_PASSWORD_RESET_TOKEN') return ['Reset link invalid or expired.', 'This password reset link is invalid, has expired, or has already been used. Request a new link to reset your password.'];
   if (error?.code === 'VALIDATION_ERROR') return ['Check your details.', error.message || 'Some of the fields you entered need attention.'];
   if (error?.code === 'OAUTH_CANCELLED') return ['Sign-in cancelled.', 'You cancelled the Google or GitHub sign-in process. You can try again or use email and password.'];
   if (error?.code === 'SESSION_ERROR') return ['We couldn’t finish signing you in.', 'We couldn’t confirm your session after authentication. Try again to check your session, or return to sign in.'];
@@ -158,7 +174,7 @@ export function SignUpPage() {
     event.preventDefault();
     const nextErrors = {};
     if (!validateEmail(values.email)) nextErrors.email = 'Enter a valid email address.';
-    if (values.password.length > 128 || !PASSWORD_RULES.every((rule) => rule.test(values.password))) nextErrors.password = 'Use 8–128 characters, including an uppercase letter, a lowercase letter, and a number.';
+    if (passwordError(values.password)) nextErrors.password = passwordError(values.password);
     if (values.confirmPassword !== values.password) nextErrors.confirmPassword = 'Passwords do not match.';
     setErrors(nextErrors);
     setAlert(null);
@@ -219,6 +235,10 @@ export function SignInPage() {
   const [loading, setLoading] = useState(false);
   const [cooldown, setCooldown] = useAuthCooldown();
   const { setSession } = useAuth();
+  const returnTo = safeReturnTo(searchParams.get('returnTo'));
+  const forgotPasswordPath = returnTo
+    ? `/forgot-password?${new URLSearchParams({ returnTo })}`
+    : '/forgot-password';
 
   async function finishLogin(session) {
     setSession(session);
@@ -272,6 +292,7 @@ export function SignInPage() {
       <form className="auth-form" onSubmit={submit} noValidate>
         <EmailField value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} error={errors.email} />
         <PasswordField id="signin-password" value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} error={errors.password} autoComplete="current-password" />
+        <div className="auth-forgot-row"><Link to={forgotPasswordPath}>Forgot password?</Link></div>
         <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Signing in…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Sign in'} <ArrowRight size={18} aria-hidden="true" /></button>
       </form>
       <p className="auth-switch">New to DevAtlas? <Link to={`/sign-up?${new URLSearchParams({ returnTo: safeReturnTo(searchParams.get('returnTo')) || '/' })}`}>Create an account</Link></p>
@@ -473,5 +494,174 @@ export function VerifyEmailPage() {
       <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to sign in</Link>
       {attempt > 0 && <span className="sr-only" aria-live="polite">Verification attempt {attempt + 1}</span>}
     </StandaloneCard>
+  );
+}
+
+const RESET_PASSWORD_CONFIRMATION = 'If an account exists with this email, a password reset link will be sent. Please check your inbox.';
+
+export function ForgotPasswordPage() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnTo = safeReturnTo(searchParams.get('returnTo'));
+  const signInPath = returnTo ? `/sign-in?${new URLSearchParams({ returnTo })}` : '/sign-in';
+  const [values, setValues] = useState({ email: '' });
+  const [errors, setErrors] = useState({});
+  const [alert, setAlert] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [cooldown, setCooldown] = useAuthCooldown();
+
+  async function submit(event) {
+    event.preventDefault();
+    const nextErrors = {};
+    const emailError = emailFieldError(values.email);
+    if (emailError) nextErrors.email = emailError;
+    setErrors(nextErrors);
+    setAlert(null);
+    if (Object.keys(nextErrors).length) return;
+
+    setLoading(true);
+    try {
+      await requestPasswordReset(values.email.trim());
+      setSubmitted(true);
+    } catch (requestError) {
+      if (requestError.fields && typeof requestError.fields === 'object') {
+        setErrors((current) => ({ ...current, ...requestError.fields }));
+      }
+      setAlert([...getErrorMessage(requestError), requestError.code]);
+      if (hasRetryDelay(requestError)) setCooldown(requestError.retryAfterSeconds || 60);
+    } finally { setLoading(false); }
+  }
+
+  function openMockResetLink() {
+    const token = createMockPasswordResetToken(values.email);
+    if (token) navigate(`/reset-password?token=${encodeURIComponent(token)}`);
+  }
+
+  if (submitted) {
+    return (
+      <StandaloneCard>
+        <h1>Check your <em>inbox</em></h1>
+        <p className="auth-mail-lead">{RESET_PASSWORD_CONFIRMATION}</p>
+        {(isAuthMockEnabled || fixtureMocksEnabled) && values.email && (
+          <button className="auth-dev-link" type="button" onClick={openMockResetLink}>Open mock reset link</button>
+        )}
+        <Link className="auth-back-link" to={signInPath}><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
+      </StandaloneCard>
+    );
+  }
+
+  return (
+    <SplitAuthPage>
+      <header className="auth-form-heading">
+        <h2>Forgot your <em>password?</em></h2>
+        <p>Enter your registered email address and we'll send you a password reset link if an account exists.</p>
+      </header>
+      {alert && <AuthAlert title={alert[0]} message={alert[1]} />}
+      <form className="auth-form" onSubmit={submit} noValidate>
+        <EmailField value={values.email} onChange={(event) => setValues({ email: event.target.value })} error={errors.email} />
+        <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Sending…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Send reset link'} <ArrowRight size={18} aria-hidden="true" /></button>
+      </form>
+      <Link className="auth-back-link" to={signInPath}><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
+    </SplitAuthPage>
+  );
+}
+
+const RESET_STATUS_COPY = {
+  missing: ['Invalid reset link.', 'This password reset link is missing its token. Request a new link to reset your password.'],
+  invalid: ['Reset link invalid or expired.', 'This password reset link is invalid, has expired, or has already been used. Request a new link to reset your password.'],
+  disabled: ['This account is disabled.', 'This account has been disabled, so this password reset link can’t be used. Contact DevAtlas support if you think this is a mistake.'],
+};
+
+export function ResetPasswordPage() {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tokenRef = useRef((searchParams.get('token') || '').trim() || null);
+  const [status, setStatus] = useState(tokenRef.current ? 'form' : 'missing');
+  const [values, setValues] = useState({ newPassword: '', confirmPassword: '' });
+  const [errors, setErrors] = useState({});
+  const [alert, setAlert] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useAuthCooldown();
+  const hasTokenParam = searchParams.has('token');
+
+  useEffect(() => {
+    if (hasTokenParam) setSearchParams({}, { replace: true });
+  }, [hasTokenParam, setSearchParams]);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!tokenRef.current) { setStatus('missing'); return; }
+    const nextErrors = {};
+    if (passwordError(values.newPassword)) nextErrors.newPassword = passwordError(values.newPassword);
+    if (values.confirmPassword !== values.newPassword) nextErrors.confirmPassword = 'Passwords do not match.';
+    setErrors(nextErrors);
+    setAlert(null);
+    if (Object.keys(nextErrors).length) return;
+
+    setLoading(true);
+    try {
+      await confirmPasswordReset({ token: tokenRef.current, newPassword: values.newPassword });
+      tokenRef.current = null;
+      setValues({ newPassword: '', confirmPassword: '' });
+      setStatus('success');
+    } catch (error) {
+      const fields = error.fields && typeof error.fields === 'object' ? error.fields : {};
+      if (error.code === 'INVALID_PASSWORD_RESET_TOKEN' || fields.token) {
+        tokenRef.current = null;
+        setStatus('invalid');
+        return;
+      }
+      if (error.code === 'ACCOUNT_DISABLED') {
+        tokenRef.current = null;
+        setStatus('disabled');
+        return;
+      }
+      const nextFieldErrors = {};
+      if (typeof fields.newPassword === 'string') nextFieldErrors.newPassword = fields.newPassword;
+      if (Object.keys(nextFieldErrors).length) setErrors((current) => ({ ...current, ...nextFieldErrors }));
+      if (error.code !== 'VALIDATION_ERROR' || !Object.keys(nextFieldErrors).length) {
+        setAlert([...getErrorMessage(error), error.code]);
+      }
+      if (hasRetryDelay(error)) setCooldown(error.retryAfterSeconds || 60);
+    } finally { setLoading(false); }
+  }
+
+  if (status === 'success') {
+    return (
+      <StandaloneCard state="success">
+        <h1>Password <em>reset!</em></h1>
+        <p className="auth-mail-lead">Your password has been successfully reset!</p>
+        <button className="auth-submit" type="button" onClick={() => navigate('/sign-in')}>Back to Login <ArrowRight size={17} aria-hidden="true" /></button>
+      </StandaloneCard>
+    );
+  }
+
+  if (status === 'missing' || status === 'invalid' || status === 'disabled') {
+    const copy = RESET_STATUS_COPY[status];
+    return (
+      <StandaloneCard state={status === 'disabled' ? 'error' : 'invalid'}>
+        <h1>{copy[0]}</h1>
+        <p className="auth-mail-lead">{copy[1]}</p>
+        {status !== 'disabled' && <Link className="auth-submit" to="/forgot-password">Request a new reset link <ArrowRight size={17} aria-hidden="true" /></Link>}
+        <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
+      </StandaloneCard>
+    );
+  }
+
+  return (
+    <SplitAuthPage>
+      <header className="auth-form-heading">
+        <h2>Choose a <em>new password.</em></h2>
+        <p>Enter and confirm your new password to secure your DevAtlas account.</p>
+      </header>
+      {alert && <AuthAlert title={alert[0]} message={alert[1]} />}
+      <form className="auth-form" onSubmit={submit} noValidate>
+        <PasswordField id="reset-new-password" label="New password" value={values.newPassword} onChange={(event) => setValues({ ...values, newPassword: event.target.value })} error={errors.newPassword} autoComplete="new-password" showRequirements />
+        <PasswordField id="reset-confirm-password" label="Confirm password" value={values.confirmPassword} onChange={(event) => setValues({ ...values, confirmPassword: event.target.value })} error={errors.confirmPassword} autoComplete="new-password" />
+        <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Resetting password…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Reset password'} <ArrowRight size={18} aria-hidden="true" /></button>
+      </form>
+      <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
+    </SplitAuthPage>
   );
 }

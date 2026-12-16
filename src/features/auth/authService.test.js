@@ -2,7 +2,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { server } from '../../mocks/server';
 import { apiUrl } from '../../shared/api/config';
-import { getCurrentSession, login, logout, register, resendVerification, verifyEmail } from './authService';
+import { confirmPasswordReset, getCurrentSession, login, logout, register, requestPasswordReset, resendVerification, verifyEmail } from './authService';
 import { apiClient, setApiAccessToken } from '../../shared/api/client';
 import { getAuthSession, setAuthSession } from '../../shared/auth/session';
 
@@ -227,5 +227,111 @@ describe('email registration and verification contract', () => {
       status: 403,
     });
     expect(getAuthSession()).toBeNull();
+  });
+});
+
+describe('password reset contract', () => {
+  it('requests a reset with a public email-only request and accepts the generic 202 message', async () => {
+    let received;
+    let authorization;
+    const accepted = { message: 'If the account exists, a password reset email will be sent.' };
+    server.use(http.post(apiUrl('/v1/auth/password-reset/request'), async ({ request }) => {
+      received = await request.json();
+      authorization = request.headers.get('Authorization');
+      return HttpResponse.json(accepted, { status: 202 });
+    }));
+
+    setAuthSession(null);
+    setApiAccessToken('stale-token');
+    await expect(requestPasswordReset('unknown@example.com')).resolves.toEqual(accepted);
+    expect(received).toEqual({ email: 'unknown@example.com' });
+    expect(authorization).toBeNull();
+    setApiAccessToken(null);
+  });
+
+  it('confirms a reset with only token and newPassword, publicly and without creating a session', async () => {
+    const passwordReset = { completed: true, resetAt: '2026-12-16T15:30:00.000Z' };
+    let received;
+    let authorization;
+    server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), async ({ request }) => {
+      received = await request.json();
+      authorization = request.headers.get('Authorization');
+      return HttpResponse.json({ passwordReset });
+    }));
+
+    setAuthSession(null);
+    setApiAccessToken('stale-token');
+    await expect(confirmPasswordReset({
+      token: 'opaque-reset-token',
+      newPassword: 'NewStrongPass1',
+      confirmPassword: 'NewStrongPass1',
+    })).resolves.toEqual(passwordReset);
+    expect(received).toEqual({ token: 'opaque-reset-token', newPassword: 'NewStrongPass1' });
+    expect(received).not.toHaveProperty('confirmPassword');
+    expect(authorization).toBeNull();
+    expect(getAuthSession()).toBeNull();
+    setApiAccessToken(null);
+  });
+
+  it('maps invalid, expired, and already-used reset tokens to the backend token error', async () => {
+    server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), () => HttpResponse.json({
+      error: { code: 'INVALID_PASSWORD_RESET_TOKEN', message: 'Password reset token is invalid or expired.' },
+    }, { status: 400 })));
+
+    await expect(confirmPasswordReset({ token: 'opaque-reset-token', newPassword: 'NewStrongPass1' })).rejects.toMatchObject({
+      code: 'INVALID_PASSWORD_RESET_TOKEN',
+      status: 400,
+    });
+  });
+
+  it('maps a disabled account response on reset confirmation', async () => {
+    server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), () => HttpResponse.json({
+      error: { code: 'ACCOUNT_DISABLED', message: 'This account has been disabled.' },
+    }, { status: 403 })));
+
+    await expect(confirmPasswordReset({ token: 'opaque-reset-token', newPassword: 'NewStrongPass1' })).rejects.toMatchObject({
+      code: 'ACCOUNT_DISABLED',
+      status: 403,
+    });
+  });
+
+  it('maps rate-limit retry details and validation detail arrays for reset requests', async () => {
+    server.use(
+      http.post(apiUrl('/v1/auth/password-reset/request'), () => HttpResponse.json({
+        error: {
+          code: 'RATE_LIMIT_EXCEEDED',
+          message: 'Too many requests. Please try again later.',
+          details: { retryAfterSeconds: 42 },
+        },
+      }, { status: 429 })),
+      http.post(apiUrl('/v1/auth/password-reset/confirm'), () => HttpResponse.json({
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid request body.',
+          details: [{ path: 'body.newPassword', message: 'Password cannot exceed 128 characters.' }],
+        },
+      }, { status: 400 })),
+    );
+
+    await expect(requestPasswordReset('new@example.com')).rejects.toMatchObject({
+      code: 'RATE_LIMITED',
+      status: 429,
+      retryAfterSeconds: 42,
+    });
+    await expect(confirmPasswordReset({ token: 'opaque-reset-token', newPassword: 'NewStrongPass1' })).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+      status: 400,
+      fields: { newPassword: 'Password cannot exceed 128 characters.' },
+    });
+  });
+
+  it('rejects an invalid password-reset confirmation response', async () => {
+    server.use(http.post(apiUrl('/v1/auth/password-reset/confirm'), () => HttpResponse.json({
+      passwordReset: { completed: false },
+    })));
+
+    await expect(confirmPasswordReset({ token: 'opaque-reset-token', newPassword: 'NewStrongPass1' })).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    });
   });
 });
