@@ -1,13 +1,14 @@
 import { lazy, Suspense } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { Compass, ArrowUpRight } from 'lucide-react';
-import { GuestLanding } from '../features/landing/GuestLanding';
 import { LoadingState, ErrorState, PageContainer } from '../shared/components';
 import { useAuth } from '../features/auth/AuthProvider';
 import { useAuthSession } from '../shared/auth/useAuthSession';
 import { onboardingPath } from '../shared/auth/returnTo';
+import '../features/landing/transit.css';
 import '../features/landing/landing.css';
 
+const GuestLanding = lazy(() => import('../features/landing/GuestLanding'));
 const MemberHome = lazy(() => import('../features/landing/MemberHome'));
 function MemberHomeLoader(props) {
   return <Suspense fallback={<LoadingState message="Loading your journey…" />}><MemberHome {...props} /></Suspense>;
@@ -21,7 +22,11 @@ export function HomePage() {
   const [params] = useSearchParams();
   if (loading) return <LoadingState message="Checking your session…" />;
   if (error) return <PageContainer className="page"><ErrorState title="We couldn’t check your session" message={error.message} onRetry={retrySession} /></PageContainer>;
-  if (!account && !mapSession) return <GuestLanding />;
+  if (!account && !mapSession) return (
+    <Suspense fallback={<LoadingState message="Loading…" />}>
+      <GuestLanding />
+    </Suspense>
+  );
   if (profileStatus === 'pending' || profile === undefined && !profileError) return <LoadingState message="Loading your profile…" />;
   if (profileError) return <PageContainer className="page"><ErrorState title="We couldn’t load your profile" message={profileError.message} onRetry={retryProfile} /></PageContainer>;
   if (profile === null) return <PageContainer className="landing-onboarding">

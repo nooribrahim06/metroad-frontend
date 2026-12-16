@@ -637,21 +637,6 @@
   }
 }
 /* A single route poster replaces the card grid and permanently open sandbox. */
-.landing-select .select-field__trigger { display: flex; align-items: center; min-height: 44px; padding: 10px 36px 10px 14px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); font: inherit; }
-.landing-select .select-field__trigger::before, .landing-select .select-field__trigger::after { display: none; }
-.landing-select .select-field__label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.landing-select .select-field__value { gap: 9px; padding-right: 0; font-size: 14px; font-weight: 500; line-height: 1.4; animation: none; }
-.landing-select .select-field__chevron { right: 12px; top: 50%; bottom: auto; transform: translateY(-50%); color: var(--color-text-muted); }
-.landing-select.is-open .select-field__chevron { transform: translateY(-50%) rotate(180deg); }
-.landing-select .select-field__trigger:hover { border-color: var(--color-border-strong); background: var(--color-page); }
-.landing-select .select-field__trigger:focus-visible, .landing-select.is-open .select-field__trigger { outline: 2px solid var(--color-primary); outline-offset: 2px; background: var(--color-surface); }
-.landing-select .select-field__menu-wrap { top: calc(100% + 8px); min-width: 100%; border-radius: 10px; }
-.landing-select .select-field__menu { padding: 5px; }
-.landing-select .select-field__option { min-height: 44px; padding: 10px; border-radius: 6px; font-size: 14px; }
-.landing-select .select-field__option-label { gap: 9px; }
-.landing-select .select-field__option[aria-selected=true] { background: var(--color-accent-soft); }
-.landing-select .select-field__option.is-active { outline: 0; background: var(--color-surface-muted); }
-.landing-line-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--line-ink); }
 .map-atlas { padding-block: clamp(28px, 3vw, 42px); }
 .map-atlas__sheet { overflow: hidden; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
 .map-atlas__toolbar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 24px; border-bottom: 1px solid var(--color-border); }
@@ -677,7 +662,7 @@
 .map-atlas__caption { bottom: 20px; right: 26px; text-align: right; }
 .map-atlas__bottom { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 25px; padding: 18px 24px; border-top: 1px solid var(--color-border); background: var(--color-page); }
 .map-atlas__stop-label { color: var(--route-color); font-size: 11px; }
-.map-atlas__inspector h3 { margin-block: 5px; font-size: 19px; }
+.map-atlas__inspector h3 { margin-block: 0; font-size: 19px; }
 .map-atlas__inspector p { max-width: 65ch; color: var(--color-text-muted); font-size: 13px; line-height: 1.65; }
 .map-atlas__station-actions { display: flex; flex-wrap: wrap; gap: 20px; }
 .map-atlas__station-actions .landing-text-link { font-size: 12px; }
@@ -694,48 +679,41 @@
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .guest-experience .map-atlas__try[aria-expanded=false] { animation: map-try-float 2.2s ease-in-out infinite; }
   .guest-experience .map-atlas__try[aria-expanded=false]::before { animation: map-try-glow 2.2s ease-in-out infinite; }
-  .guest-experience .map-atlas__try:is(:hover, :focus-visible),
   .guest-experience .map-atlas__try:is(:hover, :focus-visible)::before,
-  .guest-experience .map-atlas__try[data-motion-in-view=false],
   .guest-experience .map-atlas__try[data-motion-in-view=false]::before { animation-play-state: paused; }
 
-  .map-atlas__canvas[data-copy-motion=visible] .map-atlas__route-build {
-    stroke-dasharray: 1;
-    animation: map-route-build 8s var(--ease-standard) infinite;
+  .map-atlas__canvas[data-copy-motion=pending] .map-atlas__route-build {
+    clip-path: inset(0 100% 0 0);
   }
-  .map-atlas__canvas[data-motion-in-view=false] .map-atlas__route-build { animation-play-state: paused; }
+  .map-atlas__canvas[data-copy-motion=visible] .map-atlas__route-build {
+    animation: map-route-build 950ms var(--ease-standard) both;
+  }
   .map-atlas__canvas[data-copy-motion=pending] .map-atlas__station > * { opacity: 0; }
   .map-atlas__canvas[data-copy-motion=visible] .map-atlas__station > * {
     animation: map-stop-arrive 560ms var(--ease-standard) both;
   }
-  .map-atlas__station:nth-child(2) > * { animation-delay: 160ms !important; }
-  .map-atlas__station:nth-child(3) > * { animation-delay: 320ms !important; }
-  .map-atlas__station:nth-child(4) > * { animation-delay: 480ms !important; }
-  .map-atlas__station:nth-child(5) > * { animation-delay: 640ms !important; }
-  .map-atlas__station:nth-child(6) > * { animation-delay: 800ms !important; }
+  .map-atlas__station:nth-child(2) > * { animation-delay: 140ms !important; }
+  .map-atlas__station:nth-child(3) > * { animation-delay: 280ms !important; }
+  .map-atlas__station:nth-child(4) > * { animation-delay: 420ms !important; }
+  .map-atlas__station:nth-child(5) > * { animation-delay: 560ms !important; }
+  .map-atlas__station:nth-child(6) > * { animation-delay: 700ms !important; }
   .map-atlas__canvas:focus-within .map-atlas__station > * { animation: none; opacity: 1; }
   @media (max-width: 650px) {
     .map-atlas__canvas[data-copy-motion=visible] .map-atlas__station::before {
       transform-origin: top;
-      animation: map-connector-build 8s var(--ease-standard) infinite;
+      animation: map-connector-build 900ms var(--ease-standard) both;
     }
-    .map-atlas__canvas[data-motion-in-view=false] .map-atlas__station::before { animation-play-state: paused; }
   }
-}
-@keyframes map-try-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
 }
 @keyframes map-try-glow {
   0%, 100% { opacity: .25; transform: scale(.98); }
-  50% { opacity: 1; transform: scale(1.08); }
+  50% { opacity: 1; transform: scale(1.06); }
 }
-/* SVG dash offset draws the route without changing the map's layout. */
+/* Reveal route smoothly across any viewport width without stroke-dasharray clipping. */
 @keyframes map-route-build {
-  0% { stroke-dashoffset: 1; }
-  40%, 100% { stroke-dashoffset: 0; }
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
 @keyframes map-stop-arrive {
   from { opacity: 0; transform: translateY(10px) scale(.95); }
@@ -756,7 +734,7 @@
   .map-atlas__drawing { display: none; }
   .map-atlas__stations { position: relative; height: auto; display: grid; padding: 0 20px; }
   .map-atlas__station { position: relative; left: auto !important; top: auto !important; width: 100%; transform: none; display: grid; grid-template-columns: 44px 1fr; gap: 18px; min-height: 68px; text-align: left; align-items: start; }
-  .map-atlas__station:not(:last-child)::before { content: ''; position: absolute; top: 44px; bottom: 0; left: 21px; width: 3px; background: var(--route-color); }
+  .map-atlas__station:not(:last-child)::before { content: ''; position: absolute; top: 49px; bottom: 5px; left: 21px; width: 3px; background: var(--route-color); z-index: 0; }
   .map-atlas__station > div { padding-top: 5px; }
   .map-atlas__station .map-feature__station-link, .map-atlas__station strong { max-width: none; padding: 0; font-size: 14px; }
   .map-atlas__hint { left: 20px; top: 17px; }

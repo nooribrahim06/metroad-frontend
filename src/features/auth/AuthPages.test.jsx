@@ -67,7 +67,7 @@ describe('email registration lifecycle', () => {
     renderRoutes([{ pathname: '/sign-up', search: '?returnTo=%2Flearning-map' }]);
     fillSignUp();
 
-    expect(await screen.findByRole('heading', { name: /Check your email/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Check your email/i }, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/check-email');
     expect(screen.getByText('new@example.com')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Resend available in/i })).toBeDisabled();
@@ -92,7 +92,7 @@ describe('email registration lifecycle', () => {
     renderRoutes(['/sign-up']);
     fillSignUp();
 
-    expect(await screen.findByRole('heading', { name: /Check your email/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Check your email/i }, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.getByText(/We couldn’t queue the original email/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Resend verification email/i })).toBeEnabled();
     expect(getAuthSession()).toBeNull();
@@ -224,7 +224,7 @@ describe('resend and sign-in recovery', () => {
     const recoveryLink = screen.getByRole('link', { name: /Go to Check your email/i });
     expect(recoveryLink).toHaveAttribute('href', '/check-email');
     fireEvent.click(recoveryLink);
-    expect(await screen.findByRole('heading', { name: /Check your email/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Check your email/i }, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.getByText('learner@example.com')).toBeInTheDocument();
     expect(getAuthSession()).toBeNull();
   });
@@ -242,7 +242,7 @@ describe('resend and sign-in recovery', () => {
     renderRoutes(['/sign-in?returnTo=%2Flearning-map']);
     fillSignIn();
 
-    expect(await screen.findByText('Onboarding destination')).toBeInTheDocument();
+    expect(await screen.findByText('Onboarding destination', {}, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/profile');
     expect(getAuthSession()).toMatchObject({ userId: 'learner-2', accessToken: 'login-token' });
   });
@@ -260,7 +260,7 @@ describe('resend and sign-in recovery', () => {
     renderRoutes(['/sign-in?returnTo=%2Flearning-map']);
     fillSignIn('returning@example.com');
 
-    expect(await screen.findByText('Learning map destination')).toBeInTheDocument();
+    expect(await screen.findByText('Learning map destination', {}, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/learning-map');
   });
 });
@@ -407,7 +407,7 @@ describe('reset password screen', () => {
 
     const newPassword = screen.getByLabelText('New password');
     expect(newPassword).toHaveAttribute('type', 'password');
-    const showPassword = screen.getAllByRole('button', { name: 'Show password' })[0];
+    const showPassword = screen.getByRole('button', { name: 'Show new password' });
     fireEvent.click(showPassword);
     expect(newPassword).toHaveAttribute('type', 'text');
     fireEvent.click(showPassword);

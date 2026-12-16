@@ -22,7 +22,7 @@ function disposeTree(root) {
   materials.forEach(item => item.dispose());
 }
 
-export function MetroTrain3D({ career, express, running = true, scrollProgressRef, surgeTrigger }) {
+export default function MetroTrain3D({ career, express, running = true, scrollProgressRef, surgeTrigger }) {
   const hostRef = useRef(null);
   const [status, setStatus] = useState('loading');
   const live = useRef({ career, express, running, surgeTrigger });
@@ -31,10 +31,6 @@ export function MetroTrain3D({ career, express, running = true, scrollProgressRe
   useEffect(() => {
     const container = hostRef.current;
     if (!container) return undefined;
-    if (typeof window.WebGL2RenderingContext === 'undefined') {
-      setStatus('fallback');
-      return undefined;
-    }
     const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let reducedMotion = Boolean(media?.matches);
     let renderer;

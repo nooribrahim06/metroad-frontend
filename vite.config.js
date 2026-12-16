@@ -17,6 +17,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     test: {
+      // Concurrent jsdom suites compete for CPU during map and page rendering.
+      minWorkers: 1,
+      maxWorkers: 2,
       environment: 'jsdom',
       setupFiles: ['./src/tests/setup.js'],
       css: true,

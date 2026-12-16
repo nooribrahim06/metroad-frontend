@@ -11,6 +11,7 @@ import { useInsightFilters } from './insightFiltersHooks';
 import { makeInsightFilterOptions } from './insightFiltersApi';
 import { TechnologyIcon } from './components/TechnologyIcon';
 import { technologyIconUrl } from './components/technologyIconRegistry';
+import { usePico } from '../pico';
 import './salary-analytics.css';
 
 const shortSalary = (value) => typeof value !== 'number' || !Number.isFinite(value) ? ''
@@ -391,8 +392,23 @@ function AnalyticsState({ query }) {
 export function SalaryAnalytics() {
   const query = useSalaryAnalytics();
   const filterQuery = useInsightFilters();
+  const { react } = usePico();
   const filterOptions = filterQuery.data ? makeInsightFilterOptions(filterQuery.data) : null;
   const requestError = filterQuery.error ?? query.error;
+
+  function applyAnalyticsFilters(nextFilters) {
+    query.applyFilters(nextFilters);
+    const activeCount = Object.values(nextFilters).filter(Boolean).length;
+    react({
+      state: activeCount ? 'progress_dashboard' : 'ai_coach',
+      title: activeCount ? `Applied ${activeCount} filter${activeCount > 1 ? 's' : ''}` : 'Cleared analytics filters',
+      message: activeCount
+        ? 'Charts and percentiles refreshed for your selected cohort.'
+        : 'Showing overall global developer survey figures.',
+      openBubble: false,
+      durationMs: 3800,
+    });
+  }
   return <PageContainer className="salary-analytics-page">
     <AnalyticsHero data={query.data} selectedYear={query.filters.year} />
     {requestError ? <ErrorState
@@ -402,7 +418,7 @@ export function SalaryAnalytics() {
       onRetry={() => (filterQuery.error ? filterQuery.refetch() : query.refetch())}
     /> : <>
       {filterQuery.isPending && <LoadingState message="Loading available filters…" />}
-      {filterOptions && <FilterPanel key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={query.applyFilters} />}
+      {filterOptions && <FilterPanel key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={applyAnalyticsFilters} />}
       {query.isFetching && !query.isPending && <p className="analytics-refreshing" role="status">Updating analytics…</p>}
       <AnalyticsState query={query} />
     </>}

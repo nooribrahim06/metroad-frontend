@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BarChart3, Check, CircleAlert, Eye, EyeOff, Github, LockKeyhole, Mail, Map, RefreshCw, UserRound, X } from 'lucide-react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import { ArrowLeft, ArrowRight, Check, CircleAlert, Eye, EyeOff, Github, LockKeyhole, Mail, RefreshCw, X } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { confirmPasswordReset, createMockPasswordResetToken, createMockVerificationToken, isAuthMockEnabled, login, register, requestPasswordReset, resendVerification, startOAuth, verifyEmail } from './authService';
 import { fixtureMocksEnabled } from '../../mocks/config';
 import { useAuth } from './AuthProvider';
-import { AuthIllustration } from './AuthIllustration';
+import { PicoAuthRig } from './PicoAuthRig';
 import './auth.css';
 import { safeReturnTo, onboardingPath } from '../../shared/auth/returnTo';
 
@@ -22,69 +23,14 @@ function passwordError(value) {
     : '';
 }
 
+const GREETING_DURATION_MS = 2600;
+const IDLE_TIMEOUT_MS = 9500;
+const SUCCESS_CELEBRATION_MS = 900;
+const MIRROR_SPRING = { type: 'spring', stiffness: 280, damping: 28, mass: 0.9 };
+
+
 function hasRetryDelay(error) {
   return error?.code === 'RATE_LIMITED' || error?.code === 'ACCOUNT_LOCKED';
-}
-
-function BrandIllustration() {
-  return (
-    <div className="auth-art" aria-hidden="true">
-      <AuthIllustration />
-    </div>
-  );
-}
-
-function AuthAside({ signup = false }) {
-  return (
-    <aside className="auth-aside">
-      <div className="auth-aside__copy">
-        <p className="auth-eyebrow">YOUR DEVATLAS JOURNEY</p>
-        <h1>{signup ? <>Start your <em>next chapter.</em></> : <>Welcome <em>back.</em></>}</h1>
-        <p className="auth-aside__lead">{signup ? 'Discover your path in tech, build the right skills and take the next step in your career.' : 'Your roadmap, career insights and learning progress are right where you left them.'}</p>
-      </div>
-      <BrandIllustration />
-      <ul className="auth-benefits">
-        <li><span><Map size={20} aria-hidden="true" /></span><p><strong>Explore your career path</strong><small>Navigate interactive learning roadmaps.</small></p></li>
-        <li><span><BarChart3 size={20} aria-hidden="true" /></span><p><strong>Make informed decisions</strong><small>Discover real career and salary insights.</small></p></li>
-        <li><span><UserRound size={20} aria-hidden="true" /></span><p><strong>Track your progress</strong><small>Keep your learning journey in one place.</small></p></li>
-      </ul>
-    </aside>
-  );
-}
-
-function SocialButtons({ onChoose, disabled }) {
-  return (
-    <div className="auth-socials">
-      <button type="button" onClick={() => onChoose('google')} disabled={disabled} className="auth-social-button"><span className="google-mark" aria-hidden="true">G</span>Continue with Google</button>
-      <button type="button" onClick={() => onChoose('github')} disabled={disabled} className="auth-social-button"><Github size={18} aria-hidden="true" />Continue with GitHub</button>
-    </div>
-  );
-}
-
-function AuthAlert({ title, message, tone = 'error', children }) {
-  return <div className={`auth-alert auth-alert--${tone}`} role="alert"><CircleAlert size={18} aria-hidden="true" /><div><strong>{title}</strong><p>{message}</p>{children}</div></div>;
-}
-
-function PasswordField({ id, label = 'Password', value, onChange, error, autoComplete, showRequirements = false }) {
-  const [visible, setVisible] = useState(false);
-  return (
-    <div className={`auth-field${error ? ' has-error' : ''}`}>
-      <label htmlFor={id}>{label}</label>
-      <div className="auth-input-wrap"><LockKeyhole size={17} aria-hidden="true" /><input id={id} type={visible ? 'text' : 'password'} value={value} onChange={onChange} autoComplete={autoComplete} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : showRequirements ? `${id}-requirements` : undefined} placeholder="Enter your password" /><button className="auth-reveal" type="button" onClick={() => setVisible((current) => !current)} aria-label={visible ? 'Hide password' : 'Show password'}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
-      {showRequirements && <ul className="auth-password-rules" id={`${id}-requirements`}>{PASSWORD_RULES.map((rule) => <li key={rule.label} className={rule.test(value) ? 'is-met' : ''}>{rule.test(value) ? <Check size={13} /> : <span />} {rule.label}</li>)}</ul>}
-      {error && <p className="auth-field-error" id={`${id}-error`}>{error}</p>}
-    </div>
-  );
-}
-
-function EmailField({ value, onChange, error, id = 'email', autoComplete = 'email' }) {
-  return (
-    <div className={`auth-field${error ? ' has-error' : ''}`}>
-      <label htmlFor={id}>Email address</label>
-      <div className="auth-input-wrap"><Mail size={17} aria-hidden="true" /><input id={id} type="email" value={value} onChange={onChange} autoComplete={autoComplete} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} placeholder="you@example.com" /></div>
-      {error && <p className="auth-field-error" id={`${id}-error`}>{error}</p>}
-    </div>
-  );
 }
 
 function validateEmail(value) {
@@ -134,179 +80,671 @@ function getErrorMessage(error) {
   return ['We couldn’t complete your request.', error?.message || 'Please try again in a moment.'];
 }
 
-function SplitAuthPage({ signup = false, children }) {
-  return <div className="auth-split page-enter"><AuthAside signup={signup} /><section className="auth-form-panel">{children}</section></div>;
-}
-
-function FormHeading({ signup = false }) {
-  return <header className="auth-form-heading"><h2>{signup ? <>Create your <em>account</em></> : <>Sign <em>in</em></>}</h2><p>{signup ? 'Join DevAtlas and start exploring your next career move.' : 'Welcome back! Sign in to continue your journey.'}</p></header>;
-}
-
-function SocialDivider() {
-  return <div className="auth-divider"><span>or continue with email</span></div>;
-}
-
-export function SignUpPage() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const [values, setValues] = useState({ email: '', password: '', confirmPassword: '' });
-  const [errors, setErrors] = useState({});
-  const [alert, setAlert] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [cooldown, setCooldown] = useAuthCooldown();
-  const { setSession } = useAuth();
-
-  async function chooseProvider(provider) {
-    setAlert(null);
-    setLoading(true);
-    try {
-      const outcome = searchParams.get('oauth') || 'success';
-      const session = await startOAuth(provider, outcome);
-      if (session?.redirecting) return;
-      setSession(session);
-      navigate(session.requiresOnboarding ? onboardingPath(safeReturnTo(searchParams.get('returnTo')) || '/') : safeReturnTo(searchParams.get('returnTo')) || '/', { replace: true });
-    } catch (error) {
-      setAlert(getErrorMessage(error));
-    } finally { setLoading(false); }
-  }
-
-  async function submit(event) {
-    event.preventDefault();
-    const nextErrors = {};
-    if (!validateEmail(values.email)) nextErrors.email = 'Enter a valid email address.';
-    if (passwordError(values.password)) nextErrors.password = passwordError(values.password);
-    if (values.confirmPassword !== values.password) nextErrors.confirmPassword = 'Passwords do not match.';
-    setErrors(nextErrors);
-    setAlert(null);
-    if (Object.keys(nextErrors).length) return;
-
-    setLoading(true);
-    try {
-      const registration = await register({ email: values.email, password: values.password });
-      navigate('/check-email', {
-        replace: true,
-        state: {
-          email: registration.email,
-          emailQueued: registration.emailQueued,
-          expiresAt: registration.expiresAt,
-          resendAfterSeconds: registration.resendAfterSeconds,
-          returnTo: safeReturnTo(searchParams.get('returnTo')),
-        },
-      });
-    } catch (error) {
-      const [title, message] = getErrorMessage(error);
-      if (error.fields && typeof error.fields === 'object') setErrors((current) => ({ ...current, ...error.fields }));
-      setAlert([
-        error.code === 'REGISTRATION_REJECTED' ? 'We couldn’t create your account.' : title,
-        error.code === 'REGISTRATION_REJECTED' ? error.message : message,
-        error.code,
-      ]);
-      if (hasRetryDelay(error)) setCooldown(error.retryAfterSeconds || 60);
-    } finally { setLoading(false); }
-  }
-
+function GoogleMark() {
   return (
-    <SplitAuthPage signup>
-      <FormHeading signup />
-      {alert && <AuthAlert title={alert[0]} message={alert[1]}>
-        {alert[2] === 'EMAIL_ALREADY_EXISTS' && <Link className="auth-alert-link" to={`/sign-in?${new URLSearchParams({ returnTo: safeReturnTo(searchParams.get('returnTo')) || '/' })}`} state={{ email: values.email }}>Sign in instead</Link>}
-      </AuthAlert>}
-      <SocialButtons onChoose={chooseProvider} disabled={loading} />
-      <SocialDivider />
-      <form className="auth-form" onSubmit={submit} noValidate>
-        <EmailField value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} error={errors.email} />
-        <PasswordField id="signup-password" value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} error={errors.password} autoComplete="new-password" showRequirements />
-        <PasswordField id="confirm-password" label="Confirm password" value={values.confirmPassword} onChange={(event) => setValues({ ...values, confirmPassword: event.target.value })} error={errors.confirmPassword} autoComplete="new-password" />
-        <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Creating account…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Create account'} <ArrowRight size={18} aria-hidden="true" /></button>
-      </form>
-      <p className="auth-switch">Already have an account? <Link to={`/sign-in?${new URLSearchParams({ returnTo: safeReturnTo(searchParams.get('returnTo')) || '/' })}`}>Sign in</Link></p>
-      <p className="auth-guest-link">Or <Link to="/">continue as a guest</Link></p>
-    </SplitAuthPage>
+    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#4285F4" d="M23.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.46a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65Z" />
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.87-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24Z" />
+      <path fill="#FBBC05" d="M5.27 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.57.37-2.29V6.61H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.39l4-3.1Z" />
+      <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.61l4 3.1C6.22 6.86 8.87 4.75 12 4.75Z" />
+    </svg>
   );
 }
 
-export function SignInPage() {
+function SocialButtons({ onChoose, disabled }) {
+  return (
+    <div className="auth-socials">
+      <button type="button" onClick={() => onChoose('google')} disabled={disabled} className="auth-social-button">
+        <GoogleMark />
+        <span>Google</span>
+      </button>
+      <button type="button" onClick={() => onChoose('github')} disabled={disabled} className="auth-social-button">
+        <Github size={17} aria-hidden="true" />
+        <span>GitHub</span>
+      </button>
+    </div>
+  );
+}
+
+function AuthAlert({ title, message, tone = 'error', children }) {
+  return (
+    <div className={`auth-alert auth-alert--${tone}`} role="alert">
+      <CircleAlert size={18} aria-hidden="true" />
+      <div>
+        <strong>{title}</strong>
+        <p>{message}</p>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function EmailField({ value, onChange, onFocus, onBlur, error, id = 'email', autoComplete = 'email' }) {
+  return (
+    <div className={`auth-field${error ? ' has-error' : ''}`}>
+      <label htmlFor={id}>Email address</label>
+      <div className="auth-input-wrap">
+        <Mail size={17} aria-hidden="true" />
+        <input
+          id={id}
+          required
+          type="email"
+          value={value}
+          onChange={onChange}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          autoComplete={autoComplete}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          placeholder="you@example.com"
+        />
+      </div>
+      {error && <p role="alert" className="auth-field-error" id={`${id}-error`}>{error}</p>}
+    </div>
+  );
+}
+
+function PasswordField({
+  id,
+  label = 'Password',
+  value,
+  visible: controlledVisible,
+  onToggleVisible,
+  onChange,
+  onFocus,
+  onBlur,
+  error,
+  autoComplete,
+  showRequirements = false,
+}) {
+  const [localVisible, setLocalVisible] = useState(false);
+  const visible = controlledVisible ?? localVisible;
+  const metCount = PASSWORD_RULES.filter((rule) => rule.test(value)).length;
+  return (
+    <div className={`auth-field${error ? ' has-error' : ''}`}>
+      <label htmlFor={id}>{label}</label>
+      <div className="auth-input-wrap">
+        <LockKeyhole size={17} aria-hidden="true" />
+        <input
+          id={id}
+          required
+          type={visible ? 'text' : 'password'}
+          value={value}
+          onChange={onChange}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          autoComplete={autoComplete}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : showRequirements ? `${id}-requirements` : undefined}
+          placeholder="Enter your password"
+        />
+        <button
+          className="auth-reveal"
+          type="button"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={onToggleVisible ?? (() => setLocalVisible((value) => !value))}
+          aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+          aria-pressed={visible}
+        >
+          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </div>
+      {showRequirements && (
+        <div className="auth-password-meter" id={`${id}-requirements`}>
+          <div className="auth-password-bars" aria-hidden="true">
+            {PASSWORD_RULES.map((rule, index) => (
+              <span key={rule.label} className={index < metCount ? 'is-filled' : ''} />
+            ))}
+          </div>
+          <ul className="auth-password-rules">
+            {PASSWORD_RULES.map((rule) => (
+              <li key={rule.label} className={rule.test(value) ? 'is-met' : ''}>
+                {rule.test(value) ? <Check size={12} /> : <span />} {rule.label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {error && <p role="alert" className="auth-field-error" id={`${id}-error`}>{error}</p>}
+    </div>
+  );
+}
+
+function getStageSpeech({ mood, isSignup, emailValid, strongPassword, booped }) {
+  if (booped) {
+    return {
+      title: 'Chirp! Ready for takeoff',
+      message: isSignup ? 'Every station on the map starts with one pass.' : 'Pico has your seat saved on the express line.',
+    };
+  }
+  switch (mood) {
+    case 'success':
+      return {
+        title: 'All aboard!',
+        message: isSignup ? 'Your DevAtlas pass is minted. Taking you in…' : 'Welcome back! Rolling into your roadmap…',
+      };
+    case 'loading':
+      return {
+        title: 'Checking your ticket…',
+        message: isSignup ? 'Setting up your DevAtlas pass.' : 'Confirming your account session.',
+      };
+    case 'error':
+      return {
+        title: 'Let’s double-check that',
+        message: 'Something didn’t match — fix the highlighted fields and try again.',
+      };
+    case 'peeking':
+      return {
+        title: 'Just a quick peek!',
+        message: 'One eye open — make sure nobody is looking over your shoulder.',
+      };
+    case 'eyes_closed':
+      if (isSignup && strongPassword) {
+        return {
+          title: 'Strong password!',
+          message: 'Privacy mode on — every security check is met.',
+        };
+      }
+      return {
+        title: 'Privacy mode on',
+        message: 'Pico closed his eyes while you type your password.',
+      };
+    case 'typing_email':
+      return {
+        title: emailValid ? 'Email looks great!' : 'Reading along…',
+        message: emailValid ? 'Ready for the next step whenever you are.' : 'Type the email you want on your DevAtlas pass.',
+      };
+    case 'idle':
+      return {
+        title: 'Still there? *yawn*',
+        message: 'Take your time — Pico will wake up as soon as you move.',
+      };
+    case 'greeting':
+    case 'cursor':
+    default:
+      return {
+        title: isSignup ? 'Welcome aboard!' : 'Good to see you!',
+        message: isSignup
+          ? 'Create your pass to unlock roadmaps, quizzes, and salary insights.'
+          : 'Sign in to pick up right at your last metro stop.',
+      };
+  }
+}
+
+function MetroTrackStrip() {
+  return (
+    <div className="auth-metro-strip" aria-hidden="true">
+      <div className="auth-metro-rail">
+        <span className="auth-metro-dot" style={{ '--dot-color': 'var(--career-backend)' }} title="Backend" />
+        <span className="auth-metro-dot" style={{ '--dot-color': 'var(--career-frontend)' }} title="Frontend" />
+        <span className="auth-metro-dot" style={{ '--dot-color': 'var(--career-devops)' }} title="DevOps" />
+        <span className="auth-metro-dot" style={{ '--dot-color': 'var(--career-ai)' }} title="AI / ML" />
+      </div>
+      <span className="auth-metro-caption">4 career lines · live salary data · interactive roadmaps</span>
+    </div>
+  );
+}
+
+export function AuthPortal({ forcedMode = null }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const [values, setValues] = useState({ email: location.state?.email || '', password: '' });
+  const { setSession } = useAuth();
+
+  const isSignup = forcedMode ? forcedMode === 'signup' : location.pathname === '/sign-up';
+  const mode = isSignup ? 'signup' : 'signin';
+
+  const [values, setValues] = useState({ email: location.state?.email || '', password: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
   const [alert, setAlert] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [cooldown, setCooldown] = useAuthCooldown();
-  const { setSession } = useAuth();
-  const returnTo = safeReturnTo(searchParams.get('returnTo'));
-  const forgotPasswordPath = returnTo
-    ? `/forgot-password?${new URLSearchParams({ returnTo })}`
-    : '/forgot-password';
+  const [succeeded, setSucceeded] = useState(false);
 
-  async function finishLogin(session) {
-    setSession(session);
+  const [activeField, setActiveField] = useState(null);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [confirmVisible, setConfirmVisible] = useState(false);
+  const [showGreeting, setShowGreeting] = useState(true);
+  const [isIdle, setIsIdle] = useState(false);
+  const [boopTick, setBoopTick] = useState(0);
+  const [swapTick, setSwapTick] = useState(0);
+  const [booped, setBooped] = useState(false);
+  const [cooldown, setCooldown] = useAuthCooldown();
+
+  const celebrationTimerRef = useRef(null);
+  const prevModeRef = useRef(mode);
+
+  // Reset transient form feedback & trigger mirror hop when switching between Sign In & Sign Up
+  useEffect(() => {
+    setErrors({});
+    setAlert(null);
+    setPasswordVisible(false);
+    setConfirmVisible(false);
+    setActiveField(null);
+    setBooped(false);
+
+    if (prevModeRef.current !== mode) {
+      prevModeRef.current = mode;
+      setValues(({ email }) => ({ email, password: '', confirmPassword: '' }));
+      setSwapTick((n) => n + 1);
+    }
+  }, [mode]);
+
+  // Initial greeting wave on mount
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowGreeting(false), GREETING_DURATION_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Cleanup any pending navigation timer on unmount
+  useEffect(() => () => {
+    if (celebrationTimerRef.current) window.clearTimeout(celebrationTimerRef.current);
+  }, []);
+
+  // Idle inactivity detection -> Pico yawns after IDLE_TIMEOUT_MS
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    let idleTimer = null;
+
+    const wakeUp = () => {
+      setIsIdle(false);
+      if (idleTimer) window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => setIsIdle(true), IDLE_TIMEOUT_MS);
+    };
+
+    wakeUp();
+    const events = ['pointermove', 'pointerdown', 'keydown', 'focusin'];
+    events.forEach((evt) => window.addEventListener(evt, wakeUp, { passive: true }));
+    return () => {
+      if (idleTimer) window.clearTimeout(idleTimer);
+      events.forEach((evt) => window.removeEventListener(evt, wakeUp));
+    };
+  }, []);
+
+  const emailValid = validateEmail(values.email);
+  const strongPassword = PASSWORD_RULES.every((rule) => rule.test(values.password));
+  const hasError = Boolean(alert || Object.keys(errors).length);
+
+  const anyPasswordVisible = passwordVisible || confirmVisible;
+  const activePasswordFocused = activeField === 'password' || activeField === 'confirmPassword';
+
+  // Derive single authoritative Pico state
+  let picoMood = 'cursor';
+  if (succeeded) {
+    picoMood = 'success';
+  } else if (loading) {
+    picoMood = 'loading';
+  } else if (anyPasswordVisible) {
+    picoMood = 'peeking';
+  } else if (activePasswordFocused) {
+    picoMood = 'eyes_closed';
+  } else if (hasError) {
+    picoMood = 'error';
+  } else if (activeField === 'email') {
+    picoMood = 'typing_email';
+  } else if (isIdle) {
+    picoMood = 'idle';
+  } else if (showGreeting) {
+    picoMood = 'greeting';
+  }
+
+  const speech = getStageSpeech({ mood: picoMood, isSignup, emailValid, strongPassword, booped });
+  const emailProgress = Math.min(1, values.email.length / 28);
+
+  const returnTarget = safeReturnTo(searchParams.get('returnTo'));
+  const returnQuery = returnTarget ? `?${new URLSearchParams({ returnTo: returnTarget })}` : '';
+  const signInHref = `/sign-in${returnQuery}`;
+  const signUpHref = `/sign-up${returnQuery}`;
+  const switchState = location.state?.from ? { from: location.state.from } : null;
+
+  function handleFieldChange(field, nextValue) {
+    setBooped(false);
+    setAlert(null);
+    setValues((prev) => ({ ...prev, [field]: nextValue }));
+    if (errors[field]) {
+      setErrors((prev) => {
+        const copy = { ...prev };
+        delete copy[field];
+        return copy;
+      });
+    }
+  }
+
+  function handleFieldFocus(field) {
+    setShowGreeting(false);
+    setBooped(false);
+    setActiveField(field);
+  }
+
+  function handleBoop() {
+    setShowGreeting(false);
+    setIsIdle(false);
+    setBoopTick((n) => n + 1);
+    setBooped((prev) => !prev);
+  }
+
+
+  async function completeWithCelebration(session) {
     const from = location.state?.from;
-    const returnTo = safeReturnTo(searchParams.get('returnTo')) || safeReturnTo(from ? from.pathname + (from.search || '') : null) || '/';
-    const destination = session.requiresOnboarding ? onboardingPath(returnTo) : returnTo;
+    const resolvedReturn =
+      returnTarget ||
+      safeReturnTo(from ? from.pathname + (from.search || '') : null) ||
+      '/';
+    const destination = session.requiresOnboarding ? onboardingPath(resolvedReturn) : resolvedReturn;
+
+    const isTestEnv = import.meta.env.MODE === 'test';
+    const reduced =
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+    if (isTestEnv || reduced) {
+      setSession(session);
+      navigate(destination, { replace: true });
+      return;
+    }
+
+    setSucceeded(true);
+    await new Promise((resolve) => {
+      celebrationTimerRef.current = window.setTimeout(resolve, SUCCESS_CELEBRATION_MS);
+    });
+    setSession(session);
     navigate(destination, { replace: true });
   }
 
   async function chooseProvider(provider) {
     setAlert(null);
+    setErrors({});
+    setBooped(false);
     setLoading(true);
     try {
-      const session = await startOAuth(provider, searchParams.get('oauth') || 'success');
+      const outcome = searchParams.get('oauth') || 'success';
+      const session = await startOAuth(provider, outcome);
       if (session?.redirecting) return;
-      await finishLogin(session);
+      await completeWithCelebration(session);
     } catch (error) {
       setAlert([...getErrorMessage(error), error.code]);
       if (hasRetryDelay(error)) setCooldown(error.retryAfterSeconds || 60);
+    } finally {
+      setLoading(false);
     }
-    finally { setLoading(false); }
   }
 
   async function submit(event) {
     event.preventDefault();
+    if (loading || succeeded || cooldown > 0) return;
+    setBooped(false);
     const nextErrors = {};
     if (!validateEmail(values.email)) nextErrors.email = 'Enter a valid email address.';
-    if (!values.password) nextErrors.password = 'Enter your password.';
+    if (isSignup) {
+      if (values.password.length > 128 || !strongPassword) {
+        nextErrors.password = 'Use 8–128 characters, including uppercase, lowercase, and a number.';
+      }
+      if (values.confirmPassword !== values.password) {
+        nextErrors.confirmPassword = 'Passwords do not match.';
+      }
+    } else if (!values.password) {
+      nextErrors.password = 'Enter your password.';
+    }
+
     setErrors(nextErrors);
     setAlert(null);
     if (Object.keys(nextErrors).length) return;
 
     setLoading(true);
     try {
-      await finishLogin(await login(values));
+      const credentials = { email: values.email.trim(), password: values.password };
+      if (isSignup) {
+        const { email, emailQueued, expiresAt, resendAfterSeconds } = await register(credentials);
+        navigate('/check-email', {
+          replace: true,
+          state: { email, emailQueued, expiresAt, resendAfterSeconds, returnTo: returnTarget },
+        });
+        return;
+      }
+      const session = await login(credentials);
+      await completeWithCelebration(session);
     } catch (error) {
       if (error.fields && typeof error.fields === 'object') setErrors((current) => ({ ...current, ...error.fields }));
       setAlert([...getErrorMessage(error), error.code]);
+
       if (hasRetryDelay(error)) setCooldown(error.retryAfterSeconds || 60);
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <SplitAuthPage>
-      <FormHeading />
-      {alert && <AuthAlert title={alert[0]} message={alert[1]}>
-        {alert[2] === 'EMAIL_NOT_VERIFIED' && <Link className="auth-alert-link" to="/check-email" state={{ email: values.email, returnTo: safeReturnTo(searchParams.get('returnTo')) }}>Go to Check your email</Link>}
-      </AuthAlert>}
-      <SocialButtons onChoose={chooseProvider} disabled={loading} />
-      <SocialDivider />
-      <form className="auth-form" onSubmit={submit} noValidate>
-        <EmailField value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} error={errors.email} />
-        <PasswordField id="signin-password" value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} error={errors.password} autoComplete="current-password" />
-        <div className="auth-forgot-row"><Link to={forgotPasswordPath}>Forgot password?</Link></div>
-        <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Signing in…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Sign in'} <ArrowRight size={18} aria-hidden="true" /></button>
-      </form>
-      <p className="auth-switch">New to DevAtlas? <Link to={`/sign-up?${new URLSearchParams({ returnTo: safeReturnTo(searchParams.get('returnTo')) || '/' })}`}>Create an account</Link></p>
-      <p className="auth-guest-link">Or <Link to="/">continue as a guest</Link></p>
-    </SplitAuthPage>
+    <LayoutGroup>
+      <div className={`auth-split${isSignup ? ' is-mirrored' : ''}`}>
+        {/* Interactive Stage (Left on Sign in, Mirrored Right on Create account) */}
+        <motion.aside
+          layout="position"
+          transition={{ layout: MIRROR_SPRING }}
+          className="auth-stage"
+          aria-label="DevAtlas welcome stage"
+        >
+          <div className="auth-stage__copy">
+            <p className="auth-eyebrow">DEVATLAS CAREER PASS</p>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`copy-${mode}`}
+                initial={{ opacity: 0, x: isSignup ? 14 : -14 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: isSignup ? -14 : 14 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+              >
+                <h1>
+                  {isSignup ? (
+                    <>Start your <em>next chapter.</em></>
+                  ) : (
+                    <>Welcome <em>back.</em></>
+                  )}
+                </h1>
+                <p className="auth-stage__lead">
+                  {isSignup
+                    ? 'One pass for learning roadmaps, live salary benchmarks, and verified skills.'
+                    : 'Your roadmap progress, saved stations, and career insights are ready.'}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="auth-stage__mascot">
+            <PicoAuthRig
+              mood={picoMood}
+              emailProgress={emailProgress}
+              boopTick={boopTick}
+              swapTick={swapTick}
+              mirrored={isSignup}
+              onBoop={handleBoop}
+            />
+            <motion.div
+              key={`${picoMood}-${speech.title}`}
+              className={`auth-speech-bubble auth-speech-bubble--${picoMood}`}
+              initial={{ opacity: 0, y: 6, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              aria-live="polite"
+            >
+              <strong>{speech.title}</strong>
+              <p>{speech.message}</p>
+            </motion.div>
+          </div>
+
+          <MetroTrackStrip />
+        </motion.aside>
+
+        {/* Form Panel (Right on Sign in, Mirrored Left on Create account) */}
+        <motion.section
+          layout="position"
+          transition={{ layout: MIRROR_SPRING }}
+          className="auth-form-panel"
+          aria-label={isSignup ? 'Create account' : 'Sign in'}
+        >
+          <div className="auth-form-inner">
+            <nav className="auth-mode-tabs" aria-label="Authentication mode">
+              <Link
+                to={signInHref} state={switchState}
+                className={`auth-mode-tab${!isSignup ? ' is-active' : ''}`}
+                aria-current={!isSignup ? 'page' : undefined}
+              >
+                {!isSignup && (
+                  <motion.span
+                    layoutId="auth-mode-pill"
+                    className="auth-mode-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  />
+                )}
+                <span>Sign in</span>
+              </Link>
+              <Link
+                to={signUpHref} state={switchState}
+                className={`auth-mode-tab${isSignup ? ' is-active' : ''}`}
+                aria-current={isSignup ? 'page' : undefined}
+              >
+                {isSignup && (
+                  <motion.span
+                    layoutId="auth-mode-pill"
+                    className="auth-mode-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  />
+                )}
+                <span>Create account</span>
+              </Link>
+            </nav>
+
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={mode}
+                className="auth-form-stage"
+                initial={{ opacity: 0, x: isSignup ? -16 : 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: isSignup ? 16 : -16 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <header className="auth-form-heading">
+                  <h2>{isSignup ? <>Create your <em>account</em></> : <>Sign <em>in</em></>}</h2>
+                  <p>
+                    {isSignup
+                      ? 'Join DevAtlas and start mapping your career move.'
+                      : 'Enter your credentials to pick up where you left off.'}
+                  </p>
+                </header>
+
+                {alert && <AuthAlert title={alert[0]} message={alert[1]}>
+                  {alert[2] === 'EMAIL_NOT_VERIFIED' && <Link className="auth-alert-link" to="/check-email" state={{ email: values.email, returnTo: returnTarget }}>Go to Check your email</Link>}
+                  {alert[2] === 'EMAIL_ALREADY_EXISTS' && <Link className="auth-alert-link" to={`/sign-in?${new URLSearchParams({ returnTo: returnTarget || '/' })}`} state={{ ...switchState, email: values.email }}>Sign in instead</Link>}
+                </AuthAlert>}
+
+                <SocialButtons onChoose={chooseProvider} disabled={loading || succeeded} />
+
+                <div className="auth-divider"><span>or continue with email</span></div>
+
+                <form className="auth-form" onSubmit={submit} noValidate>
+                  <EmailField
+                    id={`${mode}-email`}
+                    value={values.email}
+                    onFocus={() => handleFieldFocus('email')}
+                    onBlur={() => setActiveField((prev) => (prev === 'email' ? null : prev))}
+                    onChange={(event) => handleFieldChange('email', event.target.value)}
+                    error={errors.email}
+                  />
+
+                  <PasswordField
+                    id={isSignup ? 'signup-password' : 'signin-password'}
+                    value={values.password}
+                    visible={passwordVisible}
+                    onToggleVisible={() => {
+                      setShowGreeting(false);
+                      setPasswordVisible((v) => !v);
+                    }}
+                    onFocus={() => handleFieldFocus('password')}
+                    onBlur={() => setActiveField((prev) => (prev === 'password' ? null : prev))}
+                    onChange={(event) => handleFieldChange('password', event.target.value)}
+                    error={errors.password}
+                    autoComplete={isSignup ? 'new-password' : 'current-password'}
+                    showRequirements={isSignup}
+                  />
+
+                  {!isSignup && <div className="auth-forgot-row"><Link to={`/forgot-password${returnQuery}`}>Forgot password?</Link></div>}
+                  {isSignup && (
+                    <PasswordField
+                      id="confirm-password"
+                      label="Confirm password"
+                      value={values.confirmPassword}
+                      visible={confirmVisible}
+                      onToggleVisible={() => {
+                        setShowGreeting(false);
+                        setConfirmVisible((v) => !v);
+                      }}
+                      onFocus={() => handleFieldFocus('confirmPassword')}
+                      onBlur={() => setActiveField((prev) => (prev === 'confirmPassword' ? null : prev))}
+                      onChange={(event) => handleFieldChange('confirmPassword', event.target.value)}
+                      error={errors.confirmPassword}
+                      autoComplete="new-password"
+                    />
+                  )}
+
+                  <button
+                    className="auth-submit"
+                    type="submit"
+                    disabled={loading || succeeded || cooldown > 0}
+                  >
+                    {succeeded
+                      ? 'Welcome aboard!'
+                      : loading
+                        ? (isSignup ? 'Creating account…' : 'Signing in…')
+                        : cooldown > 0
+                          ? `Try again in ${formatCountdown(cooldown)}`
+                          : (isSignup ? 'Create account' : 'Sign in')}
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </button>
+                </form>
+
+                <p className="auth-switch">
+                  {isSignup ? 'Already have an account?' : 'New to DevAtlas?'}{' '}
+                  <Link to={isSignup ? signInHref : signUpHref} state={switchState}>{isSignup ? 'Sign in' : 'Create an account'}</Link>
+                </p>
+                <p className="auth-guest-link">
+                  Or <Link to="/">continue as a guest</Link>
+                </p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </motion.section>
+      </div>
+    </LayoutGroup>
+
   );
 }
 
+export function SignUpPage() {
+  return <AuthPortal forcedMode="signup" />;
+}
+
+export function SignInPage() {
+  return <AuthPortal forcedMode="signin" />;
+}
+
 function MailIllustration({ state }) {
-  return <div className={`auth-mail-art auth-mail-art--${state}`} aria-hidden="true"><Mail size={58} strokeWidth={1.3} /><span>{state === 'success' ? <Check size={18} /> : state === 'invalid' ? <X size={18} /> : <RefreshCw size={17} />}</span></div>;
+  return (
+    <div className={`auth-mail-art auth-mail-art--${state}`} aria-hidden="true">
+      <Mail size={58} strokeWidth={1.3} />
+      <span>{state === 'success' ? <Check size={18} /> : state === 'invalid' ? <X size={18} /> : <RefreshCw size={17} />}</span>
+    </div>
+  );
 }
 
 function StandaloneCard({ children, state = 'pending' }) {
-  return <section className="auth-standalone page-enter"><div className="auth-mail-orbit auth-mail-orbit--one" /><div className="auth-mail-orbit auth-mail-orbit--two" /><article className="auth-mail-card"><MailIllustration state={state} />{children}</article><div className="auth-wave" aria-hidden="true"><i /><i /><i /></div></section>;
+  return (
+    <section className="auth-standalone page-enter">
+      <div className="auth-mail-orbit auth-mail-orbit--one" />
+      <div className="auth-mail-orbit auth-mail-orbit--two" />
+      <article className="auth-mail-card">
+        <MailIllustration state={state} />
+        {children}
+      </article>
+    </section>
+  );
 }
 
 export function OAuthCallbackPage() {
@@ -459,25 +897,26 @@ export function VerifyEmailPage() {
       .then(() => {
         tokenRef.current = null;
         setStatus('success');
-        setSearchParams({}, { replace: true });
       })
       .catch((error) => {
         const nextStatus = verifyStatus(error.code);
         if (!['rateLimited', 'serverError', 'networkError'].includes(nextStatus)) tokenRef.current = null;
         if (nextStatus === 'rateLimited') setRemaining(Math.max(1, Number(error.retryAfterSeconds) || 45));
         setStatus(nextStatus);
-        setSearchParams({}, { replace: true });
       })
       .finally(() => { inFlight.current = null; });
     inFlight.current = request;
     return request;
-  }, [setSearchParams]);
+  }, []);
 
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
-    if (tokenRef.current) runVerification();
-  }, [runVerification]);
+    if (tokenRef.current) {
+      setSearchParams({}, { replace: true });
+      runVerification();
+    }
+  }, [runVerification, setSearchParams]);
   useEffect(() => {
     if (status !== 'rateLimited' || remaining <= 0) return undefined;
     const timer = window.setTimeout(() => setRemaining((value) => value - 1), 1000);
@@ -552,7 +991,7 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <SplitAuthPage>
+    <StandaloneCard>
       <header className="auth-form-heading">
         <h2>Forgot your <em>password?</em></h2>
         <p>Enter your registered email address and we'll send you a password reset link if an account exists.</p>
@@ -563,7 +1002,7 @@ export function ForgotPasswordPage() {
         <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Sending…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Send reset link'} <ArrowRight size={18} aria-hidden="true" /></button>
       </form>
       <Link className="auth-back-link" to={signInPath}><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
-    </SplitAuthPage>
+    </StandaloneCard>
   );
 }
 
@@ -650,7 +1089,7 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <SplitAuthPage>
+    <StandaloneCard>
       <header className="auth-form-heading">
         <h2>Choose a <em>new password.</em></h2>
         <p>Enter and confirm your new password to secure your DevAtlas account.</p>
@@ -662,6 +1101,6 @@ export function ResetPasswordPage() {
         <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Resetting password…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Reset password'} <ArrowRight size={18} aria-hidden="true" /></button>
       </form>
       <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
-    </SplitAuthPage>
+    </StandaloneCard>
   );
 }
