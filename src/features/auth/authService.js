@@ -83,7 +83,7 @@ function mapApiSession(payload) {
       id,
       email: user.email || '',
       emailVerified: Boolean(user.emailVerified),
-      role: typeof user.role === 'string' ? user.role : null,
+      ...(typeof user.role === 'string' ? { role: user.role } : {}),
     },
     requiresOnboarding: typeof user.hasProfile === 'boolean' ? !user.hasProfile : Boolean(data.requiresOnboarding),
   };
