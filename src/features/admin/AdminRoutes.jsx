@@ -5,6 +5,8 @@ import { useAuth } from '../auth/AuthProvider';
 import { getAdminMe } from './adminApi';
 import { AdminLayout } from './AdminLayout';
 import { AdminDashboard, AdminUsersPage, AdminCompaniesPage, AdminTechnologiesPage, AdminCareerRolesPage, AdminResourceReviewsPage } from './AdminPages';
+import { AuditLogsPage } from './AuditLogsPage';
+import { ReportsPage } from './ReportsPage';
 import './admin.css';
 
 function AdminGuard() {
@@ -40,11 +42,13 @@ function AdminGuard() {
 export default function AdminRoutes() {
   return <Routes><Route element={<AdminGuard />}>
     <Route index element={<AdminDashboard />} />
+    <Route path="reports" element={<ReportsPage />} />
     <Route path="users" element={<AdminUsersPage />} />
     <Route path="companies" element={<AdminCompaniesPage />} />
     <Route path="technologies" element={<AdminTechnologiesPage />} />
     <Route path="career-roles" element={<AdminCareerRolesPage />} />
     <Route path="resource-reviews" element={<AdminResourceReviewsPage />} />
+    <Route path="audit-logs" element={<AuditLogsPage />} />
     <Route path="*" element={<Navigate to="/admin" replace />} />
   </Route></Routes>;
 }
