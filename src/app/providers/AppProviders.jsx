@@ -26,7 +26,7 @@ export function AppProviders({ children }) {
       const next = identity(getAuthSession());
       if (previous === next) return;
       previous = next;
-      const filters = { predicate: query => ['map-personal', 'map-admin', 'my-profile', 'job-recommendations'].includes(query.queryKey[0]) };
+      const filters = { predicate: query => ['map-personal', 'map-admin', 'my-profile', 'job-recommendations', 'cv-extraction-current'].includes(query.queryKey[0]) };
       queryClient.cancelQueries(filters);
       queryClient.removeQueries(filters);
     });
