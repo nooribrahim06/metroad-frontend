@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AlertCircle, CheckCircle2, Clock, FileText, LoaderCircle, Upload } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { AlertCircle, CheckCircle2, Clock, FileText, LoaderCircle, Sparkles, Upload, X } from 'lucide-react';
 import { ApiError } from '../../shared/api/client';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
 import { LoadingState, RequestErrorMessage } from '../../shared/components/states';
 import {
-  CV_CURRENT_QUERY_KEY, CV_MAX_FILE_SIZE, finalizeCvUpload, getCvFileExtension, getCurrentCvExtraction,
+  CV_CURRENT_QUERY_KEY, finalizeCvUpload, getCvFileExtension, getCurrentCvExtraction,
   requestCvUploadSignature, uploadCvDirect, validateCvFile,
 } from './cvExtractionApi';
 import { CvReviewForm } from './CvReviewForm';
+import { CvMetroTrainStage } from './CvMetroTrainStage';
 import './cv-extraction.css';
 
 const DEFAULT_POLL_INTERVAL_MS = 2500;
@@ -27,15 +29,9 @@ function isRateLimit(error) {
   return error?.status === 429 || error?.code === 'RATE_LIMIT_EXCEEDED' || error?.code === 'RATE_LIMITED';
 }
 
-function formatFileSize(bytes) {
-  if (!Number.isFinite(bytes)) return '';
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 function UploadSection({
   selectedFile, fileError, uploadError, uploadPhase, statusCheckRequired, checkingStatus,
-  onFileChange, onUpload, onCheckStatus,
+  onFileSelect, onFileChange, onClearFile, onUpload, onCheckStatus, onCancel,
 }) {
   const uploadInFlight = uploadPhase !== 'idle';
   const phaseMessage = uploadPhase === 'requesting'
@@ -46,36 +42,37 @@ function UploadSection({
         ? 'Starting CV extraction…'
         : '';
 
+  const trainStage = uploadInFlight ? 'departing' : selectedFile ? 'boarded' : 'boarding';
+
   return (
     <div className="cv-upload">
-      <p className="cv-upload__disclosure" role="note">
-        Your CV is uploaded privately to Cloudinary and processed by Affinda, a third-party CV parsing service,
-        to extract profile details for you to review. DevAtlas never receives the CV file bytes directly.
-        Nothing is saved to your profile until you review and apply the suggestions.
-      </p>
-
       <div className="cv-upload__field">
-        <label htmlFor="cv-file-input">CV file <span className="cv-optional">(PDF, DOC or DOCX up to 10 MB)</span></label>
-        <input
-          id="cv-file-input"
-          type="file"
-          accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-          onChange={onFileChange}
-          disabled={uploadInFlight}
-          aria-describedby="cv-upload-hint"
+        <CvMetroTrainStage
+          stage={trainStage}
+          selectedFile={selectedFile}
+          fileError={fileError}
+          uploadInFlight={uploadInFlight}
+          interactive
+          onFileSelect={onFileSelect}
+          onFileChange={onFileChange}
+          onClearFile={onClearFile}
         />
-        <p className="cv-upload__hint" id="cv-upload-hint">PDF, DOC or DOCX, up to {formatFileSize(CV_MAX_FILE_SIZE)} ({CV_MAX_FILE_SIZE.toLocaleString()} bytes).</p>
-        {selectedFile && (
-          <p className="cv-upload__selected">
-            Selected: <strong>{selectedFile.name}</strong> <span>({formatFileSize(selectedFile.size)})</span>
-          </p>
-        )}
         {fileError && <p className="cv-field__error" role="alert">{fileError}</p>}
       </div>
 
-      {phaseMessage && <p className="cv-upload__progress" role="status">{phaseMessage}</p>}
+      {phaseMessage && (
+        <p className="cv-upload__progress" role="status">
+          <LoaderCircle size={15} className="cv-spinner" aria-hidden="true" />
+          <span>{phaseMessage}</span>
+        </p>
+      )}
 
       <div className="cv-upload__actions">
+        {onCancel && !uploadInFlight && (
+          <Button variant="secondary" onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
         <Button
           leadingIcon={Upload}
           onClick={onUpload}
@@ -103,17 +100,52 @@ function UploadSection({
   );
 }
 
+function CvStepper({ status }) {
+  const step = status === 'processing'
+    ? 2
+    : status === 'ready' || status === 'confirmed'
+      ? 3
+      : 1;
+  const doneAll = status === 'confirmed';
+  const items = [
+    { num: 1, label: 'Upload CV' },
+    { num: 2, label: 'Parse & extract' },
+    { num: 3, label: 'Review & apply' },
+  ];
+  return (
+    <ol className="cv-stepper" aria-label="CV import progress">
+      {items.map((item) => {
+        const isDone = doneAll || item.num < step;
+        const isCurrent = !doneAll && item.num === step;
+        return (
+          <li
+            key={item.num}
+            className={`cv-stepper__item${isDone ? ' is-done' : ''}${isCurrent ? ' is-current' : ''}`}
+            aria-current={isCurrent ? 'step' : undefined}
+          >
+            <span className="cv-stepper__dot">{isDone ? '✓' : item.num}</span>
+            <span className="cv-stepper__label">{item.label}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function CvExtractionPanel({
   profile, options, optionsLoading = false, optionsError = null, onRefreshOptions,
-  onRefreshProfile, onApplied, pollIntervalMs = DEFAULT_POLL_INTERVAL_MS,
+  onRefreshProfile, onApplied, pollIntervalMs = DEFAULT_POLL_INTERVAL_MS, defaultOpen,
 }) {
+  const reducedMotion = useReducedMotion();
   const [selectedFile, setSelectedFile] = useState(null);
   const [fileError, setFileError] = useState('');
   const [uploadError, setUploadError] = useState(null);
   const [uploadPhase, setUploadPhase] = useState('idle');
-  const [uploadOpen, setUploadOpen] = useState(profile == null);
+  const [uploadOpen, setUploadOpen] = useState(defaultOpen ?? (profile == null));
   const [statusCheckRequired, setStatusCheckRequired] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
+  const [arrivingAtStation, setArrivingAtStation] = useState(false);
+  const wasInTransitRef = useRef(false);
 
   const query = useQuery({
     queryKey: CV_CURRENT_QUERY_KEY,
@@ -150,6 +182,24 @@ export function CvExtractionPanel({
     previousExtractionIdRef.current = extractionId;
   }, [extractionId, extractionStatus]);
 
+  useEffect(() => {
+    if (uploadPhase !== 'idle' || extractionStatus === 'processing') {
+      wasInTransitRef.current = true;
+      return undefined;
+    }
+    if (extractionStatus === 'ready' && wasInTransitRef.current && !reducedMotion && import.meta.env.MODE !== 'test') {
+      wasInTransitRef.current = false;
+      setArrivingAtStation(true);
+      const timer = window.setTimeout(() => setArrivingAtStation(false), 820);
+      return () => window.clearTimeout(timer);
+    }
+    if (extractionStatus !== 'ready') {
+      wasInTransitRef.current = false;
+      setArrivingAtStation(false);
+    }
+    return undefined;
+  }, [uploadPhase, extractionStatus, reducedMotion]);
+
   async function refetchCurrentSafely() {
     try {
       const result = await query.refetch();
@@ -174,9 +224,7 @@ export function CvExtractionPanel({
     if (refreshed.extraction) setUploadOpen(false);
   }
 
-  function handleFileChange(event) {
-    const file = event.target.files?.[0] ?? null;
-    event.target.value = '';
+  function applySelectedFile(file) {
     setUploadError(null);
     if (!file) {
       setSelectedFile(null);
@@ -185,6 +233,18 @@ export function CvExtractionPanel({
     }
     setSelectedFile(file);
     setFileError(validateCvFile(file));
+  }
+
+  function handleFileChange(event) {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = '';
+    applySelectedFile(file);
+  }
+
+  function handleClearFile() {
+    setSelectedFile(null);
+    setFileError('');
+    setUploadError(null);
   }
 
   async function resolveUncertainFinalize(error, previousExtractionId, previousStatus) {
@@ -311,6 +371,10 @@ export function CvExtractionPanel({
   if (query.isError && !query.data) {
     return (
       <Card className="cv-panel">
+        <header className="cv-panel__header cv-panel__header--compact">
+          <p className="cv-panel__eyebrow">CV import</p>
+          <h2>Unable to check CV status</h2>
+        </header>
         <RequestErrorMessage
           error={query.error}
           onRetry={() => query.refetch()}
@@ -323,10 +387,10 @@ export function CvExtractionPanel({
     return (
       <Card className="cv-panel cv-panel--compact">
         <div className="cv-panel__compact-copy">
-          <span className="cv-panel__icon"><FileText size={20} aria-hidden="true" /></span>
+          <span className="cv-panel__icon"><Sparkles size={20} aria-hidden="true" /></span>
           <div>
             <strong>Already have a CV?</strong>
-            <p>Import your profile details from your CV.</p>
+            <p>Import your profile details automatically from a PDF, DOC, or DOCX.</p>
           </div>
         </div>
         <Button variant="secondary" leadingIcon={FileText} onClick={() => setUploadOpen(true)}>Extract CV</Button>
@@ -337,10 +401,25 @@ export function CvExtractionPanel({
   if (!extraction) {
     return (
       <Card className="cv-panel">
+        <CvStepper status={null} />
         <header className="cv-panel__header">
-          <p className="cv-panel__eyebrow">Profile import</p>
-          <h2>Import your CV</h2>
-          <p>Upload a PDF, DOC or DOCX file and we&apos;ll suggest profile details for you to review before anything is saved.</p>
+          <div className="cv-panel__header-top">
+            <div>
+              <p className="cv-panel__eyebrow">Profile import</p>
+              <h2>Import your CV</h2>
+            </div>
+            {profile != null && uploadPhase === 'idle' && (
+              <button
+                type="button"
+                className="cv-panel__close"
+                aria-label="Close CV upload"
+                onClick={() => { handleClearFile(); setUploadOpen(false); }}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <p>Upload a PDF, DOC or DOCX file to prefill your profile details for review.</p>
         </header>
         <UploadSection
           selectedFile={selectedFile}
@@ -349,9 +428,12 @@ export function CvExtractionPanel({
           uploadPhase={uploadPhase}
           statusCheckRequired={statusCheckRequired}
           checkingStatus={checkingStatus}
+          onFileSelect={applySelectedFile}
           onFileChange={handleFileChange}
+          onClearFile={handleClearFile}
           onUpload={handleUpload}
           onCheckStatus={checkStatus}
+          onCancel={profile != null ? () => { handleClearFile(); setUploadOpen(false); } : undefined}
         />
       </Card>
     );
@@ -360,7 +442,9 @@ export function CvExtractionPanel({
   if (extraction.status === 'processing') {
     return (
       <Card className="cv-panel">
-        <section className="cv-status cv-status--processing" aria-live="polite">
+        <CvStepper status="processing" />
+        <CvMetroTrainStage stage="scanning" />
+        <section className="cv-status cv-status--processing cv-status--below-train" aria-live="polite">
           <span className="cv-status__icon cv-status__icon--loading"><LoaderCircle className="cv-spinner" size={22} aria-hidden="true" /></span>
           <div className="cv-status__copy">
             <h2>Processing your CV</h2>
@@ -379,34 +463,64 @@ export function CvExtractionPanel({
   }
 
   if (extraction.status === 'ready') {
+    if (arrivingAtStation) {
+      return (
+        <Card className="cv-panel">
+          <CvStepper status="processing" />
+          <CvMetroTrainStage stage="entering-station" />
+          <section className="cv-status cv-status--processing cv-status--below-train" aria-live="polite">
+            <span className="cv-status__icon cv-status__icon--success"><CheckCircle2 size={22} aria-hidden="true" /></span>
+            <div className="cv-status__copy">
+              <h2>Arriving at Review Terminal…</h2>
+              <p>Opening your extracted CV suggestions.</p>
+            </div>
+          </section>
+        </Card>
+      );
+    }
+
     return (
-      <Card className="cv-panel cv-panel--review">
+      <div className="cv-review-shell">
+        <div className="cv-stepper-bar">
+          <CvStepper status="ready" />
+        </div>
         {query.error && (
           <div className="cv-panel__error">
             <RequestErrorMessage error={query.error} compact onRetry={() => query.refetch()} />
           </div>
         )}
         {optionsError ? (
-          <div className="cv-panel__options-state">
-            <p className="cv-form__error">We couldn&apos;t load the profile catalogs needed to review your CV suggestions.</p>
-            <RequestErrorMessage error={optionsError} compact onRetry={() => onRefreshOptions?.()} />
-          </div>
+          <Card className="cv-panel">
+            <div className="cv-panel__options-state">
+              <p className="cv-form__error">We couldn&apos;t load the profile catalogs needed to review your CV suggestions.</p>
+              <RequestErrorMessage error={optionsError} compact onRetry={() => onRefreshOptions?.()} />
+            </div>
+          </Card>
         ) : optionsLoading ? (
-          <LoadingState message="Loading profile options…" />
+          <Card className="cv-panel">
+            <LoadingState message="Loading profile options…" />
+          </Card>
         ) : (
-          <CvReviewForm
-            key={`${extraction.extractionId}:${profile?.profileId ?? 'new'}:${profile?.updatedAt ?? ''}`}
-            extraction={extraction}
-            suggestedProfile={extraction.suggestedProfile}
-            profile={profile}
-            options={options}
-            onApplied={onApplied}
-            onRefreshProfile={onRefreshProfile}
-            onRefreshOptions={onRefreshOptions}
-            onRefetchCurrent={refetchCurrentSafely}
-          />
+          <motion.div
+            className="cv-review-stage"
+            initial={reducedMotion ? false : { opacity: 0, x: 56 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ type: 'spring', stiffness: 120, damping: 20, mass: 0.9 }}
+          >
+            <CvReviewForm
+              key={`${extraction.extractionId}:${profile?.profileId ?? 'new'}:${profile?.updatedAt ?? ''}`}
+              extraction={extraction}
+              suggestedProfile={extraction.suggestedProfile}
+              profile={profile}
+              options={options}
+              onApplied={onApplied}
+              onRefreshProfile={onRefreshProfile}
+              onRefreshOptions={onRefreshOptions}
+              onRefetchCurrent={refetchCurrentSafely}
+            />
+          </motion.div>
         )}
-      </Card>
+      </div>
     );
   }
 
@@ -430,7 +544,9 @@ export function CvExtractionPanel({
             uploadPhase={uploadPhase}
             statusCheckRequired={statusCheckRequired}
             checkingStatus={checkingStatus}
+            onFileSelect={applySelectedFile}
             onFileChange={handleFileChange}
+            onClearFile={handleClearFile}
             onUpload={handleUpload}
             onCheckStatus={checkStatus}
           />
@@ -458,7 +574,9 @@ export function CvExtractionPanel({
             uploadPhase={uploadPhase}
             statusCheckRequired={statusCheckRequired}
             checkingStatus={checkingStatus}
+            onFileSelect={applySelectedFile}
             onFileChange={handleFileChange}
+            onClearFile={handleClearFile}
             onUpload={handleUpload}
             onCheckStatus={checkStatus}
           />
@@ -486,7 +604,9 @@ export function CvExtractionPanel({
             uploadPhase={uploadPhase}
             statusCheckRequired={statusCheckRequired}
             checkingStatus={checkingStatus}
+            onFileSelect={applySelectedFile}
             onFileChange={handleFileChange}
+            onClearFile={handleClearFile}
             onUpload={handleUpload}
             onCheckStatus={checkStatus}
           />
@@ -497,13 +617,17 @@ export function CvExtractionPanel({
 
   if (extraction.status === 'confirmed') {
     return (
-      <Card className="cv-panel">
-        <section className="cv-status cv-status--success" role="status">
-          <span className="cv-status__icon cv-status__icon--success"><CheckCircle2 size={22} aria-hidden="true" /></span>
+      <Card className={`cv-panel${uploadOpen ? ' cv-panel--with-upload' : ''}`}>
+        <CvStepper status="confirmed" />
+        <section className={`cv-status cv-status--success${uploadOpen ? ' cv-status--compact' : ''}`} role="status">
+          <span className="cv-status__icon cv-status__icon--success"><CheckCircle2 size={uploadOpen ? 18 : 22} aria-hidden="true" /></span>
           <div className="cv-status__copy">
             <h2>CV import complete</h2>
-            <p>Your profile was updated with the details you approved.</p>
-            {extraction.appliedAt && <p>Applied {new Date(extraction.appliedAt).toLocaleString()}.</p>}
+            <p>
+              Your profile was updated with the details you approved.
+              {uploadOpen && extraction.appliedAt ? ` · Applied ${new Date(extraction.appliedAt).toLocaleString()}.` : ''}
+            </p>
+            {!uploadOpen && extraction.appliedAt && <p>Applied {new Date(extraction.appliedAt).toLocaleString()}.</p>}
           </div>
           {!uploadOpen && <Button variant="secondary" onClick={() => setUploadOpen(true)}>Import another CV</Button>}
         </section>
@@ -517,9 +641,12 @@ export function CvExtractionPanel({
               uploadPhase={uploadPhase}
               statusCheckRequired={statusCheckRequired}
               checkingStatus={checkingStatus}
+              onFileSelect={applySelectedFile}
               onFileChange={handleFileChange}
+              onClearFile={handleClearFile}
               onUpload={handleUpload}
               onCheckStatus={checkStatus}
+              onCancel={() => { handleClearFile(); setUploadOpen(false); }}
             />
           </div>
         )}

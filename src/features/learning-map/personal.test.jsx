@@ -215,8 +215,8 @@ it('does not retain another learner’s submission list when switching accounts 
 });
 
 it('ignores legacy local verification flags', () => {
-  localStorage.setItem('devatlas:journey:v1:legacy-user', JSON.stringify({ passed: ['git'], saved: ['html'] }));
-  expect(readJourney({ userId: 'legacy-user' })).toMatchObject({ passed: [], saved: ['html'] });
+  localStorage.setItem('devatlas:journey:v1:legacy-user', JSON.stringify({ line: 'frontend', passed: ['git'], saved: ['html'] }));
+  expect(readJourney({ userId: 'legacy-user' })).toMatchObject({ line: 'frontend', passed: [] });
 });
 
 it('returns only active, unlocked, unverified recommendations', async () => {

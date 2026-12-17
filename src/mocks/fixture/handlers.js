@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw';
+import { createCvExtractionHandlers } from '../../features/cv-extraction/mocks/handlers';
 import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 import { fixtureData as data, fixtureScenario, selectedScenario, readStored, storeValue, sessionKey, profileKey } from './scenarios';
 
@@ -148,6 +149,39 @@ const routes = Object.keys(data.routes).map(route => {
 });
 
 const upload = data.routes['POST /api/v1/uploads/avatar/signature'].success.body;
+const fixtureProfileOptions = data.routes['GET /api/v1/profile/options'].success.body;
+const fixtureCvHandlers = createCvExtractionHandlers({
+  readProfile: () => {
+    const stored = readStored(profileKey, 'unset');
+    if (stored !== 'unset') return stored;
+    const session = readStored(sessionKey);
+    if (!session?.user?.hasProfile) return null;
+    return data.routes[profileRoute].profilePresent.body.profile;
+  },
+  saveProfile: (nextProfile) => {
+    storeValue(profileKey, nextProfile);
+    const session = readStored(sessionKey);
+    if (session?.user) {
+      storeValue(sessionKey, { ...session, user: { ...session.user, hasProfile: Boolean(nextProfile) } });
+    }
+  },
+  catalog: fixtureProfileOptions,
+  sampleSuggestion: {
+    fullName: 'Nour Ibrahim',
+    countryCode: 'EGY',
+    major: 'Biomedical Engineering',
+    headline: 'Backend Developer',
+    bio: null,
+    yearsOfExperience: 2,
+    githubUrl: 'https://github.com/example',
+    linkedinUrl: null,
+    portfolioUrl: null,
+    careerRoleIds: [5, 23],
+    technologyIds: [1, 8, 9],
+    unmatchedSkills: ['GraphQL', 'Redis'],
+    unmatchedRoleTerms: ['Platform Engineer'],
+  },
+});
 
 export const fixtureHandlers = [
   ...routes,
@@ -262,6 +296,7 @@ export const fixtureHandlers = [
     '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" fill="#e8590c"/><text x="64" y="82" text-anchor="middle" font-size="64" fill="white">N</text></svg>',
     { headers: { 'Content-Type': 'image/svg+xml' } },
   )),
+  ...fixtureCvHandlers,
   // Never fall through to old fixtures or a backend for missing fixture endpoints.
   http.all('*/api/*', () => HttpResponse.json({ error: {
     code: 'MOCK_SCENARIO_NOT_AVAILABLE', message: 'This endpoint is not included in the supplied mock dataset.',

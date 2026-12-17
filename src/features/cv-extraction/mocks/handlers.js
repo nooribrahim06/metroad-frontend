@@ -95,7 +95,7 @@ function publicExtraction(extraction) {
   return rest;
 }
 
-function refreshExtractionState(state) {
+function refreshExtractionState(state, sampleSuggestion = SAMPLE_SUGGESTION) {
   const extraction = state.extraction;
   if (!extraction) return false;
   const now = Date.now();
@@ -104,7 +104,7 @@ function refreshExtractionState(state) {
     extraction.status = 'ready';
     extraction.processingStatus = 'completed';
     extraction.suggestionStatus = 'pending';
-    extraction.suggestedProfile = structuredClone(SAMPLE_SUGGESTION);
+    extraction.suggestedProfile = structuredClone(sampleSuggestion);
     extraction.expiresAt = new Date(now + 24 * 60 * 60 * 1000).toISOString();
     extraction.updatedAt = new Date(now).toISOString();
     changed = true;
@@ -131,7 +131,7 @@ function experienceLevel(years) {
   return 'experienced';
 }
 
-function validateApplyBody(body, profile) {
+function validateApplyBody(body, profile, catalog = { countries: COUNTRIES, careerRoles: CAREER_ROLES, technologies: TECHNOLOGIES }) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return { details: [{ path: 'body', message: 'Request body must be an object.' }], selectionError: false };
   }
@@ -197,23 +197,32 @@ function validateApplyBody(body, profile) {
   }
   if (details.length) return { details, selectionError: false };
 
+  const countries = catalog.countries ?? COUNTRIES;
+  const careerRoles = catalog.careerRoles ?? CAREER_ROLES;
+  const technologies = catalog.technologies ?? TECHNOLOGIES;
   const selectionErrors = [];
   if (typeof body.countryCode === 'string' && body.countryCode.trim()) {
     const code = body.countryCode.trim().toUpperCase();
-    if (!COUNTRIES.some((country) => country.value === code)) {
+    if (!countries.some((country) => country.value === code)) {
       selectionErrors.push({ path: 'body.countryCode', message: 'Choose a valid country.' });
     }
   }
-  if (Array.isArray(body.careerRoleIds) && body.careerRoleIds.some((id) => !CAREER_ROLES.some((role) => role.value === id))) {
+  if (Array.isArray(body.careerRoleIds) && body.careerRoleIds.some((id) => !careerRoles.some((role) => role.value === id))) {
     selectionErrors.push({ path: 'body.careerRoleIds', message: 'Choose valid career roles.' });
   }
-  if (Array.isArray(body.technologyIds) && body.technologyIds.some((id) => !TECHNOLOGIES.some((technology) => technology.value === id))) {
+  if (Array.isArray(body.technologyIds) && body.technologyIds.some((id) => !technologies.some((technology) => technology.value === id))) {
     selectionErrors.push({ path: 'body.technologyIds', message: 'Choose valid technologies.' });
   }
   return { details: selectionErrors, selectionError: selectionErrors.length > 0 };
 }
 
-export const cvExtractionHandlers = [
+export function createCvExtractionHandlers({
+  readProfile: readProfileImpl = readProfile,
+  saveProfile: saveProfileImpl = saveProfile,
+  catalog = { countries: COUNTRIES, careerRoles: CAREER_ROLES, technologies: TECHNOLOGIES },
+  sampleSuggestion = SAMPLE_SUGGESTION,
+} = {}) {
+  return [
   http.post(SIGNATURE_PATH, async ({ request }) => {
     await delay(40);
     let body;
@@ -235,7 +244,7 @@ export const cvExtractionHandlers = [
     if (errors.length) return validationError(errors);
 
     const state = readState();
-    if (refreshExtractionState(state)) saveState(state);
+    if (refreshExtractionState(state, sampleSuggestion)) saveState(state);
     if (isOpenExtraction(state.extraction)) {
       return errorResponse(409, 'CV_EXTRACTION_IN_PROGRESS', 'A CV extraction is already in progress.');
     }
@@ -318,7 +327,7 @@ export const cvExtractionHandlers = [
     if (errors.length) return validationError(errors);
 
     const state = readState();
-    if (refreshExtractionState(state)) saveState(state);
+    if (refreshExtractionState(state, sampleSuggestion)) saveState(state);
     const lastUpload = state.lastUpload;
     if (!lastUpload || body.publicId.trim() !== lastUpload.publicId
       || body.version !== lastUpload.version || body.signature !== lastUpload.signature) {
@@ -357,14 +366,14 @@ export const cvExtractionHandlers = [
   http.get(CURRENT_EXTRACTION_PATH, async () => {
     await delay(30);
     const state = readState();
-    if (refreshExtractionState(state)) saveState(state);
+    if (refreshExtractionState(state, sampleSuggestion)) saveState(state);
     return responseNoStore({ extraction: publicExtraction(state.extraction) });
   }),
 
   http.post(APPLY_PATH, async ({ request, params }) => {
     await delay(60);
     const state = readState();
-    if (refreshExtractionState(state)) saveState(state);
+    if (refreshExtractionState(state, sampleSuggestion)) saveState(state);
     const extraction = state.extraction;
     const extractionId = typeof params.extractionId === 'string' ? decodeURIComponent(params.extractionId) : '';
     if (!extraction || extraction.extractionId !== extractionId) {
@@ -389,8 +398,8 @@ export const cvExtractionHandlers = [
     } catch {
       return errorResponse(400, 'INVALID_JSON', 'Request body must be valid JSON.');
     }
-    const profile = readProfile();
-    const validation = validateApplyBody(body, profile);
+    const profile = readProfileImpl();
+    const validation = validateApplyBody(body, profile, catalog);
     if (validation.details.length) {
       return validation.selectionError
         ? errorResponse(400, 'INVALID_PROFILE_SELECTION', 'A selected profile option is invalid.', validation.details)
@@ -432,7 +441,7 @@ export const cvExtractionHandlers = [
     }
     if (Object.hasOwn(body, 'careerRoleIds')) nextProfile.careerRoleIds = [...body.careerRoleIds];
     if (Object.hasOwn(body, 'technologyIds')) nextProfile.technologyIds = [...body.technologyIds];
-    saveProfile(nextProfile);
+    saveProfileImpl(nextProfile);
 
     extraction.status = 'confirmed';
     extraction.processingStatus = 'completed';
@@ -445,4 +454,7 @@ export const cvExtractionHandlers = [
 
     return responseNoStore({ extractionId, status: 'confirmed', appliedAt: now, profile: nextProfile });
   }),
-];
+  ];
+}
+
+export const cvExtractionHandlers = createCvExtractionHandlers();

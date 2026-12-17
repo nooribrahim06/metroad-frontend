@@ -99,7 +99,6 @@
 .analytics-hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(23rem, .88fr); min-height: 14.5rem; align-items: center; gap: clamp(1.2rem, 2.5vw, 2.4rem); overflow: hidden; margin-block: .25rem 1.15rem; padding: clamp(1.2rem, 2.2vw, 1.8rem); border: 1px solid #ecd8de; border-radius: 1.15rem; background: radial-gradient(ellipse at 71% 42%, rgba(224, 137, 161, .24), transparent 40%), linear-gradient(112deg, #fffafa 0%, #fbedf1 58%, #f6e1e7 100%); box-shadow: 0 12px 34px rgba(67, 25, 40, .06); }
 .analytics-hero::before { position: absolute; inset: 0 16% 0 36%; z-index: -1; background-image: linear-gradient(rgba(166, 32, 72, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(166, 32, 72, .045) 1px, transparent 1px); background-size: 2rem 2rem; content: ''; mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent); }
 .analytics-hero::after { position: absolute; inset: 0 0 0 auto; z-index: -1; width: 31%; background: linear-gradient(145deg, #b63e61 0%, #9d2b4e 35%, #71203e 70%, #4a172d 100%); clip-path: polygon(44% 0, 100% 0, 100% 100%, 0 100%); content: ''; }
-.analytics-hero__metro { position: absolute; inset: auto auto 0 37%; z-index: 0; width: min(31%, 27rem); height: 91%; opacity: .48; pointer-events: none; mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 82%, transparent 100%); }
 .analytics-hero__copy { position: relative; z-index: 2; min-width: 0; }
 .analytics-hero .analytics-eyebrow { gap: .65rem; margin-bottom: .7rem; }
 .analytics-hero .analytics-eyebrow > span { display: inline-block; width: 1.4rem; height: 2px; background: currentColor; }
@@ -201,7 +200,6 @@
 @media (max-width: 850px) {
   .analytics-hero { grid-template-columns: minmax(0, 1fr) minmax(18rem, .85fr); gap: 1rem; }
   .analytics-hero h1 { font-size: clamp(2rem, 3.8vw, 2.7rem); }
-  .analytics-hero__metro { left: 40%; width: 27%; opacity: .34; }
   .analytics-panel--distribution .analytics-percentiles { grid-template-columns: minmax(0, 1fr); }
   .analytics-panel--distribution .analytics-percentile-plot { padding-inline: .5rem; }
 }
@@ -212,7 +210,6 @@
   .analytics-hero h1 { font-size: clamp(2.1rem, 8vw, 2.8rem); white-space: normal; }
   .analytics-hero__description { max-width: 60ch; margin-block: .7rem .9rem; }
   .analytics-hero::after { width: 48%; opacity: .6; }
-  .analytics-hero__metro { display: none; }
   .analytics-hero__visual { position: relative; inset: auto; z-index: 1; width: 100%; min-height: 11rem; }
   .analytics-hero-card { top: 50%; right: auto; left: 50%; width: min(100%, 20rem); transform: translate(-50%, -50%); }
   .analytics-filters { padding: .9rem; }

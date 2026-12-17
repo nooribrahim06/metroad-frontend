@@ -1,10 +1,117 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { BriefcaseBusiness, Clock, Github, Globe, Link as LinkIcon, Linkedin, UserRoundCog, X } from 'lucide-react';
+import { Icon } from '@iconify/react';
+import {
+  BriefcaseBusiness, Check, ChevronDown, Cpu, Github, Globe, GraduationCap, Link as LinkIcon,
+  Linkedin, MapPin, Plus, RotateCcw, Search, UserRound, UserRoundCog, X,
+} from 'lucide-react';
 import { Button } from '../../shared/components/Button';
+import { CountryFlag } from '../../shared/components/CountryFlag';
 import { RequestErrorMessage } from '../../shared/components/states';
+import { getTechIconName } from '../profile/components/techIcons';
 import { applyCvExtraction, CV_CURRENT_QUERY_KEY } from './cvExtractionApi';
 import { backendFieldErrors, buildApplyPayload, createReviewState, validateReviewForm } from './cvReview';
+
+const ROLE_DOT_COLORS = ['#c4214d', '#248f5a', '#2b6cb0', '#b7791f', '#805ad5', '#c05621'];
+
+const PICO_BASE = '/assets/pico_character_states';
+const PICO_REVIEW_SPRITES = {
+  pointing: `${PICO_BASE}/02_pointing/SQUARE_WEBP/02_pointing_square_256x256.webp`,
+  thinking: `${PICO_BASE}/03_thinking/SQUARE_WEBP/03_thinking_square_256x256.webp`,
+  coach: `${PICO_BASE}/05_ai_coach/SQUARE_WEBP/05_ai_coach_square_256x256.webp`,
+  celebrating: `${PICO_BASE}/06_celebrating/SQUARE_WEBP/06_celebrating_square_256x256.webp`,
+  victory: `${PICO_BASE}/07_victory/SQUARE_WEBP/07_victory_square_256x256.webp`,
+  oops: `${PICO_BASE}/08_disappointed/SQUARE_WEBP/08_disappointed_square_256x256.webp`,
+  running: `${PICO_BASE}/09_lets_go_running/SQUARE_WEBP/09_lets_go_running_square_256x256.webp`,
+};
+
+function getReviewPicoMood({ activeSection, hasErrors, changedCount, values }) {
+  if (hasErrors) {
+    return {
+      sprite: PICO_REVIEW_SPRITES.oops,
+      title: 'Hold the brakes!',
+      text: 'Fix the red highlight and we’ll stamp your passport.',
+    };
+  }
+  if (activeSection === 'identity') {
+    return {
+      sprite: PICO_REVIEW_SPRITES.pointing,
+      title: 'Identity check',
+      text: 'Double-check your name so recruiters don’t call you “Resume_Final_v3”.',
+    };
+  }
+  if (activeSection === 'experience') {
+    const years = Number(values.yearsOfExperience || 0);
+    return {
+      sprite: PICO_REVIEW_SPRITES.pointing,
+      title: 'XP audit',
+      text: years === 0
+        ? '0 years on paper, 100 years of debugging CSS at 2 AM.'
+        : years >= 5
+          ? `${years} years in the trenches—you’ve definitely survived a Friday deploy.`
+          : `${years} ${years === 1 ? 'year' : 'years'} logged—your career metro pass is warming up.`,
+    };
+  }
+  if (activeSection === 'stack') {
+    return {
+      sprite: PICO_REVIEW_SPRITES.coach,
+      title: 'Stack inspection',
+      text: values.technologyIds.length >= 6
+        ? 'Stacked loadout! Did you leave any frameworks for the rest of us?'
+        : 'Keep the tools you actually enjoy—not the one you touched once in 2022.',
+    };
+  }
+  if (activeSection === 'bio') {
+    return {
+      sprite: PICO_REVIEW_SPRITES.thinking,
+      title: 'Elevator pitch',
+      text: 'Keep it human—“turns iced coffee into clean APIs” always passes the vibe check.',
+    };
+  }
+  if (activeSection === 'links') {
+    return {
+      sprite: PICO_REVIEW_SPRITES.running,
+      title: 'Drop the receipts',
+      text: 'Let those green GitHub squares and live projects do the talking.',
+    };
+  }
+  if (changedCount > 0) {
+    return {
+      sprite: PICO_REVIEW_SPRITES.celebrating,
+      title: 'Fresh CV delivery!',
+      text: `Hot off the DevAtlas Express—${changedCount} ${changedCount === 1 ? 'upgrade' : 'upgrades'} ready to review or apply.`,
+    };
+  }
+  return {
+    sprite: PICO_REVIEW_SPRITES.victory,
+    title: 'Spotless match!',
+    text: 'Your CV and passport are practically twins—tweak anything or hit Apply.',
+  };
+}
+
+function inferLevelLabel(yearsRaw) {
+  const trimmed = String(yearsRaw ?? '').trim();
+  const years = trimmed === '' ? 0 : Number(trimmed);
+  if (Number.isNaN(years) || years <= 0) return 'Beginner';
+  if (years <= 2) return 'Junior';
+  if (years <= 5) return 'Mid-level';
+  if (years <= 9) return 'Senior';
+  return 'Experienced';
+}
+
+function MiniBarcode() {
+  const bars = [2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 2, 3, 1, 2, 1, 1, 3, 1, 2, 1, 2, 1, 3];
+  let x = 0;
+  return (
+    <svg className="p-mini-id__barcode" viewBox="0 0 78 14" preserveAspectRatio="none" aria-hidden="true">
+      {bars.map((width, index) => {
+        const pos = x;
+        x += width + 1.4;
+        return <rect key={index} x={pos} y="0" width={width} height="14" rx="0.4" fill="currentColor" />;
+      })}
+    </svg>
+  );
+}
 
 function different(currentValue, formValue) {
   return String(formValue ?? '').trim() !== String(currentValue ?? '').trim();
@@ -19,16 +126,130 @@ function CurrentValueHint({ currentText, onUseCurrent }) {
   );
 }
 
+function ReviewCountryPicker({
+  options, value, onChange, invalid = false,
+}) {
+  const pickerRef = useRef(null);
+  const searchRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const selected = options.find((country) => country.value === value);
+  const query = search.trim().toLowerCase();
+  const filteredCountries = options.filter((country) => (
+    country.label.toLowerCase().includes(query)
+    || String(country.value ?? '').toLowerCase().includes(query)
+  ));
+
+  useEffect(() => {
+    if (!open) return undefined;
+    searchRef.current?.focus();
+    function closeOnOutsideClick(event) {
+      if (!pickerRef.current?.contains(event.target)) setOpen(false);
+    }
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
+
+  return (
+    <div className="p-country" ref={pickerRef}>
+      <select
+        id="cv-review-countryCode"
+        name="countryCode"
+        className="cv-visually-hidden"
+        tabIndex={-1}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={invalid}
+      >
+        <option value="">Prefer not to specify</option>
+        {options.map((country) => <option value={country.value} key={country.value}>{country.label}</option>)}
+      </select>
+      <button
+        type="button"
+        className="p-country__trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={selected ? `Choose country (${selected.label})` : 'Choose country'}
+        onClick={() => { setSearch(''); setOpen((current) => !current); }}
+      >
+        <span className="p-country__selected">
+          {selected ? <><CountryFlag code={selected.value} />{selected.label}</> : 'Prefer not to specify'}
+        </span>
+        <ChevronDown size={17} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="p-country__popover">
+          <label className="p-country__search">
+            <Search size={15} aria-hidden="true" />
+            <input
+              ref={searchRef}
+              type="search"
+              aria-label="Search countries"
+              placeholder="Search countries"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+          <div className="p-country__options" role="listbox" aria-label="Countries">
+            <button
+              type="button"
+              role="option"
+              aria-selected={!value}
+              className={!value ? 'is-selected' : ''}
+              onClick={() => { onChange(''); setOpen(false); setSearch(''); }}
+            >
+              <span>Prefer not to specify</span>
+              {!value && <span className="p-country__check" aria-hidden="true">✓</span>}
+            </button>
+            {filteredCountries.map((country) => (
+              <button
+                type="button"
+                role="option"
+                aria-selected={country.value === value}
+                className={country.value === value ? 'is-selected' : ''}
+                key={country.value}
+                onClick={() => { onChange(country.value); setOpen(false); setSearch(''); }}
+              >
+                <CountryFlag code={country.value} />
+                <span>{country.label}</span>
+                {country.value === value && <span className="p-country__check" aria-hidden="true">✓</span>}
+              </button>
+            ))}
+            {filteredCountries.length === 0 && <p className="p-country__empty">No countries match that search.</p>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function TextField({
   name, label, value, onChange, error, placeholder, type = 'text', required = false,
-  autoComplete, currentValue, currentText, onUseCurrent, maxLength,
+  autoComplete, currentValue, currentText, onUseCurrent, maxLength, wide = false, onFocus,
 }) {
   const id = `cv-review-${name}`;
+  const errorId = `${id}-error`;
   const showCurrent = currentValue !== undefined && different(currentValue, value);
+  const isUrl = type === 'url';
+  const validHttps = isUrl && /^https:\/\/.+\..+/i.test(String(value ?? '').trim()) && !error;
   return (
-    <div className="cv-field">
+    <div className={`cv-field${showCurrent ? ' is-changed' : ''}${wide ? ' cv-review__wide' : ''}`}>
       <label htmlFor={id}>
-        {label}{required ? <span className="cv-required" aria-hidden="true"> *</span> : <span className="cv-optional"> (optional)</span>}
+        <span>
+          {label}
+          {required ? <span className="cv-required" aria-hidden="true"> *</span> : <span className="cv-optional"> (optional)</span>}
+        </span>
+        <span className="cv-field__tags">
+          {validHttps && <span className="cv-field__valid" aria-hidden="true"><Check size={11} /> Ready</span>}
+          {showCurrent && <span className="cv-field__changed-tag">Updated</span>}
+        </span>
       </label>
       <input
         id={id}
@@ -37,28 +258,36 @@ function TextField({
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(name, event.target.value)}
+        onFocus={onFocus}
         min={type === 'number' ? 0 : undefined}
         max={type === 'number' ? 70 : undefined}
         step={type === 'number' ? 1 : undefined}
         maxLength={maxLength}
+        inputMode={type === 'number' ? 'numeric' : isUrl ? 'url' : undefined}
         autoComplete={autoComplete}
+        autoCorrect={isUrl ? 'off' : undefined}
+        autoCapitalize={isUrl ? 'none' : undefined}
+        spellCheck={isUrl ? false : undefined}
+        required={required}
         aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
       />
       {showCurrent && <CurrentValueHint currentText={currentText ?? (currentValue == null || currentValue === '' ? 'Not set' : String(currentValue))} onUseCurrent={() => onUseCurrent(name, currentValue)} />}
-      {error && <p className="cv-field__error" role="alert">{error}</p>}
+      {error && <p id={errorId} className="cv-field__error" role="alert">{error}</p>}
     </div>
   );
 }
 
 function OptionChecklist({
   id, title, description, options, selectedIds, onChange, maxSelected = Infinity,
-  searchPlaceholder, itemNoun, error,
+  searchPlaceholder, itemNoun, error, kind = 'role',
 }) {
   const [search, setSearch] = useState('');
   const selectedSet = new Set(selectedIds);
   const normalizedSearch = search.trim().toLowerCase();
   const filtered = options.filter((option) => String(option.label).toLowerCase().includes(normalizedSearch));
   const limitReached = selectedIds.length >= maxSelected;
+  const isTech = kind === 'tech';
 
   function toggle(value) {
     if (selectedSet.has(value)) onChange(selectedIds.filter((current) => current !== value));
@@ -67,46 +296,82 @@ function OptionChecklist({
 
   return (
     <fieldset className="cv-options" aria-describedby={error ? `${id}-error` : undefined}>
-      <legend>{title}{Number.isFinite(maxSelected) ? <span className="cv-options__limit"> (up to {maxSelected})</span> : null}</legend>
-      <p className="cv-field__hint">{description}</p>
+      <div className="cv-options__head">
+        <div>
+          <legend>{title}</legend>
+          <p className="cv-field__hint">{description}</p>
+        </div>
+        <label className="cv-options__search">
+          <Search size={14} aria-hidden="true" />
+          <span className="cv-visually-hidden">Search {title.toLowerCase()}</span>
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={searchPlaceholder}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? `${id}-error` : undefined}
+          />
+        </label>
+      </div>
       {error && <p className="cv-field__error" id={`${id}-error`} role="alert">{error}</p>}
       <div className="cv-options__selected" aria-label={`Selected ${title.toLowerCase()}`}>
-        {selectedIds.length ? selectedIds.map((value) => {
+        {selectedIds.length ? selectedIds.map((value, idx) => {
           const option = options.find((item) => item.value === value);
           if (!option) return null;
+          const techIcon = isTech ? getTechIconName(option.label) : null;
           return (
-            <span className="cv-chip" key={value}>
+            <span className={`cv-chip${isTech ? ' cv-chip--tech' : ''}`} key={value}>
+              {isTech ? (
+                techIcon && import.meta.env.MODE !== 'test' && <Icon icon={techIcon} width={13} height={13} aria-hidden="true" />
+              ) : (
+                <span
+                  className="cv-chip__dot"
+                  style={{ backgroundColor: ROLE_DOT_COLORS[idx % ROLE_DOT_COLORS.length] }}
+                  aria-hidden="true"
+                />
+              )}
               {option.label}
               <button type="button" aria-label={`Remove ${option.label}`} onClick={() => toggle(value)}>
-                <X size={13} aria-hidden="true" />
+                <X size={12} aria-hidden="true" />
               </button>
             </span>
           );
         }) : <span className="cv-options__empty">No {itemNoun} selected.</span>}
       </div>
-      <label className="cv-options__search">
-        <span className="cv-visually-hidden">Search {title.toLowerCase()}</span>
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={searchPlaceholder}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
-        />
-      </label>
       <div className="cv-options__list">
-        {filtered.map((option) => {
+        {filtered.map((option, idx) => {
           const checked = selectedSet.has(option.value);
+          const disabled = !checked && limitReached;
+          const techIcon = isTech ? getTechIconName(option.label) : null;
           return (
-            <label className="cv-option" key={option.value}>
+            <label
+              className={`cv-option${checked ? ' is-selected' : ''}${disabled ? ' is-disabled' : ''}`}
+              key={option.value}
+            >
               <input
+                className="cv-visually-hidden"
                 type="checkbox"
                 checked={checked}
-                disabled={!checked && limitReached}
+                disabled={disabled}
                 onChange={() => toggle(option.value)}
               />
-              <span>{option.label}</span>
+              <span className="cv-option__badge" aria-hidden="true">
+                {isTech ? (
+                  techIcon && import.meta.env.MODE !== 'test'
+                    ? <Icon icon={techIcon} width={15} height={15} />
+                    : <Cpu size={14} />
+                ) : (
+                  <span
+                    className="cv-option__dot"
+                    style={{ backgroundColor: ROLE_DOT_COLORS[idx % ROLE_DOT_COLORS.length] }}
+                  />
+                )}
+              </span>
+              <span className="cv-option__label">{option.label}</span>
+              <span className="cv-option__toggle" aria-hidden="true">
+                {checked ? <Check size={11} strokeWidth={2.75} /> : <Plus size={11} strokeWidth={2.4} />}
+              </span>
             </label>
           );
         })}
@@ -131,6 +396,7 @@ export function CvReviewForm({
   const [applying, setApplying] = useState(false);
   const [refreshingOptions, setRefreshingOptions] = useState(false);
   const [optionsChecked, setOptionsChecked] = useState(false);
+  const [activeSection, setActiveSection] = useState('idle');
   const pendingSuggestedRef = useRef({
     countryCodes: [...new Set(initialState.invalidSuggested.countryCodes)],
     careerRoleIds: [...new Set(initialState.invalidSuggested.careerRoleIds)],
@@ -350,26 +616,83 @@ export function CvReviewForm({
     ? options.countries.find((country) => country.value === profile.countryCode)?.label ?? profile.countryCode
     : 'Not set';
   const showCountryCurrent = Boolean(profile) && String(values.countryCode ?? '').trim().toUpperCase() !== String(profile?.countryCode ?? '').trim().toUpperCase();
+  const showBioCurrent = Boolean(profile) && different(profile.bio, values.bio);
+
+  const changedCount = useMemo(() => {
+    if (!profile) {
+      let filled = 0;
+      for (const key of ['fullName', 'headline', 'countryCode', 'major', 'yearsOfExperience', 'bio', 'githubUrl', 'linkedinUrl', 'portfolioUrl']) {
+        if (String(values[key] ?? '').trim()) filled += 1;
+      }
+      if (values.careerRoleIds.length > 0) filled += 1;
+      if (values.technologyIds.length > 0) filled += 1;
+      return filled;
+    }
+    let count = 0;
+    for (const key of ['fullName', 'headline', 'major', 'yearsOfExperience', 'bio', 'githubUrl', 'linkedinUrl', 'portfolioUrl']) {
+      if (different(profile[key], values[key])) count += 1;
+    }
+    if (showCountryCurrent) count += 1;
+    const sameSet = (a, b) => {
+      const left = Array.isArray(a) ? a : [];
+      const right = Array.isArray(b) ? b : [];
+      return left.length === right.length && right.every((id) => left.includes(id));
+    };
+    if (!sameSet(profile.careerRoleIds, values.careerRoleIds)) count += 1;
+    if (!sameSet(profile.technologyIds, values.technologyIds)) count += 1;
+    return count;
+  }, [profile, values, showCountryCurrent]);
+
+  function resetAllToCurrentProfile() {
+    if (!profile) return;
+    setValues({
+      fullName: profile.fullName != null ? String(profile.fullName) : '',
+      countryCode: profile.countryCode && countryValues.has(String(profile.countryCode).toUpperCase())
+        ? String(profile.countryCode).toUpperCase() : '',
+      major: profile.major != null ? String(profile.major) : '',
+      headline: profile.headline != null ? String(profile.headline) : '',
+      bio: profile.bio != null ? String(profile.bio) : '',
+      yearsOfExperience: profile.yearsOfExperience != null ? String(profile.yearsOfExperience) : '',
+      githubUrl: profile.githubUrl != null ? String(profile.githubUrl) : '',
+      linkedinUrl: profile.linkedinUrl != null ? String(profile.linkedinUrl) : '',
+      portfolioUrl: profile.portfolioUrl != null ? String(profile.portfolioUrl) : '',
+      careerRoleIds: (profile.careerRoleIds ?? []).filter((id) => roleValues.has(id)),
+      technologyIds: (profile.technologyIds ?? []).filter((id) => technologyValues.has(id)),
+    });
+    setFieldErrors({});
+    setFormError('');
+    setFormApiError(null);
+  }
+
+  const selectedCountry = options.countries.find((country) => country.value === values.countryCode);
+  const linksCount = [values.githubUrl, values.linkedinUrl, values.portfolioUrl].filter((url) => String(url ?? '').trim()).length;
+  const levelLabel = inferLevelLabel(values.yearsOfExperience);
+  const yearsDisplay = String(values.yearsOfExperience ?? '').trim() === '' ? '0y' : `${values.yearsOfExperience}y`;
+  const strengthChecks = [
+    String(values.fullName ?? '').trim().length >= 2,
+    Boolean(String(values.headline ?? '').trim()),
+    Boolean(profile?.avatarUrl),
+    Boolean(values.countryCode),
+    Boolean(String(values.major ?? '').trim()),
+    String(values.yearsOfExperience ?? '').trim() !== '' && Number(values.yearsOfExperience) >= 0,
+    values.careerRoleIds.length > 0,
+    values.technologyIds.length > 0,
+    Boolean(String(values.bio ?? '').trim()),
+    linksCount > 0,
+  ];
+  const strengthDone = strengthChecks.filter(Boolean).length;
+  const strengthPct = Math.round((strengthDone / strengthChecks.length) * 100);
+  const hasErrors = Object.values(fieldErrors).some(Boolean) || Boolean(formError);
+  const picoMood = getReviewPicoMood({
+    activeSection, hasErrors, changedCount, values,
+  });
 
   return (
-    <form ref={formRef} className="cv-review" onSubmit={(event) => { event.preventDefault(); submitReview(); }} noValidate>
-      <div className="cv-review__intro">
-        <h3>Review your CV suggestions</h3>
-        <p>
-          {profile
-            ? 'We started from your current profile and added your CV suggestions. Existing values stay as they are unless you change them.'
-            : 'Check the details we found in your CV. You can edit any field or change the catalog selections before applying.'}
-          {' '}Nothing is saved until you apply.
-        </p>
-        {extraction.expiresAt && (
-          <p className="cv-review__deadline">
-            <Clock size={15} aria-hidden="true" />
-            Suggestions can be applied until {new Date(extraction.expiresAt).toLocaleString()}.
-          </p>
-        )}
-      </div>
+    <form ref={formRef} className="cv-review cv-review-studio" onSubmit={(event) => { event.preventDefault(); submitReview(); }} noValidate>
+      <div className="cv-review-studio__main">
+        <h3 className="cv-visually-hidden">Review your CV suggestions</h3>
 
-      {missingSuggestions.length > 0 && (
+        {missingSuggestions.length > 0 && (
         <div className="cv-review__warning" role="status">
           <p>
             Some suggested catalog items are not in the current options and were left out: {missingSuggestions.join(', ')}.
@@ -379,19 +702,14 @@ export function CvReviewForm({
         </div>
       )}
 
-      {(initialState.unmatchedSkills.length > 0 || initialState.unmatchedRoleTerms.length > 0) && (
-        <div className="cv-review__note">
-          {initialState.unmatchedSkills.length > 0 && (
-            <p><strong>Unmatched skills:</strong> {initialState.unmatchedSkills.join(', ')}. Shown for reference only; not added to your profile.</p>
-          )}
-          {initialState.unmatchedRoleTerms.length > 0 && (
-            <p><strong>Unmatched role terms:</strong> {initialState.unmatchedRoleTerms.join(', ')}. Shown for reference only; not added to your profile.</p>
-          )}
-        </div>
-      )}
-
       <section className="cv-review__section">
-        <h4><UserRoundCog size={18} aria-hidden="true" /> Personal information</h4>
+        <div className="cv-review__section-head">
+          <span className="cv-review__section-icon" aria-hidden="true"><UserRoundCog size={17} /></span>
+          <div>
+            <h4>Personal information</h4>
+            <p>Core identity details extracted from your CV.</p>
+          </div>
+        </div>
         <div className="cv-review__grid">
           <TextField
             name="fullName"
@@ -399,6 +717,7 @@ export function CvReviewForm({
             required
             value={values.fullName}
             onChange={changeField}
+            onFocus={() => setActiveSection('identity')}
             error={fieldErrors.fullName}
             placeholder="e.g. Ahmed Ali"
             autoComplete="name"
@@ -406,29 +725,17 @@ export function CvReviewForm({
             currentValue={profile ? currentName : undefined}
             onUseCurrent={setFieldToCurrentValue}
           />
-          <TextField
-            name="headline"
-            label="Headline"
-            value={values.headline}
-            onChange={changeField}
-            error={fieldErrors.headline}
-            placeholder="e.g. Backend Developer"
-            maxLength={160}
-            currentValue={profile ? profile.headline : undefined}
-            onUseCurrent={setFieldToCurrentValue}
-          />
-          <div className="cv-field">
-            <label htmlFor="cv-review-countryCode">Country <span className="cv-optional">(optional)</span></label>
-            <select
-              id="cv-review-countryCode"
-              name="countryCode"
+          <div className={`cv-field${showCountryCurrent ? ' is-changed' : ''}`} onFocus={() => setActiveSection('identity')}>
+            <label htmlFor="cv-review-countryCode">
+              <span>Country <span className="cv-optional">(optional)</span></span>
+              {showCountryCurrent && <span className="cv-field__changed-tag">Updated</span>}
+            </label>
+            <ReviewCountryPicker
+              options={options.countries}
               value={values.countryCode}
-              onChange={(event) => changeField('countryCode', event.target.value)}
-              aria-invalid={Boolean(fieldErrors.countryCode)}
-            >
-              <option value="">Prefer not to specify</option>
-              {options.countries.map((country) => <option value={country.value} key={country.value}>{country.label}</option>)}
-            </select>
+              onChange={(nextValue) => { setActiveSection('identity'); changeField('countryCode', nextValue); }}
+              invalid={Boolean(fieldErrors.countryCode)}
+            />
             {showCountryCurrent && (
               <CurrentValueHint
                 currentText={currentCountryLabel}
@@ -437,17 +744,37 @@ export function CvReviewForm({
             )}
             {fieldErrors.countryCode && <p className="cv-field__error" role="alert">{fieldErrors.countryCode}</p>}
           </div>
+          <TextField
+            name="headline"
+            label="Headline"
+            wide
+            value={values.headline}
+            onChange={changeField}
+            onFocus={() => setActiveSection('identity')}
+            error={fieldErrors.headline}
+            placeholder="e.g. Backend Developer"
+            maxLength={160}
+            currentValue={profile ? profile.headline : undefined}
+            onUseCurrent={setFieldToCurrentValue}
+          />
         </div>
       </section>
 
       <section className="cv-review__section">
-        <h4><BriefcaseBusiness size={18} aria-hidden="true" /> Professional information</h4>
+        <div className="cv-review__section-head">
+          <span className="cv-review__section-icon" aria-hidden="true"><BriefcaseBusiness size={17} /></span>
+          <div>
+            <h4>Professional information</h4>
+            <p>Experience, target roles, skills, and bio matched to the DevAtlas catalog.</p>
+          </div>
+        </div>
         <div className="cv-review__grid cv-review__grid--two">
           <TextField
             name="major"
             label="Major / field of study"
             value={values.major}
             onChange={changeField}
+            onFocus={() => setActiveSection('experience')}
             error={fieldErrors.major}
             placeholder="e.g. Computer Science"
             maxLength={150}
@@ -460,40 +787,46 @@ export function CvReviewForm({
             type="number"
             value={values.yearsOfExperience}
             onChange={changeField}
+            onFocus={() => setActiveSection('experience')}
             error={fieldErrors.yearsOfExperience}
             placeholder="e.g. 2"
             currentValue={profile ? profile.yearsOfExperience : undefined}
             onUseCurrent={setFieldToCurrentValue}
           />
-          <div className="cv-review__wide">
+          <div className="cv-review__wide" onClick={() => setActiveSection('stack')}>
             <OptionChecklist
               id="cv-review-career-roles"
               title="Career interests"
               description="Choose up to 10 roles from the current catalog."
               options={options.careerRoles}
               selectedIds={values.careerRoleIds}
-              onChange={(ids) => { changeField('careerRoleIds', ids); clearFieldError('careerRoleIds'); }}
+              onChange={(ids) => { setActiveSection('stack'); changeField('careerRoleIds', ids); clearFieldError('careerRoleIds'); }}
               maxSelected={10}
               searchPlaceholder="Search job titles"
               itemNoun="career roles"
               error={fieldErrors.careerRoleIds}
+              kind="role"
             />
           </div>
-          <div className="cv-review__wide">
+          <div className="cv-review__wide" onClick={() => setActiveSection('stack')}>
             <OptionChecklist
               id="cv-review-technologies"
               title="Skills & technologies"
               description="Select every technology from the current catalog that you want on your profile."
               options={options.technologies}
               selectedIds={values.technologyIds}
-              onChange={(ids) => { changeField('technologyIds', ids); clearFieldError('technologyIds'); }}
+              onChange={(ids) => { setActiveSection('stack'); changeField('technologyIds', ids); clearFieldError('technologyIds'); }}
               searchPlaceholder="Search technologies"
               itemNoun="technologies"
               error={fieldErrors.technologyIds}
+              kind="tech"
             />
           </div>
-          <div className="cv-field cv-review__wide">
-            <label htmlFor="cv-review-bio">About you <span className="cv-optional">(optional)</span></label>
+          <div className={`cv-field cv-review__wide${showBioCurrent ? ' is-changed' : ''}`}>
+            <label htmlFor="cv-review-bio">
+              <span>About you <span className="cv-optional">(optional)</span></span>
+              {showBioCurrent && <span className="cv-field__changed-tag">Updated</span>}
+            </label>
             <textarea
               id="cv-review-bio"
               name="bio"
@@ -502,6 +835,7 @@ export function CvReviewForm({
               maxLength={500}
               placeholder="Write a short introduction about your experience, skills and interests…"
               onChange={(event) => changeField('bio', event.target.value)}
+              onFocus={() => setActiveSection('bio')}
               aria-invalid={Boolean(fieldErrors.bio)}
             />
             {profile && different(profile.bio, values.bio) && (
@@ -516,13 +850,20 @@ export function CvReviewForm({
       </section>
 
       <section className="cv-review__section">
-        <h4><LinkIcon size={18} aria-hidden="true" /> Links <span className="cv-optional">(optional)</span></h4>
-        <div className="cv-review__grid cv-review__grid--three">
+        <div className="cv-review__section-head">
+          <span className="cv-review__section-icon" aria-hidden="true"><LinkIcon size={17} /></span>
+          <div>
+            <h4>Links <span className="cv-optional">(optional)</span></h4>
+            <p>Repositories, LinkedIn, and portfolio links detected in your CV.</p>
+          </div>
+        </div>
+        <div className="cv-review__grid cv-review__grid--links">
           <TextField
             name="githubUrl"
             label={<><Github size={16} aria-hidden="true" /> GitHub URL</>}
             value={values.githubUrl}
             onChange={changeField}
+            onFocus={() => setActiveSection('links')}
             error={fieldErrors.githubUrl}
             placeholder="https://github.com/username"
             type="url"
@@ -535,6 +876,7 @@ export function CvReviewForm({
             label={<><Linkedin size={16} aria-hidden="true" /> LinkedIn URL</>}
             value={values.linkedinUrl}
             onChange={changeField}
+            onFocus={() => setActiveSection('links')}
             error={fieldErrors.linkedinUrl}
             placeholder="https://linkedin.com/in/username"
             type="url"
@@ -547,6 +889,7 @@ export function CvReviewForm({
             label={<><Globe size={16} aria-hidden="true" /> Portfolio URL</>}
             value={values.portfolioUrl}
             onChange={changeField}
+            onFocus={() => setActiveSection('links')}
             error={fieldErrors.portfolioUrl}
             placeholder="https://your-portfolio.com"
             type="url"
@@ -556,20 +899,132 @@ export function CvReviewForm({
           />
         </div>
       </section>
-
-      <div className="cv-review__footer">
-        <div className="cv-review__footer-copy">
-          {profile
-            ? `Profile: ${profile.fullName}. Changes replace only the fields you approve.`
-            : 'Your full name is required to create your profile.'}
-        </div>
-        {formApiError?.status === 429 || formApiError?.code === 'RATE_LIMIT_EXCEEDED'
-          ? <RequestErrorMessage error={formApiError} compact onRetry={() => submitReview()} />
-          : formError && <p className="cv-form__error" role="alert">{formError}</p>}
-        <div className="cv-review__actions">
-          <Button type="submit" loading={applying} disabled={applying || optionsMustBeRefreshed}>Apply to profile</Button>
-        </div>
       </div>
+
+      {/* Right Sticky Rail: Live CV Passport Preview + Free-Standing Pico + Apply Action */}
+      <aside className="cv-review-studio__rail" aria-label="Live CV passport preview">
+        <div className="p-mini-id">
+          <div className="p-mini-id__top">
+            <span className="p-mini-id__brand p-mono">DEVATLAS · CV PREVIEW</span>
+            <span className="p-mini-id__live p-mono">
+              <span className="p-mini-id__pulse" aria-hidden="true" />
+              LIVE
+            </span>
+          </div>
+
+          <div className="p-mini-id__identity">
+            <div className="p-mini-id__avatar">
+              {profile?.avatarUrl
+                ? <img src={profile.avatarUrl} alt="" />
+                : <UserRound size={24} aria-hidden="true" />}
+            </div>
+            <div className="p-mini-id__names">
+              <strong className="p-mini-id__name">
+                {String(values.fullName ?? '').trim() || 'Your Name'}
+              </strong>
+              <span className="p-mini-id__headline">
+                {String(values.headline ?? '').trim() || 'Add a headline to complete your card'}
+              </span>
+            </div>
+          </div>
+
+          <div className="p-mini-id__meta">
+            {selectedCountry ? (
+              <span>
+                <CountryFlag code={selectedCountry.value} label={selectedCountry.label} />
+                {selectedCountry.label}
+              </span>
+            ) : (
+              <span className="is-muted">
+                <MapPin size={12} aria-hidden="true" /> Location unset
+              </span>
+            )}
+            {String(values.major ?? '').trim() && (
+              <span>
+                <GraduationCap size={12} aria-hidden="true" /> {String(values.major).trim()}
+              </span>
+            )}
+          </div>
+
+          <div className="p-mini-id__stats">
+            <div>
+              <small>Level</small>
+              <strong>{levelLabel}</strong>
+            </div>
+            <div>
+              <small>Exp</small>
+              <strong className="p-mono">{yearsDisplay}</strong>
+            </div>
+            <div>
+              <small>Roles</small>
+              <strong className="p-mono">{values.careerRoleIds.length}</strong>
+            </div>
+            <div>
+              <small>Stack</small>
+              <strong className="p-mono">{values.technologyIds.length}</strong>
+            </div>
+          </div>
+
+          <div className="p-mini-id__strength">
+            <div className="p-mini-id__strength-head">
+              <span>Passport strength</span>
+              <span className="p-mono">{strengthPct}% · {strengthDone}/{strengthChecks.length}</span>
+            </div>
+            <div className="p-mini-id__track" aria-hidden="true">
+              <div className="p-mini-id__fill" style={{ width: `${strengthPct}%` }} />
+            </div>
+          </div>
+
+          <div className="p-mini-id__foot">
+            <MiniBarcode />
+            <span className="p-mini-id__links-pill p-mono">{linksCount}/3 links</span>
+          </div>
+        </div>
+
+        <div className={`p-pico-whisper${hasErrors ? ' is-alert' : ''}`} aria-live="polite">
+          <div className="p-pico-whisper__figure">
+            <img
+              src={picoMood.sprite}
+              alt="Pico"
+              className="p-pico-whisper__sprite"
+              width={86}
+              height={86}
+            />
+            <span className="p-pico-whisper__shadow" aria-hidden="true" />
+          </div>
+          <div className="p-pico-whisper__bubble">
+            <span className="p-pico-whisper__mood p-mono">{picoMood.title}</span>
+            <p>{picoMood.text}</p>
+          </div>
+        </div>
+
+        <div className="cv-review__rail-actions">
+          {formApiError?.status === 429 || formApiError?.code === 'RATE_LIMIT_EXCEEDED'
+            ? <RequestErrorMessage error={formApiError} compact onRetry={() => submitReview()} />
+            : formError && <p className="cv-form__error" role="alert">{formError}</p>}
+          {optionsMustBeRefreshed && (
+            <span className="cv-review__action-hint">Refresh profile options to enable Apply.</span>
+          )}
+          <Button
+            type="submit"
+            className="cv-review__apply-btn"
+            loading={applying}
+            disabled={applying || optionsMustBeRefreshed}
+          >
+            Apply to profile
+          </Button>
+          {profile && changedCount > 0 && (
+            <button
+              type="button"
+              className="cv-review__reset-btn cv-review__reset-btn--rail"
+              onClick={resetAllToCurrentProfile}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              Keep all current
+            </button>
+          )}
+        </div>
+      </aside>
     </form>
   );
 }
