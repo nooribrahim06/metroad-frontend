@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 import { fixtureData, fixtureScenario, readStored, selectedScenario, sessionKey } from './scenarios';
+import { adminJobsFixtureHandlers } from './adminJobsHandlers';
 
 const ADMIN = '*/api/v1/admin';
 const now = '2026-12-16T12:00:00.000Z';
@@ -397,6 +398,7 @@ async function decideResourceReview(request, resourceId) {
 }
 
 export const adminPortalFixtureHandlers = [
+  ...adminJobsFixtureHandlers,
   http.get(`${ADMIN}/users`, ({ request }) => listUsers(request)),
   http.get(`${ADMIN}/users/:userId`, ({ request, params }) => {
     const denied = adminError(request);

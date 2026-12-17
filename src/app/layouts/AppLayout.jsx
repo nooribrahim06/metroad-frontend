@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BarChart3, BookOpen, ChevronDown, House, LogIn, LogOut, Map, Menu, Scale, TrainFront, UserRound, X } from 'lucide-react';
+import { BarChart3, BookOpen, BriefcaseBusiness, ChevronDown, House, LogIn, LogOut, Map, Menu, Scale, TrainFront, UserRound, X } from 'lucide-react';
 import { ShieldCheck } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
@@ -111,6 +111,7 @@ export function AppLayout() {
     { to: '/', end: true, label: session ? 'My journey' : 'Home', icon: session ? TrainFront : House },
     { to: '/learning-map', label: 'Learning map', icon: Map },
     { to: '/salaries/analytics', label: 'Career insights', icon: BarChart3 },
+    { to: '/jobs', label: 'Jobs', icon: BriefcaseBusiness },
     { to: '/salaries/compare', label: 'Compare careers', icon: Scale },
     { to: '/salaries/sources', label: 'Sources', icon: BookOpen },
   ];

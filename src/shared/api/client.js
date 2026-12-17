@@ -18,12 +18,13 @@ export function handleApiAuthFailure() {
 }
 
 export class ApiError extends Error {
-  constructor(message, { status = 0, code = 'HTTP_ERROR', details = null, cause } = {}) {
+  constructor(message, { status = 0, code = 'HTTP_ERROR', details = null, retryAfter = null, cause } = {}) {
     super(message, cause ? { cause } : undefined);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.details = details;
+    if (retryAfter) this.retryAfter = retryAfter;
   }
 }
 
@@ -96,12 +97,12 @@ export async function apiClient(path, options = {}) {
     if (response.status === 401 && authenticated && getAuthSession() === session) setAuthSession(null);
     const error = payload?.error;
     if (typeof error?.code === 'string' && typeof error.message === 'string') {
-      throw new ApiError(error.message, { status: response.status, code: error.code, details: error.details ?? null });
+      throw new ApiError(error.message, { status: response.status, code: error.code, details: error.details ?? null, retryAfter: response.headers.get('Retry-After') });
     }
     const message = typeof payload?.message === 'string'
       ? payload.message
       : `The request could not be completed (HTTP ${response.status}).`;
-    throw new ApiError(message, { status: response.status, code: 'HTTP_ERROR', details: payload });
+    throw new ApiError(message, { status: response.status, code: 'HTTP_ERROR', details: payload, retryAfter: response.headers.get('Retry-After') });
   }
 
   return payload;

@@ -6,7 +6,7 @@ import { getAdminMe } from './adminApi';
 import { AdminLayout } from './AdminLayout';
 import { AdminDashboard, AdminUsersPage, AdminCompaniesPage, AdminTechnologiesPage, AdminCareerRolesPage, AdminResourceReviewsPage } from './AdminPages';
 import { AuditLogsPage } from './AuditLogsPage';
-import { ReportsPage } from './ReportsPage';
+import { AdminJobsPage } from './AdminJobsPage';
 import './admin.css';
 
 function AdminGuard() {
@@ -42,7 +42,7 @@ function AdminGuard() {
 export default function AdminRoutes() {
   return <Routes><Route element={<AdminGuard />}>
     <Route index element={<AdminDashboard />} />
-    <Route path="reports" element={<ReportsPage />} />
+    <Route path="jobs" element={<AdminJobsPage />} />
     <Route path="users" element={<AdminUsersPage />} />
     <Route path="companies" element={<AdminCompaniesPage />} />
     <Route path="technologies" element={<AdminTechnologiesPage />} />

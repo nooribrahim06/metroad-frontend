@@ -16,6 +16,7 @@ import { MyProfilePage } from '../pages/MyProfilePage';
 import { LoadingState } from '../shared/components';
 import { safeReturnTo } from '../shared/auth/returnTo';
 import { useAuthSession } from '../shared/auth/useAuthSession';
+import { JobsPage, JobDetailsPage } from '../features/jobs/JobsPage';
 
 const LearningMapPage = lazy(() => import('../pages/LearningMapPage'));
 const AdminRoutes = lazy(() => import('../features/admin/AdminRoutes'));
@@ -55,6 +56,8 @@ export function AppRouter() {
         </Route>
         <Route element={<AppLayout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/jobs" element={<JobsPage />} />
+          <Route path="/jobs/:jobId" element={<JobDetailsPage />} />
           <Route path="/home-preview" element={<MemberHomePreview />} />
           <Route path="/learning-map" element={
             <Suspense fallback={<LoadingState message="Loading the learning map…" />}>

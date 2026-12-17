@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, ArrowUpRight, BriefcaseBusiness, Building2, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, Layers3, LoaderCircle, Plus, RefreshCw, Search, ShieldCheck, UsersRound, X } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Activity, ArrowUpRight, BriefcaseBusiness, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, LoaderCircle, Plus, RefreshCw, Search, ShieldCheck, UsersRound, X } from 'lucide-react';
 import { Select } from '../../shared/components';
+import { ReportsPage } from './ReportsPage';
+import { getUserAccountReport } from './reportsApi';
 import {
   assignRecruiterCompany, assignUserRole, createCareerRole, createCompany, createTechnology,
   decideResourceReview, deleteCareerRole, deleteTechnology, getCareerRoles, getCompanies,
-  getAuditLogs, getCompany, getResourceReviews, getTechnologies, getUser, getUsers, setUserStatus,
+  getCompany, getResourceReviews, getTechnologies, getUser, getUsers, setUserStatus,
   updateCompany, updateTechnology,
 } from './adminApi';
 
@@ -14,8 +15,6 @@ const ROLES = ['learner', 'administrator', 'advisor', 'recruiter'];
 const TECH_CATEGORIES = ['language', 'database', 'framework', 'platform'];
 const messageOf = (error) => error?.message || 'The request could not be completed. Try again.';
 const dateOf = (value) => value ? new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
-const dateTimeOf = (value) => value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
-const auditActionOf = (value = '') => value.split(/[._]/).filter(Boolean).map((part) => part[0].toUpperCase() + part.slice(1)).join(' ');
 const nameOf = (item) => item?.profile?.fullName || item?.email || (item?.isGuest ? 'Guest account' : 'Unnamed user');
 
 function useDebouncedValue(value, delay = 300) {
@@ -91,57 +90,45 @@ function useAdminInvalidation() {
 }
 
 export function AdminDashboard() {
-  const roleQueries = useQueries({ queries: ROLES.map((role) => ({
-    queryKey: ['admin', 'dashboard', 'role-count', role],
-    queryFn: () => getUsers({ role, page: 1, limit: 1 }),
-  })) });
+  const totalUsers = useQuery({ queryKey: ['admin', 'reports', ['user-accounts', '', '']], queryFn: ({ signal }) => getUserAccountReport(undefined, { signal }), retry: false, staleTime: 30_000 });
   const activeAdmins = useQuery({ queryKey: ['admin', 'dashboard', 'active-admins'], queryFn: () => getUsers({ role: 'administrator', isActive: true, page: 1, limit: 1 }) });
-  const recentUsers = useQuery({ queryKey: ['admin', 'dashboard', 'recent-users'], queryFn: () => getUsers({ page: 1, limit: 5 }) });
-  const companies = useQuery({ queryKey: ['admin', 'dashboard', 'companies'], queryFn: () => getCompanies({ page: 1, limit: 3 }) });
-  const reviews = useQuery({ queryKey: ['admin', 'dashboard', 'reviews'], queryFn: () => getResourceReviews({ page: 1, limit: 3 }) });
-  const recentAudit = useQuery({ queryKey: ['admin', 'dashboard', 'recent-audit'], queryFn: () => getAuditLogs({ page: 1, limit: 3 }) });
-  const countsReady = roleQueries.every((query) => query.isSuccess);
-  const counts = ROLES.map((role, index) => ({ role, total: roleQueries[index].data?.pagination?.total ?? 0 }));
-  const totalUsers = countsReady ? counts.reduce((total, item) => total + item.total, 0) : null;
-  const roleTotal = counts.reduce((total, item) => total + item.total, 0);
-  const palette = ['#b51f4b', '#e7658c', '#f2a2b8', '#85364f'];
-  let offset = 0;
-  const slices = counts.map((item, index) => {
-    const start = offset;
-    offset += roleTotal ? (item.total / roleTotal) * 100 : 0;
-    return `${palette[index]} ${start}% ${offset}%`;
-  });
-  const donutStyle = { background: roleTotal ? `conic-gradient(${slices.join(', ')})` : 'conic-gradient(#f1e2e7 0 100%)' };
-  const firstError = [...roleQueries, activeAdmins, recentUsers, companies, reviews, recentAudit].find((query) => query.error)?.error;
-  const isLoading = [...roleQueries, activeAdmins, recentUsers, companies, reviews, recentAudit].some((query) => query.isPending);
-  const reviewCount = reviews.data?.pagination?.total;
+  const adminAccounts = useQuery({ queryKey: ['admin', 'dashboard', 'admin-accounts'], queryFn: () => getUsers({ role: 'administrator', page: 1, limit: 1 }) });
+  const recruiters = useQuery({ queryKey: ['admin', 'dashboard', 'recruiters'], queryFn: () => getUsers({ role: 'recruiter', page: 1, limit: 1 }) });
+  const activeRecruiters = useQuery({ queryKey: ['admin', 'dashboard', 'active-recruiters'], queryFn: () => getUsers({ role: 'recruiter', isActive: true, page: 1, limit: 1 }) });
+  const pendingReviews = useQuery({ queryKey: ['admin', 'dashboard', 'pending-reviews'], queryFn: () => getResourceReviews({ page: 1, limit: 1 }) });
+  const totalUsersData = totalUsers.data?.report ?? totalUsers.data;
+  const userMetrics = totalUsersData?.metrics;
+  const userGrowth = userMetrics?.registrationGrowthRatePercent;
+  const userGrowthDirection = userMetrics?.growthDirection;
+  const userGrowthLabel = userGrowth == null || userGrowthDirection === 'no_baseline'
+    ? (userMetrics ? `${userMetrics.newRegisteredUsers ?? 0} new in the last 30 days` : totalUsers.isPending ? 'Loading growth…' : 'Growth data unavailable')
+    : `${userGrowthDirection === 'increase' ? '↑ +' : userGrowthDirection === 'decrease' ? '↓ −' : '→ '}${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(Math.abs(userGrowth))}% vs previous 30 days`;
+  const oldestPendingDate = pendingReviews.data?.submissions?.[0]?.submittedAt;
+  const oldestPendingDays = oldestPendingDate && Number.isFinite(Date.parse(oldestPendingDate))
+    ? Math.max(0, Math.floor((Date.now() - Date.parse(oldestPendingDate)) / 86_400_000))
+    : null;
   const metricCards = [
-    { title: 'Total users', value: totalUsers, note: 'Across all account roles', icon: UsersRound },
-    { title: 'Active admins', value: activeAdmins.data?.pagination?.total, note: 'Verified through the admin API', icon: ShieldCheck },
-    { title: 'Recruiters', value: roleQueries[3]?.data?.pagination?.total, note: 'Accounts with recruiter role', icon: BriefcaseBusiness },
-    { title: 'Pending reviews', value: reviewCount, note: 'Learning resources waiting', icon: ClipboardCheck },
+    { title: 'Total users', value: userMetrics?.totalRegisteredUsers, detail: userGrowthLabel, detailTone: userGrowthDirection, icon: UsersRound, loading: totalUsers.isPending },
+    { title: 'Active admins', value: activeAdmins.data?.pagination?.total, note: activeAdmins.isPending || adminAccounts.isPending ? 'Loading admin breakdown…' : activeAdmins.error || adminAccounts.error ? 'Admin breakdown unavailable' : `${activeAdmins.data?.pagination?.total ?? 0} active of ${adminAccounts.data?.pagination?.total ?? 0} admins`, icon: ShieldCheck, loading: activeAdmins.isPending },
+    { title: 'Recruiters', value: recruiters.data?.pagination?.total, note: activeRecruiters.isPending || recruiters.isPending ? 'Loading recruiter breakdown…' : activeRecruiters.error || recruiters.error ? 'Recruiter breakdown unavailable' : `${activeRecruiters.data?.pagination?.total ?? 0} active · ${Math.max(0, (recruiters.data?.pagination?.total ?? 0) - (activeRecruiters.data?.pagination?.total ?? 0))} inactive`, icon: BriefcaseBusiness, loading: recruiters.isPending },
+    { title: 'Pending reviews', value: pendingReviews.data?.pagination?.total, note: pendingReviews.isPending ? 'Loading review age…' : pendingReviews.error ? 'Review age unavailable' : oldestPendingDays == null ? 'No pending submissions' : `Oldest pending: ${oldestPendingDays} days`, icon: ClipboardCheck, loading: pendingReviews.isPending },
   ];
+  const dashboardError = [totalUsers, activeAdmins, adminAccounts, recruiters, activeRecruiters, pendingReviews].find((query) => query.error)?.error;
 
   return <div className="admin-page admin-dashboard-page">
-    <header className="admin-dashboard-banner"><div className="admin-dashboard-banner__copy"><div className="admin-breadcrumb"><span>DEVATLAS</span><b>/</b><span>ADMIN</span></div><h1>Admin dashboard</h1><p>Manage users, companies, catalog data, and resource reviews from one workspace.</p></div><div className="admin-dashboard-banner__art" aria-hidden="true"><div className="admin-banner-screen"><span /><span /><span /><span /></div><div className="admin-banner-shield"><ShieldCheck size={36} /></div><i /><i /><i /></div></header>
-    {firstError && <ErrorNotice error={firstError} />}
+    <header className="admin-dashboard-banner">
+      <div className="admin-dashboard-banner__copy">
+        <div className="admin-breadcrumb"><span>DEVATLAS</span><b>/</b><span>ADMIN</span></div>
+        <h1>Admin dashboard</h1>
+        <p>A clear overview of platform activity, accounts, and learning operations.</p>
+      </div>
+      <div className="admin-dashboard-banner__status"><span><Activity size={17} /></span><div><strong>Workspace overview</strong><small>Live platform reporting</small></div></div>
+    </header>
+    {dashboardError && <ErrorNotice error={dashboardError} />}
     <section className="admin-metrics" aria-label="Live platform summary">
-      {metricCards.map(({ title, value, note, icon: Icon }) => <article className="admin-metric-card" key={title}><span className="admin-metric-card__icon"><Icon size={25} /></span><div className="admin-metric-card__copy"><span>{title}</span><strong>{isLoading && value == null ? '…' : value ?? '—'}</strong><small>{note}</small></div><span className="admin-metric-card__wave" aria-hidden="true" /></article>)}
+      {metricCards.map(({ title, value, detail, detailTone, note, icon: Icon, loading }, index) => <article className={`admin-metric-card admin-metric-card--${index + 1}`} key={title}><span className="admin-metric-card__icon"><Icon size={22} /></span><div className="admin-metric-card__copy"><span>{title}</span><strong>{loading && value == null ? '…' : value ?? '—'}</strong>{detail && <small className={`admin-metric-card__detail${detailTone ? ` is-${detailTone}` : ''}`}>{detail}</small>}{note && <small className="admin-metric-card__note">{note}</small>}</div></article>)}
     </section>
-    <section className="admin-dashboard-main-grid">
-      <article className="admin-dashboard-card admin-role-card"><header className="admin-dashboard-card__heading"><div><h2>User role distribution</h2><p>Account totals by current role</p></div><span className="admin-live-chip"><i /> Live</span></header>
-        {countsReady ? <div className="admin-role-summary"><div className="admin-donut" style={donutStyle} role="img" aria-label={`Distribution across ${roleTotal} user accounts`}><div><strong>{roleTotal.toLocaleString()}</strong><span>Users</span></div></div><div className="admin-role-legend">{counts.map((item, index) => <div className="admin-role-legend__row" key={item.role}><i style={{ background: palette[index] }} /><span>{item.role === 'administrator' ? 'Admins' : `${item.role[0].toUpperCase()}${item.role.slice(1)}s`}</span><strong>{item.total.toLocaleString()}</strong><small>{roleTotal ? `${((item.total / roleTotal) * 100).toFixed(1)}%` : '0%'}</small></div>)}</div></div> : <div className="admin-dashboard-placeholder">{roleQueries.some((query) => query.error) ? 'Role totals are unavailable right now.' : 'Loading role totals…'}</div>}
-      </article>
-      <article className="admin-dashboard-card admin-recent-card"><header className="admin-dashboard-card__heading"><div><h2>Recent user management</h2><p>Newest accounts from the user directory</p></div><Link to="/admin/users">View all users <ArrowRight size={15} /></Link></header>
-        {recentUsers.isPending ? <div className="admin-dashboard-placeholder">Loading users…</div> : <div className="admin-recent-list">{recentUsers.data?.users?.length ? recentUsers.data.users.map((user) => <div className="admin-recent-row" key={user.userId}><span className="admin-user-avatar">{(user.profile?.fullName || user.email || 'Guest').slice(0, 1).toUpperCase()}</span><strong>{nameOf(user)}</strong><span className="admin-tag">{user.role === 'administrator' ? 'Admin' : user.role}</span><StatusPill active={user.isActive} /><small>{dateOf(user.createdAt)}</small></div>) : <EmptyState title="No user accounts yet" />}</div>}
-      </article>
-      <article className="admin-dashboard-card admin-quick-card"><header className="admin-dashboard-card__heading"><div><h2>Quick actions</h2><p>Jump into a supported task</p></div></header><div className="admin-quick-actions"><Link to="/admin/companies" className="admin-quick-action admin-quick-action--primary"><Building2 size={18} /><span>Create company</span><ArrowRight size={17} /></Link><Link to="/admin/users" className="admin-quick-action"><UsersRound size={18} /><span>Manage users</span><ArrowRight size={17} /></Link><Link to="/admin/resource-reviews" className="admin-quick-action"><Layers3 size={18} /><span>Review resources</span><ArrowRight size={17} /></Link></div></article>
-    </section>
-    <section className="admin-dashboard-bottom-grid">
-      <article className="admin-dashboard-card"><header className="admin-dashboard-card__heading"><div><h2>Pending resource reviews</h2><p>Submissions awaiting a decision</p></div><Link to="/admin/resource-reviews">Review queue <ArrowRight size={15} /></Link></header>{reviews.isPending ? <div className="admin-dashboard-placeholder">Loading review queue…</div> : reviews.data?.submissions?.length ? <div className="admin-compact-list">{reviews.data.submissions.map((item) => <div className="admin-compact-row" key={item.resourceId}><span className="admin-compact-icon"><Layers3 size={18} /></span><span><strong>{item.title}</strong><small>{item.station?.title || item.station?.stationId} · {item.resourceType}</small></span><small>{dateOf(item.submittedAt)}</small></div>)}</div> : <EmptyState title="The review queue is clear" detail="No pending resource submissions were returned." />}</article>
-      <article className="admin-dashboard-card"><header className="admin-dashboard-card__heading"><div><h2>Companies & recruiter assignments</h2><p>Company records available to administrators</p></div><Link to="/admin/companies">View companies <ArrowRight size={15} /></Link></header>{companies.isPending ? <div className="admin-dashboard-placeholder">Loading companies…</div> : companies.data?.companies?.length ? <div className="admin-compact-list">{companies.data.companies.map((company) => <div className="admin-compact-row" key={company.companyId}><span className="admin-compact-icon"><Building2 size={18} /></span><span><strong>{company.name}</strong><small>{company.industry || company.slug}</small></span><span className="admin-assignment-count">{company.recruiterCount} recruiter{company.recruiterCount === 1 ? '' : 's'}</span><StatusPill active={company.isVerified}>{company.isVerified ? 'Verified' : 'Unverified'}</StatusPill></div>)}</div> : <EmptyState title="No companies found" detail="Create the first company record from the companies workspace." />}</article>
-      <article className="admin-dashboard-card admin-audit-summary"><header className="admin-dashboard-card__heading"><div><h2>Recent audit activity</h2><p>Latest administrative events</p></div><Link to="/admin/audit-logs">View audit logs <ArrowRight size={15} /></Link></header>{recentAudit.isPending ? <div className="admin-dashboard-placeholder">Loading audit activity…</div> : recentAudit.error ? <div className="admin-dashboard-placeholder">Audit activity is unavailable right now.</div> : recentAudit.data?.auditLogs?.length ? <div className="admin-audit-list">{recentAudit.data.auditLogs.map((log) => <div className="admin-audit-row" key={log.logId}><span className="admin-compact-icon"><ShieldCheck size={18} /></span><span className="admin-audit-row__copy"><strong>{auditActionOf(log.action)}</strong><small>{log.actor?.fullName || 'Unknown account'} · {log.target?.type || 'record'} {log.target?.id ? `#${log.target.id}` : ''}</small><small>{dateTimeOf(log.createdAt)} · {log.outcome}</small></span></div>)}</div> : <EmptyState title="No audit events yet" detail="Administrative activity will appear here when recorded." />}</article>
-    </section>
+    <ReportsPage embedded />
   </div>;
 }
 

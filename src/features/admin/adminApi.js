@@ -61,3 +61,10 @@ export const decideResourceReview = (id, body) => protectedRequest(`${MAP}/resou
 export const getAuditLogs = (params, options = {}) => protectedRequest(`${ADMIN}/audit-logs${queryString(params)}`, options);
 export const getAuditLogOptions = (options = {}) => protectedRequest(`${ADMIN}/audit-logs/options`, options);
 export const getAuditLog = (id, options = {}) => protectedRequest(`${ADMIN}/audit-logs/${encodeURIComponent(id)}`, options);
+
+const JOBS = `${ADMIN}/jobs`;
+export const getAdminJobsOverview = (options = {}) => protectedRequest(`${JOBS}/overview`, options);
+export const getAdminJobSources = (options = {}) => protectedRequest(`${JOBS}/sources`, options);
+export const getAdminJobRuns = (params = {}, options = {}) => protectedRequest(`${JOBS}/runs${queryString(params)}`, options);
+export const setAdminJobSourceEnabled = (slug, isEnabled) => protectedRequest(`${JOBS}/sources/${encodeURIComponent(slug)}`, { method: 'PATCH', body: { isEnabled } });
+export const requestAdminJobSourceSync = (slug) => protectedRequest(`${JOBS}/sources/${encodeURIComponent(slug)}/sync`, { method: 'POST' });
