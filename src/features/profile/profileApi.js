@@ -33,10 +33,11 @@ export async function deleteMyProfile(password) {
 
 export async function getProfileOptions({ signal } = {}) {
   const data = await apiClient(PROFILE_OPTIONS_PATH, { signal });
-  if (!data || !Array.isArray(data.countries) || !Array.isArray(data.careerRoles)) {
+  if (!data || !Array.isArray(data.countries) || !Array.isArray(data.careerRoles)
+    || (data.technologies !== undefined && !Array.isArray(data.technologies))) {
     throw new ApiError('The profile options service returned an unexpected response.', { code: 'INVALID_RESPONSE' });
   }
-  return data;
+  return { ...data, technologies: data.technologies ?? [] };
 }
 
 export async function getAvatarUploadConfig() {

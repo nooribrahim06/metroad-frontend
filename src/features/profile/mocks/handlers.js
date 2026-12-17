@@ -8,11 +8,17 @@ const STORAGE_KEY = 'devatlas:mock-profile';
 const AVATAR_STORAGE_PREFIX = 'devatlas:mock-avatar:';
 let lastMockAvatarVersion = 0;
 const EDITABLE_FIELDS = [
-  'fullName', 'countryCode', 'careerRoleIds', 'major', 'headline', 'bio', 'yearsOfExperience',
+  'fullName', 'countryCode', 'careerRoleIds', 'technologyIds', 'major', 'headline', 'bio', 'yearsOfExperience',
   'githubUrl', 'linkedinUrl', 'portfolioUrl', 'avatarUpload',
 ];
 const COUNTRIES = [{ value: 'EGY', label: 'Egypt' }, { value: 'USA', label: 'United States' }, { value: 'GBR', label: 'United Kingdom' }, { value: 'CAN', label: 'Canada' }];
 const CAREER_ROLES = [{ value: 1, label: 'Backend Developer' }, { value: 2, label: 'Frontend Developer' }, { value: 3, label: 'Full-stack Developer' }, { value: 4, label: 'Data Analyst' }, { value: 5, label: 'DevOps Engineer' }];
+const TECHNOLOGIES = [
+  { value: 1, label: 'JavaScript' }, { value: 2, label: 'TypeScript' }, { value: 3, label: 'React' },
+  { value: 4, label: 'Node.js' }, { value: 5, label: 'Python' }, { value: 6, label: 'Java' },
+  { value: 7, label: 'SQL' }, { value: 8, label: 'PostgreSQL' }, { value: 9, label: 'Docker' },
+  { value: 10, label: 'Kubernetes' }, { value: 11, label: 'Git' }, { value: 12, label: 'AWS' },
+];
 
 function readProfile() {
   try {
@@ -116,6 +122,10 @@ function validatePayload(body, { create = false } = {}) {
       if (!Array.isArray(value) || value.length > 10 || new Set(value).size !== value.length || value.some((id) => !CAREER_ROLES.some((role) => role.value === id))) errors.push({ path: 'body.careerRoleIds', message: 'Choose up to 10 valid career roles.' });
       return;
     }
+    if (key === 'technologyIds') {
+      if (!Array.isArray(value) || new Set(value).size !== value.length || value.some((id) => !TECHNOLOGIES.some((technology) => technology.value === id))) errors.push({ path: 'body.technologyIds', message: 'Choose valid technologies.' });
+      return;
+    }
     if (key === 'yearsOfExperience') {
       if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 70) {
         errors.push({ path: `body.${key}`, message: 'Enter a whole number from 0 to 70.' });
@@ -146,7 +156,7 @@ function serverError(code, message, status) {
 }
 
 export const profileHandlers = [
-  http.get(OPTIONS_PATH, async () => HttpResponse.json({ countries: COUNTRIES, careerRoles: CAREER_ROLES })),
+  http.get(OPTIONS_PATH, async () => HttpResponse.json({ countries: COUNTRIES, careerRoles: CAREER_ROLES, technologies: TECHNOLOGIES })),
   http.post(SIGNATURE_PATH, async ({ request }) => {
     const body = await request.clone().json().catch(() => null);
     if (body?.parametersToSign) return HttpResponse.json({ signature: 'mock-widget-upload-signature' });
@@ -178,7 +188,7 @@ export const profileHandlers = [
 
     const profile = {
       fullName: body.fullName.trim(), countryCode: body.countryCode ?? null, careerRoleIds: body.careerRoleIds ?? [],
-      major: body.major ?? null, headline: body.headline ?? null, bio: body.bio ?? null,
+      technologyIds: body.technologyIds ?? [], major: body.major ?? null, headline: body.headline ?? null, bio: body.bio ?? null,
       yearsOfExperience: body.yearsOfExperience ?? 0,
       experienceLevel: experienceLevel(body.yearsOfExperience ?? 0),
       githubUrl: body.githubUrl ?? null, linkedinUrl: body.linkedinUrl ?? null, portfolioUrl: body.portfolioUrl ?? null,

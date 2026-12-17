@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -121,6 +121,28 @@ describe('MyProfile form feedback', () => {
 
     expect(await screen.findByRole('heading', { name: 'My profile' })).toBeInTheDocument();
     expect(patchCalls).toBe(0);
+  });
+
+  it('saves more than ten technologies because skills have no selection limit', async () => {
+    const user = userEvent.setup();
+    let patchBody;
+    server.use(http.patch('*/api/v1/users/me/profile', async ({ request }) => {
+      patchBody = await request.json();
+      return HttpResponse.json({ profile: { ...profile, ...patchBody } });
+    }));
+    renderWithProviders(<MyProfile />);
+
+    await screen.findByRole('heading', { name: 'My profile' });
+    await user.click(screen.getByRole('button', { name: 'Edit profile' }));
+    await user.click(screen.getByRole('button', { name: 'Skills & technologies (optional)' }));
+    const dialog = screen.getByRole('dialog', { name: 'Choose skills & technologies' });
+    const technologies = within(dialog).getAllByRole('checkbox');
+    expect(technologies).toHaveLength(12);
+    for (const technology of technologies) await user.click(technology);
+    await user.click(within(dialog).getByRole('button', { name: 'Save selection' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() => expect(patchBody).toEqual({ technologyIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }));
   });
 
   it('does not offer a way to delete the profile', async () => {
