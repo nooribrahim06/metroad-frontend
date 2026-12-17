@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, Check, CircleAlert, Eye, EyeOff, Github, LockKeyhole, Mail, RefreshCw, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleAlert, Eye, EyeOff, Github, KeyRound, LockKeyhole, Mail, RefreshCw, ShieldCheck } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { confirmPasswordReset, createMockPasswordResetToken, createMockVerificationToken, isAuthMockEnabled, login, register, requestPasswordReset, resendVerification, startOAuth, verifyEmail } from './authService';
 import { fixtureMocksEnabled } from '../../mocks/config';
@@ -725,25 +725,87 @@ export function SignInPage() {
   return <AuthPortal forcedMode="signin" />;
 }
 
-function MailIllustration({ state }) {
-  return (
-    <div className={`auth-mail-art auth-mail-art--${state}`} aria-hidden="true">
-      <Mail size={58} strokeWidth={1.3} />
-      <span>{state === 'success' ? <Check size={18} /> : state === 'invalid' ? <X size={18} /> : <RefreshCw size={17} />}</span>
-    </div>
-  );
-}
+function AuthSplitStage({
+  eyebrow,
+  heading,
+  lead,
+  mood,
+  speech,
+  boopSpeech,
+  emailProgress = 0,
+  panelKey,
+  panelLabel,
+  badge,
+  children,
+}) {
+  const [boopTick, setBoopTick] = useState(0);
+  const [booped, setBooped] = useState(false);
+  const isTestEnv = import.meta.env.MODE === 'test';
+  const activeSpeech = booped && boopSpeech ? boopSpeech : speech;
 
-function StandaloneCard({ children, state = 'pending' }) {
+  useEffect(() => {
+    setBooped(false);
+  }, [mood, panelKey]);
+
+  function handleBoop() {
+    setBoopTick((n) => n + 1);
+    setBooped((prev) => !prev);
+  }
+
   return (
-    <section className="auth-standalone page-enter">
-      <div className="auth-mail-orbit auth-mail-orbit--one" />
-      <div className="auth-mail-orbit auth-mail-orbit--two" />
-      <article className="auth-mail-card">
-        <MailIllustration state={state} />
-        {children}
-      </article>
-    </section>
+    <div className="auth-split auth-split--flow">
+      <aside className="auth-stage" aria-label={eyebrow}>
+        <div className="auth-stage__copy">
+          <p className="auth-eyebrow">{eyebrow}</p>
+          <h1>{heading}</h1>
+          <p className="auth-stage__lead">{lead}</p>
+        </div>
+
+        <div className="auth-stage__mascot">
+          <PicoAuthRig
+            mood={mood}
+            emailProgress={emailProgress}
+            boopTick={boopTick}
+            onBoop={handleBoop}
+          />
+          <motion.div
+            key={`${mood}-${activeSpeech.title}`}
+            className={`auth-speech-bubble auth-speech-bubble--${mood}`}
+            initial={isTestEnv ? false : { opacity: 0, y: 6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: isTestEnv ? 0 : 0.22, ease: 'easeOut' }}
+            aria-live="polite"
+          >
+            <strong>{activeSpeech.title}</strong>
+            <p>{activeSpeech.message}</p>
+          </motion.div>
+        </div>
+
+        <MetroTrackStrip />
+      </aside>
+
+      <section className="auth-form-panel auth-form-panel--flow" aria-label={panelLabel}>
+        <div className="auth-form-inner auth-form-inner--flow">
+          {badge && <div className={`auth-flow-badge auth-flow-badge--${badge.tone || 'neutral'}`}>{badge.icon}<span>{badge.label}</span></div>}
+          {isTestEnv ? (
+            <div className="auth-form-stage">{children}</div>
+          ) : (
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={panelKey}
+                className="auth-form-stage"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {children}
+              </motion.div>
+            </AnimatePresence>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -767,8 +829,41 @@ export function OAuthCallbackPage() {
     navigate(session.requiresOnboarding ? onboardingPath(safeReturnTo(new URLSearchParams(location.search).get('returnTo')) || '/') : safeReturnTo(new URLSearchParams(location.search).get('returnTo')) || '/', { replace: true });
   }, [providerError, loading, session, navigate, location.search]);
 
-  if (error) return <StandaloneCard state="error"><h1>Sign-in <em>failed.</em></h1><p className="auth-mail-lead">{error}</p><Link className="auth-submit" to="/sign-in">Back to sign in <ArrowRight size={17} aria-hidden="true" /></Link></StandaloneCard>;
-  return <StandaloneCard><h1>Finishing your <em>sign in…</em></h1><p className="auth-mail-lead">We’re confirming your account with DevAtlas.</p><div className="auth-progress" role="status">Please keep this page open.</div></StandaloneCard>;
+  return (
+    <AuthSplitStage
+      eyebrow="DEVATLAS EXPRESS CHECK-IN"
+      heading={error ? <>Ticket <em>issue.</em></> : <>Boarding in <em>progress.</em></>}
+      lead="Pico is validating your provider pass at the station gate."
+      mood={error ? 'error' : 'loading'}
+      panelKey={error ? 'oauth-error' : 'oauth-loading'}
+      panelLabel="Provider sign-in status"
+      speech={error
+        ? { title: 'Gate wouldn’t open', message: 'No problem — head back and try signing in again.' }
+        : { title: 'Checking your ticket…', message: 'Confirming your OAuth pass with the station master.' }}
+      boopSpeech={{ title: 'Chirp! Almost there', message: 'Tap back to sign in anytime if you want to switch methods.' }}
+      badge={error
+        ? { icon: <CircleAlert size={14} aria-hidden="true" />, label: 'Provider sign-in failed', tone: 'error' }
+        : { icon: <RefreshCw size={14} aria-hidden="true" />, label: 'Confirming session', tone: 'neutral' }}
+    >
+      {error ? (
+        <>
+          <header className="auth-form-heading">
+            <h2>Sign-in <em>failed.</em></h2>
+            <p>{error}</p>
+          </header>
+          <Link className="auth-submit" to="/sign-in">Back to sign in <ArrowRight size={17} aria-hidden="true" /></Link>
+        </>
+      ) : (
+        <>
+          <header className="auth-form-heading">
+            <h2>Finishing your <em>sign in…</em></h2>
+            <p>We’re confirming your account with DevAtlas.</p>
+          </header>
+          <div className="auth-progress" role="status">Please keep this page open.</div>
+        </>
+      )}
+    </AuthSplitStage>
+  );
 }
 
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -837,27 +932,98 @@ export function CheckEmailPage() {
     ? 'Enter the email address you used to register to request a new verification link.'
     : 'If this account requires verification, a new link will be sent to the email address below.';
 
+  const picoMood = loading ? 'loading' : error ? 'error' : message ? 'success' : 'verify_contract';
+  const speech = loading
+    ? { title: 'Dispatching scroll…', message: 'Pico is sealing a fresh verification link for your inbox.' }
+    : error
+      ? { title: 'Hold on, inspector!', message: 'Something tripped up the dispatch — check the note and try again.' }
+      : message
+        ? { title: 'Fresh scroll sent!', message: 'Check your inbox (and spam!) — Pico added an extra wax seal.' }
+        : queueFailed
+          ? { title: 'Carrier pigeon got lost!', message: 'Your pass was drafted, just hit resend so Pico sends a fresh copy.' }
+          : { title: 'Contract ready for signature!', message: 'Pico double-checked the fine print — click the link in your email to seal the deal.' };
+
   return (
-    <StandaloneCard>
-      <h1>Check your <em>email</em></h1>
-      <p className="auth-mail-lead">{lead}</p>
+    <AuthSplitStage
+      eyebrow="DEVATLAS VERIFICATION DESK"
+      heading={<>Sign your <em>pass.</em></>}
+      lead="One quick email confirmation and Pico stamps your career contract official."
+      mood={picoMood}
+      speech={speech}
+      boopSpeech={{ title: 'Chirp! Official business', message: 'Zero hidden clauses, 100% career XP. Just confirm your email to board!' }}
+      emailProgress={recovery ? Math.min(1, email.length / 28) : 0}
+      panelKey={recovery ? 'check-recovery' : 'check-chip'}
+      panelLabel="Check your email"
+      badge={{ icon: <Mail size={14} aria-hidden="true" />, label: 'Pending email verification', tone: message ? 'success' : 'neutral' }}
+    >
+      <header className="auth-form-heading">
+        <h2>Check your <em>email</em></h2>
+        <p>{lead}</p>
+      </header>
       {queueFailed && <AuthAlert title="We couldn’t queue the original email." message="Your account was created, but we couldn’t queue the first verification message. Request a new link now." tone="neutral" />}
-      {recovery ? <><form className="auth-recovery-form" onSubmit={resend}><EmailField id="recovery-email" value={email} onChange={(event) => setEmail(event.target.value)} error={error === 'Enter the email address you used to register.' ? error : ''} /><p className="auth-mail-instructions">Open the link in your inbox to verify your account. Check your spam folder if you can’t find it.</p>
-        {message && <div className="auth-inline-note" role="status">{message}</div>}
-        {error && error !== 'Enter the email address you used to register.' && <AuthAlert title="Couldn’t request a new link." message={error} />}
-        <button className="auth-submit auth-submit--outline" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Sending…' : cooldown > 0 ? `Resend available in ${formatCountdown(cooldown)}` : message ? 'Resend verification email' : 'Send verification email'} <RefreshCw size={16} aria-hidden="true" /></button></form>
-        {originalEmail.current && <button className="auth-text-button" type="button" onClick={() => { setEmail(originalEmail.current); setRecovery(false); setError(''); setMessage(''); }}>Back to verification email</button>}
-      </> : <>
-        <div className="auth-email-chip"><Mail size={17} aria-hidden="true" />{email}</div>
-        <p className="auth-mail-instructions">Open the link in your inbox to verify your account. Check your spam folder if you can’t find it.</p>
-        {message && <div className="auth-inline-note" role="status">{message}</div>}
-        {error && <AuthAlert title="Couldn’t request a new link." message={error} />}
-        {cooldown > 0 ? <>{!message && !error && <AuthAlert title="Please wait before resending." message="You can request another verification email after the cooldown ends." tone="neutral" />}<button className="auth-submit" disabled>Resend available in {formatCountdown(cooldown)}</button></> : <button className="auth-submit auth-submit--outline" onClick={resend} disabled={loading}>{loading ? 'Sending…' : 'Resend verification email'} <RefreshCw size={16} aria-hidden="true" /></button>}
-        <button className="auth-text-button" type="button" onClick={() => { setRecovery(true); setError(''); setMessage(''); setCooldown(0); setQueueFailed(false); }}>Use a different email</button>
-      </>}
-      {(isAuthMockEnabled || fixtureMocksEnabled) && email && <button className="auth-dev-link" type="button" onClick={openMockLink}>Open mock verification link</button>}
+      {recovery ? (
+        <>
+          <form className="auth-recovery-form" onSubmit={resend}>
+            <EmailField
+              id="recovery-email"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                if (error) setError('');
+              }}
+              error={error === 'Enter the email address you used to register.' ? error : ''}
+            />
+            <p className="auth-mail-instructions">Open the link in your inbox to verify your account. Check your spam folder if you can’t find it.</p>
+            {message && <div className="auth-inline-note" role="status">{message}</div>}
+            {error && error !== 'Enter the email address you used to register.' && <AuthAlert title="Couldn’t request a new link." message={error} />}
+            <button className="auth-submit auth-submit--outline" type="submit" disabled={loading || cooldown > 0}>
+              {loading ? 'Sending…' : cooldown > 0 ? `Resend available in ${formatCountdown(cooldown)}` : message ? 'Resend verification email' : 'Send verification email'}
+              <RefreshCw size={16} aria-hidden="true" />
+            </button>
+          </form>
+          {originalEmail.current && (
+            <button className="auth-text-button" type="button" onClick={() => { setEmail(originalEmail.current); setRecovery(false); setError(''); setMessage(''); }}>
+              Back to verification email
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          <div className="auth-email-chip"><Mail size={16} aria-hidden="true" />{email}</div>
+          <p className="auth-mail-instructions">Open the link in your inbox to verify your account. Check your spam folder if you can’t find it.</p>
+          {message && <div className="auth-inline-note" role="status">{message}</div>}
+          {error && <AuthAlert title="Couldn’t request a new link." message={error} />}
+          {cooldown > 0 ? (
+            <>
+              {!message && !error && (
+                <AuthAlert
+                  title="Please wait before resending."
+                  message="You can request another verification email after the cooldown ends."
+                  tone="neutral"
+                />
+              )}
+              <button className="auth-submit" disabled>Resend available in {formatCountdown(cooldown)}</button>
+            </>
+          ) : (
+            <button className="auth-submit auth-submit--outline" onClick={resend} disabled={loading}>
+              {loading ? 'Sending…' : 'Resend verification email'} <RefreshCw size={16} aria-hidden="true" />
+            </button>
+          )}
+          <div className="auth-flow-links">
+            <button className="auth-text-button" type="button" onClick={() => { setRecovery(true); setError(''); setMessage(''); setCooldown(0); setQueueFailed(false); }}>
+              Use a different email
+            </button>
+            {(isAuthMockEnabled || fixtureMocksEnabled) && email && (
+              <button className="auth-dev-link" type="button" onClick={openMockLink}>Open mock verification link</button>
+            )}
+          </div>
+        </>
+      )}
+      {recovery && (isAuthMockEnabled || fixtureMocksEnabled) && email && (
+        <button className="auth-dev-link" type="button" onClick={openMockLink}>Open mock verification link</button>
+      )}
       <Link className="auth-back-link" to={signInPath}><ArrowLeft size={15} aria-hidden="true" /> Back to sign in</Link>
-    </StandaloneCard>
+    </AuthSplitStage>
   );
 }
 
@@ -879,7 +1045,8 @@ function verifyStatus(code) {
 
 export function VerifyEmailPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const tokenRef = useRef(searchParams.get('token'));
+  const tokenParam = searchParams.get('token');
+  const tokenRef = useRef(tokenParam);
   const startedRef = useRef(false);
   const inFlight = useRef(null);
   const [status, setStatus] = useState(tokenRef.current ? 'verifying' : 'invalid');
@@ -910,13 +1077,18 @@ export function VerifyEmailPage() {
   }, []);
 
   useEffect(() => {
-    if (startedRef.current) return;
-    startedRef.current = true;
-    if (tokenRef.current) {
+    if (tokenParam && !startedRef.current) {
+      startedRef.current = true;
+      tokenRef.current = tokenParam;
+      setSearchParams({}, { replace: true });
+      runVerification();
+    } else if (tokenParam && startedRef.current && !inFlight.current && tokenParam !== tokenRef.current) {
+      tokenRef.current = tokenParam;
       setSearchParams({}, { replace: true });
       runVerification();
     }
-  }, [runVerification, setSearchParams]);
+  }, [tokenParam, runVerification, setSearchParams]);
+
   useEffect(() => {
     if (status !== 'rateLimited' || remaining <= 0) return undefined;
     const timer = window.setTimeout(() => setRemaining((value) => value - 1), 1000);
@@ -924,15 +1096,75 @@ export function VerifyEmailPage() {
   }, [remaining, status]);
 
   const copy = VERIFY_COPY[status];
-  if (status === 'verifying') return <StandaloneCard state="pending"><h1>Verifying your <em>email…</em></h1><p className="auth-mail-lead">We’re confirming your email address.</p><div className="auth-progress" role="status">Please keep this page open.</div></StandaloneCard>;
-  if (status === 'success') return <StandaloneCard state="success"><h1>Email <em>verified.</em></h1><p className="auth-mail-lead">Your email has been verified. Sign in to continue.</p><Link className="auth-submit" to="/sign-in">Go to sign in <ArrowRight size={17} aria-hidden="true" /></Link></StandaloneCard>;
+  const mood = status === 'verifying' ? 'verify_contract' : status === 'success' ? 'success' : 'error';
+  const speech = status === 'verifying'
+    ? { title: 'Inspecting the wax seal…', message: 'Pico is reading every line of your verification contract with his trusty loupe.' }
+    : status === 'success'
+      ? { title: 'Stamped & sealed!', message: 'Your DevAtlas contract is officially approved — hop onto the express line!' }
+      : status === 'rateLimited'
+        ? { title: 'Whoa, slow down!', message: 'Even Pico’s stamp arm needs a quick breather before trying again.' }
+        : status === 'disabled'
+          ? DISABLED_ACCOUNT_SPEECH
+          : status === 'networkError' || status === 'serverError'
+            ? { title: 'Let’s try again', message: 'Keep this page open. You can retry with the same link.' }
+            : { title: 'Hmm, smudge on the scroll!', message: 'This verification link looks expired or already stamped. Grab a fresh one!' };
+
   return (
-    <StandaloneCard state={status === 'invalid' ? 'invalid' : 'error'}>
-      <h1>{copy[0]}</h1><p className="auth-mail-lead">{copy[1]}</p>
-      {status === 'rateLimited' ? <button className="auth-submit" disabled={remaining > 0} onClick={() => { setRemaining(45); setAttempt((value) => value + 1); runVerification(); }}>{remaining > 0 ? `Try again in ${formatCountdown(remaining)}` : 'Try again'}</button> : (status === 'serverError' || status === 'networkError') ? <button className="auth-submit" onClick={() => { setAttempt((value) => value + 1); runVerification(); }}>Try again <RefreshCw size={16} aria-hidden="true" /></button> : status === 'disabled' ? null : <button className="auth-submit" onClick={() => navigate('/check-email')}>Request a new link</button>}
-      <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to sign in</Link>
-      {attempt > 0 && <span className="sr-only" aria-live="polite">Verification attempt {attempt + 1}</span>}
-    </StandaloneCard>
+    <AuthSplitStage
+      eyebrow="DEVATLAS PASS INSPECTION"
+      heading={status === 'success' ? <>Contract <em>verified!</em></> : status === 'verifying' ? <>Checking the <em>fine print.</em></> : <>Link needs <em>attention.</em></>}
+      lead={status === 'success'
+        ? 'Your email is officially verified and ready for boarding.'
+        : 'Pico inspects your verification scroll to keep your DevAtlas account safe.'}
+      mood={mood}
+      speech={speech}
+      boopSpeech={{ title: 'Stamp of approval!', message: 'Every verified learner gets full access to quizzes, progress, and roadmaps.' }}
+      panelKey={`verify-${status}`}
+      panelLabel="Email verification"
+      badge={status === 'success'
+        ? { icon: <ShieldCheck size={14} aria-hidden="true" />, label: 'Verified account', tone: 'success' }
+        : status === 'verifying'
+          ? { icon: <RefreshCw size={14} aria-hidden="true" />, label: 'Verifying link', tone: 'neutral' }
+          : { icon: <CircleAlert size={14} aria-hidden="true" />, label: 'Verification notice', tone: 'error' }}
+    >
+      {status === 'verifying' ? (
+        <>
+          <header className="auth-form-heading">
+            <h2>Verifying your <em>email…</em></h2>
+            <p>We’re confirming your email address.</p>
+          </header>
+          <div className="auth-progress" role="status">Please keep this page open.</div>
+        </>
+      ) : status === 'success' ? (
+        <>
+          <header className="auth-form-heading">
+            <h2>Email <em>verified.</em></h2>
+            <p>Your email has been verified. Sign in to continue.</p>
+          </header>
+          <Link className="auth-submit" to="/sign-in">Go to sign in <ArrowRight size={17} aria-hidden="true" /></Link>
+        </>
+      ) : (
+        <>
+          <header className="auth-form-heading">
+            <h2>{copy[0]}</h2>
+            <p>{copy[1]}</p>
+          </header>
+          {status === 'rateLimited' ? (
+            <button className="auth-submit" disabled={remaining > 0} onClick={() => { setRemaining(45); setAttempt((value) => value + 1); runVerification(); }}>
+              {remaining > 0 ? `Try again in ${formatCountdown(remaining)}` : 'Try again'}
+            </button>
+          ) : (status === 'serverError' || status === 'networkError') ? (
+            <button className="auth-submit" onClick={() => { setAttempt((value) => value + 1); runVerification(); }}>
+              Try again <RefreshCw size={16} aria-hidden="true" />
+            </button>
+          ) : status === 'disabled' ? null : (
+            <button className="auth-submit" onClick={() => navigate('/check-email')}>Request a new link <ArrowRight size={16} aria-hidden="true" /></button>
+          )}
+          <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to sign in</Link>
+          {attempt > 0 && <span className="sr-only" aria-live="polite">Verification attempt {attempt + 1}</span>}
+        </>
+      )}
+    </AuthSplitStage>
   );
 }
 
@@ -948,10 +1180,12 @@ export function ForgotPasswordPage() {
   const [alert, setAlert] = useState(null);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [activeField, setActiveField] = useState(null);
   const [cooldown, setCooldown] = useAuthCooldown();
 
   async function submit(event) {
     event.preventDefault();
+    if (loading || cooldown > 0) return;
     const nextErrors = {};
     const emailError = emailFieldError(values.email);
     if (emailError) nextErrors.email = emailError;
@@ -977,32 +1211,79 @@ export function ForgotPasswordPage() {
     if (token) navigate(`/reset-password?token=${encodeURIComponent(token)}`);
   }
 
-  if (submitted) {
-    return (
-      <StandaloneCard>
-        <h1>Check your <em>inbox</em></h1>
-        <p className="auth-mail-lead">{RESET_PASSWORD_CONFIRMATION}</p>
-        {(isAuthMockEnabled || fixtureMocksEnabled) && values.email && (
-          <button className="auth-dev-link" type="button" onClick={openMockResetLink}>Open mock reset link</button>
-        )}
-        <Link className="auth-back-link" to={signInPath}><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
-      </StandaloneCard>
-    );
-  }
+  const hasError = Boolean(alert || errors.email);
+  const mood = loading
+    ? 'loading'
+    : submitted
+      ? 'verify_contract'
+      : hasError
+        ? 'error'
+        : activeField === 'email'
+          ? 'typing_email'
+          : 'reset_key';
+
+  const speech = loading
+    ? { title: 'Cutting a spare key…', message: 'Pico is checking with the station locksmith right now.' }
+    : submitted
+      ? { title: 'Key voucher dispatched!', message: 'Open the reset link from your inbox to forge a shiny new password.' }
+      : hasError
+        ? { title: 'Let’s double-check that', message: 'Fix the highlighted email address so Pico knows where to send the key.' }
+        : activeField === 'email'
+          ? { title: validateEmail(values.email) ? 'Email looks solid!' : 'Reading along…', message: 'Type the email linked to your DevAtlas pass.' }
+          : { title: 'Need a spare key?', message: 'No stress — Pico keeps the golden station master key right here!' };
 
   return (
-    <StandaloneCard>
-      <header className="auth-form-heading">
-        <h2>Forgot your <em>password?</em></h2>
-        <p>Enter your registered email address and we'll send you a password reset link if an account exists.</p>
-      </header>
-      {alert && <AuthAlert title={alert[0]} message={alert[1]} />}
-      <form className="auth-form" onSubmit={submit} noValidate>
-        <EmailField value={values.email} onChange={(event) => setValues({ email: event.target.value })} error={errors.email} />
-        <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Sending…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Send reset link'} <ArrowRight size={18} aria-hidden="true" /></button>
-      </form>
-      <Link className="auth-back-link" to={signInPath}><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
-    </StandaloneCard>
+    <AuthSplitStage
+      eyebrow="DEVATLAS LOCKSMITH DESK"
+      heading={submitted ? <>Spare key <em>on the way.</em></> : <>Lost your <em>station key?</em></>}
+      lead="Enter your email and Pico will safely dispatch a single-use password reset link."
+      mood={mood}
+      speech={speech}
+      boopSpeech={{ title: 'Clink-clink! Master key', message: 'Reset links expire automatically and never leak whether an email exists.' }}
+      emailProgress={Math.min(1, values.email.length / 28)}
+      panelKey={submitted ? 'forgot-sent' : 'forgot-form'}
+      panelLabel="Forgot password"
+      badge={{ icon: <KeyRound size={14} aria-hidden="true" />, label: submitted ? 'Reset link requested' : 'Password recovery', tone: submitted ? 'success' : 'neutral' }}
+    >
+      {submitted ? (
+        <>
+          <header className="auth-form-heading">
+            <h2>Check your <em>inbox</em></h2>
+            <p>{RESET_PASSWORD_CONFIRMATION}</p>
+          </header>
+          {(isAuthMockEnabled || fixtureMocksEnabled) && values.email && (
+            <button className="auth-dev-link" type="button" onClick={openMockResetLink}>Open mock reset link</button>
+          )}
+          <Link className="auth-back-link" to={signInPath}><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
+        </>
+      ) : (
+        <>
+          <header className="auth-form-heading">
+            <h2>Forgot your <em>password?</em></h2>
+            <p>Enter your registered email address and we'll send you a password reset link if an account exists.</p>
+          </header>
+          {alert && <AuthAlert title={alert[0]} message={alert[1]} />}
+          <form className="auth-form" onSubmit={submit} noValidate>
+            <EmailField
+              value={values.email}
+              onFocus={() => setActiveField('email')}
+              onBlur={() => setActiveField((prev) => (prev === 'email' ? null : prev))}
+              onChange={(event) => {
+                setAlert(null);
+                setValues({ email: event.target.value });
+                if (errors.email) setErrors({});
+              }}
+              error={errors.email}
+            />
+            <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>
+              {loading ? 'Sending…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Send reset link'}
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </form>
+          <Link className="auth-back-link" to={signInPath}><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
+        </>
+      )}
+    </AuthSplitStage>
   );
 }
 
@@ -1012,24 +1293,52 @@ const RESET_STATUS_COPY = {
   disabled: ['This account is disabled.', 'This account has been disabled, so this password reset link can’t be used. Contact DevAtlas support if you think this is a mistake.'],
 };
 
+const DISABLED_ACCOUNT_SPEECH = {
+  title: 'Account disabled',
+  message: 'Contact DevAtlas support if you think this is a mistake.',
+};
+
 export function ResetPasswordPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tokenRef = useRef((searchParams.get('token') || '').trim() || null);
+  const rawTokenParam = (searchParams.get('token') || '').trim() || null;
+  const tokenRef = useRef(rawTokenParam);
   const [status, setStatus] = useState(tokenRef.current ? 'form' : 'missing');
   const [values, setValues] = useState({ newPassword: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
   const [alert, setAlert] = useState(null);
   const [loading, setLoading] = useState(false);
   const [cooldown, setCooldown] = useAuthCooldown();
+  const [activeField, setActiveField] = useState(null);
+  const [newPasswordVisible, setNewPasswordVisible] = useState(false);
+  const [confirmVisible, setConfirmVisible] = useState(false);
   const hasTokenParam = searchParams.has('token');
 
   useEffect(() => {
+    if (rawTokenParam && rawTokenParam !== tokenRef.current) {
+      tokenRef.current = rawTokenParam;
+      setStatus('form');
+      setErrors({});
+      setAlert(null);
+    }
     if (hasTokenParam) setSearchParams({}, { replace: true });
-  }, [hasTokenParam, setSearchParams]);
+  }, [hasTokenParam, rawTokenParam, setSearchParams]);
+
+  function handleFieldChange(field, nextValue) {
+    setAlert(null);
+    setValues((prev) => ({ ...prev, [field]: nextValue }));
+    if (errors[field]) {
+      setErrors((prev) => {
+        const copy = { ...prev };
+        delete copy[field];
+        return copy;
+      });
+    }
+  }
 
   async function submit(event) {
     event.preventDefault();
+    if (loading || cooldown > 0) return;
     if (!tokenRef.current) { setStatus('missing'); return; }
     const nextErrors = {};
     if (passwordError(values.newPassword)) nextErrors.newPassword = passwordError(values.newPassword);
@@ -1066,41 +1375,119 @@ export function ResetPasswordPage() {
     } finally { setLoading(false); }
   }
 
-  if (status === 'success') {
-    return (
-      <StandaloneCard state="success">
-        <h1>Password <em>reset!</em></h1>
-        <p className="auth-mail-lead">Your password has been successfully reset!</p>
-        <button className="auth-submit" type="button" onClick={() => navigate('/sign-in')}>Back to Login <ArrowRight size={17} aria-hidden="true" /></button>
-      </StandaloneCard>
-    );
-  }
+  const anyVisible = newPasswordVisible || confirmVisible;
+  const anyFocused = activeField === 'newPassword' || activeField === 'confirmPassword';
+  const hasFormError = Boolean(alert || Object.keys(errors).length);
+  const strongPassword = PASSWORD_RULES.every((rule) => rule.test(values.newPassword));
 
-  if (status === 'missing' || status === 'invalid' || status === 'disabled') {
-    const copy = RESET_STATUS_COPY[status];
-    return (
-      <StandaloneCard state={status === 'disabled' ? 'error' : 'invalid'}>
-        <h1>{copy[0]}</h1>
-        <p className="auth-mail-lead">{copy[1]}</p>
-        {status !== 'disabled' && <Link className="auth-submit" to="/forgot-password">Request a new reset link <ArrowRight size={17} aria-hidden="true" /></Link>}
-        <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
-      </StandaloneCard>
-    );
-  }
+  let mood = 'reset_key';
+  if (status === 'success') mood = 'success';
+  else if (status === 'missing' || status === 'invalid' || status === 'disabled') mood = 'error';
+  else if (loading) mood = 'loading';
+  else if (anyVisible) mood = 'peeking';
+  else if (anyFocused) mood = 'eyes_closed';
+  else if (hasFormError) mood = 'error';
+
+  const speech = status === 'success'
+    ? { title: 'New lock installed!', message: 'Your old key is retired — sign in with your fresh password!' }
+    : status === 'disabled' ? DISABLED_ACCOUNT_SPEECH
+    : (status === 'missing' || status === 'invalid')
+      ? { title: 'That key won’t turn!', message: 'This reset link is invalid, expired, or already used. Grab a new one!' }
+      : loading
+        ? { title: 'Forging your new lock…', message: 'Securing your account with your new password.' }
+        : anyVisible
+          ? { title: 'Just a quick peek!', message: 'Make sure both passwords match — nobody else is looking!' }
+          : anyFocused
+            ? strongPassword
+              ? { title: 'Rock-solid password!', message: 'Privacy mode on — every security rule is checked off!' }
+              : { title: 'Privacy mode on', message: 'Pico closed his eyes while you set your new password.' }
+            : hasFormError
+              ? { title: 'Check the highlighted lines', message: 'Fix the password fields and Pico will lock it right in.' }
+              : { title: 'Time for a fresh lock!', message: 'Pick a strong new password — Pico won’t peek while you type!' };
 
   return (
-    <StandaloneCard>
-      <header className="auth-form-heading">
-        <h2>Choose a <em>new password.</em></h2>
-        <p>Enter and confirm your new password to secure your DevAtlas account.</p>
-      </header>
-      {alert && <AuthAlert title={alert[0]} message={alert[1]} />}
-      <form className="auth-form" onSubmit={submit} noValidate>
-        <PasswordField id="reset-new-password" label="New password" value={values.newPassword} onChange={(event) => setValues({ ...values, newPassword: event.target.value })} error={errors.newPassword} autoComplete="new-password" showRequirements />
-        <PasswordField id="reset-confirm-password" label="Confirm password" value={values.confirmPassword} onChange={(event) => setValues({ ...values, confirmPassword: event.target.value })} error={errors.confirmPassword} autoComplete="new-password" />
-        <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>{loading ? 'Resetting password…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Reset password'} <ArrowRight size={18} aria-hidden="true" /></button>
-      </form>
-      <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
-    </StandaloneCard>
+    <AuthSplitStage
+      eyebrow="DEVATLAS SECURITY VAULT"
+      heading={status === 'success' ? <>All <em>unlocked!</em></> : status === 'form' ? <>Forge a <em>new key.</em></> : status === 'disabled' ? <>Account <em>disabled.</em></> : <>Reset link <em>unavailable.</em></>}
+      lead={status === 'success'
+        ? 'Your new password is active. Head back to sign in whenever you’re ready.'
+        : status === 'disabled' ? 'Password resets are unavailable for disabled accounts.'
+        : 'Single-use reset tokens keep your account protected from start to finish.'}
+      mood={mood}
+      speech={speech}
+      boopSpeech={{ title: 'Chirp! Lock tight', message: 'Pico covers his eyes automatically whenever you focus a password field.' }}
+      panelKey={`reset-${status}`}
+      panelLabel="Reset password"
+      badge={status === 'success'
+        ? { icon: <ShieldCheck size={14} aria-hidden="true" />, label: 'Password updated', tone: 'success' }
+        : status === 'form'
+          ? { icon: <KeyRound size={14} aria-hidden="true" />, label: 'Set new password', tone: 'neutral' }
+          : { icon: <CircleAlert size={14} aria-hidden="true" />, label: 'Reset link notice', tone: 'error' }}
+    >
+      {status === 'success' ? (
+        <>
+          <header className="auth-form-heading">
+            <h2>Password <em>reset!</em></h2>
+            <p>Your password has been successfully reset!</p>
+          </header>
+          <button className="auth-submit" type="button" onClick={() => navigate('/sign-in')}>
+            Back to Login <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        </>
+      ) : (status === 'missing' || status === 'invalid' || status === 'disabled') ? (
+        <>
+          <header className="auth-form-heading">
+            <h2>{RESET_STATUS_COPY[status][0]}</h2>
+            <p>{RESET_STATUS_COPY[status][1]}</p>
+          </header>
+          {status !== 'disabled' && (
+            <Link className="auth-submit" to="/forgot-password">
+              Request a new reset link <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          )}
+          <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
+        </>
+      ) : (
+        <>
+          <header className="auth-form-heading">
+            <h2>Choose a <em>new password.</em></h2>
+            <p>Enter and confirm your new password to secure your DevAtlas account.</p>
+          </header>
+          {alert && <AuthAlert title={alert[0]} message={alert[1]} />}
+          <form className="auth-form" onSubmit={submit} noValidate>
+            <PasswordField
+              id="reset-new-password"
+              label="New password"
+              value={values.newPassword}
+              visible={newPasswordVisible}
+              onToggleVisible={() => setNewPasswordVisible((v) => !v)}
+              onFocus={() => setActiveField('newPassword')}
+              onBlur={() => setActiveField((prev) => (prev === 'newPassword' ? null : prev))}
+              onChange={(event) => handleFieldChange('newPassword', event.target.value)}
+              error={errors.newPassword}
+              autoComplete="new-password"
+              showRequirements
+            />
+            <PasswordField
+              id="reset-confirm-password"
+              label="Confirm password"
+              value={values.confirmPassword}
+              visible={confirmVisible}
+              onToggleVisible={() => setConfirmVisible((v) => !v)}
+              onFocus={() => setActiveField('confirmPassword')}
+              onBlur={() => setActiveField((prev) => (prev === 'confirmPassword' ? null : prev))}
+              onChange={(event) => handleFieldChange('confirmPassword', event.target.value)}
+              error={errors.confirmPassword}
+              autoComplete="new-password"
+            />
+            <button className="auth-submit" type="submit" disabled={loading || cooldown > 0}>
+              {loading ? 'Resetting password…' : cooldown > 0 ? `Try again in ${formatCountdown(cooldown)}` : 'Reset password'}
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </form>
+          <Link className="auth-back-link" to="/sign-in"><ArrowLeft size={15} aria-hidden="true" /> Back to Login</Link>
+        </>
+      )}
+    </AuthSplitStage>
   );
 }

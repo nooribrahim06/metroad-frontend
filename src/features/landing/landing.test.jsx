@@ -398,6 +398,19 @@ it('lets guests switch tracks from hero pills and tap Pico co-pilot for playful 
   expect(screen.getByRole('button', { name: /Pico co-pilot note for DevOps/i })).toBeInTheDocument();
 });
 
+it('limits landing salary choices to five and fills missing career lines from the API', async () => {
+  server.use(http.get('*/api/v1/insights/filters', () => HttpResponse.json({
+    years: [], countries: [], technologies: [], orgSizes: [],
+    roles: ['mobile', 'qa', 'design', 'backend', 'frontend', 'ml-engineer']
+      .map((slug) => ({ slug, name: slug })),
+  })));
+  renderWithProviders(<SalariesFeatureSection />);
+  const roles = within(screen.getByRole('group', { name: 'Filter salary insights by role' }));
+  await roles.findByRole('button', { name: 'Backend' });
+  expect(roles.getAllByRole('button').map((button) => button.textContent))
+    .toEqual(['All roles', 'Backend', 'Frontend', 'AI / ML', 'mobile']);
+});
+
 it('waits until the salary section is near the viewport before requesting insights', async () => {
   let reveal;
   vi.stubGlobal('IntersectionObserver', class {

@@ -7,7 +7,7 @@ import { server } from '../../mocks/server';
 import { apiUrl } from '../../shared/api/config';
 import { AuthProvider } from './AuthProvider';
 import { AuthLayout } from './AuthLayout';
-import { AuthPortal } from './AuthPages';
+import { AuthPortal, CheckEmailPage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './AuthPages';
 
 function renderAuth(initialPath = '/sign-in') {
   return render(
@@ -17,6 +17,10 @@ function renderAuth(initialPath = '/sign-in') {
           <Route element={<AuthLayout />}>
             <Route path="/sign-in" element={<AuthPortal />} />
             <Route path="/sign-up" element={<AuthPortal />} />
+            <Route path="/check-email" element={<CheckEmailPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
           </Route>
           <Route path="/" element={<div>Home destination</div>} />
           <Route path="/profile" element={<div>Onboarding profile</div>} />
@@ -149,5 +153,35 @@ describe('AuthPortal and interactive Pico mascot', () => {
     });
     expect(pico).toHaveAttribute('data-pico-mood', 'cursor');
     vi.useRealTimers();
+  });
+
+  it('shows Pico inspecting a contract on check-email/verify-email and holding a key on forgot/reset password', async () => {
+    const user = userEvent.setup({ delay: null });
+
+    const checkView = renderAuth({ pathname: '/check-email', state: { email: 'new@example.com' } });
+    expect(screen.getByRole('button', { name: 'Interactive Pico mascot' })).toHaveAttribute('data-pico-mood', 'verify_contract');
+    await user.click(screen.getByRole('button', { name: 'Interactive Pico mascot' }));
+    expect(screen.getByText(/Official business/i)).toBeInTheDocument();
+    checkView.unmount();
+
+    server.use(http.post(apiUrl('/v1/auth/email-verification/confirm'), () => HttpResponse.json({
+      emailVerification: { emailVerified: true, verifiedAt: '2026-12-16T20:00:00.000Z' },
+    })));
+    const verifyView = renderAuth('/verify-email?token=opaque-token');
+    expect(await screen.findByRole('heading', { name: /Email verified/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Interactive Pico mascot' })).toHaveAttribute('data-pico-mood', 'success');
+    verifyView.unmount();
+
+    const forgotView = renderAuth('/forgot-password');
+    expect(screen.getByRole('button', { name: 'Interactive Pico mascot' })).toHaveAttribute('data-pico-mood', 'reset_key');
+    forgotView.unmount();
+
+    renderAuth('/reset-password?token=opaque-reset-token');
+    const pico = screen.getByRole('button', { name: 'Interactive Pico mascot' });
+    expect(pico).toHaveAttribute('data-pico-mood', 'reset_key');
+    await user.click(screen.getByLabelText('New password'));
+    expect(pico).toHaveAttribute('data-pico-mood', 'eyes_closed');
+    await user.click(screen.getByRole('button', { name: 'Show new password' }));
+    expect(pico).toHaveAttribute('data-pico-mood', 'peeking');
   });
 });
