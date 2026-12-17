@@ -167,6 +167,12 @@ it('keeps the zoom and fullscreen controls working', async () => {
   await user.click(screen.getByRole('button', { name: 'Zoom in map' }));
   await user.click(screen.getByRole('button', { name: /Current zoom 120%/ }));
   expect(screen.getByRole('button', { name: /Current zoom 100%/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Fit entire map' })).toBeInTheDocument();
+
+  await user.hover(map.getByRole('button', { name: /^Git\b/ }));
+  const tooltip = await screen.findByRole('tooltip');
+  expect(within(tooltip).getByText('Git')).toBeInTheDocument();
+  expect(within(tooltip).getByRole('button', { name: /Open guided path/ })).toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: 'Enter full screen map' }));
   expect(screen.getByText('DevAtlas Metro')).toBeInTheDocument();

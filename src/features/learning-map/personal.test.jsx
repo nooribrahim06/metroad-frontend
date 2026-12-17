@@ -1,12 +1,13 @@
 import { act, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { server } from '../../mocks/server';
 import { renderWithProviders } from '../../tests/renderWithProviders';
 import { apiClient } from '../../shared/api/client';
 import { getAuthSession, setAuthSession } from '../../shared/auth/session';
 import { getLearningMap, getMapProgress, getMapRecommendations, getResourceSubmissions, getStationQuiz, submitStationQuiz, submitStationResource, decideResource } from './api';
+import { MapRecommendations } from './MapPersonalPanel';
 import { ResourceSubmission } from './ResourceSubmission';
 import ResourceWorkspace from './ResourceWorkspace';
 import { StationQuiz } from './StationQuiz';
@@ -126,6 +127,30 @@ it('overlays server progress on the map and opens station-only recommendation li
   expect(await screen.findByText('1 / 76 stations verified')).toBeInTheDocument();
   expect(await screen.findByText('Best quiz score: 100%')).toBeInTheDocument();
   expect(screen.getByText('Verified by quiz')).toBeInTheDocument();
+});
+
+it('filters recommended stations dynamically and picks a spotlight stop on Surprise me', async () => {
+  signIn();
+  const onSelectStation = vi.fn();
+  const user = userEvent.setup();
+  renderWithProviders(<MapRecommendations onSelectStation={onSelectStation} />);
+
+  const region = await screen.findByRole('region', { name: 'Recommended stations' });
+  const initialCards = await within(region).findAllByRole('listitem');
+  expect(initialCards.length).toBeGreaterThan(1);
+
+  await user.click(within(region).getByRole('button', { name: /Data & AI/ }));
+  await waitFor(() => {
+    const filteredCards = within(region).getAllByRole('listitem');
+    expect(filteredCards.length).toBeLessThan(initialCards.length);
+    expect(filteredCards.length).toBeGreaterThan(0);
+  });
+
+  await user.click(within(region).getByRole('button', { name: /Surprise me/ }));
+  expect(within(region).getByText(/Conductor’s pick:/)).toBeInTheDocument();
+
+  await user.click(within(region).getByRole('button', { name: /Board now/ }));
+  expect(onSelectStation).toHaveBeenCalledTimes(1);
 });
 
 it('lets a learner submit a resource and shows pending feedback', async () => {
