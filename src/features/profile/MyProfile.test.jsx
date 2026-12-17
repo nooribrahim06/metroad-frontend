@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -123,19 +123,12 @@ describe('MyProfile form feedback', () => {
     expect(patchCalls).toBe(0);
   });
 
-  it('deletes only after confirmation and returns to profile setup', async () => {
-    const user = userEvent.setup();
+  it('does not offer a way to delete the profile', async () => {
     renderWithProviders(<MyProfile />);
 
     await screen.findByRole('heading', { name: 'My profile' });
-    await user.click(screen.getByRole('button', { name: 'Delete' }));
-    const confirmation = screen.getByRole('dialog', { name: 'Delete this profile?' });
-    expect(window.localStorage.getItem(STORAGE_KEY)).not.toBeNull();
-    await user.type(within(confirmation).getByLabelText('Password'), 'test-password');
-    await user.click(within(confirmation).getByRole('button', { name: 'Delete profile' }));
-
-    expect(await screen.findByRole('heading', { name: 'Set up your profile' })).toBeInTheDocument();
-    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Edit profile' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /delete/i })).not.toBeInTheDocument();
   });
 });
 

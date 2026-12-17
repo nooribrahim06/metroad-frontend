@@ -4,13 +4,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getCareerLine } from '../career-lines';
-import { ArrowLeft, BarChart3, Bookmark, BriefcaseBusiness, Camera, ChevronDown, ExternalLink, FileText, Github, Globe, GraduationCap, Link as LinkIcon, Linkedin, MapPin, Network, PencilLine, Plus, Search, Trash2, Upload, UserRound, UserRoundCog, X } from 'lucide-react';
+import { ArrowLeft, BarChart3, Bookmark, BriefcaseBusiness, Camera, ChevronDown, ExternalLink, FileText, Github, Globe, GraduationCap, Link as LinkIcon, Linkedin, MapPin, Network, PencilLine, Plus, Search, Upload, UserRound, UserRoundCog, X } from 'lucide-react';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
 import { ErrorState, LoadingState, RequestErrorMessage } from '../../shared/components/states';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { CountryFlag } from '../../shared/components/CountryFlag';
-import { createMyProfile, deleteMyProfile, getAvatarUploadConfig, getMyProfile, getProfileOptions, updateMyProfile, uploadAvatarDirect } from './profileApi';
+import { createMyProfile, getAvatarUploadConfig, getMyProfile, getProfileOptions, updateMyProfile, uploadAvatarDirect } from './profileApi';
 import './profile.css';
 
 const PROFILE_KEY = ['my-profile'];
@@ -429,11 +429,8 @@ function CareerInterestTags({ roles }) {
   </>;
 }
 
-function ProfileDetails({ profile, options, onEdit, onDelete, deleting, deleteError }) {
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
+function ProfileDetails({ profile, options, onEdit }) {
   const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
-  const [deletePassword, setDeletePassword] = useState('');
-  const [deletePasswordError, setDeletePasswordError] = useState('');
   const avatarPreviewTriggerRef = useRef(null);
   const avatarPreviewCloseRef = useRef(null);
   const links = [
@@ -451,44 +448,6 @@ function ProfileDetails({ profile, options, onEdit, onDelete, deleting, deleteEr
     Boolean(profile.bio), links.length > 0,
   ];
   const completeness = Math.round((completeFields.filter(Boolean).length / completeFields.length) * 100);
-
-  function closeDeleteConfirmation() {
-    setConfirmingDelete(false);
-    setDeletePassword('');
-    setDeletePasswordError('');
-  }
-
-  async function confirmDelete(event) {
-    event.preventDefault();
-    if (!deletePassword.trim()) {
-      setDeletePasswordError('Enter your password to continue.');
-      return;
-    }
-    setDeletePasswordError('');
-    try {
-      await onDelete(deletePassword);
-    } catch (error) {
-      setDeletePasswordError(error?.details?.error?.message || error?.message || 'Your profile could not be deleted.');
-    }
-  }
-
-  useEffect(() => {
-    if (!confirmingDelete) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    function closeOnEscape(event) {
-      if (event.key === 'Escape') {
-        setConfirmingDelete(false);
-        setDeletePassword('');
-        setDeletePasswordError('');
-      }
-    }
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [confirmingDelete]);
 
   useEffect(() => {
     if (!avatarPreviewOpen) return undefined;
@@ -526,29 +485,9 @@ function ProfileDetails({ profile, options, onEdit, onDelete, deleting, deleteEr
           </div>
           <div className="profile-details__actions">
             <Button variant="secondary" leadingIcon={PencilLine} onClick={onEdit}>Edit profile</Button>
-            <Button variant="secondary" leadingIcon={Trash2} className="profile-delete-trigger" aria-expanded={confirmingDelete} onClick={() => confirmingDelete ? closeDeleteConfirmation() : setConfirmingDelete(true)}>Delete</Button>
           </div>
           <p className="profile-updated">Updated {new Date(profile.updatedAt).toLocaleString()}</p>
         </div>
-        {confirmingDelete && createPortal(<div className="career-role-dialog__backdrop profile-delete-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDeleteConfirmation(); }}>
-          <section className="career-role-dialog profile-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-delete-title">
-            <header className="career-role-dialog__header">
-              <div><p className="profile-eyebrow">Security confirmation</p><h2 id="profile-delete-title">Delete this profile?</h2><p>Your professional profile details will be deleted. Your DevAtlas account will remain.</p></div>
-              <button type="button" className="career-role-dialog__close" aria-label="Close confirmation" onClick={closeDeleteConfirmation}><X size={21} aria-hidden="true" /></button>
-            </header>
-            <form className="profile-delete-dialog__form" onSubmit={confirmDelete}>
-              <label className="profile-delete-dialog__password" htmlFor="profile-delete-password">Password
-                <input id="profile-delete-password" type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => { setDeletePassword(event.target.value); setDeletePasswordError(''); }} aria-invalid={Boolean(deletePasswordError || deleteError)} required />
-              </label>
-              {deletePasswordError && <p className="profile-form__error" role="alert">{deletePasswordError}</p>}
-              {deleteError && <RequestErrorMessage error={deleteError} compact />}
-              <footer className="career-role-dialog__footer">
-                <span>Confirm your password to continue.</span>
-                <div><Button variant="secondary" onClick={closeDeleteConfirmation}>Cancel</Button><Button type="submit" className="profile-delete-confirm__button" loading={deleting} disabled={deleting || !deletePassword.trim()}>Delete profile</Button></div>
-              </footer>
-            </form>
-          </section>
-        </div>, document.body)}
         {avatarPreviewOpen && createPortal(<div className="profile-avatar-preview" onMouseDown={(event) => { if (event.target === event.currentTarget) setAvatarPreviewOpen(false); }}>
           <section className="profile-avatar-preview__dialog" role="dialog" aria-modal="true" aria-label={`${profile.fullName}'s profile photo`}>
             <button ref={avatarPreviewCloseRef} type="button" className="profile-avatar-preview__close" aria-label="Close photo preview" onClick={() => setAvatarPreviewOpen(false)}><X size={22} aria-hidden="true" /></button>
@@ -610,18 +549,8 @@ export function MyProfile() {
       }
     },
   });
-  const deleteMutation = useMutation({
-    mutationFn: ({ password }) => deleteMyProfile(password),
-    onSuccess: () => {
-      queryClient.setQueryData(PROFILE_KEY, null);
-      setEditing(false);
-    },
-  });
   function save(payload) {
     return saveMutation.mutateAsync({ payload, isCreate: profileQuery.data === null });
-  }
-  function deleteProfile(password) {
-    return deleteMutation.mutateAsync({ password });
   }
 
   if (profileQuery.isPending) return <PageContainer className="page profile-page"><LoadingState message="Loading your profile…" /></PageContainer>;
@@ -676,9 +605,6 @@ export function MyProfile() {
           profile={profile}
           options={options}
           onEdit={() => setEditing(true)}
-          onDelete={deleteProfile}
-          deleting={deleteMutation.isPending}
-          deleteError={deleteMutation.isError ? deleteMutation.error : null}
         />
       </div>}
     </PageContainer>
