@@ -210,6 +210,7 @@ export async function verifyEmail(token) {
       const response = await apiClient(`${AUTH_BASE}/email-verification/confirm`, {
         method: 'POST',
         body: { token },
+        omitAccessToken: true,
       });
       if (response?.emailVerification?.emailVerified !== true) {
         throw new AuthError('INVALID_RESPONSE', 'The server returned an invalid verification result.');
@@ -274,6 +275,7 @@ export async function resendVerification(email) {
       const response = await apiClient(`${AUTH_BASE}/email-verification/request`, {
         method: 'POST',
         body: { email },
+        omitAccessToken: true,
       });
       if (typeof response?.message !== 'string') {
         throw new AuthError('INVALID_RESPONSE', 'The server returned an invalid resend result.');
