@@ -4,12 +4,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getCareerLine } from '../career-lines';
-import { ArrowLeft, BarChart3, Bookmark, BriefcaseBusiness, Camera, ChevronDown, Cpu, ExternalLink, FileText, Github, Globe, GraduationCap, Link as LinkIcon, Linkedin, MapPin, Network, PencilLine, Plus, Search, Upload, UserRound, UserRoundCog, X } from 'lucide-react';
+import { ArrowLeft, BarChart3, Bookmark, BriefcaseBusiness, Camera, ChevronDown, Cpu, ExternalLink, Github, Globe, GraduationCap, Link as LinkIcon, Linkedin, MapPin, Network, PencilLine, Plus, Search, Upload, UserRound, UserRoundCog, X } from 'lucide-react';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
 import { ErrorState, LoadingState, RequestErrorMessage } from '../../shared/components/states';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { CountryFlag } from '../../shared/components/CountryFlag';
+import { CvExtractionPanel } from '../cv-extraction';
 import { createMyProfile, getAvatarUploadConfig, getMyProfile, getProfileOptions, updateMyProfile, uploadAvatarDirect } from './profileApi';
 import './profile.css';
 
@@ -263,11 +264,6 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
           {photoError && <p className="profile-field__error" role="alert">{photoError}</p>}
         </div>
       </section>
-
-      <div className="profile-cv-placeholder">
-        <div className="profile-cv-placeholder__copy"><span className="profile-cv-placeholder__icon"><FileText size={20} aria-hidden="true" /></span><div><strong>Already have a CV?</strong><p>Import your profile details from your CV.</p></div></div>
-        <Button variant="secondary" leadingIcon={FileText} disabled className="profile-cv-placeholder__button">Extract CV <span className="profile-coming-soon">Coming soon</span></Button>
-      </div>
 
       <section className="profile-section">
         <h2 className="profile-section__title"><UserRoundCog size={20} aria-hidden="true" /> Personal information</h2>
@@ -600,22 +596,27 @@ export function MyProfile() {
   const profileQuery = useQuery({ queryKey: PROFILE_KEY, queryFn: ({ signal }) => getMyProfile({ signal }) });
   const optionsQuery = useQuery({ queryKey: ['profile-options'], queryFn: ({ signal }) => getProfileOptions({ signal }), staleTime: 5 * 60 * 1000 });
   const [editing, setEditing] = useState(false);
+  function finishProfileChange(profile, { isCreate }) {
+    queryClient.setQueryData(PROFILE_KEY, profile);
+    setEditing(false);
+    queryClient.invalidateQueries({ queryKey: ['job-recommendations'] });
+    queryClient.invalidateQueries({ queryKey: ['map-personal'] });
+    if (!isCreate) return;
+    const returnTo = safeReturnTo(searchParams.get('returnTo'));
+    if (returnTo) { navigate(returnTo, { replace: true }); return; }
+    if (journeyLine) {
+      const destination = new URLSearchParams({ line: journeyLine.slug });
+      const station = searchParams.get('station');
+      if (station) destination.set('station', station);
+      navigate('/?' + destination, { replace: true });
+    }
+  }
+  function handleCvApplied(profile) {
+    finishProfileChange(profile, { isCreate: profileQuery.data === null });
+  }
   const saveMutation = useMutation({
     mutationFn: ({ payload, isCreate }) => isCreate ? createMyProfile(payload) : updateMyProfile(payload),
-    onSuccess: (profile, { isCreate }) => {
-      queryClient.setQueryData(PROFILE_KEY, profile);
-      setEditing(false);
-      queryClient.invalidateQueries({ queryKey: ['job-recommendations'] });
-      queryClient.invalidateQueries({ queryKey: ['map-personal'] });
-      const returnTo = safeReturnTo(searchParams.get('returnTo'));
-      if (isCreate && returnTo) { navigate(returnTo, { replace: true }); return; }
-      if (isCreate && journeyLine) {
-        const destination = new URLSearchParams({ line: journeyLine.slug });
-        const station = searchParams.get('station');
-        if (station) destination.set('station', station);
-        navigate('/?' + destination, { replace: true });
-      }
-    },
+    onSuccess: (profile, { isCreate }) => finishProfileChange(profile, { isCreate }),
     onError: (error) => {
       if (error?.status === 404 || error?.status === 409) {
         queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
@@ -636,6 +637,17 @@ export function MyProfile() {
   const profile = profileQuery.data;
   const options = optionsQuery.data ?? { countries: [], careerRoles: [], technologies: [] };
   const showForm = profile === null || editing;
+  const cvPanel = (
+    <CvExtractionPanel
+      profile={profile}
+      options={options}
+      optionsLoading={optionsQuery.isPending}
+      optionsError={optionsQuery.data ? null : optionsQuery.error}
+      onRefreshOptions={() => optionsQuery.refetch()}
+      onRefreshProfile={() => queryClient.invalidateQueries({ queryKey: PROFILE_KEY })}
+      onApplied={handleCvApplied}
+    />
+  );
   return (
     <PageContainer className={`page profile-page${showForm ? ' profile-page--setup' : ''}`}>
       {optionsQuery.error && <RequestErrorMessage error={optionsQuery.error} compact onRetry={() => optionsQuery.refetch()} />}
@@ -652,9 +664,12 @@ export function MyProfile() {
             <div><span className="profile-benefit-icon"><Bookmark size={21} /></span><p><strong>Track your progress</strong><br />Keep your learning and career journey in one place.</p></div>
           </div>
         </aside>
-        <Card className="profile-card profile-card--setup">
-          <ProfileForm key={profile?.profileId ?? 'new-profile'} profile={profile} options={options} onCancel={() => setEditing(false)} onSave={save} saving={saveMutation.isPending} />
-        </Card>
+        <div className="profile-setup-column">
+          {cvPanel}
+          <Card className="profile-card profile-card--setup">
+            <ProfileForm key={profile?.profileId ?? 'new-profile'} profile={profile} options={options} onCancel={() => setEditing(false)} onSave={save} saving={saveMutation.isPending} />
+          </Card>
+        </div>
       </div> : <div className="profile-view-layout">
         <aside className="profile-view-aside">
           <header className="profile-page__header">
@@ -674,11 +689,14 @@ export function MyProfile() {
           </div>
           <div className="profile-view-aside__caption"><span>DEVATLAS</span><span>YOUR NEXT CHAPTER</span></div>
         </aside>
-        <ProfileDetails
-          profile={profile}
-          options={options}
-          onEdit={() => setEditing(true)}
-        />
+        <div className="profile-view-main">
+          {cvPanel}
+          <ProfileDetails
+            profile={profile}
+            options={options}
+            onEdit={() => setEditing(true)}
+          />
+        </div>
       </div>}
     </PageContainer>
   );
