@@ -79,7 +79,12 @@ function mapApiSession(payload) {
   setApiAccessToken(data.accessToken);
   setAuthSession({ accessToken: data.accessToken, userId: id, user, source: 'backend', permissions: getBackendMapCapabilities(user.role) });
   return {
-    user: { id, email: user.email || '', emailVerified: Boolean(user.emailVerified) },
+    user: {
+      id,
+      email: user.email || '',
+      emailVerified: Boolean(user.emailVerified),
+      role: typeof user.role === 'string' ? user.role : null,
+    },
     requiresOnboarding: typeof user.hasProfile === 'boolean' ? !user.hasProfile : Boolean(data.requiresOnboarding),
   };
 }
