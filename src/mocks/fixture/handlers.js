@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { createCvExtractionHandlers } from '../../features/cv-extraction/mocks/handlers';
 import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 import { fixtureData as data, fixtureScenario, selectedScenario, readStored, storeValue, sessionKey, profileKey } from './scenarios';
+import { mockJobDetailsById } from './dashboardScenarios';
 
 const response = scenario => scenario.status === 204
   ? new HttpResponse(null, { status: 204 })
@@ -108,13 +109,39 @@ async function resolveRoute(route, request) {
 
   const permission = requiredPermission(pathname, method);
   const protectedRoute = permission || pathname.includes('/users/me/') || pathname.includes('/uploads/')
-    || pathname.includes('/admin/') || pathname.endsWith('/job-recommendations') || pathname.startsWith('/api/v1/auth/');
+    || pathname.includes('/admin/') || pathname.endsWith('/jobs/recommendations') || pathname.startsWith('/api/v1/auth/');
   const session = currentSession(request);
   if (protectedRoute && !session) return error('unauthorized');
   if (permission && !getBackendMapCapabilities(session.user.role).includes(permission)) return error('forbidden');
   if (pathname.includes('/admin/') && session?.user.role !== 'administrator') return error('forbidden');
 
-  if (pathname.endsWith('/job-recommendations') && !override && !session.user.hasProfile) return response(data.routes[route].insufficientProfile);
+  if (pathname.endsWith('/jobs/recommendations')) {
+    const rawLimit = new URL(request.url).searchParams.get('limit');
+    let limit = 6;
+    if (rawLimit !== null) {
+      if (!/^\d+$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 20) {
+        return HttpResponse.json({
+          error: { code: 'VALIDATION_ERROR', message: 'limit must be an integer between 1 and 20.' },
+        }, { status: 400 });
+      }
+      limit = Number(rawLimit);
+    }
+    if (!override && !session.user.hasProfile) {
+      return HttpResponse.json(data.routes[route].needsProfile.body, {
+        status: data.routes[route].needsProfile.status,
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
+    }
+    if (scenario.status === 200) {
+      const body = scenario.body.status === 'OK'
+        ? { ...scenario.body, items: scenario.body.items.slice(0, limit) }
+        : scenario.body;
+      return HttpResponse.json(body, {
+        status: 200,
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
+    }
+  }
   if (route === 'GET /api/v1/auth/me') return HttpResponse.json({ user: session.user });
   if (pathname.endsWith('/auth/logout') || pathname.endsWith('/auth/logout-all')) {
     storeValue(sessionKey, null);
@@ -185,6 +212,15 @@ const fixtureCvHandlers = createCvExtractionHandlers({
 
 export const fixtureHandlers = [
   ...routes,
+  http.get('*/api/v1/jobs/:id', ({ params }) => {
+    const detail = mockJobDetailsById[String(params.id)];
+    if (!detail) {
+      return HttpResponse.json({
+        error: { code: 'JOB_NOT_FOUND', message: 'Job listing not found.' },
+      }, { status: 404 });
+    }
+    return HttpResponse.json(detail);
+  }),
   http.post('*/api/v1/auth/email-verification/request', async ({ request }) => {
     const body = await request.json().catch(() => ({}));
     if (typeof body.email !== 'string' || !body.email.includes('@')) {

@@ -91,4 +91,16 @@ describe('apiClient', () => {
     });
     expect(fetchSpy).not.toHaveBeenCalled();
   });
+
+  it('parses Retry-After seconds on 429 responses', async () => {
+    server.use(http.get(apiUrl(endpoint), () => HttpResponse.json(
+      { error: { code: 'RATE_LIMITED', message: 'Slow down' } },
+      { status: 429, headers: { 'Retry-After': '45' } },
+    )));
+    await expect(apiClient(endpoint)).rejects.toMatchObject({
+      status: 429,
+      code: 'RATE_LIMITED',
+      retryAfterSeconds: 45,
+    });
+  });
 });
