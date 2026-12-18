@@ -1,6 +1,10 @@
 import { http, HttpResponse } from 'msw';
 import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 import { fixtureData as data, fixtureScenario, selectedScenario, readStored, storeValue, sessionKey, profileKey } from './scenarios';
+import { reportsFixtureHandlers } from './reportHandlers';
+import { adminPortalFixtureHandlers } from './adminPortalHandlers';
+import { advisorPortalFixtureHandlers } from './advisorPortalHandlers';
+import { jobsFixtureHandlers } from '../../features/jobs/mocks/handlers';
 
 const response = scenario => scenario.status === 204
   ? new HttpResponse(null, { status: 204 })
@@ -150,6 +154,9 @@ const routes = Object.keys(data.routes).map(route => {
 const upload = data.routes['POST /api/v1/uploads/avatar/signature'].success.body;
 
 export const fixtureHandlers = [
+  ...jobsFixtureHandlers,
+  ...advisorPortalFixtureHandlers,
+  ...adminPortalFixtureHandlers,
   ...routes,
   http.post('*/api/v1/auth/email-verification/request', async ({ request }) => {
     const body = await request.json().catch(() => ({}));
@@ -251,6 +258,7 @@ export const fixtureHandlers = [
       passwordReset: { completed: true, resetAt: new Date().toISOString() },
     });
   }),
+  ...reportsFixtureHandlers,
   // The signed upload stays local; fixture credentials never reach Cloudinary.
   http.post(upload.uploadUrl, () => HttpResponse.json({
     public_id: upload.parameters.public_id,

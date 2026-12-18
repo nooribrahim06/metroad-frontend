@@ -11,7 +11,7 @@ describe('getCurrentSession', () => {
     let refreshCalls = 0;
     const sessionPayload = {
       accessToken: 'access-token-1',
-      user: { userId: 'user-1', email: 'returning@example.com', emailVerified: true, hasProfile: true },
+      user: { userId: 'user-1', email: 'returning@example.com', emailVerified: true, hasProfile: true, role: 'learner' },
     };
 
     server.use(http.post(apiUrl('/v1/auth/refresh'), async () => {
@@ -28,7 +28,7 @@ describe('getCurrentSession', () => {
     expect(refreshCalls).toBe(1);
     expect(firstSession).toBe(secondSession);
     expect(firstSession).toEqual({
-      user: { id: 'user-1', email: 'returning@example.com', emailVerified: true },
+      user: { id: 'user-1', email: 'returning@example.com', emailVerified: true, role: 'learner' },
       requiresOnboarding: false,
     });
   });

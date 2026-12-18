@@ -429,7 +429,9 @@ export function AuthPortal({ forcedMode = null }) {
       returnTarget ||
       safeReturnTo(from ? from.pathname + (from.search || '') : null) ||
       '/';
-    const destination = session.requiresOnboarding ? onboardingPath(resolvedReturn) : resolvedReturn;
+    const hasExplicitReturn = Boolean(returnTarget || (from && safeReturnTo(from.pathname + (from.search || ''))));
+    const postLoginReturn = !hasExplicitReturn && session.user?.role === 'advisor' ? '/advisor' : resolvedReturn;
+    const destination = session.requiresOnboarding ? onboardingPath(postLoginReturn) : postLoginReturn;
 
     const isTestEnv = import.meta.env.MODE === 'test';
     const reduced =
@@ -826,7 +828,9 @@ export function OAuthCallbackPage() {
       setError('We couldn’t confirm your sign-in. Please try again.');
       return;
     }
-    navigate(session.requiresOnboarding ? onboardingPath(safeReturnTo(new URLSearchParams(location.search).get('returnTo')) || '/') : safeReturnTo(new URLSearchParams(location.search).get('returnTo')) || '/', { replace: true });
+    const returnTarget = safeReturnTo(new URLSearchParams(location.search).get('returnTo'));
+    const destination = returnTarget || (session.user?.role === 'advisor' ? '/advisor' : '/');
+    navigate(session.requiresOnboarding ? onboardingPath(destination) : destination, { replace: true });
   }, [providerError, loading, session, navigate, location.search]);
 
   return (

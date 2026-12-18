@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { apiClient, setApiAccessToken, setApiAuthFailureHandler } from '../../shared/api/client';
 import { getCurrentSession, isAuthMockEnabled, logout as logoutFromApi } from './authService';
 import { getAuthSession, setAuthSession, subscribeAuthSession } from '../../shared/auth/session';
 import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
-import { setApiAccessToken } from '../../shared/api/client';
 
-const AuthContext = createContext({ session: null, loading: false, error: null, retrySession: () => {}, setSession: () => {}, signOut: () => {} });
+const AuthContext = createContext({ session: null, loading: false, adminVerified: false, error: null, retrySession: () => {}, setSession: () => {}, signOut: () => {} });
 const MOCK_SESSION_KEY = 'devatlas:mock-session';
 
 function readMockSession() {
@@ -16,9 +16,21 @@ function readMockSession() {
 export function AuthProvider({ children }) {
   const [session, updateSession] = useState(readMockSession);
   const [loading, setLoading] = useState(!isAuthMockEnabled);
+  const [adminVerified, setAdminVerified] = useState(false);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const retrySession = useCallback(() => setAttempt(value => value + 1), []);
+
+  const clearExpiredSession = useCallback(() => {
+    updateSession(null);
+    setApiAccessToken(null);
+    setAuthSession(null);
+  }, []);
+
+  useEffect(() => {
+    setApiAuthFailureHandler(clearExpiredSession);
+    return () => setApiAuthFailureHandler(null);
+  }, [clearExpiredSession]);
 
   useEffect(() => subscribeAuthSession(() => {
     const current = getAuthSession();
@@ -53,6 +65,22 @@ export function AuthProvider({ children }) {
     return () => { active = false; };
   }, [attempt]);
 
+  useEffect(() => {
+    if (!session || session.user?.role !== 'administrator') {
+      setAdminVerified(false);
+      return undefined;
+    }
+    let active = true;
+    apiClient('/v1/auth/me', { cache: 'no-store' })
+      .then((result) => { if (active) setAdminVerified(result?.user?.role === 'administrator'); })
+      .catch((error) => {
+        if (!active) return;
+        setAdminVerified(false);
+        if (error?.status === 401) clearExpiredSession();
+      });
+    return () => { active = false; };
+  }, [session, clearExpiredSession]);
+
   const setSession = useCallback((nextSession) => {
     setError(null);
     updateSession(nextSession);
@@ -73,11 +101,12 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     session,
     loading,
+    adminVerified,
     error,
     retrySession,
     setSession,
     signOut,
-  }), [session, loading, error, retrySession, setSession, signOut]);
+  }), [session, loading, adminVerified, error, retrySession, setSession, signOut]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
