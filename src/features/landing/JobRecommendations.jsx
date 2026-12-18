@@ -252,7 +252,7 @@ function JobList({ items, openerRefs, onSelect }) {
                       aria-label={`View details for ${item.title}`}
                       onClick={() => onSelect(item.id)}
                     >
-                      <span>{item.title}</span>
+                      <span title={item.title}>{item.title}</span>
                       <ArrowUpRight size={14} aria-hidden="true" />
                     </button>
                   </h3>
