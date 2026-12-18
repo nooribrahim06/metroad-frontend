@@ -123,19 +123,34 @@ describe('MyProfile form feedback', () => {
     expect(patchCalls).toBe(0);
   });
 
-  it('deletes only after confirmation and returns to profile setup', async () => {
+  it('saves more than ten technologies because skills have no selection limit', async () => {
     const user = userEvent.setup();
+    let patchBody;
+    server.use(http.patch('*/api/v1/users/me/profile', async ({ request }) => {
+      patchBody = await request.json();
+      return HttpResponse.json({ profile: { ...profile, ...patchBody } });
+    }));
     renderWithProviders(<MyProfile />);
 
     await screen.findByRole('heading', { name: 'My profile' });
-    await user.click(screen.getByRole('button', { name: 'Delete' }));
-    const confirmation = screen.getByRole('dialog', { name: 'Delete this profile?' });
-    expect(window.localStorage.getItem(STORAGE_KEY)).not.toBeNull();
-    await user.type(within(confirmation).getByLabelText('Password'), 'test-password');
-    await user.click(within(confirmation).getByRole('button', { name: 'Delete profile' }));
+    await user.click(screen.getByRole('button', { name: 'Edit profile' }));
+    await user.click(screen.getByRole('button', { name: 'Skills & technologies (optional)' }));
+    const dialog = screen.getByRole('dialog', { name: 'Choose skills & technologies' });
+    const technologies = within(dialog).getAllByRole('checkbox');
+    expect(technologies).toHaveLength(12);
+    for (const technology of technologies) await user.click(technology);
+    await user.click(within(dialog).getByRole('button', { name: 'Save selection' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
-    expect(await screen.findByRole('heading', { name: 'Set up your profile' })).toBeInTheDocument();
-    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+    await waitFor(() => expect(patchBody).toEqual({ technologyIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }));
+  });
+
+  it('does not offer a way to delete the profile', async () => {
+    renderWithProviders(<MyProfile />);
+
+    await screen.findByRole('heading', { name: 'My profile' });
+    expect(screen.getByRole('button', { name: 'Edit profile' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /delete/i })).not.toBeInTheDocument();
   });
 });
 

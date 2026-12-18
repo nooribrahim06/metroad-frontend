@@ -4,13 +4,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getCareerLine } from '../career-lines';
-import { ArrowLeft, BarChart3, Bookmark, BriefcaseBusiness, Camera, ChevronDown, ExternalLink, FileText, Github, Globe, GraduationCap, Link as LinkIcon, Linkedin, MapPin, Network, PencilLine, Plus, Search, Trash2, Upload, UserRound, UserRoundCog, X } from 'lucide-react';
+import { ArrowLeft, BarChart3, Bookmark, BriefcaseBusiness, Camera, ChevronDown, Cpu, ExternalLink, FileText, Github, Globe, GraduationCap, Link as LinkIcon, Linkedin, MapPin, Network, PencilLine, Plus, Search, Upload, UserRound, UserRoundCog, X } from 'lucide-react';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
 import { ErrorState, LoadingState, RequestErrorMessage } from '../../shared/components/states';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { CountryFlag } from '../../shared/components/CountryFlag';
-import { createMyProfile, deleteMyProfile, getAvatarUploadConfig, getMyProfile, getProfileOptions, updateMyProfile, uploadAvatarDirect } from './profileApi';
+import { createMyProfile, getAvatarUploadConfig, getMyProfile, getProfileOptions, updateMyProfile, uploadAvatarDirect } from './profileApi';
 import './profile.css';
 
 const PROFILE_KEY = ['my-profile'];
@@ -64,7 +64,7 @@ function validateForm(form) {
   return errors;
 }
 
-function formPayload(form, profile, careerRoleIds) {
+function formPayload(form, profile, careerRoleIds, technologyIds) {
   const payload = {};
   const changed = (name) => !profile || String(form[name] ?? '') !== String(profile[name] ?? '');
   if (!profile || changed('fullName')) payload.fullName = form.fullName.trim();
@@ -77,18 +77,79 @@ function formPayload(form, profile, careerRoleIds) {
   else if (!profile && form.yearsOfExperience !== '') payload.yearsOfExperience = Number(form.yearsOfExperience);
   const originalRoles = profile?.careerRoleIds ?? [];
   if ((!profile && careerRoleIds.length > 0) || (profile && JSON.stringify(careerRoleIds) !== JSON.stringify(originalRoles))) payload.careerRoleIds = careerRoleIds;
+  const originalTechnologies = profile?.technologyIds ?? [];
+  if ((!profile && technologyIds.length > 0) || (profile && JSON.stringify(technologyIds) !== JSON.stringify(originalTechnologies))) payload.technologyIds = technologyIds;
   return payload;
+}
+
+function MultiOptionPicker({
+  titleId, eyebrow, title, description, searchPlaceholder, groupLabel, optionLabel,
+  emptyText, footerText, selectedHeading, emptySelectionText,
+  options, selectedIds, maxSelected = Infinity, onSave, onClose,
+}) {
+  const searchRef = useRef(null);
+  const [draftIds, setDraftIds] = useState(selectedIds);
+  const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    searchRef.current?.focus();
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') onClose();
+    }
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [onClose]);
+
+  const normalizedSearch = search.trim().toLowerCase();
+  const filteredOptions = options.filter((option) => option.label.toLowerCase().includes(normalizedSearch));
+  const limitReached = draftIds.length >= maxSelected;
+
+  return createPortal(<div className="career-role-dialog__backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section className="career-role-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <header className="career-role-dialog__header">
+        <div><p className="profile-eyebrow">{eyebrow}</p><h2 id={titleId}>{title}</h2><p>{description}</p></div>
+        <button type="button" className="career-role-dialog__close" aria-label={`Close ${title.toLowerCase()}`} onClick={onClose}><X size={21} /></button>
+      </header>
+      <label className="career-role-dialog__search"><Search size={19} aria-hidden="true" /><input ref={searchRef} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={searchPlaceholder} /></label>
+      <div className="career-role-dialog__body">
+        <div className="career-role-dialog__list" role="group" aria-label={groupLabel}>
+          {filteredOptions.map((option) => {
+            const selected = draftIds.includes(option.value);
+            return <label className="career-role-option" key={option.value}>
+              <input type="checkbox" checked={selected} disabled={!selected && limitReached} onChange={() => {
+                setDraftIds((current) => selected ? current.filter((id) => id !== option.value) : current.length < maxSelected ? [...current, option.value] : current);
+              }} />
+              <span className="career-role-option__text"><strong>{option.label}</strong><small>{optionLabel}</small></span>
+              <span className="career-role-option__check" aria-hidden="true">{selected ? '✓' : '+'}</span>
+            </label>;
+          })}
+          {filteredOptions.length === 0 && <p className="career-role-dialog__empty">{emptyText}</p>}
+        </div>
+        <aside className="career-role-dialog__selected"><strong>{selectedHeading} <span>{Number.isFinite(maxSelected) ? `${draftIds.length}/${maxSelected}` : draftIds.length}</span></strong>
+          {draftIds.length ? <div>{draftIds.map((id) => {
+            const option = options.find((item) => item.value === id);
+            return option && <span className="profile-role-chip" key={id}>{option.label}<button type="button" aria-label={`Remove ${option.label}`} onClick={() => setDraftIds((current) => current.filter((currentId) => currentId !== id))}><X size={13} aria-hidden="true" /></button></span>;
+          })}</div> : <p>{emptySelectionText}</p>}
+        </aside>
+      </div>
+      <footer className="career-role-dialog__footer"><span>{footerText}</span><div><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={() => onSave(draftIds)}>Save selection</Button></div></footer>
+    </section>
+  </div>, document.body);
 }
 
 function ProfileForm({ profile, onCancel, onSave, saving, options }) {
   const formRef = useRef(null);
   const photoInputRef = useRef(null);
-  const roleSearchRef = useRef(null);
   const [form, setForm] = useState(() => profileToForm(profile));
   const [careerRoleIds, setCareerRoleIds] = useState(() => profile?.careerRoleIds ?? []);
+  const [technologyIds, setTechnologyIds] = useState(() => profile?.technologyIds ?? []);
   const [rolePickerOpen, setRolePickerOpen] = useState(false);
-  const [draftCareerRoleIds, setDraftCareerRoleIds] = useState([]);
-  const [roleSearch, setRoleSearch] = useState('');
+  const [technologyPickerOpen, setTechnologyPickerOpen] = useState(false);
   const [uploadedPhoto, setUploadedPhoto] = useState(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [photoPreview, setPhotoPreview] = useState(profile?.avatarUrl ?? '');
@@ -101,7 +162,9 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
   useEffect(() => {
     setForm(profileToForm(profile));
     setCareerRoleIds(profile?.careerRoleIds ?? []);
+    setTechnologyIds(profile?.technologyIds ?? []);
     setRolePickerOpen(false);
+    setTechnologyPickerOpen(false);
     setUploadedPhoto(null);
     setUploadingPhoto(false);
     setPhotoPreview(profile?.avatarUrl ?? '');
@@ -110,21 +173,6 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
     setFormError('');
     setFormApiError(null);
   }, [profile]);
-
-  useEffect(() => {
-    if (!rolePickerOpen) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    roleSearchRef.current?.focus();
-    function closeOnEscape(event) {
-      if (event.key === 'Escape') setRolePickerOpen(false);
-    }
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [rolePickerOpen]);
 
   useEffect(() => {
     if (!Object.values(fieldErrors).some(Boolean)) return;
@@ -173,13 +221,15 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
     const validation = validateForm(form);
     setFieldErrors(validation);
     if (Object.keys(validation).length) return;
-    const payload = formPayload(form, profile, careerRoleIds);
+    const payload = formPayload(form, profile, careerRoleIds, technologyIds);
     const originalRoles = profile?.careerRoleIds ?? [];
     const rolesChanged = JSON.stringify(careerRoleIds) !== JSON.stringify(originalRoles);
+    const originalTechnologies = profile?.technologyIds ?? [];
+    const technologiesChanged = JSON.stringify(technologyIds) !== JSON.stringify(originalTechnologies);
     if (uploadedPhoto) {
       payload.avatarUpload = uploadedPhoto;
     } else if (removePhoto && profile?.avatarUrl) payload.avatarUpload = null;
-    if (profile && Object.keys(payload).length === 0 && !rolesChanged) {
+    if (profile && Object.keys(payload).length === 0 && !rolesChanged && !technologiesChanged) {
       onCancel();
       return;
     }
@@ -239,7 +289,7 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
           <Field name="yearsOfExperience" label="Years of experience" placeholder="e.g. 3" form={form} errors={fieldErrors} changeField={changeField} type="number" />
           <div className="profile-career-interests profile-field--wide">
             <label id="profile-career-roles-label">Career interests <span className="profile-optional">(optional)</span></label>
-            <button id="profile-career-roles" type="button" className="profile-career-interests__button" aria-labelledby="profile-career-roles-label" aria-expanded={rolePickerOpen} onClick={() => { setDraftCareerRoleIds(careerRoleIds); setRoleSearch(''); setRolePickerOpen(true); }}>
+            <button id="profile-career-roles" type="button" className="profile-career-interests__button" aria-labelledby="profile-career-roles-label" aria-expanded={rolePickerOpen} onClick={() => setRolePickerOpen(true)}>
               <span><BriefcaseBusiness size={18} aria-hidden="true" />{careerRoleIds.length ? 'Edit career interests' : 'Choose career interests'}</span><Plus size={19} aria-hidden="true" />
             </button>
             {careerRoleIds.length > 0 && <div className="profile-career-selection">
@@ -250,6 +300,20 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
               })}</div>
             </div>}
             {fieldErrors.careerRoleIds && <p className="profile-field__error" role="alert">{fieldErrors.careerRoleIds}</p>}
+          </div>
+          <div className="profile-career-interests profile-field--wide">
+            <label id="profile-technologies-label">Skills &amp; technologies <span className="profile-optional">(optional)</span></label>
+            <button id="profile-technologies" type="button" className="profile-career-interests__button" aria-labelledby="profile-technologies-label" aria-expanded={technologyPickerOpen} onClick={() => setTechnologyPickerOpen(true)}>
+              <span><Cpu size={18} aria-hidden="true" />{technologyIds.length ? 'Edit skills & technologies' : 'Choose skills & technologies'}</span><Plus size={19} aria-hidden="true" />
+            </button>
+            {technologyIds.length > 0 && <div className="profile-career-selection">
+              <div className="profile-career-selection__heading"><strong>Selected technologies</strong><span>{technologyIds.length}</span></div>
+              <div className="profile-career-selection__tags">{technologyIds.map((id) => {
+                const technology = options.technologies.find((item) => item.value === id);
+                return technology && <span className="profile-role-chip" key={id}>{technology.label}<button type="button" aria-label={`Remove ${technology.label}`} onClick={() => setTechnologyIds((current) => current.filter((currentId) => currentId !== id))}><X size={13} aria-hidden="true" /></button></span>;
+              })}</div>
+            </div>}
+            {fieldErrors.technologyIds && <p className="profile-field__error" role="alert">{fieldErrors.technologyIds}</p>}
           </div>
           <div className="profile-field profile-field--wide">
             <label htmlFor="profile-bio">About you <span className="profile-optional">(optional)</span></label>
@@ -275,37 +339,41 @@ function ProfileForm({ profile, onCancel, onSave, saving, options }) {
         {profile && <Button variant="secondary" onClick={onCancel}>Cancel</Button>}
         <Button type="submit" loading={saving || uploadingPhoto} disabled={saving || uploadingPhoto}>{profile ? 'Save changes' : 'Create profile'} <span aria-hidden="true">→</span></Button>
       </div>
-      {rolePickerOpen && createPortal(<div className="career-role-dialog__backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setRolePickerOpen(false); }}>
-        <section className="career-role-dialog" role="dialog" aria-modal="true" aria-labelledby="career-role-dialog-title">
-          <header className="career-role-dialog__header">
-            <div><p className="profile-eyebrow">Professional profile</p><h2 id="career-role-dialog-title">Choose career interests</h2><p>Select the roles you’re interested in. You can choose up to 10.</p></div>
-            <button type="button" className="career-role-dialog__close" aria-label="Close career interests" onClick={() => setRolePickerOpen(false)}><X size={21} /></button>
-          </header>
-          <label className="career-role-dialog__search"><Search size={19} aria-hidden="true" /><input ref={roleSearchRef} type="search" value={roleSearch} onChange={(event) => setRoleSearch(event.target.value)} placeholder="Search job titles" /></label>
-          <div className="career-role-dialog__body">
-            <div className="career-role-dialog__list" role="group" aria-label="Career roles">
-              {options.careerRoles.filter((role) => role.label.toLowerCase().includes(roleSearch.trim().toLowerCase())).map((role) => {
-                const selected = draftCareerRoleIds.includes(role.value);
-                return <label className="career-role-option" key={role.value}>
-                  <input type="checkbox" checked={selected} disabled={!selected && draftCareerRoleIds.length >= 10} onChange={() => {
-                    setDraftCareerRoleIds((current) => selected ? current.filter((id) => id !== role.value) : current.length < 10 ? [...current, role.value] : current);
-                  }} />
-                  <span className="career-role-option__text"><strong>{role.label}</strong><small>Career interest</small></span>
-                  <span className="career-role-option__check" aria-hidden="true">{selected ? '✓' : '+'}</span>
-                </label>;
-              })}
-              {options.careerRoles.filter((role) => role.label.toLowerCase().includes(roleSearch.trim().toLowerCase())).length === 0 && <p className="career-role-dialog__empty">No career roles match that search.</p>}
-            </div>
-            <aside className="career-role-dialog__selected"><strong>Selected <span>{draftCareerRoleIds.length}/10</span></strong>
-              {draftCareerRoleIds.length ? <div>{draftCareerRoleIds.map((id) => {
-                const role = options.careerRoles.find((item) => item.value === id);
-                return role && <span className="profile-role-chip" key={id}>{role.label}<button type="button" aria-label={`Remove ${role.label}`} onClick={() => setDraftCareerRoleIds((current) => current.filter((currentId) => currentId !== id))}><X size={13} aria-hidden="true" /></button></span>;
-              })}</div> : <p>Your selected roles will appear here.</p>}
-            </aside>
-          </div>
-          <footer className="career-role-dialog__footer"><span>Choose roles that best describe what you want to do.</span><div><Button variant="secondary" onClick={() => setRolePickerOpen(false)}>Cancel</Button><Button onClick={() => { setCareerRoleIds(draftCareerRoleIds); setFieldErrors((current) => ({ ...current, careerRoleIds: undefined })); setRolePickerOpen(false); }}>Save selection</Button></div></footer>
-        </section>
-      </div>, document.body)}
+      {rolePickerOpen && <MultiOptionPicker
+        titleId="career-role-dialog-title"
+        eyebrow="Professional profile"
+        title="Choose career interests"
+        description="Select the roles you’re interested in. You can choose up to 10."
+        searchPlaceholder="Search job titles"
+        groupLabel="Career roles"
+        optionLabel="Career interest"
+        emptyText="No career roles match that search."
+        footerText="Choose roles that best describe what you want to do."
+        selectedHeading="Selected"
+        emptySelectionText="Your selected roles will appear here."
+        options={options.careerRoles}
+        selectedIds={careerRoleIds}
+        maxSelected={10}
+        onClose={() => setRolePickerOpen(false)}
+        onSave={(ids) => { setCareerRoleIds(ids); setFieldErrors((current) => ({ ...current, careerRoleIds: undefined })); setRolePickerOpen(false); }}
+      />}
+      {technologyPickerOpen && <MultiOptionPicker
+        titleId="technology-dialog-title"
+        eyebrow="Professional profile"
+        title="Choose skills & technologies"
+        description="Select every technology you work with. There is no selection limit."
+        searchPlaceholder="Search technologies"
+        groupLabel="Skills and technologies"
+        optionLabel="Technology"
+        emptyText="No technologies match that search."
+        footerText="Pick every technology you have experience with."
+        selectedHeading="Selected"
+        emptySelectionText="Your selected technologies will appear here."
+        options={options.technologies}
+        selectedIds={technologyIds}
+        onClose={() => setTechnologyPickerOpen(false)}
+        onSave={(ids) => { setTechnologyIds(ids); setFieldErrors((current) => ({ ...current, technologyIds: undefined })); setTechnologyPickerOpen(false); }}
+      />}
     </form>
   );
 }
@@ -374,10 +442,10 @@ function ProfileAvatar({ src }) {
   return <img src={src} alt="" className="profile-avatar" onError={() => setImageFailed(true)} />;
 }
 
-function CareerInterestTags({ roles }) {
+function TagList({ items }) {
   const tagsRef = useRef(null);
   const measureRef = useRef(null);
-  const [visibleCount, setVisibleCount] = useState(roles.length);
+  const [visibleCount, setVisibleCount] = useState(items.length);
   const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
@@ -394,7 +462,7 @@ function CareerInterestTags({ roles }) {
       const totalWidth = roleWidths.reduce((sum, width) => sum + width, 0) + Math.max(0, roleWidths.length - 1) * gap;
 
       if (totalWidth <= availableWidth) {
-        setVisibleCount(roles.length);
+        setVisibleCount(items.length);
         return;
       }
 
@@ -411,29 +479,27 @@ function CareerInterestTags({ roles }) {
     };
 
     updateVisibleCount();
+    if (typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(updateVisibleCount);
     observer.observe(tags);
     return () => observer.disconnect();
-  }, [roles]);
+  }, [items]);
 
   return <>
     <div ref={measureRef} className="profile-detail-tags__measure" aria-hidden="true">
-      {roles.map((role) => <span key={role.value}>{role.label}</span>)}
-      <button type="button" className="profile-detail-tags__toggle">Show all ({roles.length})</button>
+      {items.map((item) => <span key={item.value}>{item.label}</span>)}
+      <button type="button" className="profile-detail-tags__toggle">Show all ({items.length})</button>
     </div>
     <div ref={tagsRef} className={`profile-detail-tags${showAll ? ' is-expanded' : ''}`}>
-      {(showAll ? roles : roles.slice(0, visibleCount)).map((role) => <span key={role.value}>{role.label}</span>)}
-      {!showAll && visibleCount < roles.length && <button type="button" className="profile-detail-tags__toggle" aria-expanded={false} onClick={() => setShowAll(true)}>Show all ({roles.length})</button>}
+      {(showAll ? items : items.slice(0, visibleCount)).map((item) => <span key={item.value}>{item.label}</span>)}
+      {!showAll && visibleCount < items.length && <button type="button" className="profile-detail-tags__toggle" aria-expanded={false} onClick={() => setShowAll(true)}>Show all ({items.length})</button>}
       {showAll && <button type="button" className="profile-detail-tags__toggle" aria-expanded="true" onClick={() => setShowAll(false)}>Show less</button>}
     </div>
   </>;
 }
 
-function ProfileDetails({ profile, options, onEdit, onDelete, deleting, deleteError }) {
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
+function ProfileDetails({ profile, options, onEdit }) {
   const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
-  const [deletePassword, setDeletePassword] = useState('');
-  const [deletePasswordError, setDeletePasswordError] = useState('');
   const avatarPreviewTriggerRef = useRef(null);
   const avatarPreviewCloseRef = useRef(null);
   const links = [
@@ -443,52 +509,15 @@ function ProfileDetails({ profile, options, onEdit, onDelete, deleting, deleteEr
   ].filter(({ href }) => href);
   const countryName = options.countries.find(({ value }) => value === profile.countryCode)?.label || profile.countryCode;
   const careerRoles = (profile.careerRoleIds ?? []).map((id) => options.careerRoles.find((role) => role.value === id)).filter(Boolean);
+  const technologies = (profile.technologyIds ?? []).map((id) => options.technologies.find((technology) => technology.value === id)).filter(Boolean);
   const experienceLevelLabels = { beginner: 'Beginner', junior: 'Junior', mid_level: 'Mid-level', senior: 'Senior', experienced: 'Experienced' };
   const experienceLevel = experienceLevelLabels[profile.experienceLevel] || String(profile.experienceLevel || 'beginner').replaceAll('_', ' ');
   const completeFields = [
     Boolean(profile.fullName), Boolean(profile.avatarUrl), Boolean(profile.headline), Boolean(countryName),
-    Boolean(profile.major), careerRoles.length > 0, profile.yearsOfExperience !== null && profile.yearsOfExperience !== undefined,
+    Boolean(profile.major), careerRoles.length > 0, technologies.length > 0, profile.yearsOfExperience !== null && profile.yearsOfExperience !== undefined,
     Boolean(profile.bio), links.length > 0,
   ];
   const completeness = Math.round((completeFields.filter(Boolean).length / completeFields.length) * 100);
-
-  function closeDeleteConfirmation() {
-    setConfirmingDelete(false);
-    setDeletePassword('');
-    setDeletePasswordError('');
-  }
-
-  async function confirmDelete(event) {
-    event.preventDefault();
-    if (!deletePassword.trim()) {
-      setDeletePasswordError('Enter your password to continue.');
-      return;
-    }
-    setDeletePasswordError('');
-    try {
-      await onDelete(deletePassword);
-    } catch (error) {
-      setDeletePasswordError(error?.details?.error?.message || error?.message || 'Your profile could not be deleted.');
-    }
-  }
-
-  useEffect(() => {
-    if (!confirmingDelete) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    function closeOnEscape(event) {
-      if (event.key === 'Escape') {
-        setConfirmingDelete(false);
-        setDeletePassword('');
-        setDeletePasswordError('');
-      }
-    }
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [confirmingDelete]);
 
   useEffect(() => {
     if (!avatarPreviewOpen) return undefined;
@@ -526,29 +555,9 @@ function ProfileDetails({ profile, options, onEdit, onDelete, deleting, deleteEr
           </div>
           <div className="profile-details__actions">
             <Button variant="secondary" leadingIcon={PencilLine} onClick={onEdit}>Edit profile</Button>
-            <Button variant="secondary" leadingIcon={Trash2} className="profile-delete-trigger" aria-expanded={confirmingDelete} onClick={() => confirmingDelete ? closeDeleteConfirmation() : setConfirmingDelete(true)}>Delete</Button>
           </div>
           <p className="profile-updated">Updated {new Date(profile.updatedAt).toLocaleString()}</p>
         </div>
-        {confirmingDelete && createPortal(<div className="career-role-dialog__backdrop profile-delete-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDeleteConfirmation(); }}>
-          <section className="career-role-dialog profile-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-delete-title">
-            <header className="career-role-dialog__header">
-              <div><p className="profile-eyebrow">Security confirmation</p><h2 id="profile-delete-title">Delete this profile?</h2><p>Your professional profile details will be deleted. Your DevAtlas account will remain.</p></div>
-              <button type="button" className="career-role-dialog__close" aria-label="Close confirmation" onClick={closeDeleteConfirmation}><X size={21} aria-hidden="true" /></button>
-            </header>
-            <form className="profile-delete-dialog__form" onSubmit={confirmDelete}>
-              <label className="profile-delete-dialog__password" htmlFor="profile-delete-password">Password
-                <input id="profile-delete-password" type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => { setDeletePassword(event.target.value); setDeletePasswordError(''); }} aria-invalid={Boolean(deletePasswordError || deleteError)} required />
-              </label>
-              {deletePasswordError && <p className="profile-form__error" role="alert">{deletePasswordError}</p>}
-              {deleteError && <RequestErrorMessage error={deleteError} compact />}
-              <footer className="career-role-dialog__footer">
-                <span>Confirm your password to continue.</span>
-                <div><Button variant="secondary" onClick={closeDeleteConfirmation}>Cancel</Button><Button type="submit" className="profile-delete-confirm__button" loading={deleting} disabled={deleting || !deletePassword.trim()}>Delete profile</Button></div>
-              </footer>
-            </form>
-          </section>
-        </div>, document.body)}
         {avatarPreviewOpen && createPortal(<div className="profile-avatar-preview" onMouseDown={(event) => { if (event.target === event.currentTarget) setAvatarPreviewOpen(false); }}>
           <section className="profile-avatar-preview__dialog" role="dialog" aria-modal="true" aria-label={`${profile.fullName}'s profile photo`}>
             <button ref={avatarPreviewCloseRef} type="button" className="profile-avatar-preview__close" aria-label="Close photo preview" onClick={() => setAvatarPreviewOpen(false)}><X size={22} aria-hidden="true" /></button>
@@ -560,7 +569,10 @@ function ProfileDetails({ profile, options, onEdit, onDelete, deleting, deleteEr
         <Card className="profile-detail-panel profile-about-panel">
           <section><h3>About</h3><p>{profile.bio || <span className="profile-detail-empty">Add a short introduction about yourself.</span>}</p></section>
           <section className="profile-detail-panel__career"><h3>Career interests</h3>
-            {careerRoles.length ? <CareerInterestTags roles={careerRoles} /> : <p className="profile-detail-empty">No career interests added yet.</p>}
+            {careerRoles.length ? <TagList items={careerRoles} /> : <p className="profile-detail-empty">No career interests added yet.</p>}
+          </section>
+          <section className="profile-detail-panel__career"><h3>Skills &amp; technologies</h3>
+            {technologies.length ? <TagList items={technologies} /> : <p className="profile-detail-empty">No skills or technologies added yet.</p>}
           </section>
         </Card>
         <div className="profile-overview-side">
@@ -610,18 +622,8 @@ export function MyProfile() {
       }
     },
   });
-  const deleteMutation = useMutation({
-    mutationFn: ({ password }) => deleteMyProfile(password),
-    onSuccess: () => {
-      queryClient.setQueryData(PROFILE_KEY, null);
-      setEditing(false);
-    },
-  });
   function save(payload) {
     return saveMutation.mutateAsync({ payload, isCreate: profileQuery.data === null });
-  }
-  function deleteProfile(password) {
-    return deleteMutation.mutateAsync({ password });
   }
 
   if (profileQuery.isPending) return <PageContainer className="page profile-page"><LoadingState message="Loading your profile…" /></PageContainer>;
@@ -632,7 +634,7 @@ export function MyProfile() {
   </PageContainer>;
 
   const profile = profileQuery.data;
-  const options = optionsQuery.data ?? { countries: [], careerRoles: [] };
+  const options = optionsQuery.data ?? { countries: [], careerRoles: [], technologies: [] };
   const showForm = profile === null || editing;
   return (
     <PageContainer className={`page profile-page${showForm ? ' profile-page--setup' : ''}`}>
@@ -676,9 +678,6 @@ export function MyProfile() {
           profile={profile}
           options={options}
           onEdit={() => setEditing(true)}
-          onDelete={deleteProfile}
-          deleting={deleteMutation.isPending}
-          deleteError={deleteMutation.isError ? deleteMutation.error : null}
         />
       </div>}
     </PageContainer>

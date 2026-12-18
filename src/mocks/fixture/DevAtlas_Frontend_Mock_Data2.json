@@ -49,6 +49,7 @@
       "fullName": "Nour Ibrahim",
       "countryCode": "EGY",
       "careerRoleIds": [5, 28],
+      "technologyIds": [1, 3, 7],
       "major": "Biomedical Engineering",
       "headline": "Biomedical engineering student exploring backend development",
       "bio": "Building DevAtlas while learning data systems and backend engineering.",
@@ -61,7 +62,8 @@
     "updateProfile": {
       "headline": "Backend developer and biomedical engineering student",
       "bio": null,
-      "careerRoleIds": [5]
+      "careerRoleIds": [5],
+      "technologyIds": [1, 3, 7]
     },
     "deleteProfile": {
       "password": "DevAtlas123"
@@ -234,6 +236,14 @@
             { "value": 9, "label": "Data engineer" },
             { "value": 23, "label": "DevOps" },
             { "value": 28, "label": "Frontend" }
+          ],
+          "technologies": [
+            { "value": 1, "label": "JavaScript" },
+            { "value": 3, "label": "React" },
+            { "value": 7, "label": "SQL" },
+            { "value": 8, "label": "PostgreSQL" },
+            { "value": 9, "label": "Docker" },
+            { "value": 12, "label": "AWS" }
           ]
         }
       }
@@ -247,6 +257,7 @@
             "fullName": "Nour Ibrahim",
             "countryCode": "EGY",
             "careerRoleIds": [5, 28],
+            "technologyIds": [1, 3, 7],
             "major": "Biomedical Engineering",
             "headline": "Biomedical engineering student exploring backend development",
             "bio": "Building DevAtlas while learning data systems and backend engineering.",
@@ -274,6 +285,7 @@
             "fullName": "Nour Ibrahim",
             "countryCode": "EGY",
             "careerRoleIds": [5, 28],
+            "technologyIds": [1, 3, 7],
             "major": "Biomedical Engineering",
             "headline": "Biomedical engineering student exploring backend development",
             "bio": "Building DevAtlas while learning data systems and backend engineering.",
@@ -297,6 +309,7 @@
             "fullName": "Nour Ibrahim",
             "countryCode": "EGY",
             "careerRoleIds": [5],
+            "technologyIds": [1, 3, 7],
             "major": "Biomedical Engineering",
             "headline": "Backend developer and biomedical engineering student",
             "bio": null,
