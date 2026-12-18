@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight, BriefcaseBusiness, Check, ExternalLink, Sparkles, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowUpRight, BriefcaseBusiness, Check, ExternalLink, X } from 'lucide-react';
 import { useAuthSession } from '../../shared/auth/useAuthSession';
 import { RequestErrorMessage } from '../../shared/components';
 import {
@@ -12,6 +12,7 @@ import {
   jobRecommendationsEnabled,
   safeApplicationUrl,
 } from './jobRecommendationsApi';
+import { JobLogo } from './JobLogo';
 
 const MAX_ITEMS = 3;
 
@@ -23,17 +24,12 @@ function workModeTone(workMode) {
   return 'default';
 }
 
-function companyInitial(item) {
-  const label = (item?.companyName || item?.title || '?').trim();
-  return label ? label[0].toUpperCase() : '?';
-}
-
 function JobDetailDialog({ item, opener, onClose }) {
   const session = useAuthSession();
   const dialog = useRef(null);
   const close = useRef(null);
   const detailQuery = useQuery({
-    queryKey: ['job-detail', item.id],
+    queryKey: ['job-detail', session?.userId, item.id],
     queryFn: ({ signal }) => getJobDetail(item.id, { signal }),
     staleTime: 60_000,
     retry: false,
@@ -80,8 +76,13 @@ function JobDetailDialog({ item, opener, onClose }) {
         <button ref={close} type="button" className="job-detail-close" aria-label="Close recommendation" onClick={onClose}>
           <X size={22} />
         </button>
-        <p className="eyebrow">{sourceLabel ? `Via ${sourceLabel}` : 'Recommended job'}</p>
-        <h2 id="job-detail-title">{detail.title}</h2>
+        <div className="job-detail-head">
+          <JobLogo item={detailQuery.data ?? item} fallbackItem={item} className="job-detail-logo" />
+          <div>
+            <p className="eyebrow">{sourceLabel ? `Via ${sourceLabel}` : 'Recommended job'}</p>
+            <h2 id="job-detail-title">{detail.title}</h2>
+          </div>
+        </div>
         {metaParts.length > 0 && <p className="landing-caption">{metaParts.join(' · ')}</p>}
         {explanation && <p className="job-detail-match">{explanation}</p>}
 
@@ -207,57 +208,68 @@ function renderRecommendationsBody({ enabled, query, openerRefs, onSelect }) {
     );
   }
 
+  return <JobList items={items} openerRefs={openerRefs} onSelect={onSelect} />;
+}
+
+function JobList({ items, openerRefs, onSelect }) {
+  const [mode, setMode] = useState(null);
+  const modes = [...new Set(items.map(item => formatWorkMode(item.workMode)).filter(Boolean))];
+  const active = modes.includes(mode) ? mode : null;
+  const byMode = value => items.filter(item => !value || formatWorkMode(item.workMode) === value);
+
   return (
-    <ul className="job-rec-list" aria-label="Recommended jobs">
-      {items.map((item) => {
-        const workModeLabel = formatWorkMode(item.workMode);
-        const modeTone = workModeTone(item.workMode);
-        const sourceLabel = item.sourceName || item.source;
-        const metaParts = [item.companyName, item.eligibility || item.location || item.countryName].filter(Boolean);
-        const explanation = formatMatchExplanation(item);
-        return (
-          <li key={item.id} className="job-rec-item" data-mode={modeTone}>
-            <div className="job-rec-item__main">
-              <span className="job-rec-item__avatar" aria-hidden="true">{companyInitial(item)}</span>
-              <div className="job-rec-item__body">
-                <h3 className="job-rec-item__heading">
-                  <button
-                    ref={(node) => {
-                      if (node) openerRefs.current.set(item.id, node);
-                      else openerRefs.current.delete(item.id);
-                    }}
-                    type="button"
-                    className="job-rec-item__trigger"
-                    aria-label={`View details for ${item.title}`}
-                    onClick={() => onSelect(item.id)}
-                  >
-                    <span>{item.title}</span>
-                    <ArrowUpRight size={14} aria-hidden="true" />
-                  </button>
-                </h3>
-                {(metaParts.length > 0 || sourceLabel) && (
-                  <div className="job-rec-item__meta">
-                    {metaParts.length > 0 && <span className="job-rec-item__place">{metaParts.join(' · ')}</span>}
-                    {sourceLabel && <span className="job-rec-item__source">via {sourceLabel}</span>}
-                  </div>
+    <>
+      {modes.length > 0 && (
+        <div className="contributions-filters job-rec-filters" role="group" aria-label="Filter jobs by work mode">
+          {[null, ...modes].map(value => (
+            <button
+              key={value ?? 'all'}
+              type="button"
+              className="contributions-filter-chip"
+              aria-pressed={active === value}
+              onClick={() => setMode(value)}
+            >
+              {value ?? 'All'} <b>{byMode(value).length}</b>
+            </button>
+          ))}
+        </div>
+      )}
+      <ul className="job-rec-list" aria-label="Recommended jobs">
+        {byMode(active).map((item) => {
+          const workModeLabel = formatWorkMode(item.workMode);
+          const modeTone = workModeTone(item.workMode);
+          return (
+            <li key={item.id} className="job-rec-item" data-mode={modeTone}>
+              <div className="job-rec-item__main">
+                <JobLogo item={item} />
+                <div className="job-rec-item__body">
+                  <h3 className="job-rec-item__heading">
+                    <button
+                      ref={(node) => {
+                        if (node) openerRefs.current.set(item.id, node);
+                        else openerRefs.current.delete(item.id);
+                      }}
+                      type="button"
+                      className="job-rec-item__trigger"
+                      aria-label={`View details for ${item.title}`}
+                      onClick={() => onSelect(item.id)}
+                    >
+                      <span>{item.title}</span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </button>
+                  </h3>
+                </div>
+                {workModeLabel && (
+                  <span className="job-rec-mode" data-mode={modeTone}>
+                    {workModeLabel}
+                  </span>
                 )}
               </div>
-              {workModeLabel && (
-                <span className="job-rec-mode" data-mode={modeTone}>
-                  {workModeLabel}
-                </span>
-              )}
-            </div>
-            {explanation && (
-              <p className="job-rec-item__match">
-                <Sparkles size={12} aria-hidden="true" />
-                <span>{explanation}</span>
-              </p>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }
 
@@ -271,6 +283,9 @@ export function JobRecommendations() {
     retry: false,
     staleTime: 60_000,
   });
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('job');
+  const returnJobId = enabled && /^[1-9]\d{0,18}$/.test(requested ?? '') ? requested : null;
   const [selectedId, setSelectedId] = useState(null);
   const openerRefs = useRef(new Map());
 
@@ -280,7 +295,17 @@ export function JobRecommendations() {
 
   if (!session) return null;
 
-  const selectedItem = query.data?.items?.find((item) => item.id === selectedId) ?? null;
+  const selectedItem = query.data?.items?.find(item => item.id === (returnJobId ?? selectedId))
+    ?? (returnJobId ? { id: returnJobId, title: 'Job details' } : null);
+
+  function closeDetails() {
+    setSelectedId(null);
+    if (returnJobId) {
+      const next = new URLSearchParams(params);
+      next.delete('job');
+      setParams(next, { replace: true, preventScrollReset: true });
+    }
+  }
 
   return (
     <section className="dashboard-card dashboard-job" aria-labelledby="job-recommendation-title">
@@ -304,7 +329,7 @@ export function JobRecommendations() {
           key={selectedItem.id}
           item={selectedItem}
           opener={openerRefs.current.get(selectedItem.id) ?? null}
-          onClose={() => setSelectedId(null)}
+          onClose={closeDetails}
         />
       )}
     </section>

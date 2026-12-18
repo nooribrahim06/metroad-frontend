@@ -210,35 +210,51 @@ it('keeps salary analytics usable when the API has no role filters', async () =>
   expect(await salaries.findByText('$47,200')).toBeInTheDocument();
 });
 
-it('lets guests preview interactive job skill matching and directs them to sign in', async () => {
-  vi.stubEnv('VITE_ENABLE_MOCKS', 'true');
+it('shows public statistics and routes every preview through sign-in without requesting private data', async () => {
+  vi.stubEnv('VITE_ENABLE_MOCKS', 'false');
   let requests = 0;
-  server.use(http.get('*/api/v1/jobs/recommendations', () => { requests++; return HttpResponse.json({}); }));
-
+  server.use(
+    http.get('*/api/v1/jobs/filters', () => HttpResponse.json({
+      total: 1543,
+      options: {
+        skills: [{ value: 'react', label: 'React', count: 76 }],
+        workMode: [{ value: 'REMOTE', label: 'REMOTE', count: 501 }],
+        source: [{ value: 'remotive', label: 'Remotive', count: 700 }],
+      },
+    })),
+    http.get('*/api/v1/jobs/:id', () => { requests++; return HttpResponse.json({}); }),
+  );
   const user = userEvent.setup();
   home();
   const jobs = within(await screen.findByRole('region', { name: /See where your skills lead/i }));
-
-  // Default preview starts with Frontend Engineer top match and no invented percentages
-  expect(jobs.getByRole('heading', { name: /Frontend Engineer/ })).toBeInTheDocument();
-  expect(jobs.getByRole('link', { name: 'Sign in to view Frontend Engineer' }).getAttribute('href')).toMatch(/^\/sign-in\?returnTo=/);
-  expect(jobs.getByText('Matches Frontend · React · TypeScript')).toBeInTheDocument();
-  expect(jobs.queryByText(/%/)).not.toBeInTheDocument();
-
-  // Toggle role and skills to shift top match to AI / ML Engineer
-  await user.click(jobs.getByRole('button', { name: 'Frontend' }));
-  await user.click(jobs.getByRole('button', { name: 'React' }));
-  await user.click(jobs.getByRole('button', { name: 'TypeScript' }));
-  await user.click(jobs.getByRole('button', { name: 'AI / ML' }));
-  await user.click(jobs.getByRole('button', { name: 'Python' }));
-
-  const headings = jobs.getAllByRole('heading', { level: 3 }).map((node) => node.textContent);
-  expect(headings[0]).toBe('AI / ML Engineer');
-  expect(jobs.getByText('Matches AI / ML · Python')).toBeInTheDocument();
-
-  const signInLink = jobs.getByRole('link', { name: /Sign in for job matches/i });
-  expect(signInLink.getAttribute('href')).toMatch(/^\/sign-in\?returnTo=/);
+  expect(await jobs.findByText('1,543')).toBeInTheDocument();
+  expect(jobs.getByText('501')).toBeInTheDocument();
+  expect(jobs.queryByText('Sample data')).not.toBeInTheDocument();
+  const links = jobs.getAllByRole('link', { name: /Sign in to view/ });
+  expect(links).toHaveLength(3);
+  for (const link of links) {
+    const url = new URL(link.href);
+    expect(url.pathname).toBe('/sign-in');
+    expect(url.searchParams.get('returnTo')).toMatch(/[?&]job=\d+/);
+  }
+  await user.click(jobs.getByRole('button', { name: 'Skills' }));
+  expect(jobs.getByText('76')).toBeInTheDocument();
+  await user.click(jobs.getByRole('button', { name: 'Sources' }));
+  expect(jobs.getByText('700')).toBeInTheDocument();
   expect(requests).toBe(0);
+});
+
+it('opens a guest selection after authentication even outside the personal shortlist', async () => {
+  await signIn();
+  server.use(http.get('*/api/v1/jobs/777', ({ request }) => {
+    if (!request.headers.get('authorization')) return new HttpResponse(null, { status: 401 });
+    return HttpResponse.json({ id: '777', title: 'Data Engineer', descriptionText: 'Build pipelines', applyUrl: 'https://example.org/777' });
+  }));
+  renderWithProviders(<JobRecommendations />, { initialEntries: ['/?job=777'] });
+  expect(await screen.findByText('Build pipelines')).toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: 'Data Engineer' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Close recommendation' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
 it('does not present sample stations or personal job matches as live API data', async () => {
@@ -323,6 +339,7 @@ it('requests /api/v1/jobs/recommendations with limit=3, preserves server order, 
             id: '901',
             title: 'Platform Engineer',
             companyName: 'CloudScale',
+            companyLogoUrl: 'https://cdn.example.com/logos/cloudscale.png',
             source: 'himalayas',
             sourceName: 'Himalayas',
             workMode: 'REMOTE',
@@ -369,14 +386,19 @@ it('requests /api/v1/jobs/recommendations with limit=3, preserves server order, 
   expect(Array.from(seenUrls[0].searchParams.entries())).toEqual([['limit', '3']]);
   expect(seenAuth[0]).toMatch(/^Bearer /);
 
-  expect(within(list).getByText('Matches DevOps · Docker · Kubernetes')).toBeInTheDocument();
-  expect(within(list).getByText('Matches Node.js')).toBeInTheDocument();
-  expect(within(list).getByText('Matches Backend')).toBeInTheDocument();
-  expect(within(list).getByText('via Himalayas')).toBeInTheDocument();
   expect(within(list).getByText('Remote')).toBeInTheDocument();
   expect(within(list).getByText('Hybrid')).toBeInTheDocument();
   expect(within(list).getByText('On-site')).toBeInTheDocument();
+  expect(list.querySelector('img[src="https://cdn.example.com/logos/cloudscale.png"]')).toBeInTheDocument();
   expect(within(list).queryByText(/%/)).not.toBeInTheDocument();
+
+  const filters = within(screen.getByRole('group', { name: 'Filter jobs by work mode' }));
+  const user = userEvent.setup();
+  await user.click(filters.getByRole('button', { name: 'Hybrid 1' }));
+  expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+  expect(within(list).getByText('Hybrid')).toBeInTheDocument();
+  await user.click(filters.getByRole('button', { name: 'All 3' }));
+  expect(within(list).getAllByRole('listitem')).toHaveLength(3);
 });
 
 it.each([
@@ -500,6 +522,10 @@ it('keeps disabled live job integration from making requests', async () => {
 it('loads full job detail and safe application link when opening a recommendation', async () => {
   await signIn();
   server.use(
+    http.get('*/api/v1/jobs/recommendations', () => HttpResponse.json({
+      status: 'OK',
+      items: [{ id: '182', title: 'Frontend Engineer', matchedSkills: [], matchedRoles: [], companyLogoUrl: '/logos/example.svg' }],
+    })),
     http.get('*/api/v1/jobs/182', () => HttpResponse.json({
       id: '182',
       title: 'Frontend Engineer',
@@ -520,6 +546,7 @@ it('loads full job detail and safe application link when opening a recommendatio
   await user.click(buttons[0]);
   const dialog = screen.getByRole('dialog', { name: 'Frontend Engineer' });
   expect(await within(dialog).findByText('Detailed listing description from /jobs/182.')).toBeInTheDocument();
+  expect(dialog.querySelector('.job-detail-logo img')).toHaveAttribute('src', '/logos/example.svg');
   expect(within(dialog).getByText('Example Labs · Worldwide remote · Remote')).toBeInTheDocument();
   expect(within(dialog).getByRole('link', { name: /Apply on Himalayas/ })).toHaveAttribute('href', 'https://example.com/jobs/frontend-182');
 });

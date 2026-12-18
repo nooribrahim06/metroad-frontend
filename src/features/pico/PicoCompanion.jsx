@@ -89,6 +89,7 @@ export function PicoCompanion({ profile }) {
     }
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) return undefined;
+    const mobile = window.matchMedia?.('(max-width: 640px)');
 
     let lastY = window.scrollY || 0;
     let frameId = null;
@@ -109,6 +110,7 @@ export function PicoCompanion({ profile }) {
     };
 
     const handleScroll = () => {
+      if (mobile?.matches) return;
       const currentY = window.scrollY || 0;
       const delta = currentY - lastY;
       lastY = currentY;

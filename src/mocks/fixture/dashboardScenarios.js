@@ -43,6 +43,13 @@ const recommendedItems = [
   },
 ];
 
+// Details intentionally omit logos so the dialog retains the list image.
+const logoFiles = { 182: 'example-labs', 204: 'northstar', 219: 'nile-craft' };
+export const listingsWithLogos = recommendedItems.map(item => ({
+  ...item,
+  companyLogoUrl: `/job-logos/${logoFiles[item.id]}.svg`,
+}));
+
 export const mockJobDetailsById = {
   182: {
     ...recommendedItems[0],
@@ -75,7 +82,7 @@ export const dashboardScenarioRoutes = {
     unavailable: { status: 503, body: { error: { code: 'SERVICE_UNAVAILABLE', message: 'Station recommendations are temporarily unavailable.' } } },
   },
   'GET /api/v1/jobs/recommendations': {
-    ok: { status: 200, body: { status: 'OK', items: recommendedItems } },
+    ok: { status: 200, body: { status: 'OK', items: listingsWithLogos } },
     needsProfile: { status: 200, body: { status: 'NEEDS_PROFILE', items: [] } },
     noMatches: { status: 200, body: { status: 'NO_MATCHES', items: [] } },
     rateLimited: { status: 429, body: { error: { code: 'RATE_LIMITED', message: 'Too many requests. Please wait before trying again.', details: { retryAfterSeconds: 30 } } } },

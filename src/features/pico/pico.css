@@ -982,19 +982,43 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+.mobile-pico-button { display: none; }
+
 @media (max-width: 640px) {
+  .site-nav.is-open {
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+  }
+
+  .mobile-pico-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    min-height: var(--target-min-size);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-primary);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .pico-launcher-row,
+  .pico-dock--minimized,
+  .pico-drawer__controls [aria-label="Minimize Pico"] {
+    display: none;
+  }
+
+  .pico-drawer {
+    max-height: calc(100dvh - 2rem - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .pico-dock {
     right: 0.75rem;
     bottom: 0.75rem;
-  }
-
-  .pico-launcher .pico-sprite {
-    width: 74px;
-    height: 74px;
-  }
-
-  .pico-minimize-fab {
-    opacity: 1;
   }
 
   .pico-drawer__prompts {

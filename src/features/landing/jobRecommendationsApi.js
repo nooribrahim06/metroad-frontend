@@ -31,6 +31,27 @@ export function safeApplicationUrl(value) {
   }
 }
 
+export function safeJobLogoUrl(item) {
+  const candidates = [
+    item?.companyLogoUrl,
+    item?.companyLogo,
+    item?.logoUrl,
+    item?.logo,
+    item?.company?.logoUrl,
+    item?.company?.logo,
+    item?.imageUrl,
+    item?.image,
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate !== 'string' || !candidate.trim()) continue;
+    const trimmed = candidate.trim();
+    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+    const safe = safeApplicationUrl(trimmed);
+    if (safe) return safe;
+  }
+  return null;
+}
+
 export function formatMatchExplanation(item) {
   const role = Array.isArray(item?.matchedRoles) ? item.matchedRoles.find(text)?.trim() : null;
   const skills = Array.isArray(item?.matchedSkills)
@@ -93,11 +114,38 @@ export async function getJobRecommendations({ limit = 3, signal } = {}) {
   return data;
 }
 
+export async function getJobMarket({ signal }) {
+  const path = jobsBasePath();
+  // The API excludes non-technical roles by default. Count the full active catalogue.
+  const domain = 'domain=TECHNICAL,UNKNOWN,NON_TECHNICAL';
+  const options = { signal, omitAccessToken: true };
+  const [stats, page] = await Promise.all([
+    apiClient(`${path}/filters?${domain}`, options),
+    apiClient(`${path}?${domain}&limit=3&sort=newest`, options),
+  ]);
+  const { total, options: facets } = stats?.data ?? stats ?? {};
+  const { items } = page?.data ?? page ?? {};
+  const validCount = n => Number.isSafeInteger(n) && n >= 0;
+  const validGroup = group => Array.isArray(group) && group.every(row =>
+    text(row?.label) && text(row.value) && validCount(row.count) && row.count <= total);
+  if (!validCount(total) || !['source', 'skills', 'workMode'].every(key => validGroup(facets?.[key]))
+    || !Array.isArray(items) || items.some(job => !optionalString(job?.companyName) || !text(job?.id) || !/^[1-9]\d{0,18}$/.test(job.id) || !text(job.title))) {
+    throw new ApiError('Invalid job market response.', { code: 'INVALID_RESPONSE', status: 400 });
+  }
+  return {
+    total, facets,
+    items: items.slice(0, 3).map(job => ({
+      id: job.id, title: job.title, companyName: job.companyName,
+      companyLogoUrl: safeJobLogoUrl(job), workMode: formatWorkMode(job.workMode),
+    })),
+  };
+}
+
 export async function getJobDetail(jobId, { signal } = {}) {
   if (!text(jobId)) {
     throw new ApiError('Invalid job identifier.', { status: 400, code: 'INVALID_REQUEST' });
   }
-  const payload = await apiClient(`${jobsBasePath()}/${encodeURIComponent(jobId.trim())}`, { signal });
+  const payload = await apiClient(`${jobsBasePath()}/${encodeURIComponent(jobId.trim())}`, { signal, authenticated: true });
   const detail = payload?.data ?? payload?.job ?? payload;
   if (!detail || typeof detail !== 'object' || !text(detail.id) || !text(detail.title)) {
     throw new ApiError('The job service returned an unexpected response.', { code: 'INVALID_RESPONSE' });
@@ -108,12 +156,13 @@ export async function getJobDetail(jobId, { signal } = {}) {
     id: detail.id,
     title: detail.title,
     companyName: detail.companyName ?? null,
+    companyLogoUrl: detail.companyLogoUrl ?? detail.companyLogo ?? detail.logoUrl ?? detail.logo ?? detail.company?.logoUrl ?? detail.imageUrl ?? null,
     source: detail.source ?? null,
     sourceName: detail.sourceName ?? null,
     workMode: detail.workMode ?? null,
-    location: detail.location ?? detail.countryName ?? null,
-    eligibility: detail.eligibility ?? null,
-    description: detail.description ?? null,
+    location: detail.location ?? detail.locationText ?? detail.countryName ?? null,
+    eligibility: detail.eligibility ?? detail.remoteEligibilityText ?? null,
+    description: detail.description ?? detail.descriptionText ?? null,
     skills: Array.isArray(detail.skills) ? detail.skills.filter(text) : [],
     roles: Array.isArray(detail.roles) ? detail.roles.filter(text) : [],
     publishedAt: detail.publishedAt ?? null,

@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { createCvExtractionHandlers } from '../../features/cv-extraction/mocks/handlers';
 import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 import { fixtureData as data, fixtureScenario, selectedScenario, readStored, storeValue, sessionKey, profileKey } from './scenarios';
-import { mockJobDetailsById } from './dashboardScenarios';
+import { listingsWithLogos, mockJobDetailsById } from './dashboardScenarios';
 
 const response = scenario => scenario.status === 204
   ? new HttpResponse(null, { status: 204 })
@@ -212,7 +212,22 @@ const fixtureCvHandlers = createCvExtractionHandlers({
 
 export const fixtureHandlers = [
   ...routes,
-  http.get('*/api/v1/jobs/:id', ({ params }) => {
+  http.get('*/api/v1/jobs', () => HttpResponse.json({ items: listingsWithLogos, nextCursor: null })),
+  http.get('*/api/v1/jobs/filters', () => {
+    const options = {};
+    for (const key of ['workMode', 'source', 'skills']) {
+      const counts = new Map();
+      for (const job of listingsWithLogos) {
+        for (const label of key === 'skills' ? job.skills : [job[key]]) {
+          counts.set(label, (counts.get(label) ?? 0) + 1);
+        }
+      }
+      options[key] = [...counts].map(([value, count]) => ({ value, count, label: value }));
+    }
+    return HttpResponse.json({ total: listingsWithLogos.length, options });
+  }),
+  http.get('*/api/v1/jobs/:id', ({ params, request }) => {
+    if (!request.headers.get('authorization')) return HttpResponse.json({ error: { code: 'UNAUTHORIZED' } }, { status: 401 });
     const detail = mockJobDetailsById[String(params.id)];
     if (!detail) {
       return HttpResponse.json({

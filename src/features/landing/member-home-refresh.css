@@ -766,7 +766,7 @@
 .member-home--v2 .member-outlook .dashboard-job {
   grid-column: auto;
   padding: 18px 20px;
-  gap: 10px;
+  gap: 8px;
   min-height: 0;
   border: 2px solid color-mix(in srgb, var(--journey-ink) 18%, var(--color-border));
   border-bottom-width: 4px;
@@ -857,6 +857,11 @@
   gap: 5px;
   margin-bottom: 8px;
 }
+.member-outlook .job-rec-filters { margin-bottom: 0; }
+.member-outlook .job-rec-head { min-height: 44px; }
+.member-outlook .job-rec-list:has(> :nth-child(3)) { flex: 1; grid-auto-rows: 1fr; }
+.member-outlook .job-rec-item { min-height: 58px; }
+.member-outlook .job-rec-mode { min-height: 23px; }
 .contributions-filter-chip {
   display: inline-flex;
   align-items: center;

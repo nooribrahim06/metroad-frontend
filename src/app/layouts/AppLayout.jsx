@@ -1,13 +1,32 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BarChart3, ChevronDown, House, LogIn, LogOut, Map, Menu, Scale, TrainFront, UserRound, X } from 'lucide-react';
+import { BarChart3, ChevronDown, House, LogIn, LogOut, Map, Menu, MessageCircleQuestion, Scale, TrainFront, UserRound, X } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { getMyProfile } from '../../features/profile/profileApi';
 import { useAuth } from '../../features/auth/AuthProvider';
-import { PicoBrandMark, PicoCompanion } from '../../features/pico';
+import { PicoBrandMark, PicoCompanion, usePico } from '../../features/pico';
 import './AppLayout.css';
 import { useAuthSession } from '../../shared/auth/useAuthSession';
+
+function MobilePicoButton({ onOpen }) {
+  const { minimized, setMinimized, setDrawerOpen, drawerOpen } = usePico();
+  return (
+    <button
+      type="button"
+      className="mobile-pico-button"
+      aria-expanded={drawerOpen}
+      onClick={() => {
+        onOpen();
+        if (minimized) setMinimized(false);
+        setDrawerOpen(true);
+      }}
+    >
+      <MessageCircleQuestion size={16} aria-hidden="true" />
+      Ask Pico
+    </button>
+  );
+}
 
 export function AppLayout() {
   const mapSession = useAuthSession();
@@ -135,6 +154,10 @@ export function AppLayout() {
                 <span>Sign in</span>
               </Link>
             )}
+            <MobilePicoButton onOpen={() => {
+              setMenuPath(null);
+              menuButton.current?.focus();
+            }} />
           </nav>
           {session ? <div className="account-menu">
             <button className="account-menu__trigger" type="button" aria-expanded={accountOpen} aria-haspopup="menu" onClick={() => { setAccountOpen((open) => !open); setMenuPath(null); }}>
