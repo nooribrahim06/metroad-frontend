@@ -215,6 +215,12 @@ const fixtureCvHandlers = createCvExtractionHandlers({
 });
 
 export const fixtureHandlers = [
+  http.get('*/api/v1/jobs/:id', ({ params, request }) => {
+    const detail = mockJobDetailsById[String(params.id)];
+    if (!detail) return;
+    if (!request.headers.get('authorization')) return HttpResponse.json({ error: { code: 'UNAUTHORIZED' } }, { status: 401 });
+    return HttpResponse.json(detail);
+  }),
   ...jobsFixtureHandlers,
   ...advisorPortalFixtureHandlers,
   ...adminPortalFixtureHandlers,
@@ -232,16 +238,6 @@ export const fixtureHandlers = [
       options[key] = [...counts].map(([value, count]) => ({ value, count, label: value }));
     }
     return HttpResponse.json({ total: listingsWithLogos.length, options });
-  }),
-  http.get('*/api/v1/jobs/:id', ({ params, request }) => {
-    if (!request.headers.get('authorization')) return HttpResponse.json({ error: { code: 'UNAUTHORIZED' } }, { status: 401 });
-    const detail = mockJobDetailsById[String(params.id)];
-    if (!detail) {
-      return HttpResponse.json({
-        error: { code: 'JOB_NOT_FOUND', message: 'Job listing not found.' },
-      }, { status: 404 });
-    }
-    return HttpResponse.json(detail);
   }),
   http.post('*/api/v1/auth/email-verification/request', async ({ request }) => {
     const body = await request.json().catch(() => ({}));

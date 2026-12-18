@@ -42,7 +42,8 @@ function mapResponse(url) {
       .sort((a, b) => a.displayOrder - b.displayOrder).map(({ resourceId, title, url, resourceType, description, displayOrder }) => ({ resourceId, title, url, resourceType, description, displayOrder })),
   }));
   const line = url.searchParams.get('line');
-  if (line && line !== 'frontend') return HttpResponse.json({ error: { code: 'CAREER_LINE_NOT_FOUND', message: 'The requested career line does not exist.' } }, { status: 404 });
+  // Let the shared map fixture handle lines outside the advisor demo.
+  if (line && line !== 'frontend') return;
   if (!line) response.meta.filteredByLine = null;
   return HttpResponse.json(response);
 }
