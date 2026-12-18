@@ -251,8 +251,9 @@ it('opens a guest selection after authentication even outside the personal short
     return HttpResponse.json({ id: '777', title: 'Data Engineer', descriptionText: 'Build pipelines', applyUrl: 'https://example.org/777' });
   }));
   renderWithProviders(<JobRecommendations />, { initialEntries: ['/?job=777'] });
-  expect(await screen.findByText('Build pipelines')).toBeInTheDocument();
-  expect(screen.getByRole('dialog', { name: 'Data Engineer' })).toBeInTheDocument();
+  const dialog = await screen.findByRole('dialog', { name: 'Data Engineer' });
+  expect(within(dialog).getByRole('link', { name: /View job/ })).toHaveAttribute('href', 'https://example.org/777');
+  expect(within(dialog).queryByText('Build pipelines')).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Close recommendation' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
@@ -307,7 +308,7 @@ it('separates API recommendations from resume history and keeps the global progr
   await user.click(detailButtons[0]);
   const dialog = screen.getByRole('dialog', { name: 'Frontend Engineer' });
   expect(await within(dialog).findByText('Accessibility')).toBeInTheDocument();
-  expect(within(dialog).getByRole('link', { name: /Apply on Himalayas/ })).toHaveAttribute('href', 'https://example.com/jobs/182');
+  expect(within(dialog).getByRole('link', { name: /View job on Himalayas/ })).toHaveAttribute('href', 'https://example.com/jobs/182');
   await user.click(within(dialog).getByRole('button', { name: 'Close recommendation' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   act(() => setAuthSession(null));
@@ -545,10 +546,10 @@ it('loads full job detail and safe application link when opening a recommendatio
   const buttons = await screen.findAllByRole('button', { name: /View details/ });
   await user.click(buttons[0]);
   const dialog = screen.getByRole('dialog', { name: 'Frontend Engineer' });
-  expect(await within(dialog).findByText('Detailed listing description from /jobs/182.')).toBeInTheDocument();
+  expect(await within(dialog).findByText('Example Labs · Worldwide remote · Remote')).toBeInTheDocument();
+  expect(within(dialog).queryByText('Detailed listing description from /jobs/182.')).not.toBeInTheDocument();
   expect(dialog.querySelector('.job-detail-logo img')).toHaveAttribute('src', '/logos/example.svg');
-  expect(within(dialog).getByText('Example Labs · Worldwide remote · Remote')).toBeInTheDocument();
-  expect(within(dialog).getByRole('link', { name: /Apply on Himalayas/ })).toHaveAttribute('href', 'https://example.com/jobs/frontend-182');
+  expect(within(dialog).getByRole('link', { name: /View job on Himalayas/ })).toHaveAttribute('href', 'https://example.com/jobs/frontend-182');
 });
 
 it('starts at any valid preserved station, including stations outside the introductory demo', async () => {

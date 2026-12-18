@@ -166,6 +166,7 @@ export async function getJobDetail(jobId, { signal } = {}) {
     skills: Array.isArray(detail.skills) ? detail.skills.filter(text) : [],
     roles: Array.isArray(detail.roles) ? detail.roles.filter(text) : [],
     publishedAt: detail.publishedAt ?? null,
+    jobUrl: detail.sourceUrl ?? detail.jobUrl ?? detail.listingUrl ?? detail.url ?? detail.applicationUrl ?? detail.applyUrl ?? null,
     applicationUrl: detail.applicationUrl ?? detail.applyUrl ?? detail.url ?? null,
   };
 }

@@ -62,7 +62,7 @@ function JobDetailDialog({ item, opener, onClose }) {
   const allSkills = detailQuery.data?.skills?.length ? detailQuery.data.skills : (item.skills ?? []);
   const otherSkills = allSkills.filter((skill) => !matchedSkills.includes(skill));
   const roles = detailQuery.data?.roles?.length ? detailQuery.data.roles : (item.roles ?? []);
-  const applyUrl = safeApplicationUrl(detail.applicationUrl);
+  const jobUrl = safeApplicationUrl(detail.jobUrl ?? detail.sourceUrl ?? detail.url ?? detail.applicationUrl);
 
   return (
     <dialog
@@ -93,8 +93,6 @@ function JobDetailDialog({ item, opener, onClose }) {
           </div>
         )}
 
-        {detail.description && <p className="job-detail-description">{detail.description}</p>}
-
         {matchedSkills.length > 0 && (
           <section>
             <h3>Matched skills</h3>
@@ -122,17 +120,17 @@ function JobDetailDialog({ item, opener, onClose }) {
           </section>
         )}
 
-        {applyUrl && (
+        {jobUrl && (
           <div className="job-detail-actions">
             {session ? (
-              <a className="landing-button" href={applyUrl} target="_blank" rel="noopener noreferrer">
-                {sourceLabel ? `Apply on ${sourceLabel}` : 'View job listing'}
+              <a className="landing-button" href={jobUrl} target="_blank" rel="noopener noreferrer">
+                {sourceLabel ? `View job on ${sourceLabel}` : 'View job'}
                 <ExternalLink size={16} aria-hidden="true" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             ) : (
               <Link className="landing-button" to="/sign-in">
-                Sign in to view job listing <ArrowUpRight size={16} aria-hidden="true" />
+                Sign in to view job <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
             )}
           </div>
