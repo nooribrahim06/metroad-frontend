@@ -1,3 +1,5 @@
+import { Tabs } from '../../shared/components/Tabs';
+import { SavedJobsPanel } from '../jobs/SavedJobsPanel';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -40,6 +42,7 @@ export function MyProfile() {
     retry: false,
   });
 
+  const [activeSection, setActiveSection] = useState('overview');
   const [mode, setMode] = useState('overview'); // 'overview' | 'edit' | 'cv'
   const [onboardingTab, setOnboardingTab] = useState('manual'); // 'manual' | 'cv'
   const [cvAppliedNotice, setCvAppliedNotice] = useState(false);
@@ -267,20 +270,29 @@ export function MyProfile() {
         </div>
       )}
 
-      <ProfileBentoGrid
-        profile={profile}
-        options={options}
-        heroSlot={(
-          <ProfileHeroCard
+      <Tabs
+        label="Profile sections"
+        tabs={[{ id: 'overview', label: 'Overview' }, { id: 'saved-jobs', label: 'Saved jobs' }]}
+        activeTab={activeSection}
+        onChange={setActiveSection}
+      >
+        {tab => tab === 'saved-jobs' ? (activeSection === 'saved-jobs' ? <SavedJobsPanel /> : null) : (
+          <ProfileBentoGrid
             profile={profile}
             options={options}
+            heroSlot={(
+              <ProfileHeroCard
+                profile={profile}
+                options={options}
+                onEdit={() => { setCvAppliedNotice(false); setMode('edit'); }}
+                onOpenCv={() => { setCvAppliedNotice(false); setMode('cv'); }}
+                cvStatus={cvStatus}
+              />
+            )}
             onEdit={() => { setCvAppliedNotice(false); setMode('edit'); }}
-            onOpenCv={() => { setCvAppliedNotice(false); setMode('cv'); }}
-            cvStatus={cvStatus}
           />
         )}
-        onEdit={() => { setCvAppliedNotice(false); setMode('edit'); }}
-      />
+      </Tabs>
     </PageContainer>
   );
 }

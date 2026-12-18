@@ -12,6 +12,7 @@ export const isAuthMockEnabled = import.meta.env.DEV && import.meta.env.VITE_ENA
 const seedAccounts = [
   ['returning@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false }],
   ['unverified@example.com', { password: 'DevAtlas123!', verified: false, requiresOnboarding: true }],
+  ...(isAuthMockEnabled ? [['admin@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false, role: 'administrator' }]] : []),
 ];
 
 function readMockState() {
@@ -78,7 +79,12 @@ function mapApiSession(payload) {
   setApiAccessToken(data.accessToken);
   setAuthSession({ accessToken: data.accessToken, userId: id, user, source: 'backend', permissions: getBackendMapCapabilities(user.role) });
   return {
-    user: { id, email: user.email || '', emailVerified: Boolean(user.emailVerified) },
+    user: {
+      id,
+      email: user.email || '',
+      emailVerified: Boolean(user.emailVerified),
+      ...(typeof user.role === 'string' ? { role: user.role } : {}),
+    },
     requiresOnboarding: typeof user.hasProfile === 'boolean' ? !user.hasProfile : Boolean(data.requiresOnboarding),
   };
 }
@@ -134,9 +140,9 @@ function issueMockPasswordResetToken(email) {
   return token;
 }
 
-function makeSession(email, requiresOnboarding) {
+function makeSession(email, requiresOnboarding, role = 'learner') {
   return {
-    user: { id: `mock-${email}`, email, emailVerified: true },
+    user: { id: `mock-${email}`, email, emailVerified: true, role },
     requiresOnboarding,
   };
 }
@@ -200,7 +206,7 @@ export async function login({ email, password }) {
   if (!account.verified) {
     throw new AuthError('EMAIL_NOT_VERIFIED', 'Verify your email address before signing in.', { status: 403 });
   }
-  return makeSession(normalizedEmail, account.requiresOnboarding);
+  return makeSession(normalizedEmail, account.requiresOnboarding, account.role || 'learner');
 }
 
 export async function verifyEmail(token) {

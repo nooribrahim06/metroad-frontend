@@ -20,7 +20,7 @@ The **Mock scenarios** control appears in development. Choose an endpoint and on
 
 Defaults use the first named scenario for each endpoint. Public browsing starts signed out. A newly registered account starts without a profile. Create, update and delete profile actions advance the local profile to the returned fixture snapshot. Form values do not rewrite the supplied responses; use `requestExamples` to reproduce their expected values. Explicit scenario selection overrides the automatic profile snapshot.
 
-The fixture has 29 endpoints, a six-station Frontend map, a Web Foundations quiz and prerequisites, and HTTP resource submission. Open `/learning-map?path=frontend&station=web-fundamentals` for the complete station example. Use the learner for `/learning-map/submissions`, and the advisor or administrator for `/learning-map/reviews`. Review responses use the fixture's page-based pagination; the UI also retains support for cursor-based responses.
+The fixture has 29 supplied endpoints, a six-station Frontend map, a Web Foundations quiz and prerequisites, and HTTP resource submission. Open `/learning-map?path=frontend&station=web-fundamentals` for the complete station example. Use the learner for `/learning-map/submissions`. Advisors review and manage content in `/advisor`; the old `/learning-map/reviews` URL redirects to `/advisor/resources`. Advisor workspace data is served by its separate stateful frontend mocks.
 
 Salary charts use the supplied analytics snapshots. Changing filters does not recalculate the fixed responses. The populated distribution has median USD 47,200; `suppressed` keeps salary values null, and top technologies also has an `empty` scenario.
 

@@ -131,7 +131,7 @@ it('supports learner submissions and the supplied paginated advisor review contr
   await signIn('learner');
   expect((await getResourceSubmissions()).submissions).toHaveLength(3);
   expect((await submitStationResource('http-web', data.requestExamples.submitResource)).status).toBe('pending');
-  await expect(getResourceSubmissions({ review: true })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  await expect(getResourceSubmissions({ review: true })).rejects.toMatchObject({ code: 'INSUFFICIENT_PERMISSION' });
   await signIn('advisor');
   const reviews = await getResourceSubmissions({ review: true });
   expect(reviews.pagination.total).toBe(1);

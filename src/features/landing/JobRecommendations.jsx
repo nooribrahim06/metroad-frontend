@@ -1,3 +1,5 @@
+import { SavedJobButton } from '../jobs/SavedJobButton';
+import { useSavedJobStatuses } from '../jobs/savedJobsHooks';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -206,10 +208,11 @@ function renderRecommendationsBody({ enabled, query, openerRefs, onSelect }) {
     );
   }
 
-  return <JobList items={items} openerRefs={openerRefs} onSelect={onSelect} />;
+  return <JobList items={items} onUnavailable={() => query.refetch()} openerRefs={openerRefs} onSelect={onSelect} />;
 }
 
-function JobList({ items, openerRefs, onSelect }) {
+function JobList({ items, openerRefs, onSelect, onUnavailable }) {
+  const savedStatus = useSavedJobStatuses(items);
   const [mode, setMode] = useState(null);
   const modes = [...new Set(items.map(item => formatWorkMode(item.workMode)).filter(Boolean))];
   const active = modes.includes(mode) ? mode : null;
@@ -257,11 +260,19 @@ function JobList({ items, openerRefs, onSelect }) {
                     </button>
                   </h3>
                 </div>
+                <div className="dashboard-job__actions">
+                  <SavedJobButton
+                    jobId={item.id}
+                    saved={savedStatus.savedIds.includes(String(item.id))}
+                    statusLoading={savedStatus.isPending}
+                    onUnavailable={onUnavailable}
+                  />
                 {workModeLabel && (
                   <span className="job-rec-mode" data-mode={modeTone}>
                     {workModeLabel}
                   </span>
                 )}
+                </div>
               </div>
             </li>
           );

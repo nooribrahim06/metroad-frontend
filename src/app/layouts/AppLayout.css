@@ -81,6 +81,8 @@
 @media (min-width: 1024px) {
   .site-header__content { gap: var(--space-4); }
   .site-nav { display: flex; gap: var(--space-3); }
+  .app-shell--admin .site-header__content > .site-nav { transform: translateX(-1.25rem); }
+  .app-shell--admin .site-header__content > .account-menu { transform: translateX(-2rem); }
   .site-nav a { gap: 0.35rem; font-size: 0.8125rem; }
   .site-nav.is-open { position: static; padding: 0; border: 0; flex-direction: row; background: transparent; box-shadow: none; }
   .menu-toggle { display: none; }

@@ -692,6 +692,40 @@
 .map-ordered-list button { min-width:2.75rem; min-height:2.75rem; border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text); cursor:pointer; border-radius:var(--radius-sm); }
 .map-station-checks { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr)); gap:.65rem; max-height:20rem; overflow:auto; padding:.5rem; }
 .map-admin-saved { color:#237349; }
+.map-workspace__heading { max-width:48rem; margin-bottom:1.5rem; }
+.map-review-overview { display:grid; grid-template-columns:minmax(14rem,22rem); margin-bottom:1rem; }
+.map-review-overview .card { padding:.8rem 1rem; }
+.map-review-overview .stat-card__value { margin-top:.5rem; font-size:clamp(1.5rem,3vw,2rem); }
+.map-review-overview .stat-card__support { margin-top:.4rem; font-size:.8rem; }
+.map-review-toolbar { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; margin-bottom:1.25rem; padding:1.15rem 1.25rem; }
+.map-review-toolbar h2 { margin:0; font-size:1.1rem; }
+.map-review-toolbar p { margin:.3rem 0 0; color:var(--color-text-muted); font-size:.875rem; }
+.map-review-controls { display:flex; align-items:end; gap:.75rem; flex:0 1 18rem; }
+.map-review-toolbar .select-field { flex:0 1 18rem; width:min(100%,18rem); min-width:min(100%,18rem); }
+.map-review-station-select .select-field__trigger { min-height:3.6rem; padding:.5rem 2.5rem .5rem .75rem; border-radius:.65rem; background:#fbf6f7; gap:.15rem; }
+.map-review-station-select .select-field__menu-wrap { top:calc(3.6rem + var(--space-2)); }
+.map-review-station-select .select-field__label { font-size:.67rem; }
+.map-review-station-select .select-field__value { overflow:hidden; font-size:.82rem; text-overflow:ellipsis; white-space:nowrap; }
+.map-review-station-select .select-field__trigger::before, .map-review-station-select .select-field__trigger::after { left:.75rem; right:.75rem; }
+.map-submission--review { height:100%; padding:1rem 1.1rem; box-shadow:0 1px 2px rgb(36 21 27 / 4%); }
+.map-submission--review .badge { padding:.2rem .55rem; font-size:.7rem; }
+.map-submission--review .map-submission__header > a { font-weight:600; text-decoration:none; }
+.map-submission--review h2 { margin:.65rem 0 .35rem; font-size:1.05rem; line-height:1.35; }
+.map-submission--review h2 a { color:var(--color-text); text-decoration-thickness:1px; text-underline-offset:3px; }
+.map-submission--review h2 a:hover { color:var(--color-primary); }
+.map-submission--review .map-submission__url { margin:.25rem 0 .55rem; font-size:.75rem; }
+.map-submission--review .map-submission__meta { margin-block:.5rem; font-size:.75rem; }
+.map-submission--review .map-actions { gap:.45rem; margin-block:.55rem; }
+.map-submission--review .map-actions .button { min-height:2.35rem; padding:.35rem .65rem; gap:.35rem; font-size:.875rem; border:1px solid var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); }
+.map-submission--review .map-actions .button__icon-slot { width:1rem; height:1rem; flex-basis:1rem; }
+.map-submission--review .map-actions .button__icon-slot svg { width:1rem; height:1rem; }
+.map-submission--review .map-actions .button--secondary { border-color:var(--color-border-strong); background:var(--color-secondary); color:var(--color-text); }
+.map-submission--review .map-actions .button--secondary:hover:not(:disabled) { background:var(--color-surface-muted); }
+.map-submission--review .map-form { gap:.65rem; margin-top:.75rem; padding:.75rem; border-radius:var(--radius-sm); background:var(--color-surface-muted); }
+.map-submission--review .map-form textarea { min-height:5rem; padding:.5rem .6rem; font-size:.875rem; }
+.map-submission--review .map-form small { font-size:.75rem; }
+.map-review-more { display:flex; justify-content:center; margin-top:1.1rem; }
+@media(max-width:700px) { .map-review-toolbar { align-items:stretch; flex-direction:column; gap:.85rem; }.map-review-controls { align-items:stretch; flex:initial; flex-direction:column; width:100%; }.map-review-toolbar .select-field { width:100%; min-width:0; }.map-review-overview { grid-template-columns:1fr; }.map-submission--review { padding:1rem; } }
 @media(max-width:600px) { .map-progress { flex-wrap:wrap; }.map-progress__meter { margin:0;width:100%;text-align:start; }.map-form .map-form-grid { grid-template-columns:1fr; }.map-workspace { padding-block:1.5rem; } }
 @media(prefers-reduced-motion:reduce) {
   .map-workspace *, .map-recommendations * { scroll-behavior:auto; }

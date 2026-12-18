@@ -1,0 +1,39 @@
+.admin-date-range-picker { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.admin-date-range-picker__fields { display: flex; align-items: center; gap: .45rem; }
+.admin-date-range-button { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; min-width: 8.6rem; gap: .12rem .5rem; padding: .48rem .65rem; border: 1px solid #ead7de; border-radius: .7rem; background: #fff; color: #49343d; text-align: left; cursor: pointer; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+.admin-date-range-button > span { grid-column: 1 / -1; color: #896b77; font-size: .62rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.admin-date-range-button > strong { align-self: center; font-size: .73rem; font-weight: 650; white-space: nowrap; }
+.admin-date-range-button > svg { grid-column: 2; grid-row: 2; color: #ae2148; }
+.admin-date-range-button:hover, .admin-date-range-button.is-active { border-color: #c65273; background: #fff9fb; box-shadow: 0 0 0 3px #b31e4710; }
+.admin-date-range-button:focus-visible, .admin-date-calendar button:focus-visible, .admin-date-range-clear:focus-visible { outline: 3px solid #b31e4726; outline-offset: 2px; }
+.admin-date-range-picker__separator { color: #a1818c; font-size: .85rem; }
+.admin-date-range-clear { display: inline-flex; align-items: center; gap: .22rem; padding: .35rem .4rem; border: 0; background: transparent; color: #9e2348; font: inherit; font-size: .7rem; font-weight: 650; cursor: pointer; }
+.admin-date-range-clear:hover { color: #70132f; }
+.admin-date-range-default { align-self: center; padding-inline: .35rem; color: #79656f; font-size: .73rem; }
+.admin-date-calendar { position: absolute; z-index: 30; top: calc(100% + .55rem); right: 0; width: min(21.5rem, calc(100vw - 2rem)); padding: .8rem; border: 1px solid #edd6df; border-radius: .95rem; background: #fff; box-shadow: 0 18px 48px #35152024; animation: admin-date-calendar-in .16s ease-out; }
+.admin-date-calendar__topline { display: grid; gap: .12rem; padding: .1rem .15rem .65rem; }
+.admin-date-calendar__topline strong { color: #36212b; font-size: .9rem; }
+.admin-date-calendar__topline span { color: #806975; font-size: .68rem; }
+.admin-date-calendar__presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; margin-bottom: .6rem; }
+.admin-date-calendar__presets button { padding: .4rem .25rem; border: 1px solid #f0dce3; border-radius: .55rem; background: #fff8fa; color: #9a2347; font: inherit; font-size: .66rem; font-weight: 650; cursor: pointer; }
+.admin-date-calendar__presets button:hover { border-color: #c65273; background: #fff0f5; }
+.admin-date-calendar__month { display: grid; grid-template-columns: 2rem 1fr 2rem; align-items: center; margin-bottom: .4rem; }
+.admin-date-calendar__month strong { color: #3b2831; font-size: .78rem; text-align: center; }
+.admin-date-calendar__month button, .admin-date-calendar__footer button { display: grid; min-width: 1.9rem; min-height: 1.9rem; place-items: center; border: 0; border-radius: .5rem; background: transparent; color: #76213c; cursor: pointer; }
+.admin-date-calendar__month button:hover:not(:disabled), .admin-date-calendar__footer button:hover:not(:disabled) { background: #fff0f5; }
+.admin-date-calendar__month button:disabled, .admin-date-calendar__footer button:disabled { color: #d8cbd0; cursor: default; }
+.admin-date-calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .14rem; }
+.admin-date-calendar__weekdays { margin-bottom: .22rem; }
+.admin-date-calendar__weekdays span { display: grid; min-height: 1.8rem; place-items: center; color: #997b86; font-size: .62rem; font-weight: 700; }
+.admin-date-calendar__day { display: grid; min-height: 2.15rem; place-items: center; border: 0; border-radius: .55rem; background: transparent; color: #49343d; font: inherit; font-size: .72rem; cursor: pointer; }
+.admin-date-calendar__day:hover:not(:disabled):not(.is-selected) { background: #fbedf2; }
+.admin-date-calendar__day.is-outside { color: #b8aab0; }
+.admin-date-calendar__day.is-in-range { border-radius: .25rem; background: #fff1f5; color: #822341; }
+.admin-date-calendar__day.is-selected { border-radius: .55rem; background: #b51f4b; color: #fff; font-weight: 750; box-shadow: 0 3px 8px #b51f4b33; }
+.admin-date-calendar__day.is-today:not(.is-selected) { box-shadow: inset 0 0 0 1px #d889a0; color: #a32143; font-weight: 700; }
+.admin-date-calendar__day:disabled { color: #d6ccd0; cursor: not-allowed; }
+.admin-date-calendar__day.is-selected:disabled { color: #fff; }
+.admin-date-calendar__footer { display: flex; align-items: center; justify-content: space-between; margin-top: .3rem; color: #806975; font-size: .63rem; }
+.admin-date-calendar__footer button { padding-inline: .4rem; color: #a32143; font: inherit; font-weight: 700; }
+@keyframes admin-date-calendar-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) { .admin-date-range-picker { width: 100%; justify-content: space-between; }.admin-date-range-picker__fields { flex: 1; }.admin-date-range-button { min-width: 0; flex: 1; }.admin-date-range-button > strong { font-size: .67rem; }.admin-date-calendar { right: auto; left: 0; width: min(21.5rem, calc(100vw - 2.8rem)); } }

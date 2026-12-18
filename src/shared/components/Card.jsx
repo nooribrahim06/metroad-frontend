@@ -1,9 +1,9 @@
 import './shared-components.css';
 
-export function Card({ elevated = false, className = '', children, ...props }) {
+export function Card({ as: Element = 'div', elevated = false, className = '', children, ...props }) {
   return (
-    <div {...props} className={`card ${elevated ? 'card--elevated' : ''} ${className}`.trim()}>
+    <Element {...props} className={`card ${elevated ? 'card--elevated' : ''} ${className}`.trim()}>
       {children}
-    </div>
+    </Element>
   );
 }

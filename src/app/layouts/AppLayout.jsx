@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BarChart3, ChevronDown, House, LogIn, LogOut, Map, Menu, MessageCircleQuestion, Scale, TrainFront, UserRound, X } from 'lucide-react';
+import { BarChart3, BookOpen, BriefcaseBusiness, ChevronDown, GraduationCap, House, LogIn, LogOut, Map, Menu, MessageCircleQuestion, Scale, TrainFront, UserRound, X } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../../shared/components/PageContainer';
@@ -36,7 +37,7 @@ export function AppLayout() {
   const [signOutLoading, setSignOutLoading] = useState(false);
   const [signOutError, setSignOutError] = useState('');
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const { session: accountSession, signOut } = useAuth();
+  const { session: accountSession, adminVerified, signOut } = useAuth();
   const session = accountSession || mapSession;
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -119,7 +120,7 @@ export function AppLayout() {
       queryClient.removeQueries({ queryKey: ['my-profile'] });
       navigate('/');
     } catch {
-      setSignOutError('We couldn’t log you out. Check your connection and try again.');
+      setSignOutError('We couldnâ€™t log you out. Check your connection and try again.');
     } finally {
       setSignOutLoading(false);
     }
@@ -129,11 +130,12 @@ export function AppLayout() {
     { to: '/', end: true, label: session ? 'My journey' : 'Home', icon: session ? TrainFront : House },
     { to: '/learning-map', label: 'Learning map', icon: Map },
     { to: '/salaries/analytics', label: 'Career insights', icon: BarChart3 },
+    { to: '/jobs', label: 'Jobs', icon: BriefcaseBusiness },
     { to: '/salaries/compare', label: 'Compare careers', icon: Scale },
   ];
 
   return (
-    <div className={isLearningMap ? 'app-shell app-shell--map' : 'app-shell'} onKeyDown={closeOnEscape}>
+    <div className={`app-shell${isLearningMap ? ' app-shell--map' : ''}${session?.user?.role === 'administrator' ? ' app-shell--admin' : ''}`} onKeyDown={closeOnEscape}>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
         <PageContainer className="site-header__content">
@@ -148,6 +150,7 @@ export function AppLayout() {
                 <span>{label}</span>
               </NavLink>
             ))}
+            {(session?.user?.role === 'advisor' || (session?.user?.role === 'administrator' && adminVerified)) && <NavLink to="/advisor" onClick={() => setMenuPath(null)}><GraduationCap size={17} aria-hidden="true" /><span>Advisor Portal</span></NavLink>}
             {!session && (
               <Link className="mobile-auth-link" to={`/sign-in?${new URLSearchParams({ returnTo: location.pathname + location.search })}`} onClick={() => setMenuPath(null)}>
                 <LogIn size={16} strokeWidth={1.9} aria-hidden="true" />
@@ -158,6 +161,7 @@ export function AppLayout() {
               setMenuPath(null);
               menuButton.current?.focus();
             }} />
+            {session?.user?.role === 'administrator' && adminVerified && <NavLink to="/admin" onClick={() => setMenuPath(null)}><ShieldCheck size={17} aria-hidden="true" /><span>Admin Portal</span></NavLink>}
           </nav>
           {session ? <div className="account-menu">
             <button className="account-menu__trigger" type="button" aria-expanded={accountOpen} aria-haspopup="menu" onClick={() => { setAccountOpen((open) => !open); setMenuPath(null); }}>
@@ -193,7 +197,7 @@ export function AppLayout() {
           {signOutError && <p className="signout-dialog__error" role="alert">{signOutError}</p>}
           <div className="signout-dialog__actions">
             <button ref={signOutCancelButton} type="button" className="signout-dialog__cancel" onClick={cancelSignOut} disabled={signOutLoading}>Stay signed in</button>
-            <button type="button" className="signout-dialog__confirm" onClick={handleSignOut} disabled={signOutLoading}><LogOut size={16} aria-hidden="true" /> {signOutLoading ? 'Logging out…' : 'Log out'}</button>
+            <button type="button" className="signout-dialog__confirm" onClick={handleSignOut} disabled={signOutLoading}><LogOut size={16} aria-hidden="true" /> {signOutLoading ? 'Logging outâ€¦' : 'Log out'}</button>
           </div>
         </section>
       </div>}

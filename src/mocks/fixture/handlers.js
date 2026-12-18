@@ -3,6 +3,10 @@ import { createCvExtractionHandlers } from '../../features/cv-extraction/mocks/h
 import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 import { fixtureData as data, fixtureScenario, selectedScenario, readStored, storeValue, sessionKey, profileKey } from './scenarios';
 import { listingsWithLogos, mockJobDetailsById } from './dashboardScenarios';
+import { reportsFixtureHandlers } from './reportHandlers';
+import { adminPortalFixtureHandlers } from './adminPortalHandlers';
+import { advisorPortalFixtureHandlers } from './advisorPortalHandlers';
+import { jobsFixtureHandlers } from '../../features/jobs/mocks/handlers';
 
 const response = scenario => scenario.status === 204
   ? new HttpResponse(null, { status: 204 })
@@ -211,6 +215,9 @@ const fixtureCvHandlers = createCvExtractionHandlers({
 });
 
 export const fixtureHandlers = [
+  ...jobsFixtureHandlers,
+  ...advisorPortalFixtureHandlers,
+  ...adminPortalFixtureHandlers,
   ...routes,
   http.get('*/api/v1/jobs', () => HttpResponse.json({ items: listingsWithLogos, nextCursor: null })),
   http.get('*/api/v1/jobs/filters', () => {
@@ -336,6 +343,7 @@ export const fixtureHandlers = [
       passwordReset: { completed: true, resetAt: new Date().toISOString() },
     });
   }),
+  ...reportsFixtureHandlers,
   // The signed upload stays local; fixture credentials never reach Cloudinary.
   http.post(upload.uploadUrl, () => HttpResponse.json({
     public_id: upload.parameters.public_id,
