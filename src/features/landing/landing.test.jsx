@@ -50,19 +50,19 @@ beforeEach(() => {
   localStorage.clear();
   setApiAccessToken(null);
   vi.stubEnv('VITE_JOB_RECOMMENDATIONS_ENABLED', 'true');
-  vi.stubEnv('VITE_JOB_RECOMMENDATIONS_PATH', '/v1/job-recommendations');
+  vi.stubEnv('VITE_JOB_RECOMMENDATIONS_PATH', '/v1/jobs/recommendations');
   vi.stubEnv('VITE_MAP_RECOMMENDATIONS_ENABLED', 'true');
   server.use(...fixtureHandlers);
 });
 
 it('lets guests explore real station links without requesting personal recommendations', async () => {
   let requests = 0;
-  server.use(http.get('*/api/v1/job-recommendations', () => { requests++; return HttpResponse.json({}); }));
+  server.use(http.get('*/api/v1/jobs/recommendations', () => { requests++; return HttpResponse.json({}); }));
   const user = userEvent.setup();
   home();
   expect(await screen.findByRole('heading', { name: /Find your direction in tech/ })).toBeInTheDocument();
   expect(await screen.findByRole('link', { name: 'Web Foundations' })).toHaveAttribute('href', '/learning-map?path=frontend&station=web-fundamentals');
-  expect(screen.queryByRole('heading', { name: 'Recommended job' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: /Recommended jobs?/ })).not.toBeInTheDocument();
 
   const mapRegion = within(await screen.findByRole('region', { name: /Follow a line/i }));
   await chooseOption(user, mapRegion, 'Choose a career line', 'Backend');
@@ -210,39 +210,59 @@ it('keeps salary analytics usable when the API has no role filters', async () =>
   expect(await salaries.findByText('$47,200')).toBeInTheDocument();
 });
 
-it('lets guests preview interactive job skill matching and directs them to sign in', async () => {
-  vi.stubEnv('VITE_ENABLE_MOCKS', 'true');
+it('shows public statistics and routes every preview through sign-in without requesting private data', async () => {
+  vi.stubEnv('VITE_ENABLE_MOCKS', 'false');
   let requests = 0;
-  server.use(http.get('*/api/v1/job-recommendations', () => { requests++; return HttpResponse.json({}); }));
-
+  server.use(
+    http.get('*/api/v1/jobs/filters', () => HttpResponse.json({
+      total: 1543,
+      options: {
+        skills: [{ value: 'react', label: 'React', count: 76 }],
+        workMode: [{ value: 'REMOTE', label: 'REMOTE', count: 501 }],
+        source: [{ value: 'remotive', label: 'Remotive', count: 700 }],
+      },
+    })),
+    http.get('*/api/v1/jobs/:id', () => { requests++; return HttpResponse.json({}); }),
+  );
   const user = userEvent.setup();
   home();
   const jobs = within(await screen.findByRole('region', { name: /See where your skills lead/i }));
-
-  // Default preview starts with Frontend Engineer top match
-  expect(jobs.getByRole('heading', { name: 'Frontend Engineer' })).toBeInTheDocument();
-  expect(jobs.getByText('67% match')).toBeInTheDocument();
-
-  // Toggle skills to shift match to AI / ML Engineer
-  await user.click(jobs.getByRole('button', { name: 'HTML & CSS' }));
-  await user.click(jobs.getByRole('button', { name: 'JavaScript' }));
-  await user.click(jobs.getByRole('button', { name: 'Python & ML' }));
-  await user.click(jobs.getByRole('button', { name: 'SQL Queries' }));
-  await user.click(jobs.getByRole('button', { name: 'Linux & Docker' }));
-
-  expect(jobs.getByRole('heading', { name: 'AI / ML Engineer' })).toBeInTheDocument();
-  expect(jobs.getByText('100% match')).toBeInTheDocument();
-
-  const signInLink = jobs.getByRole('link', { name: /Sign in for job matches/i });
-  expect(signInLink.getAttribute('href')).toMatch(/^\/sign-in\?returnTo=/);
+  expect(await jobs.findByText('1,543')).toBeInTheDocument();
+  expect(jobs.getByText('501')).toBeInTheDocument();
+  expect(jobs.queryByText('Sample data')).not.toBeInTheDocument();
+  const links = jobs.getAllByRole('link', { name: /Sign in to view/ });
+  expect(links).toHaveLength(3);
+  for (const link of links) {
+    const url = new URL(link.href);
+    expect(url.pathname).toBe('/sign-in');
+    expect(url.searchParams.get('returnTo')).toMatch(/[?&]job=\d+/);
+  }
+  await user.click(jobs.getByRole('button', { name: 'Skills' }));
+  expect(jobs.getByText('76')).toBeInTheDocument();
+  await user.click(jobs.getByRole('button', { name: 'Sources' }));
+  expect(jobs.getByText('700')).toBeInTheDocument();
   expect(requests).toBe(0);
+});
+
+it('opens a guest selection after authentication even outside the personal shortlist', async () => {
+  await signIn();
+  server.use(http.get('*/api/v1/jobs/777', ({ request }) => {
+    if (!request.headers.get('authorization')) return new HttpResponse(null, { status: 401 });
+    return HttpResponse.json({ id: '777', title: 'Data Engineer', descriptionText: 'Build pipelines', applyUrl: 'https://example.org/777' });
+  }));
+  renderWithProviders(<JobRecommendations />, { initialEntries: ['/?job=777'] });
+  const dialog = await screen.findByRole('dialog', { name: 'Data Engineer' });
+  expect(within(dialog).getByRole('link', { name: /View job/ })).toHaveAttribute('href', 'https://example.org/777');
+  expect(within(dialog).queryByText('Build pipelines')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Close recommendation' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
 it('does not present sample stations or personal job matches as live API data', async () => {
   vi.stubEnv('VITE_ENABLE_MOCKS', 'false');
   vi.stubEnv('VITE_JOB_RECOMMENDATIONS_ENABLED', 'false');
   let requests = 0;
-  server.use(http.get('*/api/v1/job-recommendations', () => { requests++; return HttpResponse.json({}); }));
+  server.use(http.get('*/api/v1/jobs/recommendations', () => { requests++; return HttpResponse.json({}); }));
   home({}, ['/?line=backend']);
   expect(await screen.findByText('No published stations are available on this line yet.')).toBeInTheDocument();
   expect(screen.queryByText('Example stop')).not.toBeInTheDocument();
@@ -260,7 +280,7 @@ it('shows signed-user onboarding instead of guest marketing when the profile is 
   home({ profile: null });
   expect(screen.getByRole('link', { name: /Complete your profile/ })).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: /Find your direction/ })).not.toBeInTheDocument();
-  expect(screen.queryByRole('heading', { name: 'Recommended job' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: /Recommended jobs?/ })).not.toBeInTheDocument();
 });
 
 it('shows a recoverable profile error rather than treating a signed user as a guest', async () => {
@@ -283,15 +303,17 @@ it('separates API recommendations from resume history and keeps the global progr
   expect(screen.getByRole('progressbar', { name: 'Overall map verification' })).toHaveAttribute('value', '3.95');
   expect(await screen.findByRole('link', { name: 'Start station' })).toHaveAttribute('href', '/learning-map?path=frontend&station=css');
   expect(screen.getByRole('link', { name: 'Continue learning' })).toHaveAttribute('href', '/learning-map?path=frontend&station=html');
-  await user.click(await screen.findByRole('button', { name: /View recommendation/ }));
-  const dialog = screen.getByRole('dialog', { name: 'Frontend Developer' });
-  expect(within(dialog).getByText('Accessibility')).toBeInTheDocument();
-  expect(within(dialog).queryByRole('link', { name: /View job listing/ })).not.toBeInTheDocument();
+  const detailButtons = await screen.findAllByRole('button', { name: /View details/ });
+  expect(detailButtons).toHaveLength(3);
+  await user.click(detailButtons[0]);
+  const dialog = screen.getByRole('dialog', { name: 'Frontend Engineer' });
+  expect(await within(dialog).findByText('Accessibility')).toBeInTheDocument();
+  expect(within(dialog).getByRole('link', { name: /View job on Himalayas/ })).toHaveAttribute('href', 'https://example.com/jobs/182');
   await user.click(within(dialog).getByRole('button', { name: 'Close recommendation' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   act(() => setAuthSession(null));
   expect(await screen.findByRole('heading', { name: /Find your direction in tech/ })).toBeInTheDocument();
-  expect(screen.queryByRole('heading', { name: 'Recommended job' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: /Recommended jobs?/ })).not.toBeInTheDocument();
 });
 
 it('does not replace failed progress with a zero score or block independent recommendations', async () => {
@@ -299,34 +321,183 @@ it('does not replace failed progress with a zero score or block independent reco
   selectFixtureScenario('GET /api/v1/map/progress', 'error:serverError');
   home();
   expect(await screen.findByText('Your progress couldn’t load.')).toBeInTheDocument();
-  expect(await screen.findByRole('button', { name: /View recommendation/ })).toBeInTheDocument();
+  expect((await screen.findAllByRole('button', { name: /View details/ })).length).toBeGreaterThan(0);
   expect(screen.queryByText('0 of 76 quiz stations verified')).not.toBeInTheDocument();
 });
 
+it('requests /api/v1/jobs/recommendations with limit=3, preserves server order, formats match explanations, and respects source attribution', async () => {
+  await signIn();
+  const seenUrls = [];
+  const seenAuth = [];
+  server.use(
+    http.get('*/api/v1/jobs/recommendations', ({ request }) => {
+      seenUrls.push(new URL(request.url));
+      seenAuth.push(request.headers.get('authorization'));
+      return HttpResponse.json({
+        status: 'OK',
+        items: [
+          {
+            id: '901',
+            title: 'Platform Engineer',
+            companyName: 'CloudScale',
+            companyLogoUrl: 'https://cdn.example.com/logos/cloudscale.png',
+            source: 'himalayas',
+            sourceName: 'Himalayas',
+            workMode: 'REMOTE',
+            skills: ['Docker', 'Go', 'Kubernetes'],
+            roles: ['DevOps'],
+            matchedSkills: ['Docker', 'Kubernetes', 'Go'],
+            matchedRoles: ['DevOps'],
+          },
+          {
+            id: '902',
+            title: 'Backend Engineer',
+            companyName: 'DataFlow',
+            source: 'remotive',
+            sourceName: 'Remotive',
+            workMode: 'HYBRID',
+            skills: ['Node.js', 'PostgreSQL'],
+            roles: ['Backend'],
+            matchedSkills: ['Node.js'],
+            matchedRoles: [],
+          },
+          {
+            id: '903',
+            title: 'API Architect',
+            companyName: 'GridWorks',
+            source: 'greenhouse',
+            sourceName: 'Greenhouse',
+            workMode: 'ONSITE',
+            skills: ['REST'],
+            roles: ['Backend'],
+            matchedSkills: [],
+            matchedRoles: ['Backend'],
+          },
+        ],
+      });
+    }),
+  );
+
+  renderWithProviders(<JobRecommendations />);
+  const list = await screen.findByRole('list', { name: 'Recommended jobs' });
+  const headings = within(list).getAllByRole('heading', { level: 3 }).map((node) => node.textContent);
+  expect(headings).toEqual(['Platform Engineer', 'Backend Engineer', 'API Architect']);
+
+  expect(seenUrls).toHaveLength(1);
+  expect(Array.from(seenUrls[0].searchParams.entries())).toEqual([['limit', '3']]);
+  expect(seenAuth[0]).toMatch(/^Bearer /);
+
+  expect(within(list).getByText('Remote')).toBeInTheDocument();
+  expect(within(list).getByText('Hybrid')).toBeInTheDocument();
+  expect(within(list).getByText('On-site')).toBeInTheDocument();
+  expect(list.querySelector('img[src="https://cdn.example.com/logos/cloudscale.png"]')).toBeInTheDocument();
+  expect(within(list).queryByText(/%/)).not.toBeInTheDocument();
+
+  const filters = within(screen.getByRole('group', { name: 'Filter jobs by work mode' }));
+  const user = userEvent.setup();
+  await user.click(filters.getByRole('button', { name: 'Hybrid 1' }));
+  expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+  expect(within(list).getByText('Hybrid')).toBeInTheDocument();
+  await user.click(filters.getByRole('button', { name: 'All 3' }));
+  expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+});
+
 it.each([
-  ['noMatches', 'No recommendation just yet. Keep learning and exploring your interests.'],
-  ['insufficientProfile', 'Add your career interests to help find a direction that fits.'],
-  ['serverError', 'We couldn’t load your career recommendation.'],
+  ['noMatches', 'No matching jobs right now.'],
+  ['needsProfile', 'Add skills or a career role to get recommendations.'],
+  ['serverError', 'We couldn’t load your recommended jobs right now.'],
 ])('handles the job recommendation %s scenario', async (scenario, message) => {
   await signIn();
-  selectFixtureScenario('GET /api/v1/job-recommendations', scenario);
+  selectFixtureScenario('GET /api/v1/jobs/recommendations', scenario);
   renderWithProviders(<JobRecommendations />);
   expect(await screen.findByText(message)).toBeInTheDocument();
 });
 
+it('handles 401, 400, and 429 Retry-After responses on job recommendations', async () => {
+  await signIn();
+  server.use(http.get('*/api/v1/jobs/recommendations', () => HttpResponse.json(
+    { error: { code: 'UNAUTHORIZED', message: 'Expired' } },
+    { status: 401 },
+  )));
+  const view = home();
+  expect(await screen.findByRole('link', { name: /Sign in for job matches/ })).toHaveAttribute('href', expect.stringMatching(/^\/sign-in/));
+  expect(screen.getByRole('region', { name: /Understand the work/i })).toBeInTheDocument();
+
+  view.unmount();
+  await signIn();
+  server.use(http.get('*/api/v1/jobs/recommendations', () => HttpResponse.json(
+    { error: { code: 'RATE_LIMITED', message: 'Slow down' } },
+    { status: 429, headers: { 'Retry-After': '45' } },
+  )));
+  const rateView = renderWithProviders(<JobRecommendations />);
+  expect(await screen.findByText(/Too many requests/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Try again in 00:4[45]/ })).toBeDisabled();
+
+  rateView.unmount();
+  server.use(http.get('*/api/v1/jobs/recommendations', () => HttpResponse.json(
+    { error: { code: 'VALIDATION_ERROR', message: 'Bad limit' } },
+    { status: 400 },
+  )));
+  renderWithProviders(<JobRecommendations />);
+  expect(await screen.findByText('We couldn’t load job recommendations due to an invalid request.')).toBeInTheDocument();
+});
+
+it('clears previous recommendations and closes open job details when switching accounts without reloading', async () => {
+  await signIn();
+  const user = userEvent.setup();
+  server.use(
+    http.get('*/api/v1/jobs/recommendations', ({ request }) => {
+      const token = request.headers.get('authorization');
+      if (token?.includes('advisor')) {
+        return HttpResponse.json({
+          status: 'OK',
+          items: [{
+            id: '777',
+            title: 'Advisor Track Role',
+            companyName: 'GuideCo',
+            source: 'himalayas',
+            sourceName: 'Himalayas',
+            workMode: 'REMOTE',
+            skills: ['Mentoring'],
+            roles: ['Advisor'],
+            matchedSkills: ['Mentoring'],
+            matchedRoles: ['Advisor'],
+          }],
+        });
+      }
+      return HttpResponse.json(data.routes['GET /api/v1/jobs/recommendations'].ok.body);
+    }),
+  );
+
+  renderWithProviders(<JobRecommendations />);
+  const buttons = await screen.findAllByRole('button', { name: /View details/ });
+  await user.click(buttons[0]);
+  expect(screen.getByRole('dialog', { name: 'Frontend Engineer' })).toBeInTheDocument();
+
+  await act(async () => {
+    await login(data.actors.advisor.credentials);
+  });
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Advisor Track Role' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Frontend Engineer' })).not.toBeInTheDocument();
+});
+
 it('never shows job recommendations in the anonymous personal-home preview', async () => {
   let requests = 0;
-  server.use(http.get('*/api/v1/job-recommendations', () => { requests++; return HttpResponse.json({}); }));
+  server.use(http.get('*/api/v1/jobs/recommendations', () => { requests++; return HttpResponse.json({}); }));
   renderWithProviders(<MemberHomePreview />);
   expect(await screen.findByRole('heading', { level: 1, name: /Your journey/ })).toBeInTheDocument();
   expect(screen.queryByText(/Recommended jobs?/)).not.toBeInTheDocument();
   expect(requests).toBe(0);
 });
 
-it('refuses anonymous job requests and rejects malformed recommendation contracts', async () => {
+it('refuses anonymous job requests, invalid limits, and malformed recommendation contracts', async () => {
   await expect(getJobRecommendations()).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
   await signIn();
-  server.use(http.get('*/api/v1/job-recommendations', () => HttpResponse.json({ generatedAt: null, status: 'ready', recommendations: [] })));
+  await expect(getJobRecommendations({ limit: 0 })).rejects.toMatchObject({ code: 'INVALID_REQUEST', status: 400 });
+  await expect(getJobRecommendations({ limit: 21 })).rejects.toMatchObject({ code: 'INVALID_REQUEST', status: 400 });
+  server.use(http.get('*/api/v1/jobs/recommendations', () => HttpResponse.json({ status: 'OK', items: [] })));
   await expect(getJobRecommendations()).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
 });
 
@@ -343,24 +514,42 @@ it('keeps disabled live job integration from making requests', async () => {
   await signIn();
   vi.stubEnv('VITE_JOB_RECOMMENDATIONS_ENABLED', 'false');
   let requests = 0;
-  server.use(http.get('*/api/v1/job-recommendations', () => { requests++; return HttpResponse.json({}); }));
+  server.use(http.get('*/api/v1/jobs/recommendations', () => { requests++; return HttpResponse.json({}); }));
   renderWithProviders(<JobRecommendations />);
   expect(screen.getByText(/Career recommendations will be available soon/)).toBeInTheDocument();
   expect(requests).toBe(0);
 });
 
-it('supports a vacancy supplied by the service and labels its external listing', async () => {
+it('loads full job detail and safe application link when opening a recommendation', async () => {
   await signIn();
-  const role = data.routes['GET /api/v1/job-recommendations'].ready.body.recommendations[0];
-  server.use(http.get('*/api/v1/job-recommendations', () => HttpResponse.json({
-    generatedAt: null, status: 'ready', recommendations: [{ ...role, type: 'job_vacancy', company: 'Example company', location: 'Remote', applicationUrl: 'https://example.com/jobs/frontend' }],
-  })));
+  server.use(
+    http.get('*/api/v1/jobs/recommendations', () => HttpResponse.json({
+      status: 'OK',
+      items: [{ id: '182', title: 'Frontend Engineer', matchedSkills: [], matchedRoles: [], companyLogoUrl: '/logos/example.svg' }],
+    })),
+    http.get('*/api/v1/jobs/182', () => HttpResponse.json({
+      id: '182',
+      title: 'Frontend Engineer',
+      companyName: 'Example Labs',
+      source: 'himalayas',
+      sourceName: 'Himalayas',
+      workMode: 'REMOTE',
+      eligibility: 'Worldwide remote',
+      description: 'Detailed listing description from /jobs/182.',
+      skills: ['React', 'TypeScript', 'CSS'],
+      roles: ['Frontend'],
+      applicationUrl: 'https://example.com/jobs/frontend-182',
+    })),
+  );
   const user = userEvent.setup();
   renderWithProviders(<JobRecommendations />);
-  await user.click(await screen.findByRole('button', { name: /View recommendation/ }));
-  const dialog = screen.getByRole('dialog');
-  expect(within(dialog).getByText('Example company · Remote')).toBeInTheDocument();
-  expect(within(dialog).getByRole('link', { name: /View job listing/ })).toHaveAttribute('href', 'https://example.com/jobs/frontend');
+  const buttons = await screen.findAllByRole('button', { name: /View details/ });
+  await user.click(buttons[0]);
+  const dialog = screen.getByRole('dialog', { name: 'Frontend Engineer' });
+  expect(await within(dialog).findByText('Example Labs · Worldwide remote · Remote')).toBeInTheDocument();
+  expect(within(dialog).queryByText('Detailed listing description from /jobs/182.')).not.toBeInTheDocument();
+  expect(dialog.querySelector('.job-detail-logo img')).toHaveAttribute('src', '/logos/example.svg');
+  expect(within(dialog).getByRole('link', { name: /View job on Himalayas/ })).toHaveAttribute('href', 'https://example.com/jobs/frontend-182');
 });
 
 it('starts at any valid preserved station, including stations outside the introductory demo', async () => {

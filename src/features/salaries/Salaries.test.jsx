@@ -4,7 +4,6 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { CareerInsights } from './CareerInsights';
 import { ComparisonTable } from './components/ComparisonTable';
-import { DataSources } from './DataSources';
 import { makeSalaryResponse } from './mocks/fixtures';
 import { server } from '../../mocks/server';
 import { renderWithProviders } from '../../tests/renderWithProviders';
@@ -89,13 +88,5 @@ describe('salary data meaning', () => {
     await screen.findByText('$84,000');
     expect(screen.getByRole('status')).toHaveTextContent("That filter isn't available");
     expect(screen.getByRole('combobox', { name: 'Geography' })).toHaveTextContent('Global');
-  });
-
-  it('shows survey scope returned by the analytics API', async () => {
-    renderWithProviders(<DataSources />);
-    expect(await screen.findByRole('heading', { name: 'Survey analytics' })).toBeInTheDocument();
-    expect(screen.getByText('2024')).toBeInTheDocument();
-    expect(screen.getByText('Egypt')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Explore the official survey/ })).toHaveAttribute('href', 'https://survey.stackoverflow.co/');
   });
 });

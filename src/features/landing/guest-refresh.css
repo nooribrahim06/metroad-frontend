@@ -415,73 +415,6 @@
 }
 
 /* ==========================================================================
-   03 · Job Matching Arcade
-   ========================================================================== */
-.guest-landing .jobs-preview__chips button {
-  border-width: 1.5px;
-  border-bottom-width: 3px;
-  border-radius: 0.85rem;
-  font-weight: 650;
-  transition: transform 160ms cubic-bezier(0.22, 1.45, 0.36, 1), border-color 150ms ease, background-color 150ms ease;
-}
-
-.guest-landing .jobs-preview__chips button:hover {
-  transform: translateY(-2px);
-}
-
-.guest-landing .jobs-preview__chips button[aria-pressed="true"] {
-  box-shadow: 0 6px 14px rgb(163 33 67 / 0.14);
-}
-
-.guest-landing .jobs-preview__board {
-  border: 2px solid color-mix(in srgb, var(--job-ink) 28%, var(--color-border));
-  border-bottom-width: 5px;
-  border-radius: 1.35rem;
-  box-shadow: 0 20px 44px rgb(36 21 27 / 0.08);
-  transition: background-color 260ms ease, border-color 260ms ease;
-}
-
-.guest-landing .jobs-preview__highlight {
-  border-radius: 1rem;
-  border-width: 1.5px;
-  transition: border-color 240ms ease, box-shadow 240ms ease;
-}
-
-.guest-landing .jobs-preview__highlight[data-perfect="true"] {
-  border-color: var(--job-ink);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--job-ink) 16%, transparent), var(--shadow-sm);
-}
-
-.guest-landing .jobs-preview__role-top strong {
-  animation: guest-figure-pop 280ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
-}
-
-.guest-landing .jobs-preview__meter span {
-  background: linear-gradient(
-    90deg,
-    var(--job-ink),
-    color-mix(in srgb, var(--job-ink) 74%, #ffffff),
-    var(--job-ink)
-  );
-  background-size: 200% 100%;
-  animation: guest-meter-sheen 2.4s linear infinite;
-}
-
-.guest-landing .jobs-preview__pico-verdict {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  margin-bottom: 0.9rem;
-  padding: 0.45rem 0.7rem;
-  border-radius: 0.85rem;
-  background: color-mix(in srgb, var(--job-tint) 38%, var(--color-page));
-  border: 1px dashed color-mix(in srgb, var(--job-ink) 32%, transparent);
-  font-size: 0.79rem;
-  font-weight: 700;
-  color: var(--job-ink);
-}
-
-/* ==========================================================================
    04 · Boarding Pass CTA Ticket
    ========================================================================== */
 .landing-account.journey-pass {
@@ -644,9 +577,6 @@
   .guest-landing .salaries-feature__figure,
   .guest-landing .salaries-feature__marker,
   .guest-landing .salaries-feature__tech-bar span,
-  .guest-landing .jobs-preview__chips button,
-  .guest-landing .jobs-preview__role-top strong,
-  .guest-landing .jobs-preview__meter span,
   .landing-account.journey-pass,
   .journey-pass__stamp {
     animation: none !important;

@@ -18,14 +18,26 @@ export function handleApiAuthFailure() {
 }
 
 export class ApiError extends Error {
-  constructor(message, { status = 0, code = 'HTTP_ERROR', details = null, retryAfter = null, cause } = {}) {
+  constructor(message, { status = 0, code = 'HTTP_ERROR', details = null, retryAfterSeconds = null, retryAfter = null, cause } = {}) {
     super(message, cause ? { cause } : undefined);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.details = details;
+    this.retryAfterSeconds = retryAfterSeconds;
     if (retryAfter) this.retryAfter = retryAfter;
   }
+}
+
+function parseRetryAfterSeconds(response) {
+  if (response.status !== 429) return null;
+  const raw = response.headers.get('retry-after');
+  if (!raw) return null;
+  const numeric = Number(raw);
+  if (Number.isFinite(numeric) && numeric > 0) return Math.ceil(numeric);
+  const parsedDate = Date.parse(raw);
+  if (Number.isFinite(parsedDate)) return Math.max(1, Math.ceil((parsedDate - Date.now()) / 1000));
+  return null;
 }
 
 export async function apiClient(path, options = {}) {
@@ -95,14 +107,15 @@ export async function apiClient(path, options = {}) {
       }
     }
     if (response.status === 401 && authenticated && getAuthSession() === session) setAuthSession(null);
+    const retryAfterSeconds = parseRetryAfterSeconds(response);
     const error = payload?.error;
     if (typeof error?.code === 'string' && typeof error.message === 'string') {
-      throw new ApiError(error.message, { status: response.status, code: error.code, details: error.details ?? null, retryAfter: response.headers.get('Retry-After') });
+      throw new ApiError(error.message, { status: response.status, code: error.code, details: error.details ?? null, retryAfterSeconds, retryAfter: response.headers.get('Retry-After') });
     }
     const message = typeof payload?.message === 'string'
       ? payload.message
       : `The request could not be completed (HTTP ${response.status}).`;
-    throw new ApiError(message, { status: response.status, code: 'HTTP_ERROR', details: payload, retryAfter: response.headers.get('Retry-After') });
+    throw new ApiError(message, { status: response.status, code: 'HTTP_ERROR', details: payload, retryAfterSeconds, retryAfter: response.headers.get('Retry-After') });
   }
 
   return payload;

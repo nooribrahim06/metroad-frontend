@@ -1,6 +1,8 @@
 import { http, HttpResponse } from 'msw';
+import { createCvExtractionHandlers } from '../../features/cv-extraction/mocks/handlers';
 import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 import { fixtureData as data, fixtureScenario, selectedScenario, readStored, storeValue, sessionKey, profileKey } from './scenarios';
+import { listingsWithLogos, mockJobDetailsById } from './dashboardScenarios';
 import { reportsFixtureHandlers } from './reportHandlers';
 import { adminPortalFixtureHandlers } from './adminPortalHandlers';
 import { advisorPortalFixtureHandlers } from './advisorPortalHandlers';
@@ -111,13 +113,39 @@ async function resolveRoute(route, request) {
 
   const permission = requiredPermission(pathname, method);
   const protectedRoute = permission || pathname.includes('/users/me/') || pathname.includes('/uploads/')
-    || pathname.includes('/admin/') || pathname.endsWith('/job-recommendations') || pathname.startsWith('/api/v1/auth/');
+    || pathname.includes('/admin/') || pathname.endsWith('/jobs/recommendations') || pathname.startsWith('/api/v1/auth/');
   const session = currentSession(request);
   if (protectedRoute && !session) return error('unauthorized');
   if (permission && !getBackendMapCapabilities(session.user.role).includes(permission)) return error('forbidden');
   if (pathname.includes('/admin/') && session?.user.role !== 'administrator') return error('forbidden');
 
-  if (pathname.endsWith('/job-recommendations') && !override && !session.user.hasProfile) return response(data.routes[route].insufficientProfile);
+  if (pathname.endsWith('/jobs/recommendations')) {
+    const rawLimit = new URL(request.url).searchParams.get('limit');
+    let limit = 6;
+    if (rawLimit !== null) {
+      if (!/^\d+$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 20) {
+        return HttpResponse.json({
+          error: { code: 'VALIDATION_ERROR', message: 'limit must be an integer between 1 and 20.' },
+        }, { status: 400 });
+      }
+      limit = Number(rawLimit);
+    }
+    if (!override && !session.user.hasProfile) {
+      return HttpResponse.json(data.routes[route].needsProfile.body, {
+        status: data.routes[route].needsProfile.status,
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
+    }
+    if (scenario.status === 200) {
+      const body = scenario.body.status === 'OK'
+        ? { ...scenario.body, items: scenario.body.items.slice(0, limit) }
+        : scenario.body;
+      return HttpResponse.json(body, {
+        status: 200,
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
+    }
+  }
   if (route === 'GET /api/v1/auth/me') return HttpResponse.json({ user: session.user });
   if (pathname.endsWith('/auth/logout') || pathname.endsWith('/auth/logout-all')) {
     storeValue(sessionKey, null);
@@ -152,12 +180,65 @@ const routes = Object.keys(data.routes).map(route => {
 });
 
 const upload = data.routes['POST /api/v1/uploads/avatar/signature'].success.body;
+const fixtureProfileOptions = data.routes['GET /api/v1/profile/options'].success.body;
+const fixtureCvHandlers = createCvExtractionHandlers({
+  readProfile: () => {
+    const stored = readStored(profileKey, 'unset');
+    if (stored !== 'unset') return stored;
+    const session = readStored(sessionKey);
+    if (!session?.user?.hasProfile) return null;
+    return data.routes[profileRoute].profilePresent.body.profile;
+  },
+  saveProfile: (nextProfile) => {
+    storeValue(profileKey, nextProfile);
+    const session = readStored(sessionKey);
+    if (session?.user) {
+      storeValue(sessionKey, { ...session, user: { ...session.user, hasProfile: Boolean(nextProfile) } });
+    }
+  },
+  catalog: fixtureProfileOptions,
+  sampleSuggestion: {
+    fullName: 'Nour Ibrahim',
+    countryCode: 'EGY',
+    major: 'Biomedical Engineering',
+    headline: 'Backend Developer',
+    bio: null,
+    yearsOfExperience: 2,
+    githubUrl: 'https://github.com/example',
+    linkedinUrl: null,
+    portfolioUrl: null,
+    careerRoleIds: [5, 23],
+    technologyIds: [1, 8, 9],
+    unmatchedSkills: ['GraphQL', 'Redis'],
+    unmatchedRoleTerms: ['Platform Engineer'],
+  },
+});
 
 export const fixtureHandlers = [
+  http.get('*/api/v1/jobs/:id', ({ params, request }) => {
+    const detail = mockJobDetailsById[String(params.id)];
+    if (!detail) return;
+    if (!request.headers.get('authorization')) return HttpResponse.json({ error: { code: 'UNAUTHORIZED' } }, { status: 401 });
+    return HttpResponse.json(detail);
+  }),
   ...jobsFixtureHandlers,
   ...advisorPortalFixtureHandlers,
   ...adminPortalFixtureHandlers,
   ...routes,
+  http.get('*/api/v1/jobs', () => HttpResponse.json({ items: listingsWithLogos, nextCursor: null })),
+  http.get('*/api/v1/jobs/filters', () => {
+    const options = {};
+    for (const key of ['workMode', 'source', 'skills']) {
+      const counts = new Map();
+      for (const job of listingsWithLogos) {
+        for (const label of key === 'skills' ? job.skills : [job[key]]) {
+          counts.set(label, (counts.get(label) ?? 0) + 1);
+        }
+      }
+      options[key] = [...counts].map(([value, count]) => ({ value, count, label: value }));
+    }
+    return HttpResponse.json({ total: listingsWithLogos.length, options });
+  }),
   http.post('*/api/v1/auth/email-verification/request', async ({ request }) => {
     const body = await request.json().catch(() => ({}));
     if (typeof body.email !== 'string' || !body.email.includes('@')) {
@@ -270,6 +351,7 @@ export const fixtureHandlers = [
     '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" fill="#e8590c"/><text x="64" y="82" text-anchor="middle" font-size="64" fill="white">N</text></svg>',
     { headers: { 'Content-Type': 'image/svg+xml' } },
   )),
+  ...fixtureCvHandlers,
   // Never fall through to old fixtures or a backend for missing fixture endpoints.
   http.all('*/api/*', () => HttpResponse.json({ error: {
     code: 'MOCK_SCENARIO_NOT_AVAILABLE', message: 'This endpoint is not included in the supplied mock dataset.',

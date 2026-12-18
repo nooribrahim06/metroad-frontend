@@ -1,12 +1,15 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowUpRight,
   CheckCircle2,
   ChevronRight,
+  Clock,
   GitBranch,
   Maximize2,
   Minimize2,
+  RotateCcw,
+  Sparkles,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -16,6 +19,15 @@ import { getMetroLineBounds, layoutMetro } from './metroLayout';
 
 const minZoom = 0.5;
 const maxZoom = 2.2;
+
+function formatStationDuration(minutes) {
+  if (!minutes || typeof minutes !== 'number') return null;
+  if (minutes >= 60) {
+    const hrs = Math.round((minutes / 60) * 10) / 10;
+    return `${hrs} ${hrs === 1 ? 'hr' : 'hrs'}`;
+  }
+  return `${minutes}m`;
+}
 
 export function MetroOverview({
   map,
@@ -32,9 +44,12 @@ export function MetroOverview({
   const [allStations, setAllStations] = useState(false);
   const [view, setView] = useState({ zoom: 1 });
   const { zoom } = view;
+  const diagramRef = useRef(null);
   const scrollRef = useRef(null);
   const canvasRef = useRef(null);
+  const closeTimerRef = useRef(null);
   const [isPanning, setIsPanning] = useState(false);
+  const [hoverCard, setHoverCard] = useState(null);
   const panState = useRef({ isDown: false, startX: 0, startY: 0, scrollLeft: 0, scrollTop: 0 });
 
   const layout = useQuery({
@@ -114,6 +129,61 @@ export function MetroOverview({
     setView((previous) => ({ lineId: previous.lineId, zoom: 1 }));
   }
 
+  function handleFitMap() {
+    const scroll = scrollRef.current;
+    if (!layout.data || !scroll) return;
+    const fitWidth = (scroll.clientWidth - 24) / Math.max(1, baseWidth);
+    const canvasHeightAt1x = baseWidth * (layout.data.height / Math.max(1, layout.data.width));
+    const fitHeight = (scroll.clientHeight - 24) / Math.max(1, canvasHeightAt1x);
+    const nextZoom = Math.max(minZoom, Math.min(maxZoom, Math.floor(Math.min(fitWidth, fitHeight) * 100) / 100));
+    setView({ lineId: activeLine?.id, zoom: nextZoom, center: { x: 0.5, y: 0.5 } });
+  }
+
+  function handleWheelZoom(event) {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    adjustZoom(event.deltaY < 0 ? 0.15 : -0.15);
+  }
+
+  function cancelCloseHover() {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }
+
+  function scheduleCloseHover() {
+    cancelCloseHover();
+    closeTimerRef.current = setTimeout(() => {
+      setHoverCard(null);
+    }, 160);
+  }
+
+  function openHoverCard(id, targetEl) {
+    cancelCloseHover();
+    const diagram = diagramRef.current;
+    if (!diagram || !targetEl) {
+      setHoverCard({ id, x: 50, y: 50, percent: true, below: false });
+      return;
+    }
+    const diagramRect = diagram.getBoundingClientRect();
+    const buttonRect = targetEl.getBoundingClientRect();
+    if (!diagramRect.width || !buttonRect.width) {
+      setHoverCard({ id, x: 50, y: 50, percent: true, below: false });
+      return;
+    }
+    const rawX = buttonRect.left + buttonRect.width / 2 - diagramRect.left;
+    const rawY = buttonRect.top + buttonRect.height / 2 - diagramRect.top;
+    const clampedX = Math.min(Math.max(145, rawX), Math.max(145, diagramRect.width - 145));
+    const below = rawY < 235;
+    setHoverCard({ id, x: clampedX, y: rawY, percent: false, below });
+  }
+
+  useEffect(() => () => cancelCloseHover(), []);
+
+  const hoveredStation = hoverCard ? stationsById.get(hoverCard.id) : null;
+  const hoveredLines = hoveredStation ? (linesByStation.get(hoveredStation.id) ?? []) : [];
+
   const handleMouseDown = (e) => {
     if (e.target.closest('button')) return;
     panState.current = {
@@ -141,53 +211,81 @@ export function MetroOverview({
 
   return (
     <section className="learning-map__network" aria-label="Metro network">
-      {layout.data && !layout.data.automatic && <p className="learning-map__swipe-hint">Drag or swipe across the map to explore all stations.</p>}
-      <div className="learning-map__diagram">
-        {/* Floating Map Controls */}
-        <div className="learning-map__controls" role="toolbar" aria-label="Map view controls">
-          <button
-            type="button"
-            className="learning-map__control-btn"
-            aria-label="Zoom in map"
-            title="Zoom in (+)"
-            onClick={() => adjustZoom(0.2)}
-            disabled={zoom >= maxZoom}
-          >
-            <ZoomIn size={18} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="learning-map__control-btn learning-map__control-btn--zoom-level"
-            aria-label={`Current zoom ${Math.round(zoom * 100)}%, click to reset to 100%`}
-            title="Reset zoom (100%)"
-            onClick={handleResetZoom}
-          >
-            <span>{Math.round(zoom * 100)}%</span>
-          </button>
-          <button
-            type="button"
-            className="learning-map__control-btn"
-            aria-label="Zoom out map"
-            title="Zoom out (-)"
-            onClick={() => adjustZoom(-0.2)}
-            disabled={zoom <= minZoom}
-          >
-            <ZoomOut size={18} aria-hidden="true" />
-          </button>
-          {onToggleFullscreen && (
-            <>
-              <div className="learning-map__control-divider" role="separator" />
-              <button
-                type="button"
-                className="learning-map__control-btn learning-map__control-btn--fullscreen"
-                aria-label={isFullscreen ? 'Exit full screen (Esc)' : 'Enter full screen map'}
-                title={isFullscreen ? 'Exit full screen (Esc)' : 'Full screen map'}
-                onClick={onToggleFullscreen}
-              >
-                {isFullscreen ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}
-              </button>
-            </>
-          )}
+      <div
+        ref={diagramRef}
+        className="learning-map__diagram"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && hoverCard) setHoverCard(null);
+        }}
+      >
+        <div className="learning-map__diagram-bar">
+          <p className="learning-map__swipe-hint">
+            {activeLine ? (
+              <>
+                <span className="learning-map__hint-dot" style={{ background: colorOf(activeLine) }} aria-hidden="true" />
+                <strong>{activeLine.name}</strong> · {activeLine.stationIds.length} stops · Click any station to open its guide
+              </>
+            ) : (
+              <>Drag to pan · Ctrl+scroll to zoom · Hover any station for a quick preview</>
+            )}
+          </p>
+
+          {/* Map View Controls */}
+          <div className="learning-map__controls" role="toolbar" aria-label="Map view controls">
+            <button
+              type="button"
+              className="learning-map__control-btn"
+              aria-label="Zoom in map"
+              title="Zoom in (+)"
+              onClick={() => adjustZoom(0.2)}
+              disabled={zoom >= maxZoom}
+            >
+              <ZoomIn size={17} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="learning-map__control-btn learning-map__control-btn--zoom-level"
+              aria-label={`Current zoom ${Math.round(zoom * 100)}%, click to reset to 100%`}
+              title="Reset zoom (100%)"
+              onClick={handleResetZoom}
+            >
+              <span>{Math.round(zoom * 100)}%</span>
+            </button>
+            <button
+              type="button"
+              className="learning-map__control-btn"
+              aria-label="Zoom out map"
+              title="Zoom out (-)"
+              onClick={() => adjustZoom(-0.2)}
+              disabled={zoom <= minZoom}
+            >
+              <ZoomOut size={17} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="learning-map__control-btn"
+              aria-label="Fit entire map"
+              title="Fit entire map to view"
+              onClick={handleFitMap}
+              disabled={!layout.data}
+            >
+              <RotateCcw size={16} aria-hidden="true" />
+            </button>
+            {onToggleFullscreen && (
+              <>
+                <div className="learning-map__control-divider" role="separator" />
+                <button
+                  type="button"
+                  className="learning-map__control-btn learning-map__control-btn--fullscreen"
+                  aria-label={isFullscreen ? 'Exit full screen (Esc)' : 'Enter full screen map'}
+                  title={isFullscreen ? 'Exit full screen (Esc)' : 'Full screen map'}
+                  onClick={onToggleFullscreen}
+                >
+                  {isFullscreen ? <Minimize2 size={17} aria-hidden="true" /> : <Maximize2 size={17} aria-hidden="true" />}
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
         {layout.isPending ? <LoadingState message="Arranging the metro lines…" /> : layout.isError ? (
@@ -203,7 +301,9 @@ export function MetroOverview({
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
+            onMouseLeave={() => { handleMouseUp(); scheduleCloseHover(); }}
+            onScroll={() => setHoverCard(null)}
+            onWheel={handleWheelZoom}
           >
             <div
               ref={canvasRef}
@@ -216,36 +316,54 @@ export function MetroOverview({
             >
               <svg viewBox={`0 0 ${layout.data.width} ${layout.data.height}`} aria-hidden="true">
                 {layout.data.segments.map(({ path, lineIds }, index) =>
-                  lineIds.map((id, lane) => (
-                    <path
-                      key={`${index}:${id}`}
-                      className="learning-map__segment"
-                      data-muted={Boolean(filteredId && id !== filteredId)}
-                      d={path}
-                      stroke={colorOf(linesById.get(id))}
-                      transform={lineIds.length > 1 ? `translate(0 ${(lane - (lineIds.length - 1) / 2) * 5})` : undefined}
-                    />
-                  )))}
+                  lineIds.map((id, lane) => {
+                    const isActiveSegment = Boolean(filteredId && id === filteredId);
+                    const transform = lineIds.length > 1 ? `translate(0 ${(lane - (lineIds.length - 1) / 2) * 5})` : undefined;
+                    return (
+                      <g key={`${index}:${id}`}>
+                        <path
+                          className="learning-map__segment"
+                          data-muted={Boolean(filteredId && id !== filteredId)}
+                          data-active={isActiveSegment || undefined}
+                          d={path}
+                          stroke={colorOf(linesById.get(id))}
+                          transform={transform}
+                        />
+                        {isActiveSegment && (
+                          <path
+                            className="learning-map__segment-pulse"
+                            d={path}
+                            transform={transform}
+                          />
+                        )}
+                      </g>
+                    );
+                  }))}
               </svg>
               {layout.data.points.map(({ id, x, y, labelAbove, kind }) => {
                 const muted = Boolean(activeLine && !activeLine.stationIds.includes(id));
                 const station = stationsById.get(id);
                 if (!station) return null;
                 const shared = station.isTransferStation;
+                const ready = !station.verified && station.prerequisiteCount === 0;
                 return (
                   <button
                     key={id}
                     type="button"
                     className="learning-map__map-station"
                     aria-pressed={selectedId === id}
-                    title={station.name}
                     data-muted={muted}
                     data-shared={shared}
                     data-kind={kind}
                     data-verified={station.verified || undefined}
+                    data-ready={ready || undefined}
                     data-label-above={labelAbove}
                     style={{ left: `${x / layout.data.width * 100}%`, top: `${y / layout.data.height * 100}%` }}
-                    onClick={() => onOpenStation(id)}
+                    onMouseEnter={(event) => openHoverCard(id, event.currentTarget)}
+                    onMouseLeave={scheduleCloseHover}
+                    onFocus={(event) => openHoverCard(id, event.currentTarget)}
+                    onBlur={scheduleCloseHover}
+                    onClick={() => { setHoverCard(null); onOpenStation(id); }}
                   >
                     <span className="learning-map__station-dot" aria-hidden="true" />
                     <span className="learning-map__map-label">{station.name}</span>
@@ -255,6 +373,66 @@ export function MetroOverview({
                 );
               })}
             </div>
+          </div>
+        )}
+
+        {hoverCard && hoveredStation && (
+          <div
+            className="learning-map__hover-card"
+            role="tooltip"
+            data-below={hoverCard.below || undefined}
+            style={{
+              left: hoverCard.percent ? `${hoverCard.x}%` : `${hoverCard.x}px`,
+              top: hoverCard.percent ? `${hoverCard.y}%` : `${hoverCard.y}px`,
+              '--hover-accent': colorOf(hoveredLines[0]),
+            }}
+            onMouseEnter={cancelCloseHover}
+            onMouseLeave={scheduleCloseHover}
+            onFocus={cancelCloseHover}
+            onBlur={scheduleCloseHover}
+          >
+            <div className="learning-map__hover-head">
+              <span className="learning-map__hover-dot" aria-hidden="true" />
+              <strong>{hoveredStation.name}</strong>
+            </div>
+            <div className="learning-map__hover-tags">
+              {hoveredStation.verified ? (
+                <span className="learning-map__hover-status is-verified">
+                  <CheckCircle2 size={12} aria-hidden="true" /> Verified
+                </span>
+              ) : hoveredStation.prerequisiteCount === 0 ? (
+                <span className="learning-map__hover-status is-ready">
+                  <Sparkles size={12} aria-hidden="true" /> Ready to start
+                </span>
+              ) : (
+                <span className="learning-map__hover-status">
+                  {hoveredStation.prerequisiteCount} {hoveredStation.prerequisiteCount === 1 ? 'prereq' : 'prereqs'}
+                </span>
+              )}
+              {formatStationDuration(hoveredStation.estimatedTimeMinutes) && (
+                <span><Clock size={11} aria-hidden="true" /> {formatStationDuration(hoveredStation.estimatedTimeMinutes)}</span>
+              )}
+              {hoveredStation.difficulty && <span className="is-cap">{hoveredStation.difficulty}</span>}
+            </div>
+            {hoveredLines.length > 0 && (
+              <div className="learning-map__hover-lines">
+                {hoveredLines.slice(0, 3).map((line) => (
+                  <span key={line.id} className="learning-map__hover-line-pill">
+                    <i style={{ background: colorOf(line) }} aria-hidden="true" />
+                    <span>{line.name}</span>
+                  </span>
+                ))}
+                {hoveredLines.length > 3 && <span className="learning-map__hover-more">+{hoveredLines.length - 3} more</span>}
+              </div>
+            )}
+            <button
+              type="button"
+              className="learning-map__hover-action"
+              onClick={() => { setHoverCard(null); onOpenStation(hoveredStation.id); }}
+            >
+              <span>Open guided path</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </button>
           </div>
         )}
 

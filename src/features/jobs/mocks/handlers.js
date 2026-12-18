@@ -195,6 +195,7 @@ export const jobsFixtureHandlers = [
     return HttpResponse.json(getFacets(params));
   }),
   http.get('*/api/v1/jobs/:id', async ({ params }) => {
+    if (!/^\d+$/.test(params.id)) return;
     await delay(180);
     const job = previewJobs.find((item) => item.id === params.id);
     if (!job) return HttpResponse.json({ error: { code: 'JOB_NOT_FOUND', message: 'This job is no longer available.' } }, { status: 404 });

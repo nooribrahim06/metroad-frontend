@@ -135,8 +135,8 @@ export function getPicoCoachPrompts(careerSlug) {
       question: 'Why are some salaries hidden?',
       answerState: 'progress_dashboard',
       title: 'No guesswork in numbers',
-      answer: 'DevAtlas suppresses small survey cohorts instead of showing misleading averages. Check Sources to see exact definitions and limits.',
-      action: { label: 'View sources', to: '/salaries/sources' },
+      answer: 'DevAtlas suppresses small survey cohorts instead of showing misleading averages, keeping salary comparisons grounded in real sample sizes.',
+      action: { label: 'Open analytics', to: '/salaries/analytics' },
     },
     {
       id: 'surprise-stop',
@@ -260,23 +260,6 @@ export function getRoutePicoScene({ pathname, search, isAuthenticated, userName,
       ],
       actions: [
         { label: 'Deep analytics', to: '/salaries/analytics' },
-        { label: 'View sources', to: '/salaries/sources' },
-      ],
-    };
-  }
-
-  if (pathname.startsWith('/salaries/sources')) {
-    return {
-      state: 'thinking',
-      careerSlug,
-      title: 'Methodology & data sources',
-      message: 'Want to know how survey roles map to DevAtlas lines? Everything is documented right here.',
-      tips: [
-        'DevAtlas reports Global survey cohorts and never fabricates missing data.',
-        'Check role mapping to see how survey titles align with our 4 lines.',
-      ],
-      actions: [
-        { label: 'Open analytics', to: '/salaries/analytics' },
         { label: 'Learning Map', to: '/learning-map' },
       ],
     };

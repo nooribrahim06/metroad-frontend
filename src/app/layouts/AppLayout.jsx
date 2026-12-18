@@ -1,14 +1,32 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BarChart3, BookOpen, BriefcaseBusiness, ChevronDown, GraduationCap, House, LogIn, LogOut, Map, Menu, Scale, TrainFront, UserRound, X } from 'lucide-react';
-import { ShieldCheck } from 'lucide-react';
+import { BarChart3, BriefcaseBusiness, ChevronDown, GraduationCap, House, LogIn, LogOut, Map, Menu, MessageCircleQuestion, Scale, ShieldCheck, TrainFront, UserRound, X } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { getMyProfile } from '../../features/profile/profileApi';
 import { useAuth } from '../../features/auth/AuthProvider';
-import { PicoBrandMark, PicoCompanion } from '../../features/pico';
+import { PicoBrandMark, PicoCompanion, usePico } from '../../features/pico';
 import './AppLayout.css';
 import { useAuthSession } from '../../shared/auth/useAuthSession';
+
+function MobilePicoButton({ onOpen }) {
+  const { minimized, setMinimized, setDrawerOpen, drawerOpen } = usePico();
+  return (
+    <button
+      type="button"
+      className="mobile-pico-button"
+      aria-expanded={drawerOpen}
+      onClick={() => {
+        onOpen();
+        if (minimized) setMinimized(false);
+        setDrawerOpen(true);
+      }}
+    >
+      <MessageCircleQuestion size={16} aria-hidden="true" />
+      Ask Pico
+    </button>
+  );
+}
 
 export function AppLayout() {
   const mapSession = useAuthSession();
@@ -101,7 +119,7 @@ export function AppLayout() {
       queryClient.removeQueries({ queryKey: ['my-profile'] });
       navigate('/');
     } catch {
-      setSignOutError('We couldn’t log you out. Check your connection and try again.');
+      setSignOutError('We couldnâ€™t log you out. Check your connection and try again.');
     } finally {
       setSignOutLoading(false);
     }
@@ -113,7 +131,6 @@ export function AppLayout() {
     { to: '/salaries/analytics', label: 'Career insights', icon: BarChart3 },
     { to: '/jobs', label: 'Jobs', icon: BriefcaseBusiness },
     { to: '/salaries/compare', label: 'Compare careers', icon: Scale },
-    { to: '/salaries/sources', label: 'Sources', icon: BookOpen },
   ];
 
   return (
@@ -139,6 +156,10 @@ export function AppLayout() {
                 <span>Sign in</span>
               </Link>
             )}
+            <MobilePicoButton onOpen={() => {
+              setMenuPath(null);
+              menuButton.current?.focus();
+            }} />
             {session?.user?.role === 'administrator' && adminVerified && <NavLink to="/admin" onClick={() => setMenuPath(null)}><ShieldCheck size={17} aria-hidden="true" /><span>Admin Portal</span></NavLink>}
           </nav>
           {session ? <div className="account-menu">
@@ -163,7 +184,6 @@ export function AppLayout() {
           <Link className="brand brand--footer" to="/"><PicoBrandMark size={40} /><span>DevAtlas</span></Link>
           <p>A little perspective. A clearer direction.</p>
           <div className="footer-links">
-            <Link to="/salaries/sources">Sources & methodology</Link>
             <Link to="/showcase">Design system</Link>
           </div>
         </PageContainer>
@@ -176,7 +196,7 @@ export function AppLayout() {
           {signOutError && <p className="signout-dialog__error" role="alert">{signOutError}</p>}
           <div className="signout-dialog__actions">
             <button ref={signOutCancelButton} type="button" className="signout-dialog__cancel" onClick={cancelSignOut} disabled={signOutLoading}>Stay signed in</button>
-            <button type="button" className="signout-dialog__confirm" onClick={handleSignOut} disabled={signOutLoading}><LogOut size={16} aria-hidden="true" /> {signOutLoading ? 'Logging out…' : 'Log out'}</button>
+            <button type="button" className="signout-dialog__confirm" onClick={handleSignOut} disabled={signOutLoading}><LogOut size={16} aria-hidden="true" /> {signOutLoading ? 'Logging outâ€¦' : 'Log out'}</button>
           </div>
         </section>
       </div>}
