@@ -91,8 +91,8 @@ function QuizForm({ stationId, stationTitle, onPass }) {
     const perfect = passed && correctCount !== undefined && correctCount === questionCount;
     return (
       <div className="learning-map__quiz-result">
-        <div className="pico-inline-banner">
-          <PicoSprite state={perfect ? 'victory' : passed ? 'celebrating' : 'disappointed'} size={68} decorative />
+        <div className="pico-inline-banner" data-tone={passed ? 'success' : 'retry'}>
+          <PicoSprite state={perfect ? 'victory' : passed ? 'celebrating' : 'disappointed'} size={104} decorative />
           <div className="pico-inline-banner__copy">
             <strong>{perfect ? 'Pico is cheering — 100% score!' : passed ? 'Way to go — station verified!' : 'Don’t sweat it — you’ve got this!'}</strong>
             <p>{passed ? 'Your progress on the metro map is now updated.' : 'Check the missed questions below and take another run.'}</p>
@@ -124,8 +124,8 @@ function QuizForm({ stationId, stationTitle, onPass }) {
   return (
     <form className="learning-map__quiz" onSubmit={submit}>
       <div className="pico-inline-banner">
-        <PicoSprite state={quizPicoState} size={56} decorative />
-        <div className="pico-inline-banner__copy">
+        <PicoSprite state={quizPicoState} size={92} decorative />
+        <div key={quizPicoText} className="pico-inline-banner__copy">
           <strong>Pico’s quiz check</strong>
           <p>{quizPicoText}</p>
         </div>
