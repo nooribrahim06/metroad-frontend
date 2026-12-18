@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BarChart3, BookOpen, ChevronDown, House, LogIn, LogOut, Map, Menu, Scale, TrainFront, UserRound, X } from 'lucide-react';
+import { BarChart3, ChevronDown, House, LogIn, LogOut, Map, Menu, Scale, TrainFront, UserRound, X } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../../shared/components/PageContainer';
@@ -111,7 +111,6 @@ export function AppLayout() {
     { to: '/learning-map', label: 'Learning map', icon: Map },
     { to: '/salaries/analytics', label: 'Career insights', icon: BarChart3 },
     { to: '/salaries/compare', label: 'Compare careers', icon: Scale },
-    { to: '/salaries/sources', label: 'Sources', icon: BookOpen },
   ];
 
   return (
@@ -159,7 +158,6 @@ export function AppLayout() {
           <Link className="brand brand--footer" to="/"><PicoBrandMark size={40} /><span>DevAtlas</span></Link>
           <p>A little perspective. A clearer direction.</p>
           <div className="footer-links">
-            <Link to="/salaries/sources">Sources & methodology</Link>
             <Link to="/showcase">Design system</Link>
           </div>
         </PageContainer>

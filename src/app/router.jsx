@@ -10,7 +10,6 @@ import { LearningPlaygroundPage } from '../pages/LearningPlaygroundPage';
 import { CareerInsightsPage } from '../pages/CareerInsightsPage';
 import { SalaryAnalyticsPage } from '../pages/SalaryAnalyticsPage';
 import { CompareCareersPage } from '../pages/CompareCareersPage';
-import { DataSourcesPage } from '../pages/DataSourcesPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { MyProfilePage } from '../pages/MyProfilePage';
 import { LoadingState } from '../shared/components';
@@ -65,7 +64,6 @@ export function AppRouter() {
           <Route path="/learning-map/manage" element={<Suspense fallback={<LoadingState message="Loading map management…" />}><MapManagement key={sessionKey} /></Suspense>} />
           <Route path="/salaries/analytics" element={<SalaryAnalyticsPage />} />
           <Route path="/salaries/compare" element={<CompareCareersPage />} />
-          <Route path="/salaries/sources" element={<DataSourcesPage />} />
           <Route path="/salaries/:careerSlug" element={<CareerInsightsPage />} />
           <Route path="/showcase" element={<ComponentShowcasePage />} />
           <Route path="/learning-playground" element={<LearningPlaygroundPage />} />
