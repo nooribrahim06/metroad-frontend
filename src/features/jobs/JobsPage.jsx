@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, CircleX, Globe2, MapPin, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getJobDetails, getJobFilters, getJobs } from './jobsApi';
+import { SavedJobButton } from './SavedJobButton';
+import { useSavedJobStatuses } from './savedJobsHooks';
+import { useAuthSession } from '../../shared/auth/useAuthSession';
 import { Badge, Button, Card, EmptyState, LoadingState, PageContainer, Select } from '../../shared/components';
 import './jobs.css';
 
@@ -82,6 +85,18 @@ function postedLabel(date) {
   return `${age} days ago`;
 }
 
+function requiredTimeZones(job) {
+  const offsets = Array.isArray(job.timezoneOffsets)
+    ? job.timezoneOffsets.map(String)
+    : /^UTC offsets:\s*(.+)$/i.exec(job.remoteEligibilityText?.trim() || '')?.[1]?.split(',').map((offset) => offset.trim()) || [];
+  return offsets.filter((offset) => /^[+-]?\d+(?:\.\d+)?$/.test(offset))
+    .map((offset) => `UTC${offset.startsWith('-') || offset.startsWith('+') ? '' : '+'}${offset}`);
+}
+
+function remoteEligibilityLabel(job) {
+  return /^UTC offsets:/i.test(job.remoteEligibilityText?.trim() || '') ? null : job.remoteEligibilityText;
+}
+
 function retrySeconds(retryAfter, now = Date.now()) {
   if (!retryAfter) return 0;
   const seconds = Number(retryAfter);
@@ -89,25 +104,28 @@ function retrySeconds(retryAfter, now = Date.now()) {
   return Number.isFinite(delay) ? Math.max(0, Math.ceil(delay / 1000)) : 0;
 }
 
-function JobCard({ job }) {
+export function JobCard({ job, saved = false, statusLoading = false, isAvailable = true, savedAt = null, onUnavailable }) {
   const location = useLocation();
+  const [locationsExpanded, setLocationsExpanded] = useState(false);
   const skills = Array.isArray(job.skills) ? job.skills : [];
   const mode = job.workMode ? displayEnum(job.workMode) : null;
+  const hasManyLocations = (job.locationText?.length || 0) > 120;
   return <Card as="article" className="job-card">
     <div className="job-card__top">
       <div className="job-card__logo">{job.companyLogoUrl ? <img src={job.companyLogoUrl} alt="" onError={(event) => { event.currentTarget.hidden = true; }} /> : (job.companyName || '?').trim().slice(0, 1).toUpperCase()}</div>
-      <div className="job-card__heading"><p>{job.companyName || 'Company'}</p><h2><Link to={`/jobs/${encodeURIComponent(job.id)}`} state={{ from: `${location.pathname}${location.search}` }}>{job.title}</Link></h2></div>
+      <div className="job-card__heading"><p>{job.companyName || 'Company'}</p><h2>{isAvailable ? <Link to={`/jobs/${encodeURIComponent(job.id)}`} state={{ from: `${location.pathname}${location.search}` }}>{job.title}</Link> : job.title}</h2></div>
+      <SavedJobButton jobId={job.id} saved={saved} statusLoading={statusLoading} onUnavailable={onUnavailable} />
       <span className="job-card__posted">{postedLabel(job.postedAt)}</span>
     </div>
     <div className="job-card__meta">
-      {job.locationText && <span><MapPin size={15} aria-hidden="true" />{job.locationText}</span>}
+      {job.locationText && <div className={`job-card__location${hasManyLocations ? ' is-long' : ''}`}><MapPin size={15} aria-hidden="true" /><div><span className={hasManyLocations && !locationsExpanded ? 'job-card__location-copy is-collapsed' : 'job-card__location-copy'}>{job.locationText}</span>{hasManyLocations && <button className="job-card__location-toggle" type="button" aria-expanded={locationsExpanded} onClick={() => setLocationsExpanded(value => !value)}>{locationsExpanded ? 'View less' : 'View more'}</button>}</div></div>}
       {mode && <Badge className="job-card__tag">{mode}</Badge>}
       {job.remoteScope === 'RESTRICTED' && <Badge className="job-card__tag job-card__tag--muted">Location restricted</Badge>}
     </div>
     <p className={`job-card__salary${job.salaryMin == null && job.salaryMax == null ? ' is-muted' : ''}`}>{formatSalary(job)}</p>
     {job.salaryIsEstimated && <p className="job-card__estimate">Estimated from currency conversion{job.salaryFxDate ? ` · rate dated ${job.salaryFxDate}` : ''}</p>}
     {skills.length > 0 && <div className="job-card__skills" aria-label="Skills mentioned">{skills.slice(0, 3).map((skill) => <Badge key={skill} className="job-card__skill">{skill}</Badge>)}{skills.length > 3 && <Badge className="job-card__more">+{skills.length - 3}</Badge>}</div>}
-    <div className="job-card__foot"><span>{job.sourceName || displayEnum(job.source)}</span><Link to={`/jobs/${encodeURIComponent(job.id)}`} state={{ from: `${location.pathname}${location.search}` }} aria-label={`View ${job.title} at ${job.companyName}`}>View role <ArrowUpRight size={15} aria-hidden="true" /></Link></div>
+    <div className="job-card__foot"><span>{savedAt ? `Saved ${new Date(savedAt).toLocaleDateString()}` : job.sourceName || displayEnum(job.source)}{!isAvailable && <span className="job-card__unavailable"> · This listing is no longer available</span>}</span>{isAvailable && <Link to={`/jobs/${encodeURIComponent(job.id)}`} state={{ from: `${location.pathname}${location.search}` }} aria-label={`View ${job.title} at ${job.companyName}`}>View role <ArrowUpRight size={15} aria-hidden="true" /></Link>}</div>
   </Card>;
 }
 
@@ -214,6 +232,7 @@ function FilterChips({ params, facets, onRemove, onReset }) {
 }
 
 export function JobsPage() {
+  const session = useAuthSession();
   const [searchParams, setSearchParams] = useSearchParams();
   const [facets, setFacets] = useState(null);
   const [items, setItems] = useState([]);
@@ -238,6 +257,8 @@ export function JobsPage() {
   const loadMoreController = useRef(null);
   const mainResults = useRef(null);
   const mobileFilterTrigger = useRef(null);
+  const savedStatus = useSavedJobStatuses(items);
+  const savedIds = useMemo(() => new Set(savedStatus.savedIds), [savedStatus.savedIds]);
   const filterDialog = useRef(null);
 
   useEffect(() => { setDraft(current); setSearchInput(current.q); }, [current]);
@@ -374,7 +395,7 @@ export function JobsPage() {
         {error && <div className="jobs-error" role="alert"><p>{getErrorMessage(error)}</p><Button variant="secondary" disabled={retrySeconds(error.retryAfter, retryClock) > 0} onClick={() => { setError(null); setRetryCount((count) => count + 1); }}>Retry</Button></div>}
         {loading && items.length === 0 && <div className="jobs-list" aria-label="Loading jobs">{[1, 2, 3].map((index) => <div className="job-skeleton" key={index}><span /><div><i /><b /><small /></div><em /></div>)}</div>}
         {!loading && !error && items.length === 0 && <div className="jobs-empty"><EmptyState title="No jobs match these filters" explanation="Remove a selection or reset your search to see more roles." action={<Button variant="secondary" onClick={reset}>Reset filters</Button>} /></div>}
-        {items.length > 0 && <div className={`jobs-list${loading ? ' is-updating' : ''}`} aria-busy={loading}>{items.map((job) => <JobCard key={String(job.id)} job={job} />)}</div>}
+        {items.length > 0 && <div className={`jobs-list${loading ? ' is-updating' : ''}`} aria-busy={loading}>{items.map((job) => <JobCard key={String(job.id)} job={job} saved={savedIds.has(String(job.id))} statusLoading={Boolean(session && savedStatus.isPending)} onUnavailable={() => { setError(null); setRetryCount(count => count + 1); }} />)}</div>}
         {nextCursor && <Button variant="secondary" className="jobs-load-more" type="button" onClick={loadMore} loading={loadingMore}>Load more roles</Button>}
         {error && items.length > 0 && <Button variant="secondary" className="jobs-load-more" type="button" disabled={retrySeconds(error.retryAfter, retryClock) > 0} onClick={() => { setError(null); setRetryCount((count) => count + 1); }}>Retry</Button>}
       </section>
@@ -392,6 +413,8 @@ export function JobDetailsPage() {
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [retryClock, setRetryClock] = useState(Date.now());
+  const session = useAuthSession();
+  const savedStatus = useSavedJobStatuses(job ? [job] : []);
   const backTo = location.state?.from || '/jobs';
   useEffect(() => {
     const controller = new AbortController();
@@ -411,9 +434,9 @@ export function JobDetailsPage() {
     <button className="job-detail__back" type="button" onClick={() => navigate(backTo)}><ArrowLeft size={17} aria-hidden="true" /> Back to jobs</button>
     {loading && <div className="job-detail__loading"><LoadingState message="Loading job details…" /></div>}
     {error && <div className="jobs-empty">{error.status === 404 ? <EmptyState title="This role is no longer available" explanation="The listing may have expired or been removed." /> : <EmptyState title="Could not load this role" explanation={error.status === 429 && retrySeconds(error.retryAfter, retryClock) > 0 ? `Please wait ${retrySeconds(error.retryAfter, retryClock)} seconds before retrying.` : 'Check your connection and try again.'} action={<Button variant="secondary" disabled={retrySeconds(error.retryAfter, retryClock) > 0} onClick={() => { setError(null); setLoading(true); setAttempt((value) => value + 1); }}>Retry</Button>} />}</div>}
-    {job && <Card as="article" className="job-detail__content"><header className="job-detail__hero"><div className="job-card__logo">{job.companyLogoUrl ? <img src={job.companyLogoUrl} alt="" /> : (job.companyName || '?').slice(0, 1).toUpperCase()}</div><div><p className="eyebrow">{job.companyName} · {job.sourceName || displayEnum(job.source)}</p><h1>{job.title}</h1><div className="job-detail__meta">{job.locationText && <span><MapPin size={15} />{job.locationText}</span>}{job.workMode && <Badge className="job-card__tag">{displayEnum(job.workMode)}</Badge>}{job.remoteEligibilityText && <span><Globe2 size={15} />{job.remoteEligibilityText}</span>}</div><p className="job-detail__salary">{formatSalary(job)}</p>{job.salaryIsEstimated && <small className="job-detail__estimate">Estimated using an exchange rate{job.salaryFxDate ? ` dated ${job.salaryFxDate}` : ''}{job.salaryFxRate ? ` (${job.salaryFxRate})` : ''}.</small>}</div></header>
-      <div className="job-detail__actions">{applyUrl ? <a className="job-detail__apply button button--primary" href={applyUrl} target="_blank" rel="noopener noreferrer">{job.source === 'himalayas' ? 'View application' : 'Apply on company site'} <span className="button__icon-slot button__icon-slot--trailing"><ArrowUpRight size={16} /></span></a> : <p>Application link unavailable.</p>}{website && <a href={website} target="_blank" rel="noopener noreferrer">Company website <ArrowUpRight size={14} /></a>}</div>
-      <div className="job-detail__columns"><section><h2>About the role</h2><div className="job-detail__description">{job.descriptionText || 'No description was provided for this listing.'}</div></section><aside><h2>Role details</h2><dl>{[['Employment', job.employmentType], ['Seniority', job.seniority], ['Category', displayEnum(job.domain)], ['Posted', postedLabel(job.postedAt)]].filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{Array.isArray(job.skills) && job.skills.length > 0 && <><h2>Skills mentioned</h2><div className="job-detail__skills">{job.skills.map((skill) => <span key={skill}>{skill}</span>)}</div></>}{Array.isArray(job.countries) && job.countries.length > 0 && <><h2>Eligibility</h2><p>{job.countries.join(', ')}{job.remoteScope === 'WORLDWIDE' && ' · Worldwide remote'}</p></>}</aside></div>
+    {job && <Card as="article" className="job-detail__content"><header className="job-detail__hero"><div className="job-card__logo">{job.companyLogoUrl ? <img src={job.companyLogoUrl} alt="" /> : (job.companyName || '?').slice(0, 1).toUpperCase()}</div><div><p className="eyebrow">{job.companyName} · {job.sourceName || displayEnum(job.source)}</p><h1>{job.title}</h1><div className="job-detail__meta">{job.locationText && <span><MapPin size={15} />{job.locationText}</span>}{job.workMode && <Badge className="job-card__tag">{displayEnum(job.workMode)}</Badge>}{remoteEligibilityLabel(job) && <span><Globe2 size={15} />{remoteEligibilityLabel(job)}</span>}</div><p className="job-detail__salary">{formatSalary(job)}</p>{job.salaryIsEstimated && <small className="job-detail__estimate">Estimated using an exchange rate{job.salaryFxDate ? ` dated ${job.salaryFxDate}` : ''}{job.salaryFxRate ? ` (${job.salaryFxRate})` : ''}.</small>}</div></header>
+      <div className="job-detail__actions"><SavedJobButton jobId={job.id} saved={savedStatus.savedIds.includes(String(job.id))} statusLoading={Boolean(session && savedStatus.isPending)} onUnavailable={() => setAttempt(value => value + 1)} />{applyUrl ? <a className="job-detail__apply button button--primary" href={applyUrl} target="_blank" rel="noopener noreferrer">{job.source === 'himalayas' ? 'View application' : 'Apply on company site'} <span className="button__icon-slot button__icon-slot--trailing"><ArrowUpRight size={16} /></span></a> : <p>Application link unavailable.</p>}{website && <a href={website} target="_blank" rel="noopener noreferrer">Company website <ArrowUpRight size={14} /></a>}</div>
+      <div className="job-detail__columns"><section><h2>About the role</h2><div className="job-detail__description">{job.descriptionText || 'No description was provided for this listing.'}</div></section><aside><h2>Role details</h2><dl>{[['Employment', job.employmentType], ['Seniority', job.seniority], ['Category', displayEnum(job.domain)], ['Posted', postedLabel(job.postedAt)]].filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{requiredTimeZones(job).length > 0 && <section className="job-detail__time-zones" aria-label="Required time zones"><h2>Required time zones</h2><div className="job-detail__skills">{requiredTimeZones(job).map((zone) => <span key={zone}>{zone}</span>)}</div></section>}{Array.isArray(job.skills) && job.skills.length > 0 && <><h2>Skills mentioned</h2><div className="job-detail__skills">{job.skills.map((skill) => <span key={skill}>{skill}</span>)}</div></>}{Array.isArray(job.countries) && job.countries.length > 0 && <><h2>Eligibility</h2><p>{job.countries.join(', ')}{job.remoteScope === 'WORLDWIDE' && ' · Worldwide remote'}</p></>}</aside></div>
     </Card>}
   </PageContainer>;
 }

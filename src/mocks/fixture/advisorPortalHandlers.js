@@ -25,7 +25,7 @@ function jsonError(status, code, message, details) { return HttpResponse.json({ 
 function authorize(request) {
   const session = readStored(sessionKey);
   if (!session || request.headers.get('Authorization') !== `Bearer ${session.accessToken}`) return { error: jsonError(401, 'UNAUTHORIZED', 'Sign in to continue.') };
-  if (session.user?.role !== 'advisor') return { error: jsonError(403, 'INSUFFICIENT_PERMISSION', 'Advisor access is required.') };
+  if (!['advisor', 'administrator'].includes(session.user?.role)) return { error: jsonError(403, 'INSUFFICIENT_PERMISSION', 'Advisor or administrator access is required.') };
   return { session };
 }
 function paginated(items, url) {

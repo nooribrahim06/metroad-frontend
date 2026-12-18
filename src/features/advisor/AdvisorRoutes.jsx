@@ -17,8 +17,7 @@ function AdvisorGuard() {
   if (!session) return <Navigate to="/sign-in" replace state={{ from: location }} />;
   if (identity.isPending) return <LoadingState message="Verifying advisor access…" />;
   if (identity.error?.status === 401) return <Navigate to="/sign-in" replace state={{ from: location }} />;
-  if (identity.data?.role === 'administrator') return <Navigate to="/admin" replace />;
-  if (identity.error || identity.data?.role !== 'advisor') return <section className="advisor-denied"><p className="learning-map__eyebrow">Advisor workspace</p><h1>Advisor access required</h1><p>{identity.error?.message || 'This workspace is only available to advisor accounts.'}</p><Link to="/learning-map">Return to the learning map</Link></section>;
+  if (identity.error || !['advisor', 'administrator'].includes(identity.data?.role)) return <section className="advisor-denied"><p className="learning-map__eyebrow">Advisor workspace</p><h1>Advisor access required</h1><p>{identity.error?.message || 'This workspace is only available to advisor and administrator accounts.'}</p><Link to="/learning-map">Return to the learning map</Link></section>;
   const ToggleIcon = sidebarCollapsed ? PanelLeftOpen : PanelLeftClose;
   return <div className={`advisor-shell${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}><aside className="advisor-sidebar" aria-label="Advisor workspace">
     <div className="advisor-sidebar__top"><button className="advisor-sidebar__toggle" type="button" aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed(value => !value)}><ToggleIcon size={17} /></button><Link className="advisor-brand" to="/advisor"><span className="advisor-brand__icon"><GraduationCap size={19} /></span><span className="advisor-brand__copy"><strong>Advisor workspace</strong><small>Learning content</small></span></Link></div>

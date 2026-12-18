@@ -4,11 +4,11 @@ import { server } from '../../mocks/server';
 import { apiUrl } from '../../shared/api/config';
 import { getJobDetails, getJobFilters, getJobs } from './jobsApi';
 import { jobsFixtureHandlers } from './mocks/handlers';
-import { JobsPage } from './JobsPage';
+import { JobDetailsPage, JobsPage } from './JobsPage';
 import { renderWithProviders } from '../../tests/renderWithProviders';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 
 function LocationProbe() {
   return <output data-testid="route-search">{useLocation().search}</output>;
@@ -72,6 +72,21 @@ describe('Jobs API mapping', () => {
     expect(facets.total).toBe(21);
     expect(facets.options.skills).toEqual(expect.arrayContaining([expect.objectContaining({ value: 'python', label: 'Python' })]));
     await expect(getJobDetails('71')).resolves.toMatchObject({ id: '71', descriptionText: expect.any(String), applyUrl: expect.any(String) });
+  });
+
+  it('shows UTC offset restrictions in their own Required time zones section', async () => {
+    server.use(http.get(apiUrl('v1/jobs/:id'), () => HttpResponse.json({
+      id: '71', title: 'Frontend Engineer', companyName: 'Clicksign', source: 'himalayas',
+      remoteEligibilityText: 'UTC offsets: -5, 1', timezoneOffsets: [-5, 1],
+      postedAt: new Date(Date.now() - 48 * 60 * 60_000).toISOString(),
+      descriptionText: 'Build accessible web experiences.', applyUrl: 'https://example.com/apply',
+    })));
+    renderWithProviders(<Routes><Route path="/jobs/:jobId" element={<JobDetailsPage />} /></Routes>, { initialEntries: ['/jobs/71'] });
+
+    expect(await screen.findByRole('heading', { name: 'Required time zones' })).toBeInTheDocument();
+    expect(screen.getByText('UTC-5')).toBeInTheDocument();
+    expect(screen.getByText('UTC+1')).toBeInTheDocument();
+    expect(screen.getByText('2 days ago')).toBeInTheDocument();
   });
 
   it('keeps the filter sidebar mounted when all categories are reduced back to the default selection', async () => {

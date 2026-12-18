@@ -10,6 +10,8 @@ import { Card } from '../../shared/components/Card';
 import { ErrorState, LoadingState, RequestErrorMessage } from '../../shared/components/states';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { CountryFlag } from '../../shared/components/CountryFlag';
+import { Tabs } from '../../shared/components/Tabs';
+import { SavedJobsPanel } from '../jobs/SavedJobsPanel';
 import { createMyProfile, getAvatarUploadConfig, getMyProfile, getProfileOptions, updateMyProfile, uploadAvatarDirect } from './profileApi';
 import './profile.css';
 
@@ -499,6 +501,7 @@ function TagList({ items }) {
 }
 
 function ProfileDetails({ profile, options, onEdit }) {
+  const [activeSection, setActiveSection] = useState('overview');
   const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
   const avatarPreviewTriggerRef = useRef(null);
   const avatarPreviewCloseRef = useRef(null);
@@ -565,7 +568,7 @@ function ProfileDetails({ profile, options, onEdit }) {
           </section>
         </div>, document.body)}
       </Card>
-      <div className="profile-overview-grid">
+      <Tabs label="Profile sections" tabs={[{ id: 'overview', label: 'Overview' }, { id: 'saved-jobs', label: 'Saved jobs' }]} activeTab={activeSection} onChange={setActiveSection}>{tab => tab === 'saved-jobs' ? (activeSection === 'saved-jobs' ? <SavedJobsPanel /> : null) : <div className="profile-overview-grid">
         <Card className="profile-detail-panel profile-about-panel">
           <section><h3>About</h3><p>{profile.bio || <span className="profile-detail-empty">Add a short introduction about yourself.</span>}</p></section>
           <section className="profile-detail-panel__career"><h3>Career interests</h3>
@@ -587,7 +590,7 @@ function ProfileDetails({ profile, options, onEdit }) {
             {completeness < 100 && <Button variant="secondary" leadingIcon={PencilLine} onClick={onEdit}>Complete profile</Button>}
           </Card>
         </div>
-      </div>
+      </div>}</Tabs>
     </div>
   );
 }

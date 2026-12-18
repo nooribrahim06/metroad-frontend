@@ -277,10 +277,10 @@ it('appends numbered pages in the UI, recovers from a page error, and resets on 
   expect(await screen.findByText('Showing 20 of 21 submissions')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Load more submissions' }));
   expect(await screen.findByText('Could not load the next page.')).toBeInTheDocument();
-  expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(20);
+  expect(document.querySelectorAll('.map-submissions > li h2')).toHaveLength(20);
   await user.click(screen.getByRole('button', { name: 'Load more submissions' }));
   expect(await screen.findByText('Showing 21 of 21 submissions')).toBeInTheDocument();
-  expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(21);
+  expect(document.querySelectorAll('.map-submissions > li h2')).toHaveLength(21);
   expect(screen.queryByRole('button', { name: 'Load more submissions' })).not.toBeInTheDocument();
   await user.selectOptions(screen.getByLabelText('Status'), 'approved');
   expect(await screen.findByText('No submissions yet')).toBeInTheDocument();

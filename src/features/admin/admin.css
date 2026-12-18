@@ -150,7 +150,7 @@
 .admin-denied { display: grid; min-height: 55dvh; align-content: center; justify-items: start; gap: .8rem; width: min(100% - 2rem, 42rem); margin: auto; }
 .admin-denied h1 { font-size: clamp(2rem, 5vw, 3rem); }
 .admin-denied p { margin: 0; color: #67545e; }
-.site-nav a[href="/admin"] { gap: .4rem; padding-inline: .8rem; border-radius: .65rem; }
+.site-nav a[href="/admin"] { gap: .4rem; padding-inline: .25rem; border-radius: .65rem; }
 .site-nav a[href="/admin"].active { min-height: 2.45rem; align-self: center; border: 1px solid #f3d9e2; background: #f9e6ed; color: #ac1f48; font-weight: 700; }
 .site-nav a[href="/admin"].active::after { display: none; }
 .admin-dashboard-banner { position: relative; display: flex; min-height: 8.7rem; align-items: center; justify-content: space-between; overflow: hidden; margin: -.15rem -.15rem 1.1rem; padding: 1.15rem 1.2rem; border-bottom: 1px solid #efd2dc; background: radial-gradient(ellipse at 78% 120%, #f8ccda 0 18%, transparent 53%), radial-gradient(ellipse at 47% 135%, #fce5ec 0 24%, transparent 58%), linear-gradient(100deg, #fff9fb, #fff3f7 68%, #fdeaf0); }

@@ -4,19 +4,13 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { AlertCircle, Check, ChevronRight, CircleDashed, Clock3, LoaderCircle, Pause, Play, RotateCcw, X } from 'lucide-react';
 import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, Select, StatCard } from '../../shared/components';
 import { getAdminJobRuns, getAdminJobsOverview, getAdminJobSources, requestAdminJobSourceSync, setAdminJobSourceEnabled } from './adminApi';
+import { formatAdminClockTime as clockTime, formatAdminDateTime as fullTime } from './adminDateTime';
 import './admin-jobs.css';
 
 const STATUSES = ['RUNNING', 'SUCCESS', 'PARTIAL', 'FAILED', 'NOT_MODIFIED'];
 const STATUS_LABELS = { RUNNING: 'Running', SUCCESS: 'Success', PARTIAL: 'Partial', FAILED: 'Failed', NOT_MODIFIED: 'Not modified' };
 const SOURCES = [{ slug: 'himalayas', name: 'Himalayas' }, { slug: 'jobicy', name: 'Jobicy' }, { slug: 'remotive', name: 'Remotive' }];
 const integer = new Intl.NumberFormat();
-
-function fullTime(value) {
-  if (!value) return '—';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(date);
-}
 
 function relativeTime(value) {
   if (!value) return 'Never';
@@ -31,12 +25,6 @@ function relativeTime(value) {
 function timeLabel(value) {
   if (!value) return <span>Never</span>;
   return <time dateTime={value} title={fullTime(value)} aria-label={`${relativeTime(value)}; ${fullTime(value)}`} tabIndex={0}>{relativeTime(value)}</time>;
-}
-
-function clockTime(value) {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
 }
 
 function runDuration(run) {
