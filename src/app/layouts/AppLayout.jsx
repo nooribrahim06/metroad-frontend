@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BarChart3, BookOpen, BriefcaseBusiness, ChevronDown, GraduationCap, House, LogIn, LogOut, Map, Menu, MessageCircleQuestion, Scale, TrainFront, UserRound, X } from 'lucide-react';
-import { ShieldCheck } from 'lucide-react';
+import { BarChart3, BriefcaseBusiness, ChevronDown, GraduationCap, House, LogIn, LogOut, Map, Menu, MessageCircleQuestion, Scale, ShieldCheck, TrainFront, UserRound, X } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../../shared/components/PageContainer';
