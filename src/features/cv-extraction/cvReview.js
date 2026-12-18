@@ -19,10 +19,10 @@ function arrayFrom(value) {
   return Array.isArray(value) ? value : [];
 }
 
-function validSelectedIds(existingIds, suggestedIds, validValues) {
+function validSelectedIds(suggestedIds, validValues) {
   const selected = [];
   const seen = new Set();
-  for (const id of [...arrayFrom(existingIds), ...arrayFrom(suggestedIds)]) {
+  for (const id of arrayFrom(suggestedIds)) {
     if (validValues.has(id) && !seen.has(id)) {
       seen.add(id);
       selected.push(id);
@@ -85,8 +85,8 @@ export function createReviewState(suggestedProfile, profile, options) {
     if (!technologyValues.has(id)) invalidSuggested.technologyIds.push(id);
   }
 
-  values.careerRoleIds = validSelectedIds(profile?.careerRoleIds, suggested.careerRoleIds, careerRoleValues);
-  values.technologyIds = validSelectedIds(profile?.technologyIds, suggested.technologyIds, technologyValues);
+  values.careerRoleIds = validSelectedIds(suggested.careerRoleIds, careerRoleValues);
+  values.technologyIds = validSelectedIds(suggested.technologyIds, technologyValues);
 
   return {
     values,

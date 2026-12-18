@@ -116,6 +116,7 @@ export function MyProfile() {
       onRefreshOptions={() => optionsQuery.refetch()}
       onRefreshProfile={() => queryClient.invalidateQueries({ queryKey: PROFILE_KEY })}
       onApplied={handleCvApplied}
+      onClose={profile ? () => setMode('overview') : undefined}
       defaultOpen
     />
   );

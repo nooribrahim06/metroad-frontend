@@ -134,7 +134,7 @@ function CvStepper({ status }) {
 
 export function CvExtractionPanel({
   profile, options, optionsLoading = false, optionsError = null, onRefreshOptions,
-  onRefreshProfile, onApplied, pollIntervalMs = DEFAULT_POLL_INTERVAL_MS, defaultOpen,
+  onRefreshProfile, onApplied, onClose, pollIntervalMs = DEFAULT_POLL_INTERVAL_MS, defaultOpen,
 }) {
   const reducedMotion = useReducedMotion();
   const [selectedFile, setSelectedFile] = useState(null);
@@ -398,7 +398,13 @@ export function CvExtractionPanel({
     );
   }
 
-  if (!extraction) {
+  const closeUpload = () => {
+    handleClearFile();
+    if (onClose) onClose();
+    else setUploadOpen(false);
+  };
+
+  if (!extraction || (extraction.status === 'confirmed' && uploadOpen)) {
     return (
       <Card className="cv-panel">
         <CvStepper status={null} />
@@ -413,7 +419,7 @@ export function CvExtractionPanel({
                 type="button"
                 className="cv-panel__close"
                 aria-label="Close CV upload"
-                onClick={() => { handleClearFile(); setUploadOpen(false); }}
+                onClick={closeUpload}
               >
                 <X size={18} aria-hidden="true" />
               </button>
@@ -433,7 +439,7 @@ export function CvExtractionPanel({
           onClearFile={handleClearFile}
           onUpload={handleUpload}
           onCheckStatus={checkStatus}
-          onCancel={profile != null ? () => { handleClearFile(); setUploadOpen(false); } : undefined}
+          onCancel={profile != null ? closeUpload : undefined}
         />
       </Card>
     );
@@ -617,39 +623,17 @@ export function CvExtractionPanel({
 
   if (extraction.status === 'confirmed') {
     return (
-      <Card className={`cv-panel${uploadOpen ? ' cv-panel--with-upload' : ''}`}>
+      <Card className="cv-panel">
         <CvStepper status="confirmed" />
-        <section className={`cv-status cv-status--success${uploadOpen ? ' cv-status--compact' : ''}`} role="status">
-          <span className="cv-status__icon cv-status__icon--success"><CheckCircle2 size={uploadOpen ? 18 : 22} aria-hidden="true" /></span>
+        <section className="cv-status cv-status--success" role="status">
+          <span className="cv-status__icon cv-status__icon--success"><CheckCircle2 size={22} aria-hidden="true" /></span>
           <div className="cv-status__copy">
             <h2>CV import complete</h2>
-            <p>
-              Your profile was updated with the details you approved.
-              {uploadOpen && extraction.appliedAt ? ` · Applied ${new Date(extraction.appliedAt).toLocaleString()}.` : ''}
-            </p>
-            {!uploadOpen && extraction.appliedAt && <p>Applied {new Date(extraction.appliedAt).toLocaleString()}.</p>}
+            <p>Your profile was updated with the details you approved.</p>
+            {extraction.appliedAt && <p>Applied {new Date(extraction.appliedAt).toLocaleString()}.</p>}
           </div>
-          {!uploadOpen && <Button variant="secondary" onClick={() => setUploadOpen(true)}>Import another CV</Button>}
+          <Button variant="secondary" onClick={() => setUploadOpen(true)}>Import another CV</Button>
         </section>
-        {uploadOpen && (
-          <div className="cv-panel__upload-section">
-            <h3>Import another CV</h3>
-            <UploadSection
-              selectedFile={selectedFile}
-              fileError={fileError}
-              uploadError={uploadError}
-              uploadPhase={uploadPhase}
-              statusCheckRequired={statusCheckRequired}
-              checkingStatus={checkingStatus}
-              onFileSelect={applySelectedFile}
-              onFileChange={handleFileChange}
-              onClearFile={handleClearFile}
-              onUpload={handleUpload}
-              onCheckStatus={checkStatus}
-              onCancel={() => { handleClearFile(); setUploadOpen(false); }}
-            />
-          </div>
-        )}
       </Card>
     );
   }

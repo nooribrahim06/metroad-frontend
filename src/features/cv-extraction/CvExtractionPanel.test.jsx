@@ -279,7 +279,7 @@ describe('CvExtractionPanel', () => {
     expect(screen.getByLabelText(/^About you/)).toHaveValue('New Bio');
     expect(screen.getByLabelText(/^Years of experience/)).toHaveValue(3);
     expect(screen.getByLabelText(/^GitHub URL/)).toHaveValue('https://github.com/old');
-    expect(screen.getByRole('button', { name: 'Remove JavaScript' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove JavaScript' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remove TypeScript' })).toBeInTheDocument();
 
     const headlineField = screen.getByLabelText(/^Headline/).closest('.cv-field');
@@ -299,8 +299,8 @@ describe('CvExtractionPanel', () => {
         countryCode: 'EGY',
         bio: null,
         yearsOfExperience: 3,
-        careerRoleIds: [1, 2],
-        technologyIds: [1, 2],
+        careerRoleIds: [2],
+        technologyIds: [2],
       },
     });
     await waitFor(() => expect(onApplied).toHaveBeenCalledTimes(1));
@@ -480,8 +480,8 @@ describe('CvExtractionPanel', () => {
 
     await user.click(screen.getByRole('button', { name: 'Apply to profile' }));
     expect(await screen.findByRole('heading', { name: 'CV import complete' })).toBeInTheDocument();
-    expect(applyRequest.body.careerRoleIds).toEqual([1, 2, 99]);
-    expect(applyRequest.body.technologyIds).toEqual([1, 2, 88]);
+    expect(applyRequest.body.careerRoleIds).toEqual([2, 99]);
+    expect(applyRequest.body.technologyIds).toEqual([2, 88]);
     expect(applyRequest.body).not.toHaveProperty('acceptedFields');
     expect(applyRequest.body).not.toHaveProperty('unmatchedSkills');
   });
