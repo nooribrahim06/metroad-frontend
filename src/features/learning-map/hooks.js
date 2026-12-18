@@ -54,10 +54,11 @@ export function useMapRecommendations(limit = 10) {
 
 export function useResourceSubmissions({ review = false, status, stationId } = {}) {
   const session = useAuthSession();
+  const backendReviewQueue = review && session?.source === 'backend';
   return useInfiniteQuery({
-    queryKey: ['map-personal', session?.userId ?? null, review ? 'reviews' : 'submissions', review ? 'cursor-v1' : 'page-v1', status ?? null, stationId ?? null],
-    queryFn: ({ pageParam, signal }) => getResourceSubmissions({ review, status, stationId, ...(review && typeof pageParam !== 'number' ? { cursor: pageParam } : { page: pageParam }), signal }),
-    initialPageParam: review ? null : 1,
+    queryKey: ['map-personal', session?.userId ?? null, review ? 'reviews' : 'submissions', backendReviewQueue ? 'page-v1' : review ? 'cursor-v1' : 'page-v1', status ?? null, stationId ?? null],
+    queryFn: ({ pageParam, signal }) => getResourceSubmissions({ review, status, stationId, ...(review && !backendReviewQueue && typeof pageParam !== 'number' ? { cursor: pageParam } : { page: pageParam }), signal }),
+    initialPageParam: review && !backendReviewQueue ? null : 1,
     getNextPageParam: page => review && Object.hasOwn(page, 'nextCursor')
       ? page.nextCursor ?? undefined
       : page.pagination.hasNextPage ? page.pagination.page + 1 : undefined,

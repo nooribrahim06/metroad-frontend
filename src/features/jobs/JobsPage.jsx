@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, Check, CircleX, Globe2, MapPin, Plus, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, CircleX, Globe2, MapPin, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getJobDetails, getJobFilters, getJobs } from './jobsApi';
 import { Badge, Button, Card, EmptyState, LoadingState, PageContainer, Select } from '../../shared/components';
@@ -112,66 +111,42 @@ function JobCard({ job }) {
   </Card>;
 }
 
-function FacetGroup({ facetKey, title, options = [], selected = [], onApplySelection }) {
+function FacetGroup({ facetKey, title, options = [], selected = [], onChange }) {
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState(selected);
   const visible = options.filter((item) => `${item.label} ${item.value}`.toLowerCase().includes(query.toLowerCase())).slice(0, 80);
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKeyDown = (event) => { if (event.key === 'Escape') setOpen(false); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open]);
-  const openDialog = () => { setDraft(selected); setQuery(''); setOpen(true); };
-  const toggleDraft = (option) => setDraft((current) => current.includes(option) ? current.filter((item) => item !== option) : [...current, option]);
-  return <div className="jobs-facet">
-    <button className={`jobs-facet__trigger${selected.length ? ' is-selected' : ''}`} type="button" onClick={openDialog}><span className="jobs-facet__label">{title}</span>{selected.length > 0 && <span className="jobs-facet__selected">{selected.length}</span>}<span className="jobs-facet__open-icon" aria-hidden="true"><Plus size={14} strokeWidth={2.2} /></span></button>
-    {open && createPortal(<div className="jobs-choice-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <section className="jobs-choice-dialog" role="dialog" aria-modal="true" aria-labelledby={`jobs-choice-title-${facetKey}`}>
-        <header className="jobs-choice-head"><div><span className="eyebrow">Filter options</span><h2 id={`jobs-choice-title-${facetKey}`}>Choose {title.toLowerCase()}</h2><p>Select the {title.toLowerCase()} that match the roles you want.</p></div><button className="jobs-choice-close" type="button" aria-label="Close selection" onClick={() => setOpen(false)}><X size={20} /></button></header>
-        <label className="jobs-choice-search"><Search size={19} aria-hidden="true" /><input autoFocus aria-label={`Search ${title}`} placeholder={`Search ${title.toLowerCase()}`} value={query} onChange={(event) => setQuery(event.target.value)} /></label>
-        <div className="jobs-choice-body"><div className="jobs-choice-options" aria-label={title}>
-          {facetKey === 'domain' && <button className="jobs-choice-option jobs-choice-all" type="button" onClick={() => setDraft(options.map((option) => option.value))}><span className="jobs-choice-option__mark"><Check size={17} /></span><span><strong>All categories</strong><small>Include every job category</small></span></button>}
-          {visible.map((option) => {
-            const checked = draft.includes(option.value);
-            return <button className={`jobs-choice-option${checked ? ' is-selected' : ''}`} type="button" aria-pressed={checked} key={`${facetKey}:${option.value}`} onClick={() => toggleDraft(option.value)}>
-              <span className="jobs-choice-option__mark">{checked ? <Check size={17} /> : <span className="jobs-choice-option__add">+</span>}</span>
-              <span className="jobs-choice-option__text"><strong>{facetLabel(facetKey, option)}</strong><small>{title.replace(/s$/, '')}</small></span>
-              <span className="jobs-choice-option__count">{option.count}</span>
-            </button>;
-          })}
-          {options.length === 0 && <p className="jobs-facet__empty">Options will appear when connected.</p>}
-          {options.length > 0 && visible.length === 0 && <p className="jobs-facet__empty">No options match that search.</p>}
-        </div><aside className="jobs-choice-selected"><div className="jobs-choice-selected__head"><strong>Selected</strong><b>{draft.length}/{Math.max(options.length, 1)}</b></div>{draft.length ? <div className="jobs-choice-tags">{draft.map((value) => { const option = options.find((item) => item.value === value); return <button type="button" key={value} onClick={() => toggleDraft(value)}>{option ? facetLabel(facetKey, option) : displayEnum(value)} <X size={14} aria-hidden="true" /></button>; })}</div> : <p>No options selected yet.</p>}</aside></div>
-        <footer className="jobs-choice-footer"><span>Choose one or more options.</span><div><Button variant="secondary" type="button" onClick={() => setOpen(false)}>Cancel</Button><Button type="button" onClick={() => { onApplySelection(facetKey, draft); setOpen(false); }}>Save selection</Button></div></footer>
-      </section>
-    </div>, document.body)}
-  </div>;
+  const toggleOption = (option) => onChange(selected.includes(option)
+    ? selected.filter((item) => item !== option)
+    : [...selected, option]);
+  return <section className={`jobs-facet jobs-facet--${facetKey}`} aria-labelledby={`jobs-facet-title-${facetKey}`}>
+    <h3 id={`jobs-facet-title-${facetKey}`} className="jobs-facet__heading">{title}</h3>
+    {facetKey === 'domain' && <p className="jobs-facet__hint">Technical + unclassified by default</p>}
+    {facetKey === 'skills' && options.length > 5 && <label className="jobs-facet__search"><Search size={15} aria-hidden="true" /><input aria-label="Find skills" placeholder="Find skills" value={query} onChange={(event) => setQuery(event.target.value)} /></label>}
+    <div className="jobs-facet__options" aria-label={title}>
+      {facetKey === 'domain' && options.length > 0 && <label className={`jobs-option jobs-option--all${options.every((option) => selected.includes(option.value)) ? ' is-selected' : ''}`}><input type="checkbox" checked={options.every((option) => selected.includes(option.value))} onChange={(event) => onChange(event.target.checked ? options.map((option) => option.value) : [])} /><span>All categories</span></label>}
+      {visible.map((option) => <label className={`jobs-option${selected.includes(option.value) ? ' is-selected' : ''}`} key={`${facetKey}:${option.value}`}>
+        <input type="checkbox" checked={selected.includes(option.value)} onChange={() => toggleOption(option.value)} />
+        <span className="jobs-option__label">{facetLabel(facetKey, option)}</span>
+        {Number.isFinite(Number(option.count)) && <span className="jobs-option__count">{option.count}</span>}
+      </label>)}
+      {options.length === 0 && <p className="jobs-facet__empty">Options will appear when connected.</p>}
+      {options.length > 0 && visible.length === 0 && <p className="jobs-facet__empty">No options match that search.</p>}
+    </div>
+  </section>;
 }
 
 function FilterControls({ value, setValue, facets, reset, isMobile = false, onClose }) {
   const [salaryDraft, setSalaryDraft] = useState({ minSalary: value.minSalary, maxSalary: value.maxSalary });
   const [salaryError, setSalaryError] = useState('');
-  const [moreOpen, setMoreOpen] = useState(false);
   const [moreDraft, setMoreDraft] = useState({ worldwide: Boolean(value.worldwide), disclosed: Boolean(value.disclosed), minSalary: value.minSalary, maxSalary: value.maxSalary, days: value.days });
   useEffect(() => {
     setSalaryDraft({ minSalary: value.minSalary, maxSalary: value.maxSalary });
     setSalaryError('');
   }, [value.minSalary, value.maxSalary]);
   useEffect(() => {
-    if (!moreOpen) return undefined;
-    const onKeyDown = (event) => { if (event.key === 'Escape') setMoreOpen(false); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [moreOpen]);
-  const openMoreFilters = () => {
     setMoreDraft({ worldwide: Boolean(value.worldwide), disclosed: Boolean(value.disclosed), minSalary: value.minSalary, maxSalary: value.maxSalary, days: value.days });
-    setSalaryError('');
-    setMoreOpen(true);
-  };
-  const saveMoreFilters = () => {
-    const { minSalary, maxSalary } = moreDraft;
+  }, [value.worldwide, value.disclosed, value.minSalary, value.maxSalary, value.days]);
+  const applySalaryDraft = () => {
+    const { minSalary, maxSalary } = salaryDraft;
     const amountPattern = /^\d{1,12}(?:\.\d{1,2})?$/;
     if ([minSalary, maxSalary].some((amount) => amount !== '' && !amountPattern.test(amount))) {
       setSalaryError('Use up to 12 digits and 2 decimal places.');
@@ -181,9 +156,9 @@ function FilterControls({ value, setValue, facets, reset, isMobile = false, onCl
       setSalaryError('Minimum salary cannot exceed maximum salary.');
       return;
     }
-    setValue({ ...value, ...moreDraft, workMode: moreDraft.worldwide ? [] : value.workMode });
+    setMoreDraft((current) => ({ ...current, minSalary, maxSalary }));
+    setValue({ ...value, minSalary, maxSalary });
     setSalaryError('');
-    setMoreOpen(false);
   };
   const applyFacetSelection = (key, values) => {
     const next = { ...value, [key]: values };
@@ -208,23 +183,20 @@ function FilterControls({ value, setValue, facets, reset, isMobile = false, onCl
   return <>
     <div className="jobs-filter__head"><div className="jobs-filter__title"><span className="jobs-filter__icon"><SlidersHorizontal size={17} aria-hidden="true" /></span><div><span className="eyebrow">Tune your search</span><h2>Filters</h2></div></div><button className="jobs-reset" type="button" onClick={reset}><RotateCcw size={14} aria-hidden="true" /> Reset</button></div>
     <div className="jobs-filter__inner">
-      {FILTER_GROUPS.map(([key, title]) => <FacetGroup key={key} facetKey={key} title={title} options={facets?.options?.[key] || []} selected={value[key] || []} onApplySelection={applyFacetSelection} />)}
+      {FILTER_GROUPS.map(([key, title]) => <FacetGroup key={key} facetKey={key} title={title} options={facets?.options?.[key] || []} selected={value[key] || []} onChange={(values) => applyFacetSelection(key, values)} />)}
       {(value.skills || []).length > 1 && <div className="jobs-mode"><span>Match skills</span><div role="group" aria-label="Skill matching"><button type="button" className={value.skillMode !== 'all' ? 'is-active' : ''} onClick={() => setValue({ ...value, skillMode: 'any' })}>Any</button><button type="button" className={value.skillMode === 'all' ? 'is-active' : ''} onClick={() => setValue({ ...value, skillMode: 'all' })}>All</button></div></div>}
-      <div className="jobs-facet jobs-facet--extra"><button className="jobs-facet__trigger" type="button" onClick={openMoreFilters}><span className="jobs-facet__label">More filters</span><span className="jobs-facet__open-icon" aria-hidden="true"><Plus size={14} strokeWidth={2.2} /></span></button></div>
-    </div>
-    {moreOpen && createPortal(<div className="jobs-choice-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setMoreOpen(false); }}>
-      <section className="jobs-choice-dialog jobs-more-dialog" role="dialog" aria-modal="true" aria-labelledby="jobs-more-title">
-        <header className="jobs-choice-head"><div><span className="eyebrow">Additional filters</span><h2 id="jobs-more-title">More filters</h2><p>Set salary, remote eligibility, and posting date.</p></div><button className="jobs-choice-close" type="button" aria-label="Close filters" onClick={() => setMoreOpen(false)}><X size={20} /></button></header>
-        <div className="jobs-choice-body jobs-more-body"><div className="jobs-more-controls">
-          <button className={`jobs-toggle${moreDraft.worldwide ? ' is-active' : ''}`} type="button" aria-pressed={moreDraft.worldwide} onClick={() => setMoreDraft({ ...moreDraft, worldwide: !moreDraft.worldwide })}><Globe2 size={16} aria-hidden="true" /> Worldwide remote</button>
-          <button className={`jobs-toggle${moreDraft.disclosed ? ' is-active' : ''}`} type="button" aria-pressed={moreDraft.disclosed} onClick={() => setMoreDraft({ ...moreDraft, disclosed: !moreDraft.disclosed })}><span className="jobs-toggle__indicator" aria-hidden="true">{moreDraft.disclosed && <Check size={12} />}</span> Salary disclosed</button>
-          <div className="jobs-more-salary"><label className="jobs-field"><span>Minimum annual USD</span><input inputMode="decimal" aria-invalid={salaryError ? 'true' : undefined} value={moreDraft.minSalary} placeholder="Any" onChange={(event) => { setMoreDraft({ ...moreDraft, minSalary: event.target.value }); setSalaryError(''); }} /></label><label className="jobs-field"><span>Maximum annual USD</span><input inputMode="decimal" aria-invalid={salaryError ? 'true' : undefined} value={moreDraft.maxSalary} placeholder="Any" onChange={(event) => { setMoreDraft({ ...moreDraft, maxSalary: event.target.value }); setSalaryError(''); }} /></label></div>
-          {salaryError && <p className="jobs-salary-error" role="alert">{salaryError}</p>}
-          <Select className="jobs-posted-select" label="Posted within" value={moreDraft.days} options={POSTED_OPTIONS} onChange={(days) => setMoreDraft({ ...moreDraft, days })} />
-        </div><aside className="jobs-choice-selected"><div className="jobs-choice-selected__head"><strong>Selected</strong><b>{[moreDraft.worldwide && 'Worldwide remote', moreDraft.disclosed && 'Salary disclosed', moreDraft.minSalary && 'Minimum salary', moreDraft.maxSalary && 'Maximum salary', moreDraft.days && 'Posting date'].filter(Boolean).length}</b></div><div className="jobs-choice-tags">{moreDraft.worldwide && <span>Worldwide remote</span>}{moreDraft.disclosed && <span>Salary disclosed</span>}{moreDraft.minSalary && <span>Min USD: {moreDraft.minSalary}</span>}{moreDraft.maxSalary && <span>Max USD: {moreDraft.maxSalary}</span>}{moreDraft.days && <span>Last {moreDraft.days} days</span>}{![moreDraft.worldwide, moreDraft.disclosed, moreDraft.minSalary, moreDraft.maxSalary, moreDraft.days].some(Boolean) && <p>No additional filters selected.</p>}</div></aside></div>
-        <footer className="jobs-choice-footer"><span>Changes apply to your job results.</span><div><Button variant="secondary" type="button" onClick={() => setMoreOpen(false)}>Cancel</Button><Button type="button" onClick={saveMoreFilters}>Save selection</Button></div></footer>
+      <section className="jobs-additional-filters" aria-label="Salary and posting filters">
+        <h3>Remote &amp; salary</h3>
+        <label className={`jobs-option${moreDraft.worldwide ? ' is-selected' : ''}`}><input type="checkbox" checked={Boolean(moreDraft.worldwide)} onChange={(event) => { const worldwide = event.target.checked; setMoreDraft((current) => ({ ...current, worldwide })); setValue({ ...value, worldwide, workMode: worldwide ? [] : value.workMode }); }} /><span className="jobs-option__label">Worldwide remote</span></label>
+        <label className={`jobs-option${moreDraft.disclosed ? ' is-selected' : ''}`}><input type="checkbox" checked={Boolean(moreDraft.disclosed)} onChange={(event) => { const disclosed = event.target.checked; setMoreDraft((current) => ({ ...current, disclosed })); setValue({ ...value, disclosed }); }} /><span className="jobs-option__label">Salary disclosed</span></label>
+        <div className="jobs-more-salary">
+          <label className="jobs-field"><span>Minimum annual USD</span><input inputMode="decimal" aria-invalid={salaryError ? 'true' : undefined} value={salaryDraft.minSalary} placeholder="Any" onChange={(event) => { const minSalary = event.target.value; setSalaryDraft((current) => ({ ...current, minSalary })); setMoreDraft((current) => ({ ...current, minSalary })); setSalaryError(''); }} onBlur={applySalaryDraft} /></label>
+          <label className="jobs-field"><span>Maximum annual USD</span><input inputMode="decimal" aria-invalid={salaryError ? 'true' : undefined} value={salaryDraft.maxSalary} placeholder="Any" onChange={(event) => { const maxSalary = event.target.value; setSalaryDraft((current) => ({ ...current, maxSalary })); setMoreDraft((current) => ({ ...current, maxSalary })); setSalaryError(''); }} onBlur={applySalaryDraft} /></label>
+        </div>
+        {salaryError && <p className="jobs-salary-error" role="alert">{salaryError}</p>}
+        <Select className="jobs-posted-select" label="Posted within" value={moreDraft.days} options={POSTED_OPTIONS} onChange={(days) => { setMoreDraft((current) => ({ ...current, days })); setValue({ ...value, days }); }} />
       </section>
-    </div>, document.body)}
+    </div>
     {isMobile && <div className="jobs-filter__actions"><Button className="jobs-filter__apply" type="button" onClick={applyMobileFilters}>{facetCount == null ? 'Apply filters' : `Show ${facetCount} jobs`}</Button></div>}
   </>;
 }
@@ -393,8 +365,8 @@ export function JobsPage() {
       <form className="jobs-search" role="search" onSubmit={onSearchSubmit}><Search size={20} aria-hidden="true" /><label className="sr-only" htmlFor="jobs-query">Search jobs</label><input id="jobs-query" value={searchInput} maxLength={120} onChange={(event) => setSearchInput(event.target.value)} placeholder="Job title, company, or keyword" /><button className="jobs-search__clear" type="button" aria-label="Clear search" onClick={() => { setSearchInput(''); commit({ ...current, q: '' }); }} disabled={!searchInput}><CircleX size={18} /></button><Button type="submit" className="jobs-search__submit">Search</Button></form>
       <div className="jobs-metro" aria-hidden="true"><span /><i /><span /></div>
     </header>
-    <Card as="section" className="jobs-filter jobs-filter--desktop"><FilterControls value={current} setValue={commit} facets={facets} reset={reset} /></Card>
     <div className="jobs-layout">
+      <aside className="jobs-filter-column" aria-label="Job search filters"><Card as="section" className="jobs-filter jobs-filter--desktop"><FilterControls value={current} setValue={commit} facets={facets} reset={reset} /></Card></aside>
       <section className="jobs-results" aria-label="Job results" ref={mainResults}>
         <div className="jobs-toolbar"><div className="jobs-toolbar__summary"><span className="eyebrow">The job board</span><h2 aria-live="polite" aria-atomic="true">{facets?.total ?? (loading ? 'Finding roles…' : items.length)} <span>{facets?.total === 1 ? 'role' : 'roles'}</span></h2></div><div className="jobs-toolbar__controls"><button className="jobs-mobile-filter" ref={mobileFilterTrigger} type="button" onClick={() => { setDraft(parseSelections(searchParams)); setMobileOpen(true); }}><SlidersHorizontal size={16} aria-hidden="true" /> Filters {activeFilterCount(searchParams) > 0 && <b>{activeFilterCount(searchParams)}</b>}</button><Select className="jobs-sort-select" label="Sort" value={current.sort} options={SORT_OPTIONS} onChange={changeSort} aria-label="Sort jobs" /></div></div>
         <FilterChips params={searchParams} facets={facets} onRemove={removeChip} onReset={reset} />

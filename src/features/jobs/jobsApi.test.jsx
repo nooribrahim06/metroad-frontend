@@ -74,7 +74,7 @@ describe('Jobs API mapping', () => {
     await expect(getJobDetails('71')).resolves.toMatchObject({ id: '71', descriptionText: expect.any(String), applyUrl: expect.any(String) });
   });
 
-  it('keeps the filter rail mounted when all categories are reduced back to the default selection', async () => {
+  it('keeps the filter sidebar mounted when all categories are reduced back to the default selection', async () => {
     server.use(...jobsFixtureHandlers);
     const user = userEvent.setup();
     renderWithProviders(<><JobsPage /><LocationProbe /></>, { initialEntries: ['/jobs'] });
@@ -82,12 +82,8 @@ describe('Jobs API mapping', () => {
     await screen.findByText('21');
     const filterRail = document.querySelector('.jobs-filter--desktop');
     expect(filterRail).toBeInTheDocument();
-    await user.click(within(filterRail).getByRole('button', { name: 'Category' }));
-    const categoryDialog = await screen.findByRole('dialog', { name: 'Choose category' });
-    const categoryOptions = within(categoryDialog.querySelector('.jobs-choice-options'));
-    await user.click(categoryOptions.getByRole('button', { name: /All categories/ }));
-    await user.click(categoryOptions.getByRole('button', { name: /Non-technical/ }));
-    await user.click(within(categoryDialog).getByRole('button', { name: 'Save selection' }));
+    await user.click(within(filterRail).getByRole('checkbox', { name: 'All categories' }));
+    await user.click(within(filterRail).getByRole('checkbox', { name: /Non-technical/ }));
 
     await waitFor(() => expect(screen.getByTestId('route-search')).toHaveTextContent('domain=TECHNICAL%2CUNKNOWN'));
     expect(filterRail).toBeInTheDocument();
@@ -106,23 +102,14 @@ describe('Jobs API mapping', () => {
 
     await screen.findByText('21');
     const filterRail = document.querySelector('.jobs-filter--desktop');
-    await user.click(within(filterRail).getByRole('button', { name: 'Work mode' }));
-    let workModeDialog = await screen.findByRole('dialog', { name: 'Choose work mode' });
-    await user.click(within(workModeDialog.querySelector('.jobs-choice-options')).getByRole('button', { name: /Hybrid/ }));
-    await user.click(within(workModeDialog).getByRole('button', { name: 'Save selection' }));
+    await user.click(within(filterRail).getByRole('checkbox', { name: /Hybrid/ }));
     await waitFor(() => expect(screen.getByTestId('route-search')).toHaveTextContent('workMode=HYBRID'));
     scrollPosition = 850;
-    await user.click(within(filterRail).getByRole('button', { name: /Work mode/ }));
-    workModeDialog = await screen.findByRole('dialog', { name: 'Choose work mode' });
-    await user.click(within(workModeDialog.querySelector('.jobs-choice-options')).getByRole('button', { name: /Hybrid/ }));
-    await user.click(within(workModeDialog).getByRole('button', { name: 'Save selection' }));
+    await user.click(within(filterRail).getByRole('checkbox', { name: /Hybrid/ }));
     await waitFor(() => expect(screen.getByTestId('route-search')).toBeEmptyDOMElement());
     scrollPosition = 0;
     scrollTo.mockClear();
-    await user.click(within(filterRail).getByRole('button', { name: 'Work mode' }));
-    workModeDialog = await screen.findByRole('dialog', { name: 'Choose work mode' });
-    await user.click(within(workModeDialog.querySelector('.jobs-choice-options')).getByRole('button', { name: /Hybrid/ }));
-    await user.click(within(workModeDialog).getByRole('button', { name: 'Save selection' }));
+    await user.click(within(filterRail).getByRole('checkbox', { name: /Hybrid/ }));
     await waitFor(() => expect(screen.getByTestId('route-search')).toHaveTextContent('workMode=HYBRID'));
 
     expect(scrollTo.mock.calls.some(([options]) => options?.top === 850)).toBe(false);

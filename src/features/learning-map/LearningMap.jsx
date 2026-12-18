@@ -458,7 +458,7 @@ export function LearningMap({ map }) {
 
       <nav className="map-personal-nav" aria-label="Map tools">
         {hasPermission(session, 'RESOURCE_SUBMISSION_VIEW_OWN') && <Link to="/learning-map/submissions">My submissions</Link>}
-        {hasPermission(session, 'RESOURCE_REVIEW_QUEUE_VIEW') && supportsMapCapability('reviewQueue', session) && <Link to="/learning-map/reviews">Review resources</Link>}
+        {hasPermission(session, 'RESOURCE_REVIEW_QUEUE_VIEW') && supportsMapCapability('reviewQueue', session) && <Link to="/advisor/resources">Review resources</Link>}
         {supportsMapCapability('management', session) && ['LEARNING_MAP_MANAGE', 'PREREQUISITE_MANAGE', 'LEARNING_OUTCOME_MANAGE', 'QUIZ_QUESTION_CREATE', 'QUIZ_QUESTION_EDIT', 'QUIZ_PUBLISH'].some(permission => hasPermission(session, permission)) && <Link to="/learning-map/manage">Manage map</Link>}
       </nav>
       <MapProgressSummary />
