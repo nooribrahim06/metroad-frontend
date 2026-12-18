@@ -12,7 +12,7 @@ export function MapPreviewControls() {
     </select></label>
     <nav aria-label="Preview shortcuts"><a href="/">Home</a><a href="/learning-map">Metro map</a><a href="/profile">Profile</a>
       {(role === 'learner' || role === 'administrator') && <a href="/learning-map/submissions">My submissions</a>}
-      {(role === 'advisor' || role === 'administrator') && <a href="/learning-map/reviews">Review resources</a>}
+      {(role === 'advisor' || role === 'administrator') && <a href="/advisor/resources">Review resources</a>}
       {role === 'administrator' && <a href="/learning-map/manage">Manage map</a>}
     </nav>
   </aside>;

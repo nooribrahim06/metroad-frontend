@@ -4,11 +4,11 @@ import { server } from '../../mocks/server';
 import { apiUrl } from '../../shared/api/config';
 import { getJobDetails, getJobFilters, getJobs } from './jobsApi';
 import { jobsFixtureHandlers } from './mocks/handlers';
-import { JobsPage } from './JobsPage';
+import { JobDetailsPage, JobsPage } from './JobsPage';
 import { renderWithProviders } from '../../tests/renderWithProviders';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 
 function LocationProbe() {
   return <output data-testid="route-search">{useLocation().search}</output>;
@@ -74,7 +74,22 @@ describe('Jobs API mapping', () => {
     await expect(getJobDetails('71')).resolves.toMatchObject({ id: '71', descriptionText: expect.any(String), applyUrl: expect.any(String) });
   });
 
-  it('keeps the filter rail mounted when all categories are reduced back to the default selection', async () => {
+  it('shows UTC offset restrictions in their own Required time zones section', async () => {
+    server.use(http.get(apiUrl('v1/jobs/:id'), () => HttpResponse.json({
+      id: '71', title: 'Frontend Engineer', companyName: 'Clicksign', source: 'himalayas',
+      remoteEligibilityText: 'UTC offsets: -5, 1', timezoneOffsets: [-5, 1],
+      postedAt: new Date(Date.now() - 48 * 60 * 60_000).toISOString(),
+      descriptionText: 'Build accessible web experiences.', applyUrl: 'https://example.com/apply',
+    })));
+    renderWithProviders(<Routes><Route path="/jobs/:jobId" element={<JobDetailsPage />} /></Routes>, { initialEntries: ['/jobs/71'] });
+
+    expect(await screen.findByRole('heading', { name: 'Required time zones' })).toBeInTheDocument();
+    expect(screen.getByText('UTC-5')).toBeInTheDocument();
+    expect(screen.getByText('UTC+1')).toBeInTheDocument();
+    expect(screen.getByText('2 days ago')).toBeInTheDocument();
+  });
+
+  it('keeps the filter sidebar mounted when all categories are reduced back to the default selection', async () => {
     server.use(...jobsFixtureHandlers);
     const user = userEvent.setup();
     renderWithProviders(<><JobsPage /><LocationProbe /></>, { initialEntries: ['/jobs'] });
@@ -82,12 +97,8 @@ describe('Jobs API mapping', () => {
     await screen.findByText('21');
     const filterRail = document.querySelector('.jobs-filter--desktop');
     expect(filterRail).toBeInTheDocument();
-    await user.click(within(filterRail).getByRole('button', { name: 'Category' }));
-    const categoryDialog = await screen.findByRole('dialog', { name: 'Choose category' });
-    const categoryOptions = within(categoryDialog.querySelector('.jobs-choice-options'));
-    await user.click(categoryOptions.getByRole('button', { name: /All categories/ }));
-    await user.click(categoryOptions.getByRole('button', { name: /Non-technical/ }));
-    await user.click(within(categoryDialog).getByRole('button', { name: 'Save selection' }));
+    await user.click(within(filterRail).getByRole('checkbox', { name: 'All categories' }));
+    await user.click(within(filterRail).getByRole('checkbox', { name: /Non-technical/ }));
 
     await waitFor(() => expect(screen.getByTestId('route-search')).toHaveTextContent('domain=TECHNICAL%2CUNKNOWN'));
     expect(filterRail).toBeInTheDocument();
@@ -106,23 +117,14 @@ describe('Jobs API mapping', () => {
 
     await screen.findByText('21');
     const filterRail = document.querySelector('.jobs-filter--desktop');
-    await user.click(within(filterRail).getByRole('button', { name: 'Work mode' }));
-    let workModeDialog = await screen.findByRole('dialog', { name: 'Choose work mode' });
-    await user.click(within(workModeDialog.querySelector('.jobs-choice-options')).getByRole('button', { name: /Hybrid/ }));
-    await user.click(within(workModeDialog).getByRole('button', { name: 'Save selection' }));
+    await user.click(within(filterRail).getByRole('checkbox', { name: /Hybrid/ }));
     await waitFor(() => expect(screen.getByTestId('route-search')).toHaveTextContent('workMode=HYBRID'));
     scrollPosition = 850;
-    await user.click(within(filterRail).getByRole('button', { name: /Work mode/ }));
-    workModeDialog = await screen.findByRole('dialog', { name: 'Choose work mode' });
-    await user.click(within(workModeDialog.querySelector('.jobs-choice-options')).getByRole('button', { name: /Hybrid/ }));
-    await user.click(within(workModeDialog).getByRole('button', { name: 'Save selection' }));
+    await user.click(within(filterRail).getByRole('checkbox', { name: /Hybrid/ }));
     await waitFor(() => expect(screen.getByTestId('route-search')).toBeEmptyDOMElement());
     scrollPosition = 0;
     scrollTo.mockClear();
-    await user.click(within(filterRail).getByRole('button', { name: 'Work mode' }));
-    workModeDialog = await screen.findByRole('dialog', { name: 'Choose work mode' });
-    await user.click(within(workModeDialog.querySelector('.jobs-choice-options')).getByRole('button', { name: /Hybrid/ }));
-    await user.click(within(workModeDialog).getByRole('button', { name: 'Save selection' }));
+    await user.click(within(filterRail).getByRole('checkbox', { name: /Hybrid/ }));
     await waitFor(() => expect(screen.getByTestId('route-search')).toHaveTextContent('workMode=HYBRID'));
 
     expect(scrollTo.mock.calls.some(([options]) => options?.top === 850)).toBe(false);

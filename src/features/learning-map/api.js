@@ -228,7 +228,8 @@ export async function getResourceSubmissions({ review = false, status, stationId
     && data.submissions.every(item => isId(item?.resourceId) && isId(item.title) && isId(item.resourceType)
       && /^https:\/\/[^\s]+$/i.test(item.url) && isTimestamp(item.submittedAt)
       && isId(item.station?.stationId) && isId(item.station.title)
-      && (review ? isId(item.submittedBy?.userId) && (item.submittedBy.displayName === null || typeof item.submittedBy.displayName === 'string') : validSubmission(item))));
+      && (review ? (item.submittedBy === null || (isId(item.submittedBy?.userId)
+        && (item.submittedBy.displayName === null || typeof item.submittedBy.displayName === 'string'))) : validSubmission(item))));
   return data;
 }
 

@@ -1,4 +1,5 @@
 import { delay, http, HttpResponse } from 'msw';
+import { getAuthSession } from '../../../shared/auth/session';
 
 const seed = [
   { title: 'Desenvolvedor(a) Front End Sênior', companyName: 'Clicksign', source: 'himalayas', sourceName: 'Himalayas', workMode: 'REMOTE', remoteScope: 'RESTRICTED', locationText: 'Brazil', seniority: 'Senior', employmentType: 'Full Time', domain: 'TECHNICAL', salaryMin: null, salaryMax: null, salaryCurrency: null, salaryPeriod: 'ANNUAL', salaryAnnualUsdMin: null, salaryAnnualUsdMax: null, skills: ['Git', 'GitHub Actions', 'Go', 'JavaScript', 'TypeScript'], roles: ['Frontend'], countries: ['Brazil'], filter: { skills: ['git', 'typescript', 'javascript'], role: ['frontend'], country: ['BR'], workMode: ['REMOTE'], employmentType: ['Full Time'], seniority: ['Senior'], source: ['himalayas'], domain: ['TECHNICAL'] }, descriptionText: 'Build clear, reliable experiences for teams working with digital signatures. Work closely with design and platform engineering, improve accessibility, and help shape the frontend architecture.', remoteEligibilityText: 'Remote within Brazil', companyWebsite: 'https://www.clicksign.com', applyUrl: 'https://www.clicksign.com/careers' },
@@ -117,7 +118,75 @@ function cursorOffset(cursor) {
   return match ? Number(match[1]) : -1;
 }
 
+const savedJobsStorageKey = 'devatlas:mock:saved-jobs';
+function readSavedJobs(userId) {
+  try {
+    const state = JSON.parse(sessionStorage.getItem(savedJobsStorageKey) || '{}');
+    return Array.isArray(state[userId]) ? state[userId] : [];
+  } catch { return []; }
+}
+function writeSavedJobs(userId, jobs) {
+  try {
+    const state = JSON.parse(sessionStorage.getItem(savedJobsStorageKey) || '{}');
+    state[userId] = jobs;
+    sessionStorage.setItem(savedJobsStorageKey, JSON.stringify(state));
+  } catch { /* Mock persistence is best effort when browser storage is unavailable. */ }
+}
+function authenticatedSession(request) {
+  const session = getAuthSession();
+  return session && request.headers.get('Authorization') === `Bearer ${session.accessToken}` ? session : null;
+}
+function unauthorized() {
+  return HttpResponse.json({ error: { code: 'UNAUTHORIZED', message: 'Sign in to continue.' } }, { status: 401 });
+}
+function publicSavedItem(item) {
+  const job = { ...item.job };
+  delete job.filter;
+  return { ...job, savedAt: item.savedAt, isAvailable: previewJobs.some(candidate => candidate.id === item.id) };
+}
+
 export const jobsFixtureHandlers = [
+  http.get('*/api/v1/jobs/saved/status', async ({ request }) => {
+    const session = authenticatedSession(request);
+    if (!session) return unauthorized();
+    const ids = new URL(request.url).searchParams.get('ids')?.split(',') || [];
+    if (!ids.length || ids.length > 50 || ids.some(id => !/^\d+$/.test(id))) return badRequest('ids must contain between 1 and 50 decimal job IDs.');
+    const saved = new Set(readSavedJobs(session.userId).map(item => item.id));
+    return HttpResponse.json({ savedIds: [...new Set(ids)].filter(id => saved.has(id)) });
+  }),
+  http.get('*/api/v1/jobs/saved', async ({ request }) => {
+    const session = authenticatedSession(request);
+    if (!session) return unauthorized();
+    const params = new URL(request.url).searchParams;
+    const rawLimit = params.get('limit');
+    const limit = rawLimit == null ? 20 : Number(rawLimit);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) return badRequest('limit must be between 1 and 50.');
+    const before = params.get('before');
+    const offset = before == null ? 0 : /^saved-page-(\d+)$/.test(before) ? Number(before.slice(11)) : -1;
+    if (offset < 0) return badRequest('before cursor is invalid.');
+    const saved = readSavedJobs(session.userId).sort((left, right) => Date.parse(right.savedAt) - Date.parse(left.savedAt));
+    const page = saved.slice(offset, offset + limit);
+    const nextOffset = offset + page.length;
+    return HttpResponse.json({ items: page.map(publicSavedItem), nextBefore: nextOffset < saved.length ? `saved-page-${nextOffset}` : null });
+  }),
+  http.put('*/api/v1/jobs/:id/save', async ({ request, params }) => {
+    const session = authenticatedSession(request);
+    if (!session) return unauthorized();
+    if (!/^\d+$/.test(params.id)) return badRequest('Job ID must be a decimal string.');
+    const job = previewJobs.find(item => item.id === params.id);
+    if (!job) return HttpResponse.json({ error: { code: 'JOB_NOT_FOUND', message: 'This job is no longer available.' } }, { status: 404 });
+    const saved = readSavedJobs(session.userId);
+    if (!saved.some(item => item.id === params.id)) saved.unshift({ id: params.id, savedAt: new Date().toISOString(), job: { ...job } });
+    writeSavedJobs(session.userId, saved);
+    return HttpResponse.json({ id: params.id, saved: true });
+  }),
+  http.delete('*/api/v1/jobs/:id/save', async ({ request, params }) => {
+    const session = authenticatedSession(request);
+    if (!session) return unauthorized();
+    if (!/^\d+$/.test(params.id)) return badRequest('Job ID must be a decimal string.');
+    writeSavedJobs(session.userId, readSavedJobs(session.userId).filter(item => item.id !== params.id));
+    return HttpResponse.json({ id: params.id, saved: false });
+  }),
   http.get('*/api/v1/jobs/filters', async ({ request }) => {
     await delay(180);
     const params = new URL(request.url).searchParams;

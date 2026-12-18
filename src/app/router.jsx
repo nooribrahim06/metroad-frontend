@@ -20,6 +20,7 @@ import { JobsPage, JobDetailsPage } from '../features/jobs/JobsPage';
 
 const LearningMapPage = lazy(() => import('../pages/LearningMapPage'));
 const AdminRoutes = lazy(() => import('../features/admin/AdminRoutes'));
+const AdvisorRoutes = lazy(() => import('../features/advisor/AdvisorRoutes'));
 const ResourceWorkspace = lazy(() => import('../features/learning-map/ResourceWorkspace'));
 const MapManagement = lazy(() => import('../features/learning-map/MapManagement'));
 
@@ -65,7 +66,7 @@ export function AppRouter() {
             </Suspense>
           } />
           <Route path="/learning-map/submissions" element={<Suspense fallback={<LoadingState message="Loading submissions…" />}><ResourceWorkspace key={sessionKey} /></Suspense>} />
-          <Route path="/learning-map/reviews" element={<Suspense fallback={<LoadingState message="Loading reviews…" />}><ResourceWorkspace key={sessionKey} review /></Suspense>} />
+          <Route path="/learning-map/reviews" element={<Navigate to="/advisor/resources" replace />} />
           <Route path="/learning-map/manage" element={<Suspense fallback={<LoadingState message="Loading map management…" />}><MapManagement key={sessionKey} /></Suspense>} />
           <Route path="/salaries/analytics" element={<SalaryAnalyticsPage />} />
           <Route path="/salaries/compare" element={<CompareCareersPage />} />
@@ -75,6 +76,7 @@ export function AppRouter() {
           <Route path="/learning-playground" element={<LearningPlaygroundPage />} />
           <Route path="/profile" element={<AccountRequired><MyProfilePage /></AccountRequired>} />
           <Route path="/admin/*" element={<Suspense fallback={<LoadingState message="Loading admin workspace…" />}><AdminRoutes /></Suspense>} />
+          <Route path="/advisor/*" element={<Suspense fallback={<LoadingState message="Loading advisor workspace…" />}><AdvisorRoutes /></Suspense>} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

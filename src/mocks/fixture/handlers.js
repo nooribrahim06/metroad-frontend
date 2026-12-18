@@ -3,6 +3,7 @@ import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 import { fixtureData as data, fixtureScenario, selectedScenario, readStored, storeValue, sessionKey, profileKey } from './scenarios';
 import { reportsFixtureHandlers } from './reportHandlers';
 import { adminPortalFixtureHandlers } from './adminPortalHandlers';
+import { advisorPortalFixtureHandlers } from './advisorPortalHandlers';
 import { jobsFixtureHandlers } from '../../features/jobs/mocks/handlers';
 
 const response = scenario => scenario.status === 204
@@ -154,6 +155,7 @@ const upload = data.routes['POST /api/v1/uploads/avatar/signature'].success.body
 
 export const fixtureHandlers = [
   ...jobsFixtureHandlers,
+  ...advisorPortalFixtureHandlers,
   ...adminPortalFixtureHandlers,
   ...routes,
   http.post('*/api/v1/auth/email-verification/request', async ({ request }) => {

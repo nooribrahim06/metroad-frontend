@@ -5,6 +5,8 @@ import { ArrowUpRight, BriefcaseBusiness, X, Check, ExternalLink } from 'lucide-
 import { useAuthSession } from '../../shared/auth/useAuthSession';
 import { getJobRecommendations, jobRecommendationsEnabled, safeApplicationUrl } from './jobRecommendationsApi';
 import { getCareerLine, careerLines } from '../career-lines';
+import { SavedJobButton } from '../jobs/SavedJobButton';
+import { useSavedJobStatuses } from '../jobs/savedJobsHooks';
 
 function PathLink({ slug }) {
   const career = getCareerLine(slug) || careerLines.find(line => line.learningLineSlug === slug);
@@ -43,15 +45,17 @@ export function JobRecommendations() {
   const query = useQuery({ queryKey: ['job-recommendations', session?.userId], queryFn: getJobRecommendations, enabled: Boolean(session) && enabled, retry: false, staleTime: 60000 });
   const [selected, setSelected] = useState(null);
   const opener = useRef(null);
-  if (!session) return null;
   const item = query.data?.recommendations[0];
   const detail = query.data?.recommendations.find(item => item.id === selected);
+  const isVacancy = item?.type === 'job_vacancy' && /^\d+$/.test(String(item.id));
+  const savedStatus = useSavedJobStatuses(isVacancy ? [{ id: item.id }] : []);
+  if (!session) return null;
   return <section className="dashboard-card dashboard-job" aria-labelledby="job-recommendation-title">
     <div className="dashboard-card-label"><BriefcaseBusiness size={18} /><span>Where learning could lead</span></div><h2 id="job-recommendation-title">Recommended job</h2>
     {!enabled ? <p>Career recommendations will be available soon. Keep exploring the skills that interest you.</p> : query.isPending ? <div className="landing-skeleton" role="status">Finding a career direction…</div> : query.isError ? <div role="alert"><p>We couldn’t load your career recommendation.</p><button className="landing-text-link" onClick={() => query.refetch()}>Try again</button></div> : query.data?.status === 'insufficient_profile' ? <><p>Add your career interests to help find a direction that fits.</p><Link className="landing-text-link dashboard-cta-link" to="/profile">Complete your profile <ArrowUpRight size={16} /></Link></> : !item ? <><p>No recommendation just yet. Keep learning and exploring your interests.</p><Link className="landing-text-link dashboard-cta-link" to="/salaries/compare">Explore careers <ArrowUpRight size={16} /></Link></> : <>
       <span className="dashboard-pill">{item.type === 'career_role' ? 'Career role' : 'Job vacancy'}{import.meta.env.VITE_ENABLE_MOCKS === 'true' ? ' · Sample recommendation' : ''}</span>
       <h3>{item.title}</h3><p>{item.description}</p>
-      <button ref={opener} className="landing-text-link dashboard-cta-link dashboard-cta-link--solid" onClick={() => setSelected(item.id)}>View recommendation <ArrowUpRight size={16} /></button>
+      <div className="dashboard-job__actions">{isVacancy && <SavedJobButton jobId={item.id} saved={savedStatus.savedIds.includes(String(item.id))} statusLoading={savedStatus.isPending} onUnavailable={() => query.refetch()} />}<button ref={opener} className="landing-text-link dashboard-cta-link dashboard-cta-link--solid" onClick={() => setSelected(item.id)}>View recommendation <ArrowUpRight size={16} /></button></div>
     </>}
     {detail && <RecommendationDetails key={detail.id} item={detail} opener={opener} onClose={() => setSelected(null)} />}
   </section>;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BarChart3, BookOpen, BriefcaseBusiness, ChevronDown, House, LogIn, LogOut, Map, Menu, Scale, TrainFront, UserRound, X } from 'lucide-react';
+import { BarChart3, BookOpen, BriefcaseBusiness, ChevronDown, GraduationCap, House, LogIn, LogOut, Map, Menu, Scale, TrainFront, UserRound, X } from 'lucide-react';
 import { ShieldCheck } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
@@ -117,7 +117,7 @@ export function AppLayout() {
   ];
 
   return (
-    <div className={isLearningMap ? 'app-shell app-shell--map' : 'app-shell'} onKeyDown={closeOnEscape}>
+    <div className={`app-shell${isLearningMap ? ' app-shell--map' : ''}${session?.user?.role === 'administrator' ? ' app-shell--admin' : ''}`} onKeyDown={closeOnEscape}>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
         <PageContainer className="site-header__content">
@@ -132,6 +132,7 @@ export function AppLayout() {
                 <span>{label}</span>
               </NavLink>
             ))}
+            {(session?.user?.role === 'advisor' || (session?.user?.role === 'administrator' && adminVerified)) && <NavLink to="/advisor" onClick={() => setMenuPath(null)}><GraduationCap size={17} aria-hidden="true" /><span>Advisor Portal</span></NavLink>}
             {!session && (
               <Link className="mobile-auth-link" to={`/sign-in?${new URLSearchParams({ returnTo: location.pathname + location.search })}`} onClick={() => setMenuPath(null)}>
                 <LogIn size={16} strokeWidth={1.9} aria-hidden="true" />
