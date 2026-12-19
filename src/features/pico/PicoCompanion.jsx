@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronRight, MessageCircleQuestion, Minimize2, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronRight, Lightbulb, MessageCircleMore, TrainFront, SquarePen, ArrowUp, Sparkles, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { useAuthSession } from '../../shared/auth/useAuthSession';
@@ -11,7 +11,20 @@ import {
   getRoutePicoScene,
   PICO_STATES,
 } from './picoCatalog';
+import { usePetPosition, mockReply } from './PicoPreview.js';
+import { usePicoApi } from './usePicoApi';
 import './pico.css';
+import './companion.css';
+
+function getGreeting(path, scene) {
+  if (path === '/learning-map' && scene.state === 'pointing') {
+    return ['All aboard!', 'Pick a station. I’ll bring the quizzes, you bring the snacks.'];
+  }
+  if (path === '/') return ['Hey, I’m Pico!', 'Got a dream job? Let’s find the first stop on your way there.'];
+  if (path === '/jobs') return ['Next stop, payday!', 'Tell me what you like building. I’ll help you narrow the search.'];
+  if (path === '/salaries/analytics') return ['Let’s talk numbers!', 'Pick a role and a country. I’ve got my calculator ready.'];
+  return ['Pico here!', scene.message];
+}
 
 const QUICK_MOOD_BUTTONS = [
   { state: 'idle_hello', label: 'Wave' },
@@ -21,7 +34,25 @@ const QUICK_MOOD_BUTTONS = [
   { state: 'victory', label: 'Trophy' },
 ];
 
-export function PicoCompanion({ profile }) {
+function PicoBubble({ text = '', instant }) {
+  const words = text.split(' ');
+  const [count, setCount] = useState(1);
+  const animate = !instant && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  useEffect(() => {
+    if (!animate || count >= words.length) return;
+    const timer = setTimeout(() => setCount(n => n + 1), 100);
+    return () => clearTimeout(timer);
+  }, [animate, count, words.length]);
+  return animate ? <span aria-label={text}>{words.slice(0, count).join(' ')}
+    <span style={{ visibility: 'hidden' }}>{' ' + words.slice(count).join(' ')}</span></span> : text;
+}
+
+export function PicoCompanion({ profile, live = import.meta.env.VITE_ENABLE_MOCKS !== 'true' && !import.meta.env.TEST }) {
+  const auth = useAuthSession();
+  return <PicoWidget key={auth?.userId ?? 'guest'} profile={profile} live={live} signedIn={Boolean(auth?.accessToken)} />;
+}
+
+function PicoWidget({ profile, live, signedIn }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { session: accountSession } = useAuth();
@@ -36,12 +67,12 @@ export function PicoCompanion({ profile }) {
   const {
     reaction,
     careerSlug: contextCareerSlug,
-    pokeCount,
+
     minimized,
     drawerOpen,
     react,
     clearReaction,
-    poke,
+
     setMinimized,
     setDrawerOpen,
   } = usePico();
@@ -65,7 +96,7 @@ export function PicoCompanion({ profile }) {
 
   const activeState = reaction?.state || coachAnswer?.answerState || routeScene.state;
   const activeTitle = reaction?.title || coachAnswer?.title || routeScene.title;
-  const activeMessage = reaction?.message || coachAnswer?.answer || routeScene.message;
+
   const activeAction = reaction?.action || coachAnswer?.action || routeScene.actions?.[0];
 
   const tips = routeScene.tips || [];
@@ -162,308 +193,140 @@ export function PicoCompanion({ profile }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [drawerOpen, showToast, reaction, setDrawerOpen, clearReaction]);
 
-  function handleAskCoach(prompt) {
-    if (thinkTimerRef.current) window.clearTimeout(thinkTimerRef.current);
+  const [messages, setMessages] = useState([]);
+  const [draft, setDraft] = useState('');
+  const [waiting, setWaiting] = useState(false);
+  const [ideas, setIdeas] = useState(true);
+  useEffect(() => {
+    if (!drawerOpen) setIdeas(true);
+  }, [drawerOpen]);
+  const log = useRef(null);
+  const input = useRef(null);
+  const pet = usePetPosition();
+  const api = usePicoApi({ live, signedIn, setMessages, setWaiting, setIdeas, messages, waiting });
+  const suggestions = live ? api.result?.shortcuts ?? [] : coachPrompts.filter(prompt => prompt.id !==
+    (location.pathname.startsWith('/learning-map') ? 'salary-truth' : 'how-quizzes'));
+  if (!live && location.pathname.startsWith('/jobs')) {
+    suggestions[0] = { id: 'remote', ...mockReply('How can I find remote jobs?', coachPrompts) };
+  }
+  const [greeting, hint] = getGreeting(location.pathname, routeScene);
+  const bubbleKey = showToast ? String(reaction.id) : routeKey;
+  const bubbleText = live ? api.result?.bubble : hint;
+  const showBubble = (showToast || bubbleText) && !drawerOpen && !minimized && bubbleDismissedKey !== bubbleKey;
+
+  useEffect(() => {
+    if (drawerOpen && log.current) log.current.scrollTop = messages.length ? log.current.scrollHeight : 0;
+  }, [drawerOpen, messages, waiting, ideas]);
+
+  function ask(prompt) {
+    if (live) return api.ask(prompt);
+    if (waiting) return;
+    setMessages(prev => [...prev, { user: true, text: prompt.question }]);
+    setWaiting(true);
+    setIdeas(false);
     setCoachAnswer(null);
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
-      setCoachAnswer(prompt);
-      react({
-        state: prompt.answerState,
-        title: prompt.title,
-        message: prompt.answer,
-        action: prompt.action,
-        openBubble: false,
-        durationMs: 7000,
-      });
-      return;
-    }
-
-    react({
-      state: 'thinking',
-      title: 'Checking the atlas…',
-      message: `Looking up "${prompt.question}" for you.`,
-      openBubble: false,
-      durationMs: 1200,
-    });
-
+    react({ state: 'thinking', title: 'Checking the atlas…', openBubble: false, durationMs: 420 });
     thinkTimerRef.current = window.setTimeout(() => {
+      setMessages(prev => [...prev, { text: prompt.answer, action: prompt.action }]);
+      setWaiting(false);
       setCoachAnswer(prompt);
-      react({
-        state: prompt.answerState,
-        title: prompt.title,
-        message: prompt.answer,
-        action: prompt.action,
-        openBubble: false,
-        durationMs: 8000,
-      });
+      react({ state: prompt.answerState || 'ai_coach', title: prompt.title, openBubble: false, durationMs: 4200 });
     }, 420);
   }
 
-  function handleCycleTip() {
-    if (!tips.length) return;
-    const nextIndex = (tipIndex + 1) % tips.length;
-    setTipIndex(nextIndex);
-    setCoachAnswer(null);
-    clearReaction();
-  }
-
-  function handlePreviewMood(moodState) {
-    setCoachAnswer(null);
-    const stateInfo = PICO_STATES[moodState];
-    react({
-      state: moodState,
-      title: stateInfo.label,
-      message: stateInfo.alt,
-      openBubble: false,
-      durationMs: 4200,
-    });
-  }
-
-  if (minimized) {
-    return (
-      <div className="pico-dock pico-dock--minimized" aria-label="Pico assistant">
-        <button
-          type="button"
-          className="pico-pill"
-          onClick={() => {
-            setMinimized(false);
-            setDrawerOpen(true);
-            poke();
-          }}
-          aria-label="Open Pico guide"
-        >
-          <PicoSprite state={activeState} size={36} careerSlug={activeCareerSlug} decorative />
-          <span>Pico</span>
-          {activeCareer && <span className="pico-pill__code" style={{ background: activeCareer.color }}>{activeCareer.code}</span>}
-        </button>
-      </div>
-    );
+  function openChat() {
+    setMinimized(false);
+    setDrawerOpen(true);
+    requestAnimationFrame(() => input.current?.focus());
   }
 
   return (
-    <div
-      className="pico-dock"
-      aria-label="Pico interactive guide"
-      style={activeCareer ? { '--pico-accent': activeCareer.color, '--pico-accent-soft': activeCareer.soft } : undefined}
-    >
-      {showToast && (
-        <div className="pico-toast" role="status" aria-live="polite">
-          <div className="pico-toast__header">
-            <span className="pico-toast__badge">
-              <Sparkles size={12} aria-hidden="true" />
-              {activeCareer ? `${activeCareer.name} · Pico` : 'Pico'}
-            </span>
-            <button
-              type="button"
-              className="pico-icon-btn"
-              aria-label="Dismiss Pico message"
-              onClick={() => {
-                setBubbleDismissedKey(String(reaction.id));
-                clearReaction();
-              }}
-            >
-              <X size={14} aria-hidden="true" />
-            </button>
-          </div>
-          <strong className="pico-toast__title">{activeTitle}</strong>
-          {activeMessage && <p className="pico-toast__text">{activeMessage}</p>}
-          <div className="pico-toast__footer">
-            {activeAction?.to && (
-              <Link
-                className="pico-toast__action"
-                to={activeAction.to}
-                onClick={() => clearReaction()}
-              >
-                {activeAction.label}
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </Link>
-            )}
-            <button
-              type="button"
-              className="pico-toast__more"
-              onClick={() => setDrawerOpen(true)}
-            >
-              Ask Pico
-            </button>
-          </div>
+    <div className="pico-dock pet" data-open={drawerOpen} data-mini={minimized}
+      ref={pet.ref} style={pet.style} data-speech={showBubble ? pet.bubbleSide : undefined} aria-label="Pico interactive guide">
+      <button type="button" className="pet-avatar" {...pet.handlers}
+        aria-expanded={drawerOpen} aria-controls={drawerOpen ? panelId : undefined}
+        aria-label={drawerOpen ? 'Close Pico guide' : 'Open Pico guide'}
+        onClick={event => {
+          if (event.detail && pet.moved.current) return;
+          if (drawerOpen) setDrawerOpen(false);
+          else openChat();
+        }}>
+        <span ref={launcherRef} className="pico-launcher__mascot" data-scroll-dir={effectiveScrollDir}>
+          <PicoSprite state={waiting ? 'thinking' : drawerOpen && draft ? 'ai_coach' : !reaction && effectiveScrollDir === 'down' ? 'lets_go_running' : activeState}
+            size={144} careerSlug={activeCareerSlug} decorative interactive />
+        </span>
+      </button>
+      {!minimized && !drawerOpen && (
+        <div className="pet-tools">
+          <button title="Ask Pico" onClick={openChat}><MessageCircleMore /> Chat</button>
+          <button title="Minimize Pico" aria-label="Minimize Pico" onClick={() => setMinimized(true)}><ChevronDown /></button>
         </div>
       )}
-
+      {showBubble && (
+        <div key={bubbleKey} className="pet-bubble" role="status">
+          <button className="pet-read" onClick={openChat}>
+            <strong><TrainFront size={16} aria-hidden="true" />{showToast ? activeTitle : greeting}</strong>
+            <PicoBubble key={bubbleKey} text={showToast ? reaction.message : bubbleText} instant={showToast} />
+          </button>
+          {showToast && activeAction?.to && <Link to={activeAction.to} onClick={clearReaction}>{activeAction.label}</Link>}
+          <button className="pet-dismiss" aria-label="Dismiss Pico message" onClick={() => {
+            setBubbleDismissedKey(routeKey);
+            if (showToast) clearReaction();
+          }}><X size={14} /></button>
+        </div>
+      )}
       {drawerOpen && (
-        <section id={panelId} className="pico-drawer" aria-label="Pico interactive guide panel">
-          <header className="pico-drawer__header">
-            <button
-              type="button"
-              className="pico-drawer__avatar-btn"
-              onClick={poke}
-              aria-label="Tap Pico for a playful reaction"
-              title="Tap Pico!"
-            >
-              <PicoSprite
-                state={activeState}
-                size={76}
-                careerSlug={activeCareerSlug}
-                interactive
-                decorative
-                badge={pokeCount > 0 ? `×${pokeCount}` : null}
-              />
-            </button>
-            <div className="pico-drawer__identity">
-              <div className="pico-drawer__meta">
-                <span className="pico-drawer__tag">{PICO_STATES[activeState]?.label || 'Pico'}</span>
-                {activeCareer && (
-                  <span className="pico-drawer__career">
-                    {activeCareer.code} · {activeCareer.name}
-                  </span>
-                )}
-              </div>
-              <h2>{activeTitle}</h2>
-            </div>
-            <div className="pico-drawer__controls">
-              <button
-                type="button"
-                className="pico-icon-btn"
-                aria-label="Minimize Pico"
-                title="Minimize Pico"
-                onClick={() => setMinimized(true)}
-              >
-                <Minimize2 size={15} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="pico-icon-btn"
-                aria-label="Close Pico panel"
-                onClick={() => setDrawerOpen(false)}
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
+        <section id={panelId} className="pet-chat" aria-label="Pico interactive guide panel">
+          <header>
+            <span className="pet-ticket"><TrainFront /></span>
+            <div><small>Pico{!live && ' · Preview'} {activeCareer && <span>{activeCareer.code} · {activeCareer.name}</span>}</small>
+              <h2>{activeTitle}</h2></div>
+            <button title="New chat" disabled={waiting} onClick={() => {
+              api.reset(); setMessages([]); setDraft(''); setCoachAnswer(null); clearReaction(); setIdeas(true);
+            }}><SquarePen /></button>
+            <button aria-label="Close Pico panel" onClick={() => setDrawerOpen(false)}><X /></button>
           </header>
-
-          <div className="pico-drawer__body">
-            <div className="pico-drawer__speech">
-              <p className="pico-drawer__message">{activeMessage}</p>
-              {currentTip && (
-                <div className="pico-drawer__tip-row">
-                  <p className="pico-drawer__tip-text">
-                    <span className="pico-drawer__tip-badge">Tip</span>
-                    {currentTip}
-                  </p>
-                  {tips.length > 1 && (
-                    <button type="button" className="pico-link-btn" onClick={handleCycleTip}>
-                      Next tip <ChevronRight size={13} aria-hidden="true" />
-                    </button>
-                  )}
+          <div className="pet-log" ref={log} aria-live="polite">
+            {!messages.length && <>
+              <p className="pet-welcome">{bubbleText || 'How can I help you?'}</p>
+              {!live && currentTip && <div className="pet-tip"><Lightbulb size={16} /><span key={currentTip}>{currentTip}  {tips.length > 1 &&
+                <button onClick={() => setTipIndex(i => i + 1)}>Next tip</button>}</span></div>}
+            </>}
+            {messages.map((item, index) => <div key={index} className={item.user ? 'pet-user' : 'pet-reply'}>
+              {!item.user && <strong><TrainFront size={15} /> Pico</strong>}
+              <p dir="auto">{item.text}</p>
+              {item.action?.to && <button onClick={() => navigate(item.action.to)}>{item.action.label} <ArrowUpRight size={15}/></button>}
+              {item.links?.map(link => <button key={link.to} onClick={() => navigate(link.to)}>{link.label} <ArrowUpRight size={15}/></button>)}
+              {item.followUps?.map(chip => <button key={chip.prompt} disabled={waiting} onClick={() => ask(chip)}>{chip.label}</button>)}
+              {item.retry && <button disabled={waiting} onClick={() => ask({ prompt: item.retry })}>Retry</button>}
+            </div>)}
+            {api.status && <p role="status">{api.status}</p>}
+            {waiting ? <span role="status" className="pet-thinking">Pico is thinking <i className="pet-dots" aria-hidden="true"><b/><b/><b/></i></span> :
+              ideas && <>
+                {live && !api.result && <span role="status">Loading suggestions…</span>}
+                {api.result?.error && <button onClick={api.retry}>Couldn’t load suggestions. Retry</button>}
+                <div className="pet-ideas">
+                  {suggestions.map(prompt => <button key={prompt.id} onClick={() => ask(prompt)}><span className="pet-stop" />{prompt.label || prompt.question}<ChevronRight size={16} /></button>)}
                 </div>
-              )}
-            </div>
-
-            <div className="pico-drawer__section">
-              <p className="pico-drawer__label">
-                <MessageCircleQuestion size={13} aria-hidden="true" />
-                Ask Pico anything
-              </p>
-              <div className="pico-drawer__prompts">
-                {coachPrompts.map((prompt) => (
-                  <button
-                    key={prompt.id}
-                    type="button"
-                    className={`pico-prompt-btn${coachAnswer?.id === prompt.id ? ' is-active' : ''}`}
-                    onClick={() => handleAskCoach(prompt)}
-                  >
-                    {prompt.question}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="pico-drawer__section">
-              <div className="pico-drawer__moods" role="group" aria-label="Preview Pico moods">
-                {QUICK_MOOD_BUTTONS.map((item) => (
-                  <button
-                    key={item.state}
-                    type="button"
-                    className={`pico-mood-chip${activeState === item.state ? ' is-active' : ''}`}
-                    aria-pressed={activeState === item.state}
-                    onClick={() => handlePreviewMood(item.state)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {routeScene.actions?.length > 0 && (
-              <div className="pico-drawer__actions">
-                {(coachAnswer?.action ? [coachAnswer.action, ...routeScene.actions] : routeScene.actions)
-                  .filter((item, index, list) => list.findIndex((other) => other.to === item.to) === index)
-                  .slice(0, 2)
-                  .map((actionItem) => (
-                    <button
-                      key={actionItem.to}
-                      type="button"
-                      className="pico-action-btn"
-                      onClick={() => {
-                        setDrawerOpen(false);
-                        navigate(actionItem.to);
-                      }}
-                    >
-                      <span>{actionItem.label}</span>
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                    </button>
-                  ))}
-              </div>
-            )}
+                {!live && <details><summary>Try Pico reactions</summary>
+                  {QUICK_MOOD_BUTTONS.map(mood => <button key={mood.state} onClick={() =>
+                    react({state: mood.state, title: PICO_STATES[mood.state].label, openBubble: false, durationMs: 4200})}>{mood.label}</button>)}
+                </details>}
+              </>}
           </div>
+          <form onSubmit={event => {
+            event.preventDefault();
+            if (!draft.trim() || waiting) return;
+            ask(live ? { prompt: draft } : mockReply(draft.trim(), coachPrompts));
+            setDraft('');
+          }}>
+            <button type="button" title="Suggestions" disabled={waiting} aria-expanded={ideas && !waiting} onClick={() => setIdeas(!ideas)}><Sparkles /></button>
+            <input ref={input} dir="auto" aria-label="Ask Pico" placeholder="Ask Pico anything…" maxLength={2000}
+              value={draft} onChange={event => setDraft(event.target.value)} />
+            <button aria-label="Send message" disabled={waiting || !draft.trim()}><ArrowUp /></button>
+          </form>
         </section>
       )}
-
-      <div className="pico-launcher-row">
-        <button
-          type="button"
-          className={`pico-launcher${drawerOpen ? ' is-open' : ''}`}
-          aria-expanded={drawerOpen}
-          aria-controls={drawerOpen ? panelId : undefined}
-          aria-label={drawerOpen ? 'Close Pico guide' : `Open Pico guide (${PICO_STATES[activeState]?.label || 'Ready'})`}
-          onClick={() => setDrawerOpen((open) => !open)}
-        >
-          {drawerOpen ? (
-            <span className="pico-launcher__close-orb" aria-hidden="true">
-              <X size={22} strokeWidth={2.3} />
-            </span>
-          ) : (
-            <span
-              ref={launcherRef}
-              className="pico-launcher__mascot"
-              data-scroll-dir={effectiveScrollDir}
-            >
-              <PicoSprite
-                state={!reaction && effectiveScrollDir !== 'idle' ? (effectiveScrollDir === 'down' ? 'lets_go_running' : 'idle_hello') : activeState}
-                size={84}
-                careerSlug={activeCareerSlug}
-                interactive
-                decorative
-              />
-              <span className="pico-launcher__label">
-                <Sparkles size={11} aria-hidden="true" />
-                <span>Ask Pico</span>
-              </span>
-            </span>
-          )}
-        </button>
-        {!drawerOpen && (
-          <button
-            type="button"
-            className="pico-minimize-fab"
-            aria-label="Minimize Pico"
-            title="Minimize Pico"
-            onClick={() => setMinimized(true)}
-          >
-            <Minimize2 size={13} aria-hidden="true" />
-          </button>
-        )}
-      </div>
     </div>
   );
 }

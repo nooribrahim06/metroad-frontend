@@ -1,6 +1,6 @@
 import { Tabs } from '../../shared/components/Tabs';
 import { SavedJobsPanel } from '../jobs/SavedJobsPanel';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -22,7 +22,7 @@ const PROFILE_KEY = ['my-profile'];
 export function MyProfile() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const journeyLine = getCareerLine(searchParams.get('line'));
 
   const profileQuery = useQuery({
@@ -46,6 +46,15 @@ export function MyProfile() {
   const [mode, setMode] = useState('overview'); // 'overview' | 'edit' | 'cv'
   const [onboardingTab, setOnboardingTab] = useState('manual'); // 'manual' | 'cv'
   const [cvAppliedNotice, setCvAppliedNotice] = useState(false);
+  useEffect(() => {
+    if (searchParams.get('import') === 'cv') {
+      setMode('cv');
+      setOnboardingTab('cv');
+      const next = new URLSearchParams(searchParams);
+      next.delete('import');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   function finishProfileChange(profile, { isCreate, fromCv = false }) {
     queryClient.setQueryData(PROFILE_KEY, profile);

@@ -31,6 +31,11 @@ afterEach(() => {
 });
 
 describe('MyProfile form feedback', () => {
+  it('opens the CV workspace from a Pico action', async () => {
+    renderWithProviders(<MyProfile />, { initialEntries: ['/profile?import=cv'] });
+    expect(await screen.findByRole('heading', { name: /Import from your CV/i })).toBeVisible();
+  });
+
   it('creates a profile with a trimmed name and omits blank optional values', async () => {
     const user = userEvent.setup();
     let submittedBody;

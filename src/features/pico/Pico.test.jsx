@@ -123,6 +123,31 @@ describe('Pico interactive character system', () => {
     expect(screen.getByRole('region', { name: 'Pico interactive guide panel' }).tagName).toBe('SECTION');
   });
 
+  it('shows suggestions on open and toggles them from inside the chat', async () => {
+    const user = userEvent.setup();
+    renderCompanion();
+    expect(document.querySelectorAll('.pet-tools button')).toHaveLength(2);
+    await user.click(screen.getByTitle('Ask Pico'));
+    expect(screen.getByText('Which tech line fits me?')).toBeVisible();
+    await user.click(screen.getByTitle('Suggestions'));
+    expect(screen.queryByText('Which tech line fits me?')).toBeNull();
+    await user.click(screen.getByTitle('Suggestions'));
+    expect(screen.getByText('Which tech line fits me?')).toBeVisible();
+  });
+
+  it('keeps a mock conversation until New chat', async () => {
+    const user = userEvent.setup();
+    renderCompanion();
+    await user.click(screen.getByTitle('Ask Pico'));
+    await user.type(screen.getByLabelText('Ask Pico'), 'عايز شغل{Enter}');
+    expect(await screen.findByText(/جرّب تبحث/)).toBeInTheDocument();
+    await user.click(screen.getByLabelText('Close Pico panel'));
+    await user.click(screen.getByTitle('Ask Pico'));
+    expect(screen.getByText('عايز شغل')).toBeInTheDocument();
+    await user.click(screen.getByTitle('New chat'));
+    expect(screen.queryByText('عايز شغل')).not.toBeInTheDocument();
+  });
+
   it('transitions Pico from thinking to coach answer when asking a quick prompt', async () => {
     vi.useFakeTimers();
     renderCompanion(['/salaries/compare']);
