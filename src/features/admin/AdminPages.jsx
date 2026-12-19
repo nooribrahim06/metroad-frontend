@@ -171,8 +171,196 @@ export function AdminUsersPage() {
   </div>;
 }
 
+function CompanyRecruitersEditor({ slug, fallbackName, onBusyChange, onSaved }) {
+  const client = useQueryClient();
+  const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
+  const [pending, setPending] = useState(null);
+  const [reason, setReason] = useState('');
+  const [removing, setRemoving] = useState(null);
+  const [message, setMessage] = useState('');
+  const [actionError, setActionError] = useState(null);
+  const detail = useQuery({ queryKey: ['admin', 'company', slug], queryFn: ({ signal }) => getCompany(slug, { signal }), retry: false });
+  const userParams = useMemo(() => ({ search: debouncedSearch.trim() || undefined, isGuest: 'false', page: 1, limit: 20 }), [debouncedSearch]);
+  const candidates = useQuery({ queryKey: ['admin', 'users', 'recruiter-picker', userParams], queryFn: ({ signal }) => getUsers(userParams, { signal }) });
+  const company = detail.data?.company;
+  const companyName = company?.name || fallbackName || slug;
+
+  function refresh() {
+    client.invalidateQueries({ queryKey: ['admin', 'company'] });
+    client.invalidateQueries({ queryKey: ['admin', 'companies'] });
+    client.invalidateQueries({ queryKey: ['admin', 'users'] });
+  }
+
+  function settleSuccess(text) {
+    setMessage(text);
+    setActionError(null);
+    setPending(null);
+    setReason('');
+    setRemoving(null);
+    refresh();
+    onSaved?.(text);
+  }
+
+  function handleMutationError(error) {
+    refresh();
+    if (['USER_NOT_RECRUITER', 'USER_NOT_FOUND', 'COMPANY_NOT_FOUND'].includes(error?.code)) {
+      setActionError(error);
+      setPending(null);
+      setRemoving(null);
+    }
+  }
+
+  const assign = useMutation({
+    mutationFn: (user) => assignRecruiterCompany(user.userId, { companySlug: slug }),
+    onSuccess: (data, user) => {
+      const name = nameOf(user);
+      settleSuccess(data?.changed ? `${name} is now assigned to ${companyName}.` : `No changes — ${name} is already assigned to ${companyName}.`);
+    },
+    onError: handleMutationError,
+  });
+  const promote = useMutation({
+    mutationFn: async ({ user, reason: value }) => {
+      const roleResult = await assignUserRole(user.userId, { role: 'recruiter', reason: value.trim() });
+      const assignResult = await assignRecruiterCompany(user.userId, { companySlug: slug });
+      return { roleResult, assignResult };
+    },
+    onSuccess: ({ roleResult, assignResult }, { user }) => {
+      const name = nameOf(user);
+      const roleChanged = roleResult?.changed === true;
+      const assignChanged = assignResult?.changed === true;
+      let text;
+      if (roleChanged && assignChanged) text = `${name} was promoted to recruiter and assigned to ${companyName}.`;
+      else if (roleChanged) text = `${name} was promoted to recruiter. No changes — already assigned to ${companyName}.`;
+      else if (assignChanged) text = `${name} is now assigned to ${companyName}. No role change was needed.`;
+      else text = `No changes — ${name} is already a recruiter assigned to ${companyName}.`;
+      settleSuccess(text);
+    },
+    onError: handleMutationError,
+  });
+  const remove = useMutation({
+    mutationFn: (user) => assignRecruiterCompany(user.userId, { companySlug: null }),
+    onSuccess: (data, user) => {
+      const name = nameOf(user);
+      settleSuccess(data?.changed ? `${name} was removed from ${companyName}.` : `No changes — ${name} was not assigned to this company.`);
+    },
+    onError: handleMutationError,
+  });
+  const busy = assign.isPending || promote.isPending || remove.isPending;
+
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
+  useEffect(() => () => onBusyChange?.(false), [onBusyChange]);
+
+  function selectCandidate(user) {
+    setMessage('');
+    setActionError(null);
+    setReason('');
+    setRemoving(null);
+    assign.reset();
+    promote.reset();
+    remove.reset();
+    setPending({ type: user.role === 'recruiter' ? 'assign' : 'promote', user });
+  }
+  function clearPending() {
+    if (busy) return;
+    setPending(null);
+    setReason('');
+    assign.reset();
+    promote.reset();
+  }
+  function startRemoving(recruiter) {
+    setMessage('');
+    setActionError(null);
+    setPending(null);
+    setReason('');
+    assign.reset();
+    promote.reset();
+    remove.reset();
+    setRemoving(recruiter);
+  }
+  function clearRemoving() {
+    if (busy) return;
+    setRemoving(null);
+    remove.reset();
+  }
+
+  const assigned = company?.recruiters || [];
+  const assignedIds = new Set(assigned.map((recruiter) => recruiter.userId));
+  const candidateRows = candidates.data?.users || [];
+
+  return <section className="admin-company-recruiters" aria-label="Company recruiters">
+    <div>
+      <h3 className="admin-subheading">Company recruiters</h3>
+      <p className="admin-muted">Manage who represents {companyName}. A recruiter can belong to only one company, and reassigning replaces any existing assignment.</p>
+    </div>
+    <SuccessNotice>{message}</SuccessNotice>
+    <ErrorNotice error={actionError} />
+    {detail.error && <ErrorNotice error={detail.error} onRetry={() => detail.refetch()} />}
+    {detail.isPending ? <p className="admin-muted" role="status">Loading assigned recruiters…</p> : assigned.length ? <div className="admin-recruiter-list">
+      {assigned.map((recruiter) => <div className="admin-recruiter-card" key={recruiter.userId}>
+        <div className="admin-recruiter-row">
+          <div className="admin-recruiter-row__identity">
+            <strong>{nameOf(recruiter)}</strong>
+            <small className="admin-cell-sub">{recruiter.email || 'No email address'}</small>
+          </div>
+          <StatusPill active={recruiter.isActive} />
+          {removing?.userId === recruiter.userId ? <div className="admin-confirm-inline" role="group" aria-label={`Confirm removing ${nameOf(recruiter)}`}>
+            <span>Remove from {companyName}?</span>
+            <button type="button" className="admin-button admin-button--danger" disabled={busy} onClick={() => remove.mutate(recruiter)}>{remove.isPending ? 'Removing…' : 'Confirm remove'}</button>
+            <button type="button" className="admin-button admin-button--quiet" disabled={busy} onClick={clearRemoving}>Cancel</button>
+          </div> : <button type="button" className="admin-text-button admin-text-button--danger" disabled={busy} onClick={() => startRemoving(recruiter)}>Remove</button>}
+        </div>
+        {removing?.userId === recruiter.userId && remove.error && <div className="admin-confirm-panel"><ErrorNotice error={remove.error} /></div>}
+      </div>)}
+    </div> : <p className="admin-muted">No recruiters are assigned to this company yet.</p>}
+    <div className="admin-recruiter-picker">
+      <h3 className="admin-subheading">Assign a recruiter</h3>
+      <p className="admin-muted">Search registered users by name or email. Existing recruiters are assigned directly; other registered users are promoted to recruiter first with an audited reason.</p>
+      <SearchBox value={search} onChange={(value) => { setSearch(value); setMessage(''); }} placeholder="Search registered users" />
+      {candidates.error && <ErrorNotice error={candidates.error} onRetry={() => candidates.refetch()} />}
+      {candidates.isPending ? <p className="admin-muted" role="status">Searching users…</p> : candidateRows.length ? <div className="admin-recruiter-list">
+        {candidateRows.map((user) => {
+          const alreadyAssigned = assignedIds.has(user.userId);
+          const active = pending?.user.userId === user.userId;
+          return <div className="admin-recruiter-card" key={user.userId}>
+            <div className="admin-recruiter-row">
+              <div className="admin-recruiter-row__identity">
+                <strong>{nameOf(user)}</strong>
+                <small className="admin-cell-sub">{user.email || 'No email address'} · {user.role}</small>
+              </div>
+              {!user.isActive && <StatusPill active={false}>Inactive</StatusPill>}
+              {alreadyAssigned ? <span className="admin-tag">Assigned</span> : user.isGuest ? <span className="admin-tag admin-tag--muted">Guest — registration required</span> : <button type="button" className="admin-text-button" disabled={busy || active} onClick={() => selectCandidate(user)}>{user.role === 'recruiter' ? 'Assign' : 'Promote & assign'}</button>}
+            </div>
+            {active && pending.type === 'assign' && <div className="admin-confirm-panel">
+              <p>Assign <strong>{nameOf(pending.user)}</strong> to <strong>{companyName}</strong>?</p>
+              <p className="admin-muted">If this recruiter is already assigned to another company, confirming will replace that assignment.</p>
+              <ErrorNotice error={assign.error} />
+              <div className="admin-form__actions">
+                <button type="button" className="admin-button admin-button--quiet" disabled={busy} onClick={clearPending}>Cancel</button>
+                <button type="button" className="admin-button" disabled={busy} onClick={() => assign.mutate(pending.user)}>{assign.isPending ? 'Assigning…' : 'Confirm assign'}</button>
+              </div>
+            </div>}
+            {active && pending.type === 'promote' && <div className="admin-confirm-panel">
+              <p>Promote <strong>{nameOf(pending.user)}</strong> from <strong>{pending.user.role}</strong> to <strong>recruiter</strong>, then assign to <strong>{companyName}</strong>?</p>
+              <p className="admin-muted">Role changes are audited. Provide a reason of 10–500 characters. Assigning will replace any existing company assignment.</p>
+              <form className="admin-form admin-form--inline" onSubmit={(event) => { event.preventDefault(); if (reason.trim().length >= 10 && reason.trim().length <= 500) promote.mutate({ user: pending.user, reason }); }}>
+                <label>Reason<textarea required minLength={10} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} /></label>
+                <ErrorNotice error={promote.error} />
+                <div className="admin-form__actions">
+                  <button type="button" className="admin-button admin-button--quiet" disabled={busy} onClick={clearPending}>Cancel</button>
+                  <button type="submit" className="admin-button" disabled={busy || reason.trim().length < 10 || reason.trim().length > 500}>{promote.isPending ? 'Promoting…' : 'Promote & assign'}</button>
+                </div>
+              </form>
+            </div>}
+          </div>;
+        })}
+      </div> : <p className="admin-muted">No registered users match this search.</p>}
+    </div>
+  </section>;
+}
+
 export function AdminCompaniesPage() {
-  const [search, setSearch] = useState(''); const [industry, setIndustry] = useState(''); const [verified, setVerified] = useState(''); const [page, setPage] = useState(1); const [dialog, setDialog] = useState(null); const [done, setDone] = useState('');
+  const [search, setSearch] = useState(''); const [industry, setIndustry] = useState(''); const [verified, setVerified] = useState(''); const [page, setPage] = useState(1); const [dialog, setDialog] = useState(null); const [done, setDone] = useState(''); const [recruiterBusy, setRecruiterBusy] = useState(false);
   const invalidate = useAdminInvalidation();
   const debouncedSearch = useDebouncedValue(search);
   const params = useMemo(() => ({ search: debouncedSearch.trim() || undefined, industry: industry.trim() || undefined, isVerified: verified || undefined, page, limit: 20 }), [debouncedSearch, industry, verified, page]);
@@ -186,7 +374,7 @@ export function AdminCompaniesPage() {
       {companies.isPending ? <LoadingRows /> : <Table headings={['Company', 'Industry', 'Recruiters', 'Verification', 'Updated', 'Actions']} empty={<EmptyState title="No companies match this search" />}>
         {rows.map((item) => <tr key={item.companyId}><td><button className="admin-table-link" type="button" onClick={() => setDialog({ type: 'detail', slug: item.slug })}>{item.name}</button><small className="admin-cell-sub">{item.slug}</small></td><td>{item.industry || '—'}</td><td>{item.recruiterCount}</td><td><StatusPill active={item.isVerified}>{item.isVerified ? 'Verified' : 'Unverified'}</StatusPill></td><td>{dateOf(item.updatedAt)}</td><td><button className="admin-text-button" type="button" onClick={() => { setDone(''); setDialog({ type: 'edit', slug: item.slug, name: item.name, websiteUrl: item.websiteUrl || '', logoUrl: item.logoUrl || '', industry: item.industry || '', isVerified: item.isVerified }); }}>Edit</button></td></tr>)}
       </Table>}{!companies.isPending && <Pagination data={companies.data?.pagination} page={page} onChange={setPage} />}</section>
-    {['create', 'edit'].includes(dialog?.type) && <Dialog title={dialog.type === 'create' ? 'Create company' : 'Update company'} description={dialog.type === 'create' ? 'The backend generates the company slug.' : 'Changing a name does not change the existing slug.'} onClose={() => !mutation.isPending && setDialog(null)}><form className="admin-form" onSubmit={(event) => { event.preventDefault(); const body = { name: dialog.name.trim(), websiteUrl: dialog.websiteUrl.trim() || null, logoUrl: dialog.logoUrl.trim() || null, industry: dialog.industry.trim() || null, isVerified: dialog.isVerified }; mutation.mutate({ ...dialog, body }); }}><label>Name<input required minLength={2} maxLength={150} value={dialog.name} onChange={(event) => setDialog({ ...dialog, name: event.target.value })} /></label><label>Website URL<input type="url" pattern="https://.+" maxLength={2048} value={dialog.websiteUrl} onChange={(event) => setDialog({ ...dialog, websiteUrl: event.target.value })} placeholder="https://example.com" /></label><label>Logo URL<input type="url" pattern="https://.+" maxLength={2048} value={dialog.logoUrl} onChange={(event) => setDialog({ ...dialog, logoUrl: event.target.value })} placeholder="https://example.com/logo.png" /></label><label>Industry<input minLength={2} maxLength={100} value={dialog.industry} onChange={(event) => setDialog({ ...dialog, industry: event.target.value })} /></label><label className="admin-check"><input type="checkbox" checked={dialog.isVerified} onChange={(event) => setDialog({ ...dialog, isVerified: event.target.checked })} /> Verified company</label><ErrorNotice error={mutation.error} /><div className="admin-form__actions"><button className="admin-button admin-button--quiet" type="button" onClick={() => setDialog(null)} disabled={mutation.isPending}>Cancel</button><button className="admin-button" type="submit" disabled={mutation.isPending || dialog.name.trim().length < 2}>{mutation.isPending ? 'Saving…' : dialog.type === 'create' ? 'Create company' : 'Save changes'}</button></div></form></Dialog>}
+    {['create', 'edit'].includes(dialog?.type) && <Dialog title={dialog.type === 'create' ? 'Create company' : 'Update company'} description={dialog.type === 'create' ? 'The backend generates the company slug.' : 'Changing a name does not change the existing slug. You can also manage this company’s recruiters below.'} onClose={() => !mutation.isPending && !recruiterBusy && setDialog(null)} wide={dialog.type === 'edit'}><form className="admin-form" onSubmit={(event) => { event.preventDefault(); const body = { name: dialog.name.trim(), websiteUrl: dialog.websiteUrl.trim() || null, logoUrl: dialog.logoUrl.trim() || null, industry: dialog.industry.trim() || null, isVerified: dialog.isVerified }; mutation.mutate({ ...dialog, body }); }}><label>Name<input required minLength={2} maxLength={150} value={dialog.name} onChange={(event) => setDialog({ ...dialog, name: event.target.value })} /></label><label>Website URL<input type="url" pattern="https://.+" maxLength={2048} value={dialog.websiteUrl} onChange={(event) => setDialog({ ...dialog, websiteUrl: event.target.value })} placeholder="https://example.com" /></label><label>Logo URL<input type="url" pattern="https://.+" maxLength={2048} value={dialog.logoUrl} onChange={(event) => setDialog({ ...dialog, logoUrl: event.target.value })} placeholder="https://example.com/logo.png" /></label><label>Industry<input minLength={2} maxLength={100} value={dialog.industry} onChange={(event) => setDialog({ ...dialog, industry: event.target.value })} /></label><label className="admin-check"><input type="checkbox" checked={dialog.isVerified} onChange={(event) => setDialog({ ...dialog, isVerified: event.target.checked })} /> Verified company</label><ErrorNotice error={mutation.error} /><div className="admin-form__actions"><button className="admin-button admin-button--quiet" type="button" onClick={() => setDialog(null)} disabled={mutation.isPending || recruiterBusy}>Cancel</button><button className="admin-button" type="submit" disabled={mutation.isPending || dialog.name.trim().length < 2}>{mutation.isPending ? 'Saving…' : dialog.type === 'create' ? 'Create company' : 'Save changes'}</button></div></form>{dialog.type === 'edit' && <CompanyRecruitersEditor slug={dialog.slug} fallbackName={dialog.name} onBusyChange={setRecruiterBusy} onSaved={setDone} />}</Dialog>}
     {dialog?.type === 'detail' && <Dialog title={company.data?.company?.name || 'Company details'} description={company.isPending ? 'Loading company and recruiter details…' : company.data?.company?.slug} onClose={() => setDialog(null)} wide><div className="admin-dialog__body">{company.error && <ErrorNotice error={company.error} onRetry={() => company.refetch()} />}{company.data?.company && <><dl className="admin-detail-grid">{Object.entries({ Slug: company.data.company.slug, Industry: company.data.company.industry || '—', Website: company.data.company.websiteUrl || '—', Recruiters: company.data.company.recruiterCount, Verified: company.data.company.isVerified ? 'Yes' : 'No', Created: dateOf(company.data.company.createdAt) }).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl><h3 className="admin-subheading">Assigned recruiters</h3>{company.data.company.recruiters?.length ? company.data.company.recruiters.map((recruiter) => <div className="admin-related-row" key={recruiter.userId}><strong>{recruiter.profile?.fullName || recruiter.email || recruiter.userId}</strong><StatusPill active={recruiter.isActive} /></div>) : <p className="admin-muted">No recruiters assigned.</p>}</>}{company.isPending && <LoadingRows />}</div></Dialog>}
   </div>;
 }

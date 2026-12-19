@@ -92,6 +92,9 @@ export const adminHandlers = [
     if (user.isGuest) return apiError(409, 'GUEST_ROLE_ASSIGNMENT_FORBIDDEN', 'Guest accounts cannot receive an operational role.');
     if (user.role === 'administrator' && user.isActive && body.role !== 'administrator' && users.filter((item) => item.role === 'administrator' && item.isActive).length <= 1) return apiError(409, 'LAST_ACTIVE_ADMINISTRATOR', 'The last active administrator cannot be assigned another role.');
     const changed = user.role !== body.role; user.role = body.role;
+    if (changed && body.role !== 'recruiter') {
+      companies.forEach((item) => { item.recruiters = item.recruiters.filter((recruiter) => recruiter.userId !== user.userId); item.recruiterCount = item.recruiters.length; });
+    }
     return HttpResponse.json({ user: { userId: user.userId, email: user.email, role: user.role, isGuest: user.isGuest, isActive: user.isActive }, changed });
   })),
   http.patch('*/v1/admin/users/:userId/status', guarded(async ({ params, request }) => {
@@ -104,12 +107,16 @@ export const adminHandlers = [
   http.patch('*/v1/admin/users/:userId/company', guarded(async ({ params, request }) => {
     const user = users.find((item) => item.userId === params.userId); const body = await request.json().catch(() => ({}));
     if (!user) return apiError(404, 'USER_NOT_FOUND', 'User was not found.');
-    if (user.role !== 'recruiter') return apiError(409, 'USER_NOT_RECRUITER', 'Only recruiters can be assigned to a company.');
+    if (user.role !== 'recruiter') return apiError(409, 'USER_NOT_RECRUITER', 'Only a user with the recruiter role can be assigned to a company.');
     const company = body.companySlug == null ? null : companies.find((item) => item.slug === body.companySlug);
     if (body.companySlug && !company) return apiError(404, 'COMPANY_NOT_FOUND', 'Company was not found.');
-    companies.forEach((item) => { item.recruiters = item.recruiters.filter((recruiter) => recruiter.userId !== user.userId); item.recruiterCount = item.recruiters.length; });
-    if (company) { company.recruiters.push({ userId: user.userId, email: user.email, isActive: user.isActive, profile: { fullName: user.profile?.fullName || '' } }); company.recruiterCount = company.recruiters.length; }
-    return HttpResponse.json({ user: { userId: user.userId, email: user.email, role: user.role, isGuest: user.isGuest, isActive: user.isActive }, company: company ? { companyId: company.companyId, name: company.name, slug: company.slug } : null, changed: true });
+    const current = companies.find((item) => item.recruiters.some((recruiter) => recruiter.userId === user.userId));
+    const changed = (current?.companyId ?? null) !== (company?.companyId ?? null);
+    if (changed) {
+      companies.forEach((item) => { item.recruiters = item.recruiters.filter((recruiter) => recruiter.userId !== user.userId); item.recruiterCount = item.recruiters.length; });
+      if (company) { company.recruiters.push({ userId: user.userId, email: user.email, isActive: user.isActive, profile: { fullName: user.profile?.fullName || '' } }); company.recruiterCount = company.recruiters.length; }
+    }
+    return HttpResponse.json({ user: { userId: user.userId, email: user.email, role: user.role, isGuest: user.isGuest, isActive: user.isActive }, company: company ? { companyId: company.companyId, name: company.name, slug: company.slug } : null, changed });
   })),
   http.get(COMPANIES, guarded(({ request }) => {
     const url = new URL(request.url); let records = [...companies]; const search = url.searchParams.get('search')?.toLowerCase(); const industry = url.searchParams.get('industry')?.toLowerCase(); const verified = url.searchParams.get('isVerified');

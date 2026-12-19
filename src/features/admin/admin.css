@@ -144,6 +144,22 @@
 .admin-match-list > span { padding: .38rem .5rem; border-radius: .35rem; background: white; }
 .admin-match-list small { color: #7b6871; }
 .admin-match-list p { margin: 0; color: #6c5962; }
+.admin-company-recruiters { display: grid; gap: .75rem; padding: 1.1rem 1.15rem; border-top: 1px solid #f0e1e6; }
+.admin-company-recruiters .admin-subheading { margin: 0 0 .2rem; }
+.admin-company-recruiters .admin-notice { margin-bottom: 0; }
+.admin-recruiter-picker { display: grid; gap: .55rem; padding-top: .25rem; }
+.admin-recruiter-list { display: grid; gap: .45rem; }
+.admin-recruiter-card { overflow: hidden; border: 1px solid #f0e2e7; border-radius: .6rem; background: #fffafb; }
+.admin-recruiter-row { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding: .55rem .7rem; font-size: .82rem; }
+.admin-recruiter-row__identity { display: grid; flex: 1 1 11rem; min-width: 0; }
+.admin-recruiter-row__identity strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .84rem; }
+.admin-recruiter-row__identity .admin-cell-sub { max-width: 100%; }
+.admin-confirm-inline { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .78rem; }
+.admin-confirm-inline .admin-button { min-height: 2.25rem; padding: .35rem .6rem; font-size: .75rem; }
+.admin-confirm-panel { display: grid; gap: .5rem; padding: .7rem; border-top: 1px solid #f0e2e7; background: #fff; font-size: .82rem; }
+.admin-confirm-panel p { margin: 0; line-height: 1.45; }
+.admin-form--inline { gap: .55rem; padding: 0; }
+.admin-form--inline textarea { min-height: 4.5rem; }
 .admin-resource-link { display: inline-flex; align-items: center; gap: .2rem; color: #9d1e43; font-weight: 700; text-decoration: none; }
 .admin-resource-link:hover { text-decoration: underline; }
 .admin-state { display: grid; min-height: 45dvh; place-items: center; color: #654a56; font-size: .95rem; }
