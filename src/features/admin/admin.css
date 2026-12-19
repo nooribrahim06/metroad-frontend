@@ -275,7 +275,7 @@
 /* Admin dashboard visual refresh */
 .admin-main:has(.admin-dashboard-page) { background: #f8f6f6; }
 .admin-dashboard-page { width: min(100%, 112rem); padding: .55rem 0 2.5rem; }
-.admin-dashboard-banner { min-height: 9.25rem; margin: 0 0 1.25rem; padding: 1.45rem 1.65rem; border: 1px solid #eee3e7; border-radius: 1.1rem; background: linear-gradient(112deg, #fff 0%, #fffafb 58%, #fbf0f3 100%); box-shadow: 0 8px 28px #381b2408; }
+.admin-dashboard-banner { min-height: 7.4rem; margin: 0 0 .9rem; padding: 1.05rem 1.35rem; border: 1px solid #eee3e7; border-radius: 1rem; background: linear-gradient(112deg, #fff 0%, #fffafb 58%, #fbf0f3 100%); box-shadow: 0 8px 28px #381b2408; }
 .admin-dashboard-banner::before, .admin-dashboard-banner::after, .admin-dashboard-banner__art { display: none; }
 .admin-dashboard-banner__copy { max-width: 48rem; }
 .admin-breadcrumb { gap: .55rem; color: #9f3152; font-size: .66rem; letter-spacing: .13em; }
@@ -286,13 +286,18 @@
 .admin-dashboard-banner__status > div { display: grid; gap: .15rem; }
 .admin-dashboard-banner__status strong { color: #35232c; font-size: .76rem; }
 .admin-dashboard-banner__status small { color: #7c6971; font-size: .67rem; }
-.admin-metrics { gap: .9rem; margin-bottom: 1.8rem; }
-.admin-metric-card { min-height: 7rem; gap: .9rem; padding: .95rem 1rem; border-color: #eee4e7; border-radius: .9rem; background: #fff; box-shadow: 0 5px 20px #381b2407; transition: transform 160ms ease, box-shadow 160ms ease; }
-.admin-metric-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px #381b2410; }
-.admin-metric-card__icon { width: 2.9rem; height: 2.9rem; flex-basis: 2.9rem; border-radius: .8rem; background: #f8eaf0; color: #a9264d; }
-.admin-metric-card--2 .admin-metric-card__icon { background: #f1edf7; color: #70518d; }
-.admin-metric-card--3 .admin-metric-card__icon { background: #edf3f4; color: #47727b; }
-.admin-metric-card--4 .admin-metric-card__icon { background: #fbf2e7; color: #a16c28; }
+.admin-metrics { gap: .75rem; margin-bottom: .9rem; }
+.admin-metric-card { --metric-accent: #b3244f; --metric-glow: #f9dfe7; --metric-wash: #fff8fa; --metric-border: #edd7df; position: relative; min-height: 5.55rem; gap: .8rem; padding: .72rem .88rem; overflow: hidden; border: 1px solid var(--metric-border); border-radius: .88rem; background: radial-gradient(ellipse 85% 95% at 105% -15%, color-mix(in srgb, var(--metric-glow) 68%, transparent) 0%, transparent 62%), radial-gradient(circle at 0% 115%, color-mix(in srgb, var(--metric-glow) 34%, transparent) 0%, transparent 50%), linear-gradient(145deg, #ffffff 0%, var(--metric-wash) 100%); box-shadow: inset 0 1px 0 #ffffffcc, 0 5px 18px #381b2407; transition: transform 180ms cubic-bezier(.22, 1, .36, 1), box-shadow 180ms ease, border-color 180ms ease; }
+.admin-metric-card::before { position: absolute; inset: 0 0 auto; height: 2.5px; background: linear-gradient(90deg, color-mix(in srgb, var(--metric-accent) 72%, transparent) 0%, color-mix(in srgb, var(--metric-accent) 18%, transparent) 55%, transparent 100%); content: ''; pointer-events: none; }
+.admin-metric-card::after { position: absolute; right: -.6rem; bottom: -.8rem; width: 6.4rem; height: 4.8rem; background-image: radial-gradient(color-mix(in srgb, var(--metric-accent) 16%, transparent) 1.1px, transparent 1.1px); background-size: 11px 11px; mask-image: radial-gradient(ellipse at 85% 85%, #000 0%, transparent 72%); -webkit-mask-image: radial-gradient(ellipse at 85% 85%, #000 0%, transparent 72%); content: ''; pointer-events: none; }
+.admin-metric-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--metric-accent) 28%, #e8dce1); box-shadow: inset 0 1px 0 #fff, 0 12px 26px #381b240f; }
+.admin-metric-card__icon { position: relative; z-index: 1; width: 2.9rem; height: 2.9rem; flex-basis: 2.9rem; border: 1px solid color-mix(in srgb, var(--metric-accent) 14%, transparent); border-radius: .8rem; background: linear-gradient(145deg, #ffffff 0%, var(--metric-glow) 100%); color: var(--metric-accent); box-shadow: 0 4px 10px color-mix(in srgb, var(--metric-accent) 12%, transparent); }
+.admin-metric-card--2 { --metric-accent: #6d4d91; --metric-glow: #e9e0f5; --metric-wash: #fbf9fd; --metric-border: #e4dcee; }
+.admin-metric-card--3 { --metric-accent: #2c6f78; --metric-glow: #daedf0; --metric-wash: #f5fbfb; --metric-border: #d4e6e9; }
+.admin-metric-card--4 { --metric-accent: #a66a21; --metric-glow: #f7e6cf; --metric-wash: #fdf9f3; --metric-border: #ede0cf; }
+.admin-metric-card--2 .admin-metric-card__icon { background: linear-gradient(145deg, #ffffff 0%, var(--metric-glow) 100%); color: var(--metric-accent); }
+.admin-metric-card--3 .admin-metric-card__icon { background: linear-gradient(145deg, #ffffff 0%, var(--metric-glow) 100%); color: var(--metric-accent); }
+.admin-metric-card--4 .admin-metric-card__icon { background: linear-gradient(145deg, #ffffff 0%, var(--metric-glow) 100%); color: var(--metric-accent); }
 .admin-metric-card__copy { gap: .12rem; }
 .admin-metric-card__copy > span { color: #74626a; font-size: .76rem; font-weight: 650; }
 .admin-metric-card__copy strong { color: #281922; font-size: 1.8rem; letter-spacing: -.045em; }
