@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Check, ExternalLink, Files, Search, Trash2, X } from 'lucide-react';
 import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, Select } from '../../shared/components';
@@ -19,12 +20,17 @@ function ResourceDetails({ resourceId, onClose, onChanged }) {
   const detail = useQuery({ queryKey: ['advisor', 'resource', resourceId], queryFn: ({ signal }) => getModerationResource(resourceId, { signal }), retry: false });
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, []);
   const save = useMutation({ mutationFn: fields => correctModerationResource(resourceId, fields), onSuccess: async () => { setEditing(false); await client.invalidateQueries({ queryKey: ['advisor', 'resources'] }); await client.invalidateQueries({ queryKey: ['advisor', 'resource', resourceId] }); await client.invalidateQueries({ queryKey: ['career-map'] }); onChanged?.(); } });
   const refreshResource = async () => { await client.invalidateQueries({ queryKey: ['advisor', 'resources'] }); await client.invalidateQueries({ queryKey: ['advisor', 'resource', resourceId] }); };
   const decide = useMutation({ mutationFn: ({ decision, reason }) => decideModerationResource(resourceId, decision, reason), onSuccess: async () => { await refreshResource(); await client.invalidateQueries({ queryKey: ['career-map'] }); onClose(); }, onError: async error => { if (error.status === 409) await refreshResource(); } });
   const remove = useMutation({ mutationFn: () => deleteModerationResource(resourceId), onSuccess: async () => { await refreshResource(); await client.invalidateQueries({ queryKey: ['career-map'] }); onClose(); }, onError: async error => { if (error.status === 409) await refreshResource(); } });
-  if (detail.isPending) return <div className="advisor-modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><section className="advisor-modal" role="dialog" aria-modal="true" aria-labelledby="advisor-resource-loading-title"><div className="advisor-modal__heading"><h2 id="advisor-resource-loading-title">Resource details</h2><button className="advisor-modal-close" type="button" aria-label="Close resource details" onClick={onClose}><X size={19} aria-hidden="true" /></button></div><LoadingState message="Loading resource details…" /></section></div>;
-  if (detail.isError) return <div className="advisor-modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><section className="advisor-modal" role="dialog" aria-modal="true" aria-labelledby="advisor-resource-error-title"><div className="advisor-modal__heading"><h2 id="advisor-resource-error-title">Resource details</h2><button className="advisor-modal-close" type="button" aria-label="Close resource details" onClick={onClose}><X size={19} aria-hidden="true" /></button></div><ErrorState title="Resource details unavailable" message={detail.error.message} error={detail.error} onRetry={detail.refetch} /></section></div>;
+  if (detail.isPending) return createPortal(<div className="advisor-modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><section className="advisor-modal" role="dialog" aria-modal="true" aria-labelledby="advisor-resource-loading-title"><div className="advisor-modal__heading"><h2 id="advisor-resource-loading-title">Resource details</h2><button className="advisor-modal-close" type="button" aria-label="Close resource details" onClick={onClose}><X size={19} aria-hidden="true" /></button></div><LoadingState message="Loading resource details…" /></section></div>, document.body);
+  if (detail.isError) return createPortal(<div className="advisor-modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><section className="advisor-modal" role="dialog" aria-modal="true" aria-labelledby="advisor-resource-error-title"><div className="advisor-modal__heading"><h2 id="advisor-resource-error-title">Resource details</h2><button className="advisor-modal-close" type="button" aria-label="Close resource details" onClick={onClose}><X size={19} aria-hidden="true" /></button></div><ErrorState title="Resource details unavailable" message={detail.error.message} error={detail.error} onRetry={detail.refetch} /></section></div>, document.body);
   const item = detail.data;
   function submitCorrection(event) {
     event.preventDefault();
@@ -33,7 +39,7 @@ function ResourceDetails({ resourceId, onClose, onChanged }) {
     const fields = { title: String(form.get('title')).trim(), url: String(form.get('url')).trim(), resourceType: form.get('resourceType'), description: descriptionValue || null };
     if (!save.isPending) save.mutate(fields);
   }
-  return <div className="advisor-modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><section className="advisor-modal advisor-resource-modal" role="dialog" aria-modal="true" aria-labelledby="advisor-resource-title">
+  return createPortal(<div className="advisor-modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><section className="advisor-modal advisor-resource-modal" role="dialog" aria-modal="true" aria-labelledby="advisor-resource-title">
     <div className="advisor-modal__heading"><div><p className="advisor-eyebrow">Resource detail</p><h2 id="advisor-resource-title">{item.title}</h2></div><button className="advisor-modal-close" type="button" aria-label="Close resource details" onClick={onClose}><X size={19} aria-hidden="true" /></button></div>
     <div className="advisor-resource-facts"><Badge tone={item.status === 'pending' ? 'warning' : item.status === 'approved' ? 'success' : 'error'}>{item.status}</Badge><span>{item.station.title}{item.station.archived ? ' · Archived station' : ''}</span><span>Submitted {dateLabel(item.submittedAt)}</span><span>By {item.submittedBy?.displayName || 'Learner'}</span><span>Reviewed {item.reviewedBy?.displayName || dateLabel(item.reviewedAt)}</span></div>
     {item.provenance && <p className="advisor-provenance">Source: {item.provenance.sourceRoadmap || 'Not recorded'} · {item.provenance.sourceTopicSlug || 'No topic'} · {item.provenance.selectionMethod || 'No method recorded'}</p>}
@@ -43,7 +49,7 @@ function ResourceDetails({ resourceId, onClose, onChanged }) {
       <div className="advisor-actions">{item.status !== 'rejected' && <Button variant="secondary" onClick={() => setEditing(true)}>Correct resource</Button>}{item.status === 'pending' && <><Button leadingIcon={Check} loading={decide.isPending && decide.variables?.decision === 'approved'} onClick={() => decide.mutate({ decision: 'approved' })}>Approve</Button><RejectDialog mutation={decide} /></>}{confirmDelete ? <><span>Delete this resource permanently?</span><Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate()}>Confirm delete</Button><Button variant="secondary" onClick={() => setConfirmDelete(false)}>Cancel</Button></> : <Button variant="secondary" leadingIcon={Trash2} onClick={() => setConfirmDelete(true)}>Delete</Button>}</div>
       {decide.isError && <ErrorState title="Decision failed" message={decide.error.message} error={decide.error} onRetry={() => detail.refetch()} />}{remove.isError && <ErrorState title="Delete failed" message={remove.error.message} error={remove.error} />}
     </>}
-  </section></div>;
+  </section></div>, document.body);
 }
 
 function RejectDialog({ mutation }) {
