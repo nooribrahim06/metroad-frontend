@@ -6,16 +6,35 @@ import { ReportsPage } from './ReportsPage';
 import { getUserAccountReport } from './reportsApi';
 import {
   assignRecruiterCompany, assignUserRole, createCareerRole, createCompany, createTechnology,
-  decideResourceReview, deleteCareerRole, deleteTechnology, getCareerRoles, getCompanies,
+  decideResourceReview, deleteCareerRole, deleteCompany, deleteTechnology, getCareerRoles, getCompanies,
   getCompany, getResourceReviews, getTechnologies, getUser, getUsers, setUserStatus,
-  updateCompany, updateTechnology,
+  updateCareerRole, updateCompany, updateTechnology,
 } from './adminApi';
 
 const ROLES = ['learner', 'administrator', 'advisor', 'recruiter'];
 const TECH_CATEGORIES = ['language', 'database', 'framework', 'platform'];
 const messageOf = (error) => error?.message || 'The request could not be completed. Try again.';
+const normalizeRoleName = (value) => String(value ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim();
+const isValidRoleName = (name) => name.length >= 2 && name.length <= 150 && /[\p{L}\p{N}]/u.test(name);
 const dateOf = (value) => value ? new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 const nameOf = (item) => item?.profile?.fullName || item?.email || (item?.isGuest ? 'Guest account' : 'Unnamed user');
+
+function formatUsageBreakdown(usage) {
+  if (!usage || typeof usage !== 'object') return '';
+  const labels = [
+    ['profiles', 'profiles'],
+    ['surveyResponses', 'survey responses'],
+    ['mapLines', 'map lines'],
+    ['jobs', 'jobs'],
+  ];
+  const parts = labels.flatMap(([key, label]) => {
+    const value = usage[key];
+    if (typeof value === 'number' && value > 0) return [`${value} ${label}`];
+    if (value === true) return [label];
+    return [];
+  });
+  return parts.length ? `Referenced in: ${parts.join(', ')}.` : '';
+}
 
 function useDebouncedValue(value, delay = 300) {
   const [debounced, setDebounced] = useState(value);
@@ -32,7 +51,20 @@ function PageHeading({ eyebrow = 'DevAtlas / Admin', title, description, action 
 
 function ErrorNotice({ error, onRetry }) {
   if (!error) return null;
-  return <div className="admin-notice admin-notice--error" role="alert"><CircleAlert size={18} /><div><strong>{error.code || 'Request failed'}</strong><span>{messageOf(error)}</span></div>{onRetry && <button className="admin-icon-button" type="button" aria-label="Retry request" onClick={onRetry}><RefreshCw size={16} /></button>}</div>;
+  const validationDetails = Array.isArray(error.details) ? error.details.filter((item) => item?.message) : [];
+  const usageNote = formatUsageBreakdown(error.details?.usage);
+  const retryAfter = error.code === 'RATE_LIMIT_EXCEEDED' ? (error.details?.retryAfterSeconds ?? error.retryAfterSeconds) : null;
+  return <div className="admin-notice admin-notice--error" role="alert">
+    <CircleAlert size={18} />
+    <div>
+      <strong>{error.code || 'Request failed'}</strong>
+      <span>{messageOf(error)}</span>
+      {usageNote && <small className="admin-notice__meta">{usageNote}</small>}
+      {retryAfter && <small className="admin-notice__meta">Try again in {retryAfter} seconds.</small>}
+      {validationDetails.length > 0 && <ul className="admin-notice__list">{validationDetails.map((detail, index) => <li key={`${detail.path || 'detail'}-${index}`}>{detail.message}</li>)}</ul>}
+    </div>
+    {onRetry && <button className="admin-icon-button" type="button" aria-label="Retry request" onClick={onRetry}><RefreshCw size={16} /></button>}
+  </div>;
 }
 
 function SuccessNotice({ children }) {
@@ -361,21 +393,61 @@ function CompanyRecruitersEditor({ slug, fallbackName, onBusyChange, onSaved }) 
 
 export function AdminCompaniesPage() {
   const [search, setSearch] = useState(''); const [industry, setIndustry] = useState(''); const [verified, setVerified] = useState(''); const [page, setPage] = useState(1); const [dialog, setDialog] = useState(null); const [done, setDone] = useState(''); const [recruiterBusy, setRecruiterBusy] = useState(false);
+  const client = useQueryClient();
   const invalidate = useAdminInvalidation();
   const debouncedSearch = useDebouncedValue(search);
   const params = useMemo(() => ({ search: debouncedSearch.trim() || undefined, industry: industry.trim() || undefined, isVerified: verified || undefined, page, limit: 20 }), [debouncedSearch, industry, verified, page]);
   const companies = useQuery({ queryKey: ['admin', 'companies', params], queryFn: ({ signal }) => getCompanies(params, { signal }) });
   const company = useQuery({ queryKey: ['admin', 'company', dialog?.slug], queryFn: ({ signal }) => getCompany(dialog.slug, { signal }), enabled: dialog?.type === 'detail', retry: false });
-  const mutation = useMutation({ mutationFn: ({ type, slug, body }) => type === 'create' ? createCompany(body) : updateCompany(slug, body), onSuccess: () => { setDialog(null); setDone('Company saved successfully.'); invalidate('companies'); invalidate('company'); } });
+  const mutation = useMutation({
+    mutationFn: ({ type, slug, body }) => type === 'create' ? createCompany(body) : type === 'edit' ? updateCompany(slug, body) : deleteCompany(slug),
+    onSuccess: (data, variables) => {
+      setDialog(null);
+      if (variables.type === 'delete') {
+        const deletedSlug = data?.company?.slug || variables.slug;
+        client.setQueriesData({ queryKey: ['admin', 'companies'] }, (current) => {
+          if (!current?.companies) return current;
+          return { ...current, companies: current.companies.filter((item) => item.slug !== deletedSlug) };
+        });
+        client.removeQueries({ queryKey: ['admin', 'company', deletedSlug] });
+        const count = data?.company?.recruiterCount ?? 0;
+        const companyName = data?.company?.name || variables.item?.name || 'Company';
+        setDone(count > 0
+          ? `${companyName} was deleted and ${count} recruiter${count === 1 ? ' was' : 's were'} unassigned.`
+          : `${companyName} was deleted.`);
+        invalidate('companies');
+        invalidate('company');
+        invalidate('users');
+        invalidate('user');
+        client.invalidateQueries({ queryKey: ['jobs'] });
+        client.invalidateQueries({ queryKey: ['job-detail'] });
+        client.invalidateQueries({ queryKey: ['job-recommendations'] });
+        client.invalidateQueries({ queryKey: ['saved-jobs'] });
+        return;
+      }
+      setDone('Company saved successfully.');
+      invalidate('companies');
+      invalidate('company');
+    },
+    onError: (error) => {
+      if (error?.code === 'COMPANY_NOT_FOUND') {
+        invalidate('companies');
+        invalidate('company');
+        invalidate('users');
+        invalidate('user');
+      }
+    },
+  });
   const rows = companies.data?.companies || [];
-  return <div className="admin-page"><PageHeading title="Companies" description="Create company records and update their profile details. Company deletion is not available in the API." action={<button className="admin-button" type="button" onClick={() => { setDone(''); setDialog({ type: 'create', name: '', websiteUrl: '', logoUrl: '', industry: '', isVerified: true }); }}><Plus size={17} /> Create company</button>} />
+  return <div className="admin-page"><PageHeading title="Companies" description="Create, update, and delete company records and manage assigned recruiters." action={<button className="admin-button" type="button" onClick={() => { setDone(''); mutation.reset(); setDialog({ type: 'create', name: '', websiteUrl: '', logoUrl: '', industry: '', isVerified: true }); }}><Plus size={17} /> Create company</button>} />
     <SuccessNotice>{done}</SuccessNotice><ErrorNotice error={companies.error} onRetry={() => companies.refetch()} />
     <section className="admin-panel"><div className="admin-toolbar"><SearchBox value={search} onChange={(value) => { setSearch(value); setPage(1); }} placeholder="Search company name or slug" /><input className="admin-filter-input" value={industry} onChange={(event) => { setIndustry(event.target.value); setPage(1); }} placeholder="Exact industry" aria-label="Filter by industry" /><Select className="admin-toolbar__select" label="Verification" value={verified} onChange={(value) => { setVerified(value); setPage(1); }} options={[{ value: '', label: 'Any verification' }, { value: 'true', label: 'Verified' }, { value: 'false', label: 'Unverified' }]} /><button className="admin-icon-button" type="button" aria-label="Refresh companies" onClick={() => companies.refetch()}><RefreshCw size={16} /></button></div>
       {companies.isPending ? <LoadingRows /> : <Table headings={['Company', 'Industry', 'Recruiters', 'Verification', 'Updated', 'Actions']} empty={<EmptyState title="No companies match this search" />}>
-        {rows.map((item) => <tr key={item.companyId}><td><button className="admin-table-link" type="button" onClick={() => setDialog({ type: 'detail', slug: item.slug })}>{item.name}</button><small className="admin-cell-sub">{item.slug}</small></td><td>{item.industry || '—'}</td><td>{item.recruiterCount}</td><td><StatusPill active={item.isVerified}>{item.isVerified ? 'Verified' : 'Unverified'}</StatusPill></td><td>{dateOf(item.updatedAt)}</td><td><button className="admin-text-button" type="button" onClick={() => { setDone(''); setDialog({ type: 'edit', slug: item.slug, name: item.name, websiteUrl: item.websiteUrl || '', logoUrl: item.logoUrl || '', industry: item.industry || '', isVerified: item.isVerified }); }}>Edit</button></td></tr>)}
+        {rows.map((item) => <tr key={item.companyId}><td><button className="admin-table-link" type="button" onClick={() => { setDone(''); mutation.reset(); setDialog({ type: 'detail', slug: item.slug }); }}>{item.name}</button><small className="admin-cell-sub">{item.slug}</small></td><td>{item.industry || '—'}</td><td>{item.recruiterCount}</td><td><StatusPill active={item.isVerified}>{item.isVerified ? 'Verified' : 'Unverified'}</StatusPill></td><td>{dateOf(item.updatedAt)}</td><td><div className="admin-row-actions"><button className="admin-text-button" type="button" onClick={() => { setDone(''); mutation.reset(); setDialog({ type: 'edit', slug: item.slug, name: item.name, websiteUrl: item.websiteUrl || '', logoUrl: item.logoUrl || '', industry: item.industry || '', isVerified: item.isVerified }); }}>Edit</button><button className="admin-text-button admin-text-button--danger" type="button" onClick={() => { setDone(''); mutation.reset(); setDialog({ type: 'delete', slug: item.slug, item }); }}>Delete</button></div></td></tr>)}
       </Table>}{!companies.isPending && <Pagination data={companies.data?.pagination} page={page} onChange={setPage} />}</section>
     {['create', 'edit'].includes(dialog?.type) && <Dialog title={dialog.type === 'create' ? 'Create company' : 'Update company'} description={dialog.type === 'create' ? 'The backend generates the company slug.' : 'Changing a name does not change the existing slug. You can also manage this company’s recruiters below.'} onClose={() => !mutation.isPending && !recruiterBusy && setDialog(null)} wide={dialog.type === 'edit'}><form className="admin-form" onSubmit={(event) => { event.preventDefault(); const body = { name: dialog.name.trim(), websiteUrl: dialog.websiteUrl.trim() || null, logoUrl: dialog.logoUrl.trim() || null, industry: dialog.industry.trim() || null, isVerified: dialog.isVerified }; mutation.mutate({ ...dialog, body }); }}><label>Name<input required minLength={2} maxLength={150} value={dialog.name} onChange={(event) => setDialog({ ...dialog, name: event.target.value })} /></label><label>Website URL<input type="url" pattern="https://.+" maxLength={2048} value={dialog.websiteUrl} onChange={(event) => setDialog({ ...dialog, websiteUrl: event.target.value })} placeholder="https://example.com" /></label><label>Logo URL<input type="url" pattern="https://.+" maxLength={2048} value={dialog.logoUrl} onChange={(event) => setDialog({ ...dialog, logoUrl: event.target.value })} placeholder="https://example.com/logo.png" /></label><label>Industry<input minLength={2} maxLength={100} value={dialog.industry} onChange={(event) => setDialog({ ...dialog, industry: event.target.value })} /></label><label className="admin-check"><input type="checkbox" checked={dialog.isVerified} onChange={(event) => setDialog({ ...dialog, isVerified: event.target.checked })} /> Verified company</label><ErrorNotice error={mutation.error} /><div className="admin-form__actions"><button className="admin-button admin-button--quiet" type="button" onClick={() => setDialog(null)} disabled={mutation.isPending || recruiterBusy}>Cancel</button><button className="admin-button" type="submit" disabled={mutation.isPending || dialog.name.trim().length < 2}>{mutation.isPending ? 'Saving…' : dialog.type === 'create' ? 'Create company' : 'Save changes'}</button></div></form>{dialog.type === 'edit' && <CompanyRecruitersEditor slug={dialog.slug} fallbackName={dialog.name} onBusyChange={setRecruiterBusy} onSaved={setDone} />}</Dialog>}
-    {dialog?.type === 'detail' && <Dialog title={company.data?.company?.name || 'Company details'} description={company.isPending ? 'Loading company and recruiter details…' : company.data?.company?.slug} onClose={() => setDialog(null)} wide><div className="admin-dialog__body">{company.error && <ErrorNotice error={company.error} onRetry={() => company.refetch()} />}{company.data?.company && <><dl className="admin-detail-grid">{Object.entries({ Slug: company.data.company.slug, Industry: company.data.company.industry || '—', Website: company.data.company.websiteUrl || '—', Recruiters: company.data.company.recruiterCount, Verified: company.data.company.isVerified ? 'Yes' : 'No', Created: dateOf(company.data.company.createdAt) }).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl><h3 className="admin-subheading">Assigned recruiters</h3>{company.data.company.recruiters?.length ? company.data.company.recruiters.map((recruiter) => <div className="admin-related-row" key={recruiter.userId}><strong>{recruiter.profile?.fullName || recruiter.email || recruiter.userId}</strong><StatusPill active={recruiter.isActive} /></div>) : <p className="admin-muted">No recruiters assigned.</p>}</>}{company.isPending && <LoadingRows />}</div></Dialog>}
+    {dialog?.type === 'detail' && <Dialog title={company.data?.company?.name || 'Company details'} description={company.isPending ? 'Loading company and recruiter details…' : company.data?.company?.slug} onClose={() => setDialog(null)} wide><div className="admin-dialog__body">{company.error && <ErrorNotice error={company.error} onRetry={() => company.refetch()} />}{company.data?.company && <><dl className="admin-detail-grid">{Object.entries({ Slug: company.data.company.slug, Industry: company.data.company.industry || '—', Website: company.data.company.websiteUrl || '—', Recruiters: company.data.company.recruiterCount, Verified: company.data.company.isVerified ? 'Yes' : 'No', Created: dateOf(company.data.company.createdAt) }).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl><h3 className="admin-subheading">Assigned recruiters</h3>{company.data.company.recruiters?.length ? company.data.company.recruiters.map((recruiter) => <div className="admin-related-row" key={recruiter.userId}><strong>{recruiter.profile?.fullName || recruiter.email || recruiter.userId}</strong><StatusPill active={recruiter.isActive} /></div>) : <p className="admin-muted">No recruiters assigned.</p>}<div className="admin-form__actions"><button className="admin-button admin-button--quiet" type="button" onClick={() => setDialog(null)}>Close</button><button className="admin-button admin-button--danger" type="button" onClick={() => { mutation.reset(); setDialog({ type: 'delete', slug: company.data.company.slug, item: company.data.company }); }}>Delete company</button></div></>}{company.isPending && <LoadingRows />}</div></Dialog>}
+    {dialog?.type === 'delete' && <Dialog title={`Delete ${dialog.item.name}?`} description="This removes the company record permanently. Any linked jobs will remain with their company cleared." onClose={() => !mutation.isPending && setDialog(null)}><div className="admin-dialog__body">{(dialog.item.recruiterCount ?? 0) > 0 && <div className="admin-notice admin-notice--warning" role="status"><CircleAlert size={18} /><div><strong>Assigned recruiters will be unassigned</strong><span>Deleting {dialog.item.name} will unassign {dialog.item.recruiterCount} {dialog.item.recruiterCount === 1 ? 'recruiter' : 'recruiters'} from this company without removing their recruiter role.</span></div></div>}<ErrorNotice error={mutation.error} /><div className="admin-form__actions"><button className="admin-button admin-button--quiet" type="button" disabled={mutation.isPending} onClick={() => setDialog(null)}>Cancel</button><button className="admin-button admin-button--danger" type="button" disabled={mutation.isPending} onClick={() => mutation.mutate({ type: 'delete', slug: dialog.slug, item: dialog.item })}>{mutation.isPending ? 'Deleting…' : 'Confirm delete'}</button></div></div></Dialog>}
   </div>;
 }
 
@@ -402,21 +474,52 @@ export function AdminTechnologiesPage() {
 
 export function AdminCareerRolesPage() {
   const [search, setSearch] = useState(''); const [page, setPage] = useState(1); const [dialog, setDialog] = useState(null); const [done, setDone] = useState(''); const [matchSearch, setMatchSearch] = useState(''); const [confirmed, setConfirmed] = useState(false);
+  const client = useQueryClient();
   const invalidate = useAdminInvalidation();
   const debouncedSearch = useDebouncedValue(search);
   const params = useMemo(() => ({ search: debouncedSearch.trim() || undefined, page, limit: 20 }), [debouncedSearch, page]);
   const roles = useQuery({ queryKey: ['admin', 'career-roles', params], queryFn: ({ signal }) => getCareerRoles(params, { signal }) });
   const matches = useQuery({ queryKey: ['admin', 'career-roles', 'matches', matchSearch], queryFn: ({ signal }) => getCareerRoles({ search: matchSearch, page: 1, limit: 50 }, { signal }), enabled: Boolean(matchSearch), retry: false });
-  const mutation = useMutation({ mutationFn: ({ type, id, body }) => type === 'create' ? createCareerRole(body) : deleteCareerRole(id), onSuccess: (_data, input) => { setDialog(null); setDone(input.type === 'create' ? 'Career role created.' : 'Career role deleted.'); invalidate('career-roles'); } });
+  const mutation = useMutation({
+    mutationFn: ({ type, id, body }) => type === 'create' ? createCareerRole(body) : type === 'edit' ? updateCareerRole(id, body) : deleteCareerRole(id),
+    onSuccess: (data, input) => {
+      setDialog(null);
+      if (input.type === 'edit') {
+        if (data?.careerRole) {
+          client.setQueriesData({ queryKey: ['admin', 'career-roles'] }, (current) => {
+            if (!current?.careerRoles) return current;
+            return {
+              ...current,
+              careerRoles: current.careerRoles.map((role) => role.roleId === data.careerRole.roleId ? data.careerRole : role),
+            };
+          });
+        }
+        setDone(data?.changed === false ? 'No changes — the career role name is unchanged.' : `Career role updated to "${data?.careerRole?.name || input.body.name}".`);
+      } else {
+        setDone(input.type === 'create' ? 'Career role created.' : 'Career role deleted.');
+      }
+      invalidate('career-roles');
+      client.invalidateQueries({ queryKey: ['profile-options'] });
+    },
+    onError: (error) => {
+      if (error?.code === 'CAREER_ROLE_NOT_FOUND') {
+        invalidate('career-roles');
+        client.invalidateQueries({ queryKey: ['profile-options'] });
+      }
+    },
+  });
   const rows = roles.data?.careerRoles || [];
-  return <div className="admin-page"><PageHeading title="Career roles" description="Search, add, or remove roles. The backend does not currently provide role editing or a details endpoint." action={<button className="admin-button" type="button" onClick={() => { setDone(''); setMatchSearch(''); setConfirmed(false); setDialog({ type: 'create', name: '' }); }}><Plus size={17} /> Add career role</button>} />
+  const editedName = dialog?.type === 'edit' ? normalizeRoleName(dialog.name) : '';
+  const editNameValid = isValidRoleName(editedName);
+  return <div className="admin-page"><PageHeading title="Career roles" description="Search, add, rename, or remove roles in the career role catalog." action={<button className="admin-button" type="button" onClick={() => { setDone(''); mutation.reset(); setMatchSearch(''); setConfirmed(false); setDialog({ type: 'create', name: '' }); }}><Plus size={17} /> Add career role</button>} />
     <SuccessNotice>{done}</SuccessNotice><ErrorNotice error={roles.error} onRetry={() => roles.refetch()} />
     <section className="admin-panel"><div className="admin-toolbar"><SearchBox value={search} onChange={(value) => { setSearch(value); setPage(1); }} placeholder="Search career roles" /><button className="admin-icon-button" type="button" aria-label="Refresh career roles" onClick={() => roles.refetch()}><RefreshCw size={16} /></button></div>
       {roles.isPending ? <LoadingRows /> : <Table headings={['Role', 'Slug', 'Actions']} empty={<EmptyState title="No career roles found" />}>
-        {rows.map((item) => <tr key={item.roleId}><td><strong>{item.name}</strong></td><td><code>{item.slug}</code></td><td><button className="admin-text-button admin-text-button--danger" type="button" onClick={() => { setDone(''); setDialog({ type: 'delete', item }); }}>Delete</button></td></tr>)}
+        {rows.map((item) => <tr key={item.roleId}><td><strong>{item.name}</strong></td><td><code>{item.slug}</code></td><td><div className="admin-row-actions"><button className="admin-text-button" type="button" onClick={() => { setDone(''); mutation.reset(); setDialog({ type: 'edit', item, id: item.roleId, name: item.name }); }}>Edit</button><button className="admin-text-button admin-text-button--danger" type="button" onClick={() => { setDone(''); mutation.reset(); setDialog({ type: 'delete', item }); }}>Delete</button></div></td></tr>)}
       </Table>}{!roles.isPending && <Pagination data={roles.data?.pagination} page={page} onChange={setPage} />}</section>
     {dialog?.type === 'create' && <Dialog title="Add career role" description="Search for possible duplicates before confirming the new role." onClose={() => !mutation.isPending && setDialog(null)}><form className="admin-form" onSubmit={(event) => { event.preventDefault(); if (confirmed && matchSearch) mutation.mutate({ type: 'create', body: { name: dialog.name.trim(), confirmed: true } }); }}><label>Name<input required minLength={2} maxLength={150} value={dialog.name} onChange={(event) => { setDialog({ ...dialog, name: event.target.value }); setConfirmed(false); setMatchSearch(''); }} /></label><button className="admin-button admin-button--quiet" type="button" disabled={!dialog.name.trim()} onClick={() => { setMatchSearch(dialog.name.trim()); setConfirmed(false); }}>Search possible matches</button>{matchSearch && <div className="admin-match-list"><strong>Possible existing roles</strong>{matches.isPending ? <p>Searching…</p> : matches.error ? <ErrorNotice error={matches.error} onRetry={() => matches.refetch()} /> : matches.data?.careerRoles?.length ? matches.data.careerRoles.map((item) => <span key={item.roleId}>{item.name}</span>) : <p>No similar roles returned.</p>}</div>}{matchSearch && !matches.isPending && !matches.error && <label className="admin-check"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} /> I reviewed these results and confirm this is a distinct role.</label>}<ErrorNotice error={mutation.error} /><div className="admin-form__actions"><button className="admin-button admin-button--quiet" type="button" onClick={() => setDialog(null)}>Cancel</button><button className="admin-button" type="submit" disabled={mutation.isPending || !confirmed || !matchSearch}>{mutation.isPending ? 'Creating…' : 'Confirm and create'}</button></div></form></Dialog>}
-    {dialog?.type === 'delete' && <Dialog title={`Delete ${dialog.item.name}?`} description="The role can only be deleted if it is not referenced by profiles, survey responses, or map lines." onClose={() => !mutation.isPending && setDialog(null)}><div className="admin-dialog__body"><ErrorNotice error={mutation.error} /><div className="admin-form__actions"><button className="admin-button admin-button--quiet" type="button" onClick={() => setDialog(null)}>Cancel</button><button className="admin-button admin-button--danger" type="button" disabled={mutation.isPending} onClick={() => mutation.mutate({ type: 'delete', id: dialog.item.roleId })}>{mutation.isPending ? 'Deleting…' : 'Confirm delete'}</button></div></div></Dialog>}
+    {dialog?.type === 'edit' && <Dialog title={`Edit ${dialog.item.name}`} description="Renaming updates the canonical name and regenerates its slug. Referenced roles cannot be renamed." onClose={() => !mutation.isPending && setDialog(null)}><form className="admin-form" onSubmit={(event) => { event.preventDefault(); if (editNameValid) mutation.mutate({ type: 'edit', id: dialog.id, body: { name: editedName } }); }}><label>Name<input required minLength={2} maxLength={150} value={dialog.name} onChange={(event) => setDialog({ ...dialog, name: event.target.value })} /></label>{dialog.name.trim().length >= 2 && !/[\p{L}\p{N}]/u.test(editedName) && <small className="admin-muted">Name must contain at least one letter or number.</small>}<ErrorNotice error={mutation.error} /><div className="admin-form__actions"><button className="admin-button admin-button--quiet" type="button" disabled={mutation.isPending} onClick={() => setDialog(null)}>Cancel</button><button className="admin-button" type="submit" disabled={mutation.isPending || !editNameValid}>{mutation.isPending ? 'Saving…' : 'Save changes'}</button></div></form></Dialog>}
+    {dialog?.type === 'delete' && <Dialog title={`Delete ${dialog.item.name}?`} description="The role can only be deleted if it is not referenced by profiles, survey responses, map lines, or jobs." onClose={() => !mutation.isPending && setDialog(null)}><div className="admin-dialog__body"><ErrorNotice error={mutation.error} /><div className="admin-form__actions"><button className="admin-button admin-button--quiet" type="button" disabled={mutation.isPending} onClick={() => setDialog(null)}>Cancel</button><button className="admin-button admin-button--danger" type="button" disabled={mutation.isPending} onClick={() => mutation.mutate({ type: 'delete', id: dialog.item.roleId })}>{mutation.isPending ? 'Deleting…' : 'Confirm delete'}</button></div></div></Dialog>}
   </div>;
 }
 
