@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BarChart3, BriefcaseBusiness, ChevronDown, GraduationCap, House, LogIn, LogOut, Map, Menu, MessageCircleQuestion, Scale, ShieldCheck, TrainFront, UserRound, X } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../../shared/components/PageContainer';
 import { getMyProfile } from '../../features/profile/profileApi';
 import { useAuth } from '../../features/auth/AuthProvider';
@@ -47,7 +47,6 @@ export function AppLayout() {
 
   useEffect(() => setAvatarFailed(false), [profile?.avatarUrl]);
   const location = useLocation();
-  const isLearningMap = Boolean(useMatch('/learning-map'));
   const locationKey = location.pathname + location.search;
   const menuOpen = menuPath === locationKey;
   const menuButton = useRef(null);
@@ -55,6 +54,20 @@ export function AppLayout() {
   const signOutCancelButton = useRef(null);
   const signOutDialog = useRef(null);
   const mainRef = useRef(null);
+  const footerRef = useRef(null);
+  useEffect(() => {
+    const footer = footerRef.current;
+    if (!footer || !window.IntersectionObserver) return;
+    const shell = footer.parentElement;
+    const observer = new IntersectionObserver(([entry]) => {
+      shell.style.setProperty('--footer-visible', entry.intersectionRect.height + 'px');
+    }, { threshold: Array.from({ length: 51 }, (_, i) => i / 50) });
+    observer.observe(footer);
+    return () => {
+      observer.disconnect();
+      shell.style.removeProperty('--footer-visible');
+    };
+  }, []);
   const previousPath = useRef(location.pathname);
 
   const cancelSignOut = useCallback(() => {
@@ -134,7 +147,7 @@ export function AppLayout() {
   ];
 
   return (
-    <div className={`app-shell${isLearningMap ? ' app-shell--map' : ''}${session?.user?.role === 'administrator' ? ' app-shell--admin' : ''}`} onKeyDown={closeOnEscape}>
+    <div className={`app-shell${session?.user?.role === 'administrator' ? ' app-shell--admin' : ''}`} onKeyDown={closeOnEscape}>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
         <PageContainer className="site-header__content">
@@ -179,15 +192,19 @@ export function AppLayout() {
         </PageContainer>
       </header>
       <main id="main-content" ref={mainRef} tabIndex={-1}><Outlet context={{ profile, profileStatus: profileQuery.status, profileError: profileQuery.error, retryProfile: profileQuery.refetch }} /></main>
-      {!isLearningMap && <footer className="site-footer">
+      <footer ref={footerRef} className="site-footer">
         <PageContainer className="site-footer__content">
-          <Link className="brand brand--footer" to="/"><PicoBrandMark size={40} /><span>DevAtlas</span></Link>
-          <p>A little perspective. A clearer direction.</p>
-          <div className="footer-links">
-            <Link to="/showcase">Design system</Link>
-          </div>
+          <Link className="brand brand--footer" to="/" aria-label="DevAtlas start page">
+            <PicoBrandMark size={40} />
+            <span>DevAtlas<small>© {new Date().getFullYear()} DevAtlas</small></span>
+          </Link>
+          <nav className="footer-links" aria-label="Footer">
+            {navItems.map(({ to, label, end }) => (
+              <NavLink key={to} to={to} end={end}>{to === '/' ? 'Home' : label}</NavLink>
+            ))}
+          </nav>
         </PageContainer>
-      </footer>}
+      </footer>
       {signOutOpen && <div className="signout-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) cancelSignOut(); }}>
         <section className="signout-dialog" ref={signOutDialog} role="alertdialog" aria-modal="true" aria-labelledby="signout-title" aria-describedby="signout-description">
           <span className="signout-dialog__icon"><LogOut size={21} aria-hidden="true" /></span>
