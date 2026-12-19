@@ -207,7 +207,7 @@ async function patchRecruiterCompany(request, userId) {
   if (denied) return denied;
   const user = users.find((item) => item.userId === userId);
   if (!user) return notFound('USER_NOT_FOUND', 'The user account was not found.');
-  if (user.role !== 'recruiter') return errorResponse(409, 'USER_NOT_RECRUITER', 'Company assignment is only available for recruiter accounts.');
+  if (user.role !== 'recruiter') return errorResponse(409, 'USER_NOT_RECRUITER', 'Only a user with the recruiter role can be assigned to a company.');
   const body = await request.json().catch(() => ({}));
   if (body.companySlug !== null && typeof body.companySlug !== 'string') return errorResponse(400, 'VALIDATION_ERROR', 'companySlug must be a string or null.');
   const slug = body.companySlug?.trim().toLowerCase() || null;
