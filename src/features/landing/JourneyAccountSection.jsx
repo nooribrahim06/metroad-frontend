@@ -18,7 +18,7 @@ export function JourneyAccountSection({ career, authQuery }) {
     >
       <div className="journey-pass__body" data-landing-copy>
         <span className="journey-pass__edition">
-          <TrainFront size={17} aria-hidden="true" /> DevAtlas · Your journey pass
+          <TrainFront size={17} aria-hidden="true" /> Metroad · Your journey pass
         </span>
         <h2 id="landing-account-title">
           Make this <em className="editorial">your journey.</em>

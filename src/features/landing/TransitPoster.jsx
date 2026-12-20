@@ -47,7 +47,7 @@ export function TransitPoster({ slug, onRide }) {
   const exhibit = exhibits[slug];
   return <figure className="transit-poster" style={{'--poster-ink':exhibit.ink,'--poster-tint':exhibit.tint,'--poster-accent':exhibit.accent}}>
     <div className="poster-frame">
-      <div className="poster-edition"><span>DevAtlas Transit</span><span>Career network</span></div>
+      <div className="poster-edition"><span>Metroad Transit</span><span>Career network</span></div>
       <h2>{exhibit.poster}</h2>
       <svg viewBox="0 0 700 412" className="transit-art" aria-hidden="true">
         <defs>

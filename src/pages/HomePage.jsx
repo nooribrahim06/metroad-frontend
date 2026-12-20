@@ -31,7 +31,7 @@ export function HomePage() {
   if (profileError) return <PageContainer className="page"><ErrorState title="We couldn’t load your profile" message={profileError.message} onRetry={retryProfile} /></PageContainer>;
   if (profile === null) return <PageContainer className="landing-onboarding">
     <div className="landing-onboarding__art" aria-hidden="true"><Compass size={96} strokeWidth={1} /><span>YOUR JOURNEY STARTS HERE</span></div>
-    <p className="eyebrow">Your DevAtlas account</p><h1>A little about you.<br /><em className="editorial">A clearer direction.</em></h1>
+    <p className="eyebrow">Your Metroad account</p><h1>A little about you.<br /><em className="editorial">A clearer direction.</em></h1>
     <p>Set up your profile to connect your interests to a learning path, track your progress, and discover recommendations.</p>
     <Link className="landing-button" to={onboardingPath('/' + (params.size ? `?${params}` : ''))}>Complete your profile <ArrowUpRight size={18} /></Link>
     <Link className="landing-text-link" to="/learning-map">Explore the map first</Link>

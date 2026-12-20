@@ -104,7 +104,7 @@ function normalizeAuthError(error) {
     : envelope?.fields;
   const retryDetails = envelope?.details && !Array.isArray(envelope.details) ? envelope.details : {};
   return new AuthError(apiCode === 'RATE_LIMIT_EXCEEDED' ? 'RATE_LIMITED' : apiCode,
-    envelope?.message || error?.message || 'DevAtlas couldn’t complete your request.', {
+    envelope?.message || error?.message || 'Metroad couldn’t complete your request.', {
     retryAfterSeconds: retryDetails.retryAfterSeconds ?? envelope?.retryAfterSeconds ?? error?.retryAfterSeconds,
     fields,
     status: error?.status,
@@ -114,7 +114,7 @@ function normalizeAuthError(error) {
 function scenarioError(email, action) {
   const value = email.trim().toLowerCase();
   if (value === 'network-error@example.com') return new AuthError('NETWORK_ERROR', 'Check your internet connection and try again.');
-  if (value === 'server-error@example.com') return new AuthError('SERVER_ERROR', 'DevAtlas couldn’t complete your request. Try again in a moment.');
+  if (value === 'server-error@example.com') return new AuthError('SERVER_ERROR', 'Metroad couldn’t complete your request. Try again in a moment.');
   if (value === 'rate-limited@example.com') return new AuthError('RATE_LIMITED', 'Please wait before trying again.', { retryAfterSeconds: 60 });
   if (action === 'register' && value === 'rejected@example.com') return new AuthError('REGISTRATION_REJECTED', 'We couldn’t create your account. Please check your details and try again.');
   return null;

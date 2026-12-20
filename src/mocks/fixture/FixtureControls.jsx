@@ -9,7 +9,7 @@ export function FixtureControls() {
   return <aside className="fixture-controls" aria-label="Mock dataset controls">
     <button type="button" onClick={() => setOpen(value => !value)} aria-expanded={open}>Mock scenarios</button>
     {open && <div className="fixture-controls__panel">
-      <strong>DevAtlas supplied mock dataset</strong>
+      <strong>Metroad supplied mock dataset</strong>
       <p>6 Frontend stations. Responses are named snapshots; filters do not recalculate them.</p>
       <label htmlFor="fixture-endpoint">Endpoint</label><select id="fixture-endpoint" value={route} onChange={event => {
         setRoute(event.target.value); setScenario(selectedScenario(event.target.value) || '');

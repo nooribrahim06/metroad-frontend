@@ -65,7 +65,7 @@ function getErrorMessage(error) {
   if (error?.code === 'INVALID_CREDENTIALS') return ['Incorrect email or password.', 'Check your credentials and try again.'];
   if (error?.code === 'EMAIL_NOT_VERIFIED') return ['Verify your email first.', 'Open the verification link in your inbox, then sign in again.'];
   if (error?.code === 'EMAIL_ALREADY_EXISTS') return ['An account already exists.', 'Sign in with this email, or continue with a provider linked to this account.'];
-  if (error?.code === 'ACCOUNT_DISABLED') return ['This account is disabled.', 'Contact DevAtlas support if you believe this is a mistake.'];
+  if (error?.code === 'ACCOUNT_DISABLED') return ['This account is disabled.', 'Contact Metroad support if you believe this is a mistake.'];
   if (error?.code === 'ACCOUNT_LOCKED') return ['Sign-in temporarily locked.', error.message];
   if (error?.code === 'RATE_LIMITED') return ['Too many attempts.', 'Please wait before trying again. Your account details have not changed.'];
   if (error?.code === 'NETWORK_ERROR') return ['Unable to connect.', 'Check your internet connection and try again. Your request could not be confirmed.'];
@@ -76,7 +76,7 @@ function getErrorMessage(error) {
   if (error?.code === 'SESSION_ERROR') return ['We couldn’t finish signing you in.', 'We couldn’t confirm your session after authentication. Try again to check your session, or return to sign in.'];
   if (error?.code === 'OAUTH_FAILED') return ['Unable to sign in with your provider.', error.message];
   if (error?.code === 'OAUTH_PROVIDER_NOT_CONFIGURED') return ['Provider sign-in is not configured.', 'The API needs its Google or GitHub OAuth credentials configured.'];
-  if (error?.code === 'SERVER_ERROR' || error?.code === 'INTERNAL_SERVER_ERROR') return ['Something went wrong.', 'DevAtlas couldn’t complete your request. Please try again in a moment.'];
+  if (error?.code === 'SERVER_ERROR' || error?.code === 'INTERNAL_SERVER_ERROR') return ['Something went wrong.', 'Metroad couldn’t complete your request. Please try again in a moment.'];
   return ['We couldn’t complete your request.', error?.message || 'Please try again in a moment.'];
 }
 
@@ -221,12 +221,12 @@ function getStageSpeech({ mood, isSignup, emailValid, strongPassword, booped }) 
     case 'success':
       return {
         title: 'All aboard!',
-        message: isSignup ? 'Your DevAtlas pass is minted. Taking you in…' : 'Welcome back! Rolling into your roadmap…',
+        message: isSignup ? 'Your Metroad pass is minted. Taking you in…' : 'Welcome back! Rolling into your roadmap…',
       };
     case 'loading':
       return {
         title: 'Checking your ticket…',
-        message: isSignup ? 'Setting up your DevAtlas pass.' : 'Confirming your account session.',
+        message: isSignup ? 'Setting up your Metroad pass.' : 'Confirming your account session.',
       };
     case 'error':
       return {
@@ -252,7 +252,7 @@ function getStageSpeech({ mood, isSignup, emailValid, strongPassword, booped }) 
     case 'typing_email':
       return {
         title: emailValid ? 'Email looks great!' : 'Reading along…',
-        message: emailValid ? 'Ready for the next step whenever you are.' : 'Type the email you want on your DevAtlas pass.',
+        message: emailValid ? 'Ready for the next step whenever you are.' : 'Type the email you want on your Metroad pass.',
       };
     case 'idle':
       return {
@@ -522,10 +522,10 @@ export function AuthPortal({ forcedMode = null }) {
           layout="position"
           transition={{ layout: MIRROR_SPRING }}
           className="auth-stage"
-          aria-label="DevAtlas welcome stage"
+          aria-label="Metroad welcome stage"
         >
           <div className="auth-stage__copy">
-            <p className="auth-eyebrow">DEVATLAS CAREER PASS</p>
+            <p className="auth-eyebrow">METROAD CAREER PASS</p>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`copy-${mode}`}
@@ -627,7 +627,7 @@ export function AuthPortal({ forcedMode = null }) {
                   <h2>{isSignup ? <>Create your <em>account</em></> : <>Sign <em>in</em></>}</h2>
                   <p>
                     {isSignup
-                      ? 'Join DevAtlas and start mapping your career move.'
+                      ? 'Join Metroad and start mapping your career move.'
                       : 'Enter your credentials to pick up where you left off.'}
                   </p>
                 </header>
@@ -703,7 +703,7 @@ export function AuthPortal({ forcedMode = null }) {
                 </form>
 
                 <p className="auth-switch">
-                  {isSignup ? 'Already have an account?' : 'New to DevAtlas?'}{' '}
+                  {isSignup ? 'Already have an account?' : 'New to Metroad?'}{' '}
                   <Link to={isSignup ? signInHref : signUpHref} state={switchState}>{isSignup ? 'Sign in' : 'Create an account'}</Link>
                 </p>
                 <p className="auth-guest-link">
@@ -835,7 +835,7 @@ export function OAuthCallbackPage() {
 
   return (
     <AuthSplitStage
-      eyebrow="DEVATLAS EXPRESS CHECK-IN"
+      eyebrow="METROAD EXPRESS CHECK-IN"
       heading={error ? <>Ticket <em>issue.</em></> : <>Boarding in <em>progress.</em></>}
       lead="Pico is validating your provider pass at the station gate."
       mood={error ? 'error' : 'loading'}
@@ -861,7 +861,7 @@ export function OAuthCallbackPage() {
         <>
           <header className="auth-form-heading">
             <h2>Finishing your <em>sign in…</em></h2>
-            <p>We’re confirming your account with DevAtlas.</p>
+            <p>We’re confirming your account with Metroad.</p>
           </header>
           <div className="auth-progress" role="status">Please keep this page open.</div>
         </>
@@ -922,7 +922,7 @@ export function CheckEmailPage() {
       } else if (requestError.code === 'VALIDATION_ERROR') {
         setError(requestError.fields?.email || 'Enter a valid email address.');
       } else {
-        setError('DevAtlas couldn’t request a new link right now. Please try again in a moment.');
+        setError('Metroad couldn’t request a new link right now. Please try again in a moment.');
       }
     } finally { setLoading(false); }
   }
@@ -949,7 +949,7 @@ export function CheckEmailPage() {
 
   return (
     <AuthSplitStage
-      eyebrow="DEVATLAS VERIFICATION DESK"
+      eyebrow="METROAD VERIFICATION DESK"
       heading={<>Sign your <em>pass.</em></>}
       lead="One quick email confirmation and Pico stamps your career contract official."
       mood={picoMood}
@@ -1033,10 +1033,10 @@ export function CheckEmailPage() {
 
 const VERIFY_COPY = {
   invalid: ['Verification link invalid or expired.', 'This verification link is invalid or has expired. Request a new verification email and use the newest link.'],
-  disabled: ['This account is disabled.', 'This account has been disabled, so this verification link can’t be used. Contact DevAtlas support if you think this is a mistake.'],
+  disabled: ['This account is disabled.', 'This account has been disabled, so this verification link can’t be used. Contact Metroad support if you think this is a mistake.'],
   rateLimited: ['Too many attempts.', 'Please wait before trying to verify your email again.'],
   serverError: ['We couldn’t verify your email.', 'Something went wrong while verifying your email. Please try again in a moment.'],
-  networkError: ['Connection interrupted.', 'We couldn’t connect to DevAtlas to verify your email. Check your internet connection and try again.'],
+  networkError: ['Connection interrupted.', 'We couldn’t connect to Metroad to verify your email. Check your internet connection and try again.'],
 };
 
 function verifyStatus(code) {
@@ -1104,7 +1104,7 @@ export function VerifyEmailPage() {
   const speech = status === 'verifying'
     ? { title: 'Inspecting the wax seal…', message: 'Pico is reading every line of your verification contract with his trusty loupe.' }
     : status === 'success'
-      ? { title: 'Stamped & sealed!', message: 'Your DevAtlas contract is officially approved — hop onto the express line!' }
+      ? { title: 'Stamped & sealed!', message: 'Your Metroad contract is officially approved — hop onto the express line!' }
       : status === 'rateLimited'
         ? { title: 'Whoa, slow down!', message: 'Even Pico’s stamp arm needs a quick breather before trying again.' }
         : status === 'disabled'
@@ -1115,11 +1115,11 @@ export function VerifyEmailPage() {
 
   return (
     <AuthSplitStage
-      eyebrow="DEVATLAS PASS INSPECTION"
+      eyebrow="METROAD PASS INSPECTION"
       heading={status === 'success' ? <>Contract <em>verified!</em></> : status === 'verifying' ? <>Checking the <em>fine print.</em></> : <>Link needs <em>attention.</em></>}
       lead={status === 'success'
         ? 'Your email is officially verified and ready for boarding.'
-        : 'Pico inspects your verification scroll to keep your DevAtlas account safe.'}
+        : 'Pico inspects your verification scroll to keep your Metroad account safe.'}
       mood={mood}
       speech={speech}
       boopSpeech={{ title: 'Stamp of approval!', message: 'Every verified learner gets full access to quizzes, progress, and roadmaps.' }}
@@ -1233,12 +1233,12 @@ export function ForgotPasswordPage() {
       : hasError
         ? { title: 'Let’s double-check that', message: 'Fix the highlighted email address so Pico knows where to send the key.' }
         : activeField === 'email'
-          ? { title: validateEmail(values.email) ? 'Email looks solid!' : 'Reading along…', message: 'Type the email linked to your DevAtlas pass.' }
+          ? { title: validateEmail(values.email) ? 'Email looks solid!' : 'Reading along…', message: 'Type the email linked to your Metroad pass.' }
           : { title: 'Need a spare key?', message: 'No stress — Pico keeps the golden station master key right here!' };
 
   return (
     <AuthSplitStage
-      eyebrow="DEVATLAS LOCKSMITH DESK"
+      eyebrow="METROAD LOCKSMITH DESK"
       heading={submitted ? <>Spare key <em>on the way.</em></> : <>Lost your <em>station key?</em></>}
       lead="Enter your email and Pico will safely dispatch a single-use password reset link."
       mood={mood}
@@ -1294,12 +1294,12 @@ export function ForgotPasswordPage() {
 const RESET_STATUS_COPY = {
   missing: ['Invalid reset link.', 'This password reset link is missing its token. Request a new link to reset your password.'],
   invalid: ['Reset link invalid or expired.', 'This password reset link is invalid, has expired, or has already been used. Request a new link to reset your password.'],
-  disabled: ['This account is disabled.', 'This account has been disabled, so this password reset link can’t be used. Contact DevAtlas support if you think this is a mistake.'],
+  disabled: ['This account is disabled.', 'This account has been disabled, so this password reset link can’t be used. Contact Metroad support if you think this is a mistake.'],
 };
 
 const DISABLED_ACCOUNT_SPEECH = {
   title: 'Account disabled',
-  message: 'Contact DevAtlas support if you think this is a mistake.',
+  message: 'Contact Metroad support if you think this is a mistake.',
 };
 
 export function ResetPasswordPage() {
@@ -1411,7 +1411,7 @@ export function ResetPasswordPage() {
 
   return (
     <AuthSplitStage
-      eyebrow="DEVATLAS SECURITY VAULT"
+      eyebrow="METROAD SECURITY VAULT"
       heading={status === 'success' ? <>All <em>unlocked!</em></> : status === 'form' ? <>Forge a <em>new key.</em></> : status === 'disabled' ? <>Account <em>disabled.</em></> : <>Reset link <em>unavailable.</em></>}
       lead={status === 'success'
         ? 'Your new password is active. Head back to sign in whenever you’re ready.'
@@ -1455,7 +1455,7 @@ export function ResetPasswordPage() {
         <>
           <header className="auth-form-heading">
             <h2>Choose a <em>new password.</em></h2>
-            <p>Enter and confirm your new password to secure your DevAtlas account.</p>
+            <p>Enter and confirm your new password to secure your Metroad account.</p>
           </header>
           {alert && <AuthAlert title={alert[0]} message={alert[1]} />}
           <form className="auth-form" onSubmit={submit} noValidate>

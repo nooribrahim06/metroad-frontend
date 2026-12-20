@@ -216,7 +216,7 @@ export function SalariesFeatureSection() {
                 />
                 <span>
                   {isSuppressedView
-                    ? 'Rare cohort alert — DevAtlas hides tiny samples instead of guessing!'
+                    ? 'Rare cohort alert — Metroad hides tiny samples instead of guessing!'
                     : activeGroup
                       ? 'Sweet spot insight — transparent numbers, zero crystal-ball math.'
                       : 'Tap roles or brackets on the left to watch the salary pulse move!'}

@@ -175,7 +175,7 @@ it('keeps the zoom and fullscreen controls working', async () => {
   expect(within(tooltip).getByRole('button', { name: /Open guided path/ })).toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: 'Enter full screen map' }));
-  expect(screen.getByText('DevAtlas Metro')).toBeInTheDocument();
+  expect(screen.getByText('Metroad Metro')).toBeInTheDocument();
 
   await user.click(map.getByRole('button', { name: 'Kubernetes' }));
   const guide = within(await getGuide());

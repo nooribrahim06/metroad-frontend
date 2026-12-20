@@ -1,127 +1,133 @@
 import { useState } from 'react';
-import { BarChart3, BriefcaseBusiness, Database, Layers3 } from 'lucide-react';
-import { ErrorState, LoadingState, PageContainer, Select } from '../../shared/components';
-import { CareerComparisonTable } from './components/CareerComparisonTable';
-import { ExperienceComparisonChart } from './components/ExperienceComparisonChart';
-import { SalaryChart } from './components/SalaryChart';
+import { ArrowLeftRight, Check, Layers, BriefcaseBusiness, GraduationCap, Laptop, Building2, Smartphone, Server, PanelsTopLeft,
+  Workflow, ShieldCheck, Database, ChartNoAxesCombined, BrainCircuit, Bot, Bug, CodeXml } from 'lucide-react';
+import { ErrorState, PageContainer, Select } from '../../shared/components';
 import { useCareerComparison } from './comparisonHooks';
-import { useInsightFilters } from './insightFiltersHooks';
-import { makeInsightFilterOptions } from './insightFiltersApi';
-import { usePico } from '../pico';
-import './salaries.css';
+import { formatNumber, formatSalary } from './format';
+import { SkillLogo } from './SkillLogo';
+import pico from './pico-analyst.webp';
 import './salary-comparison.css';
 
-function ComparisonFilters({ filters, options, onApply }) {
-  const [draft, setDraft] = useState(filters);
-  return <form className="comparison-filters" onSubmit={(event) => { event.preventDefault(); onApply(draft); }}>
-    <div className="comparison-filters__fields">
-      <Select label="Survey year" value={draft.year} options={options.year}
-        searchable onChange={(year) => setDraft((current) => ({ ...current, year }))} />
-      <Select label="Country" value={draft.country} options={options.country}
-        searchable onChange={(country) => setDraft((current) => ({ ...current, country }))} />
-    </div>
-    <div className="comparison-filters__actions">
-      <button type="button" className="comparison-filters__reset" disabled={!draft.year && !draft.country}
-        onClick={() => { const empty = { year: '', country: '' }; setDraft(empty); onApply(empty); }}>Reset</button>
-      <button type="submit">Apply filters</button>
-    </div>
-  </form>;
+function Analyst({ pending, error }) {
+  return <div className="cc-analyst" aria-hidden="true">
+    <div className={pending || error ? 'cc-pose checking' : 'cc-pose'} style={{ backgroundImage: 'url(' + pico + ')' }} />
+    {!error && <i className="cc-touch" />}
+  </div>;
 }
 
-function ComparisonResults({ query, filterData }) {
-  if (query.isPending) return <LoadingState message="Comparing salary distributions…" />;
-  if (query.error) return <ErrorState title="The comparison could not be loaded" message={query.error.message} error={query.error} onRetry={() => query.refetch()} />;
-  if (!query.data?.length) return null;
+const trackIcons = {
+  frontend: PanelsTopLeft, backend: Server, mobile: Smartphone, devops: Workflow,
+  cybersecurity: ShieldCheck, 'qa-automation': Bug, 'data-engineer': Database,
+  'data-analyst': ChartNoAxesCombined, 'ml-engineer': BrainCircuit, 'ai-engineer': Bot,
+};
 
-  const scope = filterData.countries.find((country) => country.code === query.filters.country)?.name ?? 'All countries';
-  return <>
-    <section className="comparison-results" aria-labelledby="comparison-title">
-      <div className="comparison-results__heading">
-        <div><p className="salary-eyebrow"><span /> CAREER COMPARISON / ANNUAL USD</p>
-          <h2 id="comparison-title">Four careers, one shared scale.</h2>
-          <p>Compare the median and available salary percentiles for each career group.</p></div>
-        <div className="salary-scope"><span>{query.filters.year || 'All years'} survey</span><span>{scope}</span><span>USD / year</span></div>
-      </div>
-      <div className="comparison-charts">
-        <SalaryChart data={query.data} />
-        <ExperienceComparisonChart data={query.data} />
-      </div>
-      <CareerComparisonTable data={query.data} search={query.search} />
-      <p className="comparison-context">Each career represents a different group of survey respondents. Differences in sample size and experience can affect the comparison; these figures are not individual salary predictions.</p>
-    </section>
-  </>;
+function CareerIcon({ slug }) {
+  const Glyph = trackIcons[slug] ?? CodeXml;
+  return <Glyph aria-hidden="true" strokeWidth={1.8} />;
+}
+
+function TrackCard({ index, track, side, options, onChange }) {
+  const salary = side?.salary;
+  return <div className="cc-card" style={{ '--track': track?.colorHex }}>
+    <Select searchable label={index ? 'Second career' : 'First career'} value={track?.slug}
+      options={options} onChange={onChange} disabled={!track} />
+    <div className="cc-pay">
+      {!salary ? <span className="cc-placeholder" /> :
+        <strong key={side.slug} className={salary.median === null ? 'cc-na' : ''}>
+          {salary.suppressed ? 'Insufficient data' : formatSalary(salary.median)}
+        </strong>}
+      <small>Median salary · USD per year</small>
+    </div>
+  </div>;
+}
+
+const metrics = [
+  ['Open jobs', side => side.openJobs],
+  ['Junior share', side => side.junior.percent, '%'],
+  ['Remote jobs', side => side.workModeKnown || !side.openJobs ? side.remoteJobs : null],
+  ['Hiring companies', side => side.hiringCompanies],
+];
+
+const metricIcons = { 'Open jobs': BriefcaseBusiness, 'Junior share': GraduationCap, 'Remote jobs': Laptop, 'Hiring companies': Building2 };
+
+function Metric({ metric: [label, read, unit = ''], sides, tracks }) {
+  const Glyph = metricIcons[label];
+  const values = sides.map(side => side ? read(side) : null);
+  const max = unit ? 100 : Math.max(1, ...values.filter(value => value !== null));
+  function half(i) {
+    const value = values[i];
+    return <div className="cc-half" style={{ '--track': tracks[i]?.colorHex }}>
+      <span aria-label={value === null ? 'Unavailable' : undefined}>{value === null ? '—' : formatNumber(value) + unit}</span>
+      <div className="cc-rail" aria-hidden="true"><i style={{ width: (value ?? 0) / max * 100 + '%' }} /></div>
+    </div>;
+  }
+  return <div className="cc-row">{half(0)}<b><Glyph size={16} aria-hidden="true" />{label}</b>{half(1)}</div>;
+}
+
+function Skills({ sides, tracks, shared }) {
+  const [only, setOnly] = useState(false);
+  return <section className="cc-skills">
+    <div className="cc-heading"><h2>Top skills</h2>
+      <button type="button" aria-pressed={only} onClick={() => setOnly(!only)}>
+        {only ? <Check size={15} /> : <Layers size={15} />} Shared only · {shared.length}
+      </button>
+    </div>
+    {only && !shared.length ? <p>No shared skills in these top five lists.</p> :
+      <div className="cc-columns">{sides.map((side, i) =>
+        <div key={side.slug} style={{ '--track': tracks[i].colorHex }}>
+          <h3>{tracks[i].title}</h3>
+          {!side.topSkills.length && <p>No skill data for this track.</p>}
+          {side.topSkills.filter(skill => !only || shared.includes(skill.id)).map(skill =>
+            <div className="cc-skill" key={skill.id} style={{ '--delay': side.topSkills.indexOf(skill) * 55 + 'ms' }}>
+              <SkillLogo name={skill.name} /><span>{skill.name} {shared.includes(skill.id) && <Layers size={14} aria-label="Shared skill" />}</span>
+              <small>{formatNumber(skill.mentions)} jobs</small>
+            </div>)}
+        </div>)}</div>}
+  </section>;
 }
 
 export function CompareCareers() {
-  const query = useCareerComparison();
-  const filterQuery = useInsightFilters();
-  const { react } = usePico();
-  const filterOptions = filterQuery.data ? makeInsightFilterOptions(filterQuery.data) : null;
-
-  function applyComparisonFilters(nextFilters) {
-    query.applyFilters(nextFilters);
-    const hasFilter = Boolean(nextFilters.year || nextFilters.country);
-    react({
-      state: hasFilter ? 'progress_dashboard' : 'ai_coach',
-      title: hasFilter ? 'Comparison updated' : 'Filters reset',
-      message: hasFilter
-        ? `Showing side-by-side numbers${nextFilters.year ? ` for ${nextFilters.year}` : ''}${nextFilters.country ? ` (${nextFilters.country})` : ''}.`
-        : 'Comparing all available survey years and countries.',
-      openBubble: false,
-      durationMs: 3800,
-    });
-  }
-  return <PageContainer className="salary-page salary-comparison-page">
-    <header className="comparison-hero">
-      <svg className="comparison-hero__metro" viewBox="0 0 420 220" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="metroBody" x1="52" y1="95" x2="371" y2="176" gradientUnits="userSpaceOnUse"><stop stopColor="#fff" stopOpacity=".98"/><stop offset=".7" stopColor="#fffafd" stopOpacity=".96"/><stop offset="1" stopColor="#f0dce3" stopOpacity=".96"/></linearGradient>
-          <linearGradient id="metroGlass" x1="78" y1="99" x2="351" y2="131" gradientUnits="userSpaceOnUse"><stop stopColor="#3d2633" stopOpacity=".92"/><stop offset=".56" stopColor="#74435a" stopOpacity=".88"/><stop offset="1" stopColor="#382330" stopOpacity=".94"/></linearGradient>
-          <linearGradient id="metroWindshield" x1="316" y1="101" x2="365" y2="147" gradientUnits="userSpaceOnUse"><stop stopColor="#382330"/><stop offset="1" stopColor="#704159"/></linearGradient>
-        </defs>
-        {/* A clean side profile with the undercarriage, wheels and rails connected. */}
-        <path d="M50 198H370M67 207H353" stroke="#8d2949" strokeOpacity=".22" strokeWidth="2" strokeLinecap="round" />
-        <path d="M62 158V119C62 100 77 85 96 85H302C325 85 345 101 352 122L368 157C372 168 364 178 352 178H77C68 178 62 170 62 158Z" fill="url(#metroBody)" stroke="#8d2949" strokeOpacity=".42" strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M80 115C81 102 91 93 104 93H297C315 93 329 104 334 120L339 135H78L80 115Z" fill="url(#metroGlass)" stroke="#fff" strokeOpacity=".85" strokeWidth="2" />
-        <path d="M338 119C345 122 350 128 353 136L362 158C364 163 361 168 355 168H339V119Z" fill="url(#metroWindshield)" stroke="#fff" strokeOpacity=".82" strokeWidth="2" />
-        <path d="M347 142 359 146M348 149 362 153" stroke="#fff" strokeOpacity=".2" strokeWidth="1.5" />
-        <path d="M143 95V135M201 95V135M259 95V135" stroke="#fff" strokeOpacity=".55" strokeWidth="2" />
-        <path d="M151 138V167M267 138V167" stroke="#8d2949" strokeOpacity=".3" strokeWidth="1.7" />
-        <path d="M75 144H341V169H76C70 169 67 165 69 159L75 144Z" fill="#a32143" fillOpacity=".46" />
-        <path d="M78 147H341" stroke="#fff" strokeOpacity=".75" strokeWidth="1.6" />
-        <path d="M177 143V148M235 143V148" stroke="#fff" strokeOpacity=".82" strokeWidth="2" strokeLinecap="round" />
-        <path d="M83 158H99M322 158H338" stroke="#fff" strokeOpacity=".94" strokeWidth="3" strokeLinecap="round" />
-        <path d="M103 178H326" stroke="#8d2949" strokeOpacity=".46" strokeWidth="3" />
-        <path d="M114 179C114 174 118 170 123 170H140C145 170 149 174 149 179M281 179C281 174 285 170 290 170H307C312 170 316 174 316 179" fill="#f7edf1" stroke="#8d2949" strokeOpacity=".38" strokeWidth="2" />
-        <circle cx="131" cy="187" r="10" fill="#5a3445" fillOpacity=".74" stroke="#fff" strokeOpacity=".82" strokeWidth="2" />
-        <circle cx="299" cy="187" r="10" fill="#5a3445" fillOpacity=".74" stroke="#fff" strokeOpacity=".82" strokeWidth="2" />
-        <circle cx="131" cy="187" r="3" fill="#fff" fillOpacity=".76" />
-        <circle cx="299" cy="187" r="3" fill="#fff" fillOpacity=".76" />
-      </svg>
-      <div className="comparison-hero__copy">
-        <p className="salary-eyebrow"><span /> COMPARE CAREERS</p>
-        <h1>Compare careers, <em>clearly.</em></h1>
-        <p className="comparison-hero__description"><span>Explore how pay and experience differ across</span><span className="comparison-hero__description-lower">four career paths, side by side.</span></p>
-        <div className="comparison-hero__context">
-          <span><BriefcaseBusiness size={16} aria-hidden="true" /> Four career paths</span>
-          <span><BarChart3 size={16} aria-hidden="true" /> One shared scale</span>
-          <span><Database size={16} aria-hidden="true" /> Survey-based data</span>
-        </div>
-      </div>
-      <div className="comparison-hero__visual" aria-label="The four career paths being compared">
-        <div className="comparison-hero__card">
-          <div className="comparison-hero__card-heading"><span className="comparison-hero__icon"><Layers3 size={20} aria-hidden="true" /></span><div><small>CAREER COMPARISON</small><strong>Four paths. One view.</strong></div></div>
-          <div className="comparison-hero__roles" aria-hidden="true">
-            <span>Backend</span><span>Frontend</span><span>DevOps</span><span>AI / ML</span>
-          </div>
-        </div>
-      </div>
+  const { left, right, sides, tracks, data, query, change } = useCareerComparison();
+  const pair = [left, right];
+  const selected = pair.map(slug => tracks.find(track => track.slug === slug));
+  const swap = () => change(right, left);
+  return <PageContainer className="cc-page">
+    <header className="cc-hero">
+      <div>{data?.meta.demo && <small>Sample data</small>}
+        <h1>Compare <em>careers<svg viewBox="0 0 180 14" aria-hidden="true">
+          <path d="M3 11Q75 -1 177 6Q97 4 56 12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        </svg></em></h1></div>
+      <Analyst key={left + ':' + right} pending={!data} error={query.isError} />
     </header>
-    {filterQuery.error ? <ErrorState title="Filter options could not be loaded" message={filterQuery.error.message} error={filterQuery.error} onRetry={() => filterQuery.refetch()} /> : <>
-      {filterQuery.isPending && <LoadingState message="Loading available filters…" />}
-      {filterOptions && <ComparisonFilters key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={applyComparisonFilters} />}
-      {query.isFetching && !query.isPending && <p role="status" className="comparison-refreshing">Updating comparison…</p>}
-      {filterQuery.data && <ComparisonResults query={query} filterData={filterQuery.data} />}
-    </>}
+    <div className="cc-panel" aria-busy={!data && !query.isError}>
+      {query.isError && !data ? <>
+        <ErrorState title="Couldn’t load this comparison" message={query.error.message} error={query.error} onRetry={() => query.refetch()} />
+        <button type="button" onClick={() => change('backend', 'devops')}>Reset careers</button>
+      </> : <>
+        <div className="cc-columns cc-pair">
+          {pair.map((slug, index) => <TrackCard key={index} index={index} track={selected[index]} side={sides[index]}
+            options={tracks.map(track => ({ value: track.slug, label: track.title,
+              prefix: <span className="cc-symbol" style={{ '--accent': track.colorHex }}><CareerIcon slug={track.slug} /></span> }))}
+            onChange={value => {
+              if (value === slug) return;
+              if (value === pair[1 - index]) swap();
+              else if (index) change(left, value);
+              else change(value, right);
+            }} />)}
+          <button className="cc-swap" disabled={!tracks.length} type="button" onClick={swap} aria-label="Swap careers">
+            <ArrowLeftRight size={20} />
+          </button>
+        </div>
+        <div className="cc-metrics">{metrics.map(metric =>
+          <Metric key={metric[0]} metric={metric} sides={sides} tracks={selected} />)}</div>
+        {data && <Skills sides={sides} tracks={selected} shared={data.sharedSkillIds} />}
+        <details><summary>How to read these numbers</summary>
+          <p>Worldwide annual median pay pools the survey years listed below. Samples below {data?.meta.minSalarySample ?? 20} responses are hidden.</p>
+          <p>Other figures cover active listings in our feeds. Company counts use names. Junior share uses listings with known seniority, including mixed levels. Remote counts only confirmed remote listings.</p>
+          {data && sides.map((side, i) => <p key={side.slug}>{selected[i].title}: {formatNumber(side.salary.sampleSize)} responses ({side.salary.surveyYears.join(', ') || 'no years available'}), {side.junior.known} with known seniority, {side.workModeKnown} with known work mode.</p>)}
+          <p>Bars compare counts within each row. Percentages use a 0–100 scale. A dash means unavailable. The layers icon marks skills in both top five lists.</p>
+        </details>
+      </>}
+    </div>
   </PageContainer>;
 }

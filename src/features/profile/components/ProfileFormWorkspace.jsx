@@ -659,7 +659,7 @@ export function ProfileFormWorkspace({
             </div>
             <div className="p-photo__content">
               <h2>Profile photo <span className="p-optional">(optional)</span></h2>
-              <p>Choose a clear photo for your DevAtlas ID. JPG, PNG or WebP, up to 5 MB.</p>
+              <p>Choose a clear photo for your Metroad ID. JPG, PNG or WebP, up to 5 MB.</p>
               <div className="p-photo__actions">
                 <button
                   type="button"
@@ -900,7 +900,7 @@ export function ProfileFormWorkspace({
                     <span className={`p-form__status-dot${hasEdits ? ' is-dirty' : ''}`} aria-hidden="true" />
                     {profile
                       ? (hasEdits ? 'Unsaved edits ready—only changed fields will be sent.' : 'Everything is synced with your passport.')
-                      : 'Full name is required to stamp your new DevAtlas passport.'}
+                      : 'Full name is required to stamp your new Metroad passport.'}
                   </p>
                 )}
           </div>
@@ -917,7 +917,7 @@ export function ProfileFormWorkspace({
       <aside className="p-form-studio__rail" aria-label="Live passport preview">
         <div className="p-mini-id">
           <div className="p-mini-id__top">
-            <span className="p-mini-id__brand p-mono">DEVATLAS · ID</span>
+            <span className="p-mini-id__brand p-mono">METROAD · ID</span>
             <span className="p-mini-id__live p-mono">
               <span className="p-mini-id__pulse" aria-hidden="true" />
               LIVE

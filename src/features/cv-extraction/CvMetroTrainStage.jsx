@@ -132,7 +132,7 @@ function BulletLocomotiveSvg({ picoSprite, lit, spinning }) {
         </g>
 
         <text x="16" y="46.5" fill="#ffe9d6" fontSize="8.8" fontWeight="800" letterSpacing="1.6" fontFamily="var(--font-mono)">
-          DEVATLAS
+          METROAD
         </text>
         <text x="72" y="46.5" fill="rgba(255, 224, 234, 0.72)" fontSize="6" fontWeight="700" letterSpacing="1" fontFamily="var(--font-mono)">
           EXPRESS

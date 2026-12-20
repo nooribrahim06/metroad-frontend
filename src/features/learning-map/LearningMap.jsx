@@ -473,7 +473,7 @@ export function LearningMap({ map }) {
             <div className="learning-map__fs-brand">
               <span className="learning-map__fs-logo">
                 <Compass size={20} aria-hidden="true" />
-                <span>DevAtlas Metro</span>
+                <span>Metroad Metro</span>
               </span>
               <div
                 className="learning-map__fs-line-tag"

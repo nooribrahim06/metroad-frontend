@@ -160,7 +160,7 @@ export function ProfileHeroCard({
 
               <div className="p-id-header">
                 <div className="p-id-header-left">
-                  <span className="p-id-wordmark">DevAtlas</span>
+                  <span className="p-id-wordmark">Metroad</span>
                   {profile.updatedAt && (
                     <span className="p-id-updated">
                       Updated {new Date(profile.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
@@ -289,7 +289,7 @@ export function ProfileHeroCard({
 
               <div className="p-id-bottom p-id-bottom--back">
                 <BarcodeGraphic />
-                <span className="p-id-wordmark p-id-wordmark--muted">DevAtlas</span>
+                <span className="p-id-wordmark p-id-wordmark--muted">Metroad</span>
               </div>
             </div>
           </div>

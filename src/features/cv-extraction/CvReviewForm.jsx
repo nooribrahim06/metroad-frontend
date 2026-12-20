@@ -79,7 +79,7 @@ function getReviewPicoMood({ activeSection, hasErrors, changedCount, values }) {
     return {
       sprite: PICO_REVIEW_SPRITES.celebrating,
       title: 'Fresh CV delivery!',
-      text: `Hot off the DevAtlas Express—${changedCount} ${changedCount === 1 ? 'upgrade' : 'upgrades'} ready to review or apply.`,
+      text: `Hot off the Metroad Express—${changedCount} ${changedCount === 1 ? 'upgrade' : 'upgrades'} ready to review or apply.`,
     };
   }
   return {
@@ -765,7 +765,7 @@ export function CvReviewForm({
           <span className="cv-review__section-icon" aria-hidden="true"><BriefcaseBusiness size={17} /></span>
           <div>
             <h4>Professional information</h4>
-            <p>Experience, target roles, skills, and bio matched to the DevAtlas catalog.</p>
+            <p>Experience, target roles, skills, and bio matched to the Metroad catalog.</p>
           </div>
         </div>
         <div className="cv-review__grid cv-review__grid--two">
@@ -905,7 +905,7 @@ export function CvReviewForm({
       <aside className="cv-review-studio__rail" aria-label="Live CV passport preview">
         <div className="p-mini-id">
           <div className="p-mini-id__top">
-            <span className="p-mini-id__brand p-mono">DEVATLAS · CV PREVIEW</span>
+            <span className="p-mini-id__brand p-mono">METROAD · CV PREVIEW</span>
             <span className="p-mini-id__live p-mono">
               <span className="p-mini-id__pulse" aria-hidden="true" />
               LIVE

@@ -19,7 +19,7 @@ function mapCareerInsight(data, careerSlug, year, geography, geographyLabel) {
     isDemo,
     importedAt: null,
     source: {
-      name: isDemo ? 'DevAtlas illustrative dataset' : 'Survey respondents',
+      name: isDemo ? 'Metroad illustrative dataset' : 'Survey respondents',
       url: null,
     },
     observations: [{

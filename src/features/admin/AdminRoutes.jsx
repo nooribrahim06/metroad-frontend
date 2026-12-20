@@ -33,7 +33,7 @@ function AdminGuard() {
   if (identity.isPending) return <div className="admin-state" role="status">Verifying administrator access…</div>;
   if (identity.error?.status === 401) return <Navigate to="/sign-in" replace state={{ from: location }} />;
   if (identity.error?.status === 403 || (!identity.error && identity.data?.user?.role !== 'administrator')) {
-    return <section className="admin-denied" role="alert"><span className="admin-eyebrow">403 · Access denied</span><h1>Administrator access required</h1><p>This account is not allowed to open the admin workspace.</p><Link className="admin-button admin-button--quiet" to="/">Return to DevAtlas</Link></section>;
+    return <section className="admin-denied" role="alert"><span className="admin-eyebrow">403 · Access denied</span><h1>Administrator access required</h1><p>This account is not allowed to open the admin workspace.</p><Link className="admin-button admin-button--quiet" to="/">Return to Metroad</Link></section>;
   }
   if (identity.error) return <section className="admin-denied" role="alert"><span className="admin-eyebrow">Could not verify access</span><h1>Admin access check failed</h1><p>{identity.error.message || 'We could not verify this session. No admin data was loaded.'}</p><button className="admin-button" type="button" onClick={() => identity.refetch()}>Retry verification</button></section>;
   return <AdminLayout><Outlet /></AdminLayout>;

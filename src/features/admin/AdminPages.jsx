@@ -47,7 +47,7 @@ function useDebouncedValue(value, delay = 300) {
   return debounced;
 }
 
-function PageHeading({ eyebrow = 'DevAtlas / Admin', title, description, action }) {
+function PageHeading({ eyebrow = 'Metroad / Admin', title, description, action }) {
   return <header className="admin-page-heading"><div><div className="admin-eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div>{action}</header>;
 }
 
@@ -150,7 +150,7 @@ export function AdminDashboard() {
 
   return <div className="admin-page admin-dashboard-page">
     <header className="atlas-heading">
-      <div className="admin-breadcrumb"><span>DEVATLAS</span><b>/</b><span>ADMIN</span></div>
+      <div className="admin-breadcrumb"><span>METROAD</span><b>/</b><span>ADMIN</span></div>
       <h1>Admin dashboard</h1>
     </header>
     {dashboardError && <ErrorNotice error={dashboardError} />}
