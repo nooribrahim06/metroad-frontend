@@ -209,7 +209,8 @@ function PicoWidget({ profile, live, signedIn }) {
   const log = useRef(null);
   const input = useRef(null);
   const pet = usePetPosition(location.pathname === '/advisor/resources');
-  const api = usePicoApi({ location: assistantLocation, live, signedIn, setMessages, setWaiting, setIdeas, messages, waiting });
+  const loadSuggestions = drawerOpen || !/^\/admin(?:\/|$)/.test(location.pathname);
+  const api = usePicoApi({ location: assistantLocation, live: live && loadSuggestions, signedIn, setMessages, setWaiting, setIdeas, messages, waiting });
   const suggestions = live ? api.result?.shortcuts ?? [] : coachPrompts.filter(prompt => prompt.id !==
     (location.pathname.startsWith('/learning-map') ? 'salary-truth' : 'how-quizzes'));
   if (!live && location.pathname.startsWith('/jobs')) {

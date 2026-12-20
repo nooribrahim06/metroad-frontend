@@ -1,0 +1,104 @@
+.record-head, .record-name, .record-switch, .record-tabs, .run-summary {
+  display:flex; align-items:center; gap:.75rem;
+}
+.record-head { flex-wrap:wrap; padding:1rem 1.1rem .6rem }
+.record-head h2 { margin:0 auto 0 0; font-size:1rem; color:#371b2a }
+.record-head h2 span { display:inline-block; margin-left:.35rem; padding:.24rem .52rem; border-radius:8px; background:#fae7ee; color:#971c45; font-size:.78rem }
+.record-switch { padding:3px; gap:2px; background:#f6eff2; border-radius:10px }
+.record-switch button,.record-tabs button {
+  display:flex; align-items:center; justify-content:center; gap:.45rem; min-height:36px; min-width:38px;
+  background:transparent; color:#705762; font:inherit; font-size:.81rem; font-weight:600; border:none; border-radius:8px; cursor:pointer;
+}
+.record-switch button:hover,.record-tabs button:hover { background:#f9e2ec }
+.record-switch button[aria-pressed=true] { background:white; color:#aa1746; box-shadow:0 1px 5px #42132a24 }
+.record-tabs { flex-wrap:wrap; padding:.4rem 1rem; gap:.25rem }
+.record-tabs button { text-transform:capitalize; padding:0 .72rem }
+.record-tabs button[aria-pressed=true] { background:#93173f; color:white }
+.record-tabs b { opacity:.85; font-size:.72rem }
+.records .admin-toolbar { padding:.7rem 1rem 1rem }
+.record-mark { display:grid; flex:none; place-items:center; width:38px; height:38px; color:#913257; background:#fbe8ef; border-radius:11px; font-weight:750 }
+.mark-language,.mark-roleId { background:#edeaff; color:#6042b5 }
+.mark-platform,.mark-companyId { background:#e6f2ff; color:#245694 }
+.mark-resourceId,.mark-database { background:#def6ef; color:#136756 }
+.records td:last-child { text-align:end }
+.records .admin-row-actions { justify-content:flex-end }
+.records .admin-text-button,.audit-results-panel .admin-text-button { display:inline-flex; align-items:center; gap:.35rem; padding:.5rem .7rem; border-radius:8px; background:#f8eef3 }
+.records .admin-text-button--danger { background:#fff0ed; color:#ac3529 }
+.records .admin-text-button:hover,.audit-results-panel .admin-text-button:hover { box-shadow:inset 0 0 0 1px currentColor }
+.records .admin-resource-link { white-space:normal; overflow-wrap:anywhere }
+.records.is-grid table { display:block; white-space:normal }
+.records.is-grid thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+.records.is-grid tbody { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr)); gap:.85rem; padding:1rem; background:#fff9fb }
+.records.is-grid tr { min-width:0; display:flex; flex-direction:column; gap:.65rem; border:1px solid #eadce2; border-radius:14px; background:white; padding:1rem; transition:box-shadow .16s,border-color .16s }
+.records.is-grid tr:hover,.records.is-grid tr:focus-within { border-color:#d997af; box-shadow:0 6px 18px #73173510 }
+.records.is-grid tr:has([colspan]) { grid-column:1/-1 }
+.records.is-grid td { display:block; padding:0; border:none; overflow-wrap:anywhere }
+.records.is-grid td:not(:first-child,:last-child) { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; justify-content:flex-end; text-align:end }
+.records.is-grid td:not(:first-child,:last-child)::before { content:attr(data-label); margin-right:auto; color:#775c69; font-size:.76rem }
+.records.is-grid td:last-child:not(:first-child) { margin-top:auto; border-top:1px solid #f4e8ed; padding-top:.75rem }
+.records.is-grid .admin-cell-sub { max-width:100%; white-space:normal }
+.record-name > div { min-width:0 }
+.records.is-grid .record-name { margin-bottom:.4rem }
+.records.is-grid .record-name :is(strong,button,a) { font-size:.94rem }
+.run-summary { flex-wrap:wrap; background:white; border:1px solid #eadde4; border-radius:14px; padding:1rem; gap:1.3rem; font-size:.8rem; color:#624856; margin-bottom:.8rem }
+.run-summary div { flex:1 1 6rem }
+.run-summary b { float:right; color:#22141b }
+.run-summary span,.run-summary i { display:block; height:6px; background:#f5eff2; border-radius:6px }
+.run-summary span { margin-top:.5rem }
+.run-summary i { background:#168670 }
+.run-summary div:nth-of-type(2) i { background:#7561c6 }
+.run-summary div:last-child i { background:#bc4466 }
+.audit-table .event-name { display:block; border-left:3px solid #bc4466; padding-left:.55rem }
+.audit-table .admin-table-link:hover { text-decoration:underline }
+.audit-results-panel .audit-results-heading { flex-wrap:wrap }
+.audit-results-heading > div:first-child { margin-right:auto }
+@media(max-width:760px) {
+  .run-summary strong { width:100% }
+  .run-summary { gap:.75rem }
+  .records.is-grid tbody { padding:.65rem }
+  .record-head { padding-inline:.75rem }
+}
+
+.records .admin-table th:last-child { text-align:right; padding-right:1.6rem }
+.records .admin-table tbody tr:hover { background:#fff5f8 }
+.records .admin-table tbody tr:focus-within { box-shadow:inset 3px 0 #af2250 }
+.records .admin-table .admin-tag { text-transform:capitalize }
+.records .admin-table tr:nth-child(3n+2) .mark-companyId { background:#e6f6ef; color:#15634f }
+.records .admin-table tr:nth-child(3n) .mark-companyId { background:#fff1d8; color:#825116 }
+.record-page .admin-page-heading h1,.audit-heading h1,.admin-jobs-heading h1 { text-wrap:balance; letter-spacing:-.035em }
+.record-page .admin-page-heading p { text-wrap:pretty }
+.record-head h2 span,.record-tabs b,.run-summary,.audit-table { font-variant-numeric:tabular-nums }
+.records .mark-resourceId { color:#075d52; background:#dff5ee }
+.records tr:has(.mark-resourceId) .admin-text-button:not(.admin-text-button--danger) { background:#e0f6ed; color:#14614e }
+@media(max-width:760px) {
+  .record-page .records .admin-search { min-width:0; flex:1 1 10rem }
+  .record-page .admin-toolbar:has(.admin-filter-input) .admin-search { flex-basis:100% }
+  .record-page .admin-filter-input { flex:1 1 7rem; min-width:6rem }
+  .record-page .admin-toolbar .admin-toolbar__select { flex:1 1 9rem; min-width:0 }
+  .record-tabs { gap:.2rem; padding-inline:.75rem }
+  .record-tabs button { padding:0 .52rem }
+  .record-head h2 { font-size:.93rem }
+  .records .admin-text-button { min-height:40px; padding-inline:1rem }
+  .records.is-grid td .admin-cell-sub { overflow-wrap:anywhere; white-space:normal }
+  .audit-page,.audit-page > section { min-width:0 }
+  .audit-page .audit-table { display:block; min-width:0; white-space:normal }
+  .audit-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .audit-table tbody { display:grid; gap:.7rem; padding:.7rem; background:#fff8fa }
+  .audit-table tbody tr { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.85rem; background:white; border:1px solid #eddce2; border-radius:14px; padding:.9rem }
+  .audit-page .audit-table td { grid-column:1/-1; min-width:0; padding:0; border:0; overflow-wrap:anywhere }
+  .audit-table td[data-label]::before { content:attr(data-label); display:block; color:#725461; margin-bottom:.2rem; font-size:.73rem }
+  .audit-table td[data-label="Outcome"] { grid-column:2; grid-row:1 }
+  .audit-table td[data-label="Outcome"]::before { display:none }
+  .audit-page .audit-table td:first-child:not([colspan]),.audit-table td[data-label="Recorded"] { grid-column:1 }
+  .audit-page .audit-table td:last-child:not([colspan]) { grid-column:2 }
+  .audit-table .admin-cell-sub { white-space:normal; overflow-wrap:anywhere }
+}
+
+@media(min-width:761px) {
+  .audit-page { grid-template-columns:minmax(0,1fr) }
+  .audit-page .audit-table { table-layout:fixed; white-space:normal; overflow-wrap:anywhere }
+  .audit-page .audit-table :is(td,th):nth-child(4) { width:6.5rem }
+  .audit-page .audit-table :is(td,th):last-child:not([colspan]) { width:6.2rem }
+  .audit-page .audit-table .admin-cell-sub { max-width:100%; white-space:normal }
+  .audit-page .audit-table { min-width:47rem }
+}

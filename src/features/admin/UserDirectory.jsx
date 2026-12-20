@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { getCompanies } from './adminApi';
 import { Building2, ChevronLeft, ChevronRight, UserCheck, UserMinus, CalendarDays, Clock3, Globe2, MailCheck, Settings2, UserRound, BriefcaseBusiness, GraduationCap, MessagesSquare, RefreshCw, Search, ShieldCheck, UsersRound, X } from 'lucide-react';
 import { Select } from '../../shared/components';
 import './user-directory.css';
@@ -130,14 +132,33 @@ function AccountChoice({ icon: Icon, label, description, onClick, danger }) {
   </button>;
 }
 
+async function loadCompanyOptions({ signal }) {
+  const options = [];
+  let page = 1;
+  while (true) {
+    const result = await getCompanies({ page, limit: 50 }, { signal });
+    options.push(...result.companies.map(company => ({ value: company.slug, label: company.name })));
+    if (!(page < result.pagination?.totalPages)) break;
+    page += 1;
+  }
+  return options.sort((a, b) => a.label.localeCompare(b.label));
+}
+
 export function AccountManagement({ action, name, pending, onChange, onSave, onBack, onCancel, onDetails, error }) {
   const { user, type } = action;
   const choosing = type === 'choose';
+  const companies = useQuery({
+    queryKey: ['admin', 'companies', 'assignment-options'],
+    queryFn: loadCompanyOptions, enabled: type === 'company', staleTime: 30000, retry: false,
+  });
+  const removing = type === 'company' && action.companySlug === null;
+  const invalidCompany = type === 'company' && !removing &&
+    !companies.data?.some(option => option.value === action.companySlug);
   const deactivate = type === 'status' && !action.isActive;
   const statusLabel = user.isActive ? 'Deactivate account' : 'Reactivate account';
   const title = type === 'role' ? 'Change account role' : type === 'company' ? 'Company assignment' : statusLabel;
   const confirm = type === 'role' ? 'Confirm role change' : type === 'company'
-    ? (action.companySlug.trim() ? 'Save assignment' : 'Remove assignment')
+    ? (removing ? 'Remove assignment' : 'Save assignment')
     : deactivate ? 'Confirm deactivation' : 'Confirm reactivation';
   const invalidRole = type === 'role' && (action.reason.trim().length < 10 || action.role === user.role);
   return <>
@@ -155,7 +176,7 @@ export function AccountManagement({ action, name, pending, onChange, onSave, onB
           onClick={() => onChange({ user, type: 'status', isActive: !user.isActive })}/>
       </section> : <form id="account-edit" className="admin-form account-edit" onSubmit={event => {
         event.preventDefault();
-        if (!pending && !invalidRole) onSave();
+        if (!pending && !invalidRole && !invalidCompany) onSave();
       }}>
         <button type="button" className="account-back" disabled={pending} onClick={onBack}><ChevronLeft size={15}/>Account actions</button>
         <h3>{title}</h3>
@@ -176,9 +197,22 @@ export function AccountManagement({ action, name, pending, onChange, onSave, onB
           <p>Recorded in the audit log. Minimum 10 characters. ({action.reason.trim().length}/500)</p>
         </>}
         {type === 'company' && <>
-          <label>Company slug<input disabled={pending} maxLength={150} placeholder="example-company" value={action.companySlug}
-            onChange={event => onChange({ ...action, companySlug: event.target.value })}/></label>
-          <p>Enter a company slug to assign this recruiter. Saving an empty field removes the current assignment.</p>
+          {companies.isPending ? <p role="status">Loading companies…</p>
+            : companies.isError ? <p role="alert">Could not load companies. <button type="button" onClick={() => companies.refetch()}>Retry</button></p>
+            : !companies.data.length ? <p role="status">No companies available yet.</p>
+            : <div onKeyDown={event => {
+              if (event.key === 'Escape' && event.target.matches('input, [aria-expanded="true"]')) event.stopPropagation();
+              if (event.key === 'Enter' && event.target.matches('input')) event.preventDefault();
+            }}>
+              <Select className="directory-select directory-new-role company-picker" label="Company"
+                searchable disabled={pending || removing} value={action.companySlug ?? ''}
+                options={companies.data} onChange={companySlug => onChange({ ...action, companySlug })}/>
+            </div>}
+          <label className="admin-check company-remove">
+            <input type="checkbox" checked={removing} disabled={pending}
+              onChange={event => onChange({ ...action, companySlug: event.target.checked ? null : '' })}/>
+            Remove current company assignment
+          </label>
         </>}
         {type === 'status' && <p className="account-warning" data-danger={deactivate}>
           {deactivate ? 'This will end all active sessions and prevent sign-in. Account history will be retained.' : 'Access will be restored. The user must sign in again to start a new session.'}
@@ -190,8 +224,8 @@ export function AccountManagement({ action, name, pending, onChange, onSave, onB
       <button type="button" className="admin-button" disabled={pending} onClick={choosing ? onDetails : onCancel}>
         {choosing && <ChevronLeft size={16}/>}{choosing ? 'User details' : 'Cancel'}
       </button>
-      {!choosing && <button className="admin-button" type="submit" form="account-edit" disabled={pending || invalidRole}
-        data-danger={deactivate || (type === 'company' && !action.companySlug.trim())}>
+      {!choosing && <button className="admin-button" type="submit" form="account-edit" disabled={pending || invalidRole || invalidCompany}
+        data-danger={deactivate || removing}>
         {pending ? 'Saving…' : confirm}
       </button>}
     </footer>

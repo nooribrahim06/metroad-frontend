@@ -1,3 +1,4 @@
+import './records.css';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, CircleAlert, FileSearch, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
@@ -5,6 +6,10 @@ import { Select } from '../../shared/components';
 import { AdminDateRangePicker } from './AdminDateRangePicker';
 import { getAuditLog, getAuditLogOptions, getAuditLogs } from './adminApi';
 import './audit-logs.css';
+
+function actorName(actor) {
+  return actor?.fullName || (actor?.userId ? 'Account ' + actor.userId.slice(0, 8) : 'Unknown account');
+}
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const errorMessage = (error) => error?.message || 'The request could not be completed.';
@@ -50,7 +55,7 @@ function AuditLogDetails({ logId, onClose }) {
       {detail.isPending ? <div className="admin-dialog__body"><LoadingState /></div> : detail.error ? <div className="admin-dialog__body"><ErrorNotice error={detail.error} onRetry={() => detail.refetch()} /></div> : auditLog && <div className="admin-dialog__body audit-detail-body">
         <dl className="admin-detail-grid">
           <div><dt>Event ID</dt><dd><code>{auditLog.logId}</code></dd></div>
-          <div><dt>Actor</dt><dd>{auditLog.actor?.fullName || 'Unknown account'}<small>{auditLog.actor?.userId || 'No account ID'}</small></dd></div>
+          <div><dt>Actor</dt><dd>{actorName(auditLog.actor)}<small>{auditLog.actor?.userId || 'No account ID'}</small></dd></div>
           <div><dt>Action</dt><dd>{actionLabel(auditLog.action)}<small>{auditLog.action}</small></dd></div>
           <div><dt>Outcome</dt><dd><span className={`audit-outcome audit-outcome--${auditLog.outcome}`}>{auditLog.outcome}</span></dd></div>
           <div><dt>Target type</dt><dd>{auditLog.target?.type || '—'}</dd></div>
@@ -96,6 +101,13 @@ export function AuditLogsPage() {
     setPage(1);
   }
 
+  function focusActor(actorUserId) {
+    const next = { ...filters, actorUserId };
+    setDraft(current => Object.fromEntries(Object.keys(current).map(key => [key, next[key] || ''])));
+    setFilters(next);
+    setPage(1);
+  }
+
   function clearFilters() {
     setDraft({ actorUserId: '', action: '', entityType: '', entityId: '', outcome: '', from: '', to: '' });
     setFilters({});
@@ -124,15 +136,16 @@ export function AuditLogsPage() {
     </section>
 
     <section className="admin-panel audit-results-panel">
-      <div className="audit-results-heading"><div><h2>Recorded events</h2><p>{logsQuery.data?.pagination?.total ?? '—'} events · newest first</p></div><span className="audit-live-badge"><i /> Live API</span></div>
+      <div className="audit-results-heading"><div><h2>Recorded events</h2><p>{logsQuery.data?.pagination?.total ?? '—'} events · newest first</p></div>{filters.actorUserId && <button type="button" className="admin-text-button" onClick={() => focusActor('')}>Clear actor filter</button>}
+        <button type="button" className="admin-icon-button" aria-label="Refresh events" disabled={logsQuery.isFetching} onClick={() => logsQuery.refetch()}><RefreshCw size={16} /></button></div>
       {logsQuery.isPending ? <LoadingState /> : logsQuery.error ? <div className="audit-error-empty"><ErrorNotice error={logsQuery.error} onRetry={() => logsQuery.refetch()} /></div> : <>
         <div className="admin-table-wrap"><table className="admin-table audit-table"><thead><tr><th>Event</th><th>Actor</th><th>Target</th><th>Outcome</th><th>Date and time</th><th><span className="sr-only">Details</span></th></tr></thead><tbody>
           {logsQuery.data?.auditLogs?.length ? logsQuery.data.auditLogs.map((log) => <tr key={log.logId}>
-            <td><strong>{actionLabel(log.action)}</strong><small className="admin-cell-sub">{log.action}</small></td>
-            <td>{log.actor?.fullName || 'Unknown account'}<small className="admin-cell-sub">{log.actor?.userId || '—'}</small></td>
-            <td><span className="admin-tag">{actionLabel(log.target?.type || 'unknown')}</span><small className="admin-cell-sub">{log.target?.label || log.target?.id || '—'}</small></td>
-            <td><span className={`audit-outcome audit-outcome--${log.outcome}`}>{actionLabel(log.outcome)}</span></td>
-            <td>{formatDateTime(log.createdAt)}</td>
+            <td><strong className="event-name">{actionLabel(log.action)}</strong><small className="admin-cell-sub">{log.action}</small></td>
+            <td data-label="Actor">{UUID_PATTERN.test(log.actor?.userId || '') ? <button type="button" className="admin-table-link" title="Filter by this actor" onClick={() => focusActor(log.actor.userId)}>{actorName(log.actor)}</button> : actorName(log.actor)}<small className="admin-cell-sub">{log.actor?.userId || '—'}</small></td>
+            <td data-label="Target"><span className="admin-tag">{actionLabel(log.target?.type || 'unknown')}</span><small className="admin-cell-sub">{log.target?.label || log.target?.id || '—'}</small></td>
+            <td data-label="Outcome"><span className={`audit-outcome audit-outcome--${log.outcome}`}>{actionLabel(log.outcome)}</span></td>
+            <td data-label="Recorded">{formatDateTime(log.createdAt)}</td>
             <td><button type="button" className="admin-text-button" onClick={() => setSelectedLogId(log.logId)}>Details</button></td>
           </tr>) : <tr><td colSpan="6"><EmptyState filtered={hasFilters} /></td></tr>}
         </tbody></table></div>
