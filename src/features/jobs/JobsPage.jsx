@@ -131,14 +131,26 @@ export function JobCard({ job, saved = false, statusLoading = false, isAvailable
 
 function FacetGroup({ facetKey, title, options = [], selected = [], onChange }) {
   const [query, setQuery] = useState('');
-  const visible = options.filter((item) => `${item.label} ${item.value}`.toLowerCase().includes(query.toLowerCase())).slice(0, 80);
+  const normalizedQuery = query.trim().toLowerCase();
+  const visible = options.filter((item) => `${item.label} ${item.value}`.toLowerCase().includes(normalizedQuery)).slice(0, 80);
   const toggleOption = (option) => onChange(selected.includes(option)
     ? selected.filter((item) => item !== option)
     : [...selected, option]);
+  const placeholder = `Search ${title.toLowerCase()}...`;
   return <section className={`jobs-facet jobs-facet--${facetKey}`} aria-labelledby={`jobs-facet-title-${facetKey}`}>
-    <h3 id={`jobs-facet-title-${facetKey}`} className="jobs-facet__heading">{title}</h3>
+    <div className="jobs-facet__head">
+      <h3 id={`jobs-facet-title-${facetKey}`} className="jobs-facet__heading">{title}</h3>
+      {selected.length > 0 && <div className="jobs-facet__meta">
+        <span className="jobs-facet__badge" aria-label={`${selected.length} selected`}>{selected.length}</span>
+        <button className="jobs-facet__clear" type="button" onClick={() => onChange([])}>Clear</button>
+      </div>}
+    </div>
     {facetKey === 'domain' && <p className="jobs-facet__hint">Technical + unclassified by default</p>}
-    {facetKey === 'skills' && options.length > 5 && <label className="jobs-facet__search"><Search size={15} aria-hidden="true" /><input aria-label="Find skills" placeholder="Find skills" value={query} onChange={(event) => setQuery(event.target.value)} /></label>}
+    {options.length > 0 && <label className={`jobs-facet__search${query ? ' has-value' : ''}`}>
+      <Search className="jobs-facet__search-icon" size={14} aria-hidden="true" />
+      <input type="text" aria-label={placeholder} placeholder={placeholder} value={query} onChange={(event) => setQuery(event.target.value)} />
+      {query && <button className="jobs-facet__search-clear" type="button" aria-label={`Clear ${title.toLowerCase()} search`} onClick={() => setQuery('')}><X size={12} aria-hidden="true" /></button>}
+    </label>}
     <div className="jobs-facet__options" aria-label={title}>
       {facetKey === 'domain' && options.length > 0 && <label className={`jobs-option jobs-option--all${options.every((option) => selected.includes(option.value)) ? ' is-selected' : ''}`}><input type="checkbox" checked={options.every((option) => selected.includes(option.value))} onChange={(event) => onChange(event.target.checked ? options.map((option) => option.value) : [])} /><span>All categories</span></label>}
       {visible.map((option) => <label className={`jobs-option${selected.includes(option.value) ? ' is-selected' : ''}`} key={`${facetKey}:${option.value}`}>
@@ -147,7 +159,7 @@ function FacetGroup({ facetKey, title, options = [], selected = [], onChange }) 
         {Number.isFinite(Number(option.count)) && <span className="jobs-option__count">{option.count}</span>}
       </label>)}
       {options.length === 0 && <p className="jobs-facet__empty">Options will appear when connected.</p>}
-      {options.length > 0 && visible.length === 0 && <p className="jobs-facet__empty">No options match that search.</p>}
+      {options.length > 0 && visible.length === 0 && <p className="jobs-facet__empty">No matches for &ldquo;{query.trim()}&rdquo;.</p>}
     </div>
   </section>;
 }
