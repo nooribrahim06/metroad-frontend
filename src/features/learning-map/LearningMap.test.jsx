@@ -38,7 +38,7 @@ it('opens and switches guided stops using only the initial map request', async (
   expect(stop).toHaveFocus();
   expect(await details.findByRole('button', { name: 'View DevOps Engineer path' })).toBeInTheDocument();
   expect(details.getByRole('link', { name: /Git by Example/ })).toHaveAttribute('href', 'https://antonz.org/git-by-example/');
-  expect(details.getByRole('heading', { name: 'Learning outcomes' })).toBeInTheDocument();
+  expect(details.getByRole('heading', { name: 'What you’ll learn' })).toBeInTheDocument();
   expect(details.queryByRole('region', { name: 'Station topics' })).not.toBeInTheDocument();
   const next = details.getByRole('button', { name: /Programming Foundations/ });
   await user.click(next);
