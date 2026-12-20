@@ -168,7 +168,7 @@ export default function MemberHome({ profile, preview = false }) {
       )}
       {!preview && choosingFirstLine && <DashboardOverview />}
       {!preview && <div className="member-outlook"><JobRecommendations /><Contributions /></div>}
-      {preview && <footer className="journey-footer"><Link className="text-route" to={`/?line=${career.slug}`}>Back to DevAtlas</Link></footer>}
+      {preview && <footer className="journey-footer"><Link className="text-route" to={`/?line=${career.slug}`}>Back to Metroad</Link></footer>}
     </PageContainer>
   );
 }

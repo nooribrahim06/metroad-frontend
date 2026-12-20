@@ -39,7 +39,7 @@ describe('salary data meaning', () => {
     expect(screen.getByLabelText('Sample data notice')).toHaveTextContent('not verified survey results');
     expect(screen.getByText('1,200 respondents in this salary group')).toBeInTheDocument();
     expect(screen.getAllByText('USD / year').length).toBeGreaterThan(0);
-    expect(screen.getByText('DevAtlas illustrative dataset')).toBeInTheDocument();
+    expect(screen.getByText('Metroad illustrative dataset')).toBeInTheDocument();
   });
 
   it('changes the displayed dataset when the year changes', async () => {

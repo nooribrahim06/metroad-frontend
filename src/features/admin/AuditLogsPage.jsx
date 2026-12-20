@@ -105,7 +105,7 @@ export function AuditLogsPage() {
   if (accessDenied) return <section className="admin-denied" role="alert"><span className="admin-eyebrow">403 · Access denied</span><h1>Audit log access required</h1><p>Your account does not have permission to view administrative audit events.</p></section>;
 
   return <div className="admin-page audit-page">
-    <header className="admin-page-heading audit-heading"><div><div className="admin-eyebrow">DevAtlas / Admin / Governance</div><h1>Audit logs</h1><p>Review a traceable record of administrative changes and decisions.</p></div><div className="audit-heading__badge"><ShieldCheck size={18} /><span>Read only</span></div></header>
+    <header className="admin-page-heading audit-heading"><div><div className="admin-eyebrow">Metroad / Admin / Governance</div><h1>Audit logs</h1><p>Review a traceable record of administrative changes and decisions.</p></div><div className="audit-heading__badge"><ShieldCheck size={18} /><span>Read only</span></div></header>
 
     {(optionsQuery.error || logsQuery.error) && <ErrorNotice error={optionsQuery.error || logsQuery.error} onRetry={() => { optionsQuery.refetch(); logsQuery.refetch(); }} />}
 

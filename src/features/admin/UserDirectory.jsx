@@ -28,7 +28,7 @@ export function DirectoryControls({ counts, filters, update, reset, refresh, bus
   const filtered = Boolean(search.trim() || role || active || guest);
   return <>
     <header className="directory-heading">
-      <div><div className="admin-breadcrumb">DEVATLAS / ADMIN</div>
+      <div><div className="admin-breadcrumb">METROAD / ADMIN</div>
         <h1>Users{filtered && total != null && <span aria-live="polite">{total.toLocaleString()} matching</span>}</h1>
       </div>
       <button type="button" className="admin-button admin-button--quiet" disabled={busy} onClick={refresh} aria-label="Refresh users">

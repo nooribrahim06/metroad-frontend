@@ -135,7 +135,7 @@ export function getPicoCoachPrompts(careerSlug) {
       question: 'Why are some salaries hidden?',
       answerState: 'progress_dashboard',
       title: 'No guesswork in numbers',
-      answer: 'DevAtlas suppresses small survey cohorts instead of showing misleading averages, keeping salary comparisons grounded in real sample sizes.',
+      answer: 'Metroad suppresses small survey cohorts instead of showing misleading averages, keeping salary comparisons grounded in real sample sizes.',
       action: { label: 'Open analytics', to: '/salaries/analytics' },
     },
     {
@@ -198,7 +198,7 @@ export function getRoutePicoScene({ pathname, search, isAuthenticated, userName,
     return {
       state: careerSlug ? 'pointing' : 'idle_hello',
       careerSlug: careerSlug || 'frontend',
-      title: careerName ? `Exploring ${careerName} line` : 'Hi! I’m Pico, your DevAtlas guide',
+      title: careerName ? `Exploring ${careerName} line` : 'Hi! I’m Pico, your Metroad guide',
       message: station
         ? `Checking out the ${station.replace(/-/g, ' ')} stop! Open it on the map or try the live sandbox below.`
         : 'Tap the 3D metro train, inspect stations on the map, or try a live coding sandbox!',
@@ -287,7 +287,7 @@ export function getRoutePicoScene({ pathname, search, isAuthenticated, userName,
       state: 'ai_coach',
       careerSlug,
       title: 'Personalize your ticket',
-      message: 'Keep your bio, experience level, and links updated to tailor your DevAtlas experience.',
+      message: 'Keep your bio, experience level, and links updated to tailor your Metroad experience.',
       tips: [
         'Your first name appears in your personal Metro departure board.',
       ],

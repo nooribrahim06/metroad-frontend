@@ -203,7 +203,7 @@ export function ReportsPage({ embedded = false }) {
 
   return <PageContainer className={`admin-page reports-page${embedded ? ' reports-page--embedded' : ''}`}>
     {!embedded && <>
-      <header className="reports-banner"><div><span className="admin-eyebrow">DevAtlas / Admin / Insights</span><h1>Platform reports</h1><p>Read current platform metrics and trends from the reporting API.</p></div><div className="reports-banner__mark" aria-hidden="true"><BarChart3 size={31} /></div></header>
+      <header className="reports-banner"><div><span className="admin-eyebrow">Metroad / Admin / Insights</span><h1>Platform reports</h1><p>Read current platform metrics and trends from the reporting API.</p></div><div className="reports-banner__mark" aria-hidden="true"><BarChart3 size={31} /></div></header>
       <section className="reports-toolbar" aria-label="Report filters">
         <div className="reports-toolbar__copy"><span className="reports-toolbar__icon"><CalendarDays size={18} /></span><div><strong>Reporting period</strong><span>UTC dates · up to 366 days</span></div></div>
         <AdminDateRangePicker from={from} to={to} presets label="Custom report date range" onChange={(nextFrom, nextTo) => { setFrom(nextFrom); setTo(nextTo); }} />

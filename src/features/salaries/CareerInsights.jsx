@@ -34,7 +34,7 @@ export function CareerInsights({ careerSlug }) {
     }
   }, [career, observation, react]);
 
-  if (!career) return <PageContainer className="salary-page"><EmptyState title="Career path not found" explanation="Choose one of the four DevAtlas career paths." action={<Link className="button button--primary" to="/salaries/backend">Explore Backend</Link>} /></PageContainer>;
+  if (!career) return <PageContainer className="salary-page"><EmptyState title="Career path not found" explanation="Choose one of the four Metroad career paths." action={<Link className="button button--primary" to="/salaries/backend">Explore Backend</Link>} /></PageContainer>;
   const available = observation?.status === 'AVAILABLE';
   const salaryRangeAvailable = available && observation.p25 !== null && observation.p75 !== null;
   const status = observationLabel(observation);

@@ -17,7 +17,7 @@ export function NotFoundPage() {
         <div className="pico-not-found__copy">
           <p className="eyebrow">404 · Off the track</p>
           <h1>Page not found</h1>
-          <p>The address does not match a DevAtlas page. Pico can guide you back to an active station.</p>
+          <p>The address does not match a Metroad page. Pico can guide you back to an active station.</p>
           <div className="pico-not-found__actions">
             <Link className="button button--primary" to="/">Return home</Link>
             <Link className="button button--secondary" to="/learning-map">Open learning map</Link>

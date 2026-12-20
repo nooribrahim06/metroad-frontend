@@ -372,7 +372,7 @@ describe('forgot password screen', () => {
     fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'new@example.com' } });
     fireEvent.click(screen.getByRole('button', { name: /Send reset link/i }));
     expect(await screen.findByText('Something went wrong.')).toBeInTheDocument();
-    expect(screen.getByText(/DevAtlas couldn’t complete your request/)).toBeInTheDocument();
+    expect(screen.getByText(/Metroad couldn’t complete your request/)).toBeInTheDocument();
   });
 });
 

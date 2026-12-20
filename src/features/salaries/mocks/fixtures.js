@@ -55,7 +55,7 @@ export function makeSalaryResponse(year = 2026) {
     salaryPeriod: 'ANNUAL',
     importedAt: null,
     source: {
-      name: 'DevAtlas illustrative dataset',
+      name: 'Metroad illustrative dataset',
       url: null,
       note: 'Fictional figures for interface development. No survey measurements have been imported.',
     },

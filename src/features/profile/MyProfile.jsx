@@ -142,7 +142,7 @@ export function MyProfile() {
         )}
         <header className="p-workspace-head p-workspace-head--onboarding">
           <div>
-            <p className="p-eyebrow">Your DevAtlas account</p>
+            <p className="p-eyebrow">Your Metroad account</p>
             <h1>Set up your <em>profile</em></h1>
             <p className="p-workspace-lead">
               Build your developer passport in seconds—fill it in manually or let CV Extraction prefill it for you.
@@ -259,7 +259,7 @@ export function MyProfile() {
 
       <header className="p-overview-head">
         <div>
-          <p className="p-eyebrow">Your DevAtlas account</p>
+          <p className="p-eyebrow">Your Metroad account</p>
           <h1>My <em>profile</em></h1>
         </div>
       </header>

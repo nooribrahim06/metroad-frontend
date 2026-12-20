@@ -151,7 +151,7 @@ export function AppLayout() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
         <PageContainer className="site-header__content">
-          <Link className="brand" to="/" aria-label="DevAtlas home"><PicoBrandMark size={52} /><span>DevAtlas</span></Link>
+          <Link className="brand" to="/" aria-label="Metroad home"><PicoBrandMark size={52} /><span>Metroad</span></Link>
           <button className="menu-toggle" ref={menuButton} type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} onClick={() => setMenuPath(menuOpen ? null : locationKey)}>
             {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
@@ -183,7 +183,7 @@ export function AppLayout() {
             {accountOpen && <div className="account-menu__popover" role="menu">
               <div className="account-menu__identity">
                 <span className="account-menu__avatar account-menu__avatar--large">{profile?.avatarUrl && !avatarFailed ? <img src={profile.avatarUrl} alt="" onError={() => setAvatarFailed(true)} /> : accountInitial}</span>
-                <div><strong>{accountName}</strong><small>{profile?.headline || 'Personalize your DevAtlas account'}</small></div>
+                <div><strong>{accountName}</strong><small>{profile?.headline || 'Personalize your Metroad account'}</small></div>
               </div>
               <Link to="/profile" role="menuitem" onClick={() => setAccountOpen(false)}><UserRound size={17} aria-hidden="true" /> Profile</Link>
               <button type="button" role="menuitem" className="account-menu__logout" onClick={requestSignOut}><LogOut size={17} aria-hidden="true" /> Log out</button>
@@ -194,9 +194,9 @@ export function AppLayout() {
       <main id="main-content" ref={mainRef} tabIndex={-1}><Outlet context={{ profile, profileStatus: profileQuery.status, profileError: profileQuery.error, retryProfile: profileQuery.refetch }} /></main>
       <footer ref={footerRef} className="site-footer">
         <PageContainer className="site-footer__content">
-          <Link className="brand brand--footer" to="/" aria-label="DevAtlas start page">
+          <Link className="brand brand--footer" to="/" aria-label="Metroad start page">
             <PicoBrandMark size={40} />
-            <span>DevAtlas<small>© {new Date().getFullYear()} DevAtlas</small></span>
+            <span>Metroad<small>© {new Date().getFullYear()} Metroad</small></span>
           </Link>
           <nav className="footer-links" aria-label="Footer">
             {navItems.map(({ to, label, end }) => (
@@ -209,7 +209,7 @@ export function AppLayout() {
         <section className="signout-dialog" ref={signOutDialog} role="alertdialog" aria-modal="true" aria-labelledby="signout-title" aria-describedby="signout-description">
           <span className="signout-dialog__icon"><LogOut size={21} aria-hidden="true" /></span>
           <h2 id="signout-title">Log out?</h2>
-          <p id="signout-description">Are you sure you want to log out of your DevAtlas account?</p>
+          <p id="signout-description">Are you sure you want to log out of your Metroad account?</p>
           {signOutError && <p className="signout-dialog__error" role="alert">{signOutError}</p>}
           <div className="signout-dialog__actions">
             <button ref={signOutCancelButton} type="button" className="signout-dialog__cancel" onClick={cancelSignOut} disabled={signOutLoading}>Stay signed in</button>
