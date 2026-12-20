@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowLeftRight, Check, Layers, BriefcaseBusiness, GraduationCap, Laptop, Building2, Wallet } from 'lucide-react';
+import { ArrowLeftRight, Check, Layers, BriefcaseBusiness, GraduationCap, Laptop, Building2, Smartphone, Server, PanelsTopLeft,
+  Workflow, ShieldCheck, Database, ChartNoAxesCombined, BrainCircuit, Bot, Bug, CodeXml } from 'lucide-react';
 import { ErrorState, PageContainer, Select } from '../../shared/components';
 import { useCareerComparison } from './comparisonHooks';
 import { formatNumber, formatSalary } from './format';
@@ -14,6 +15,17 @@ function Analyst({ pending, error }) {
   </div>;
 }
 
+const trackIcons = {
+  frontend: PanelsTopLeft, backend: Server, mobile: Smartphone, devops: Workflow,
+  cybersecurity: ShieldCheck, 'qa-automation': Bug, 'data-engineer': Database,
+  'data-analyst': ChartNoAxesCombined, 'ml-engineer': BrainCircuit, 'ai-engineer': Bot,
+};
+
+function CareerIcon({ slug }) {
+  const Glyph = trackIcons[slug] ?? CodeXml;
+  return <Glyph aria-hidden="true" strokeWidth={1.8} />;
+}
+
 function TrackCard({ index, track, side, options, onChange }) {
   const salary = side?.salary;
   return <div className="cc-card" style={{ '--track': track?.colorHex }}>
@@ -24,7 +36,7 @@ function TrackCard({ index, track, side, options, onChange }) {
         <strong key={side.slug} className={salary.median === null ? 'cc-na' : ''}>
           {salary.suppressed ? 'Insufficient data' : formatSalary(salary.median)}
         </strong>}
-      <small><Wallet size={15} /> Median pay · USD/yr</small>
+      <small>Median salary · USD per year</small>
     </div>
   </div>;
 }
@@ -82,7 +94,9 @@ export function CompareCareers() {
   return <PageContainer className="cc-page">
     <header className="cc-hero">
       <div>{data?.meta.demo && <small>Sample data</small>}
-        <h1>Compare <em>careers.</em></h1></div>
+        <h1>Compare <em>careers<svg viewBox="0 0 180 14" aria-hidden="true">
+          <path d="M3 11Q75 -1 177 6Q97 4 56 12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        </svg></em></h1></div>
       <Analyst key={left + ':' + right} pending={!data} error={query.isError} />
     </header>
     <div className="cc-panel" aria-busy={!data && !query.isError}>
@@ -93,7 +107,7 @@ export function CompareCareers() {
         <div className="cc-columns cc-pair">
           {pair.map((slug, index) => <TrackCard key={index} index={index} track={selected[index]} side={sides[index]}
             options={tracks.map(track => ({ value: track.slug, label: track.title,
-              prefix: <i className="cc-dot" style={{ background: track.colorHex }} /> }))}
+              prefix: <span className="cc-symbol" style={{ '--accent': track.colorHex }}><CareerIcon slug={track.slug} /></span> }))}
             onChange={value => {
               if (value === slug) return;
               if (value === pair[1 - index]) swap();
