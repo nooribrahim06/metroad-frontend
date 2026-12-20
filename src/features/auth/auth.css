@@ -973,29 +973,46 @@
   font-weight: 500;
 }
 
-/* Mobile & Tablet: Pico shrinks neatly and sits ABOVE the form instead of hiding */
+/* Mobile & Tablet: unlock document scrolling, compact Pico stage, and comfortable touch targets */
 @media (max-width: 860px) {
+  .auth-site {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .auth-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    min-height: 3.25rem;
+  }
+
   .auth-main {
-    padding: 0.75rem;
-    align-items: center;
-    overflow-y: auto;
+    padding: 0.75rem 0.75rem max(1.5rem, env(safe-area-inset-bottom));
+    align-items: start;
+    align-content: start;
+    overflow: visible;
   }
 
   .auth-split {
     grid-template-columns: 1fr;
     height: auto;
     max-height: none;
-    border-radius: 1.2rem;
+    overflow: visible;
+    border-radius: 1.15rem;
+    --auth-pico-size: clamp(92px, 20vw, 128px);
   }
 
   .auth-stage,
   .auth-split.is-mirrored .auth-stage {
     order: 1;
-    gap: 0.55rem;
+    gap: 0.5rem;
     padding: 0.85rem 1rem 0.75rem;
     border-right: 0;
     border-left: 0;
     border-bottom: 1px solid #f0dfe4;
+    border-radius: 1.15rem 1.15rem 0 0;
   }
 
   .auth-stage__copy {
@@ -1004,8 +1021,8 @@
 
   .auth-stage h1 {
     max-width: none;
-    margin: 0.25rem auto 0.15rem;
-    font-size: 1.45rem;
+    margin: 0.2rem auto 0.1rem;
+    font-size: 1.42rem;
   }
 
   .auth-stage__lead {
@@ -1016,12 +1033,8 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 0.75rem;
-    padding-block: 0.1rem;
-  }
-
-  .auth-split {
-    --auth-pico-size: clamp(118px, 21vw, 158px);
+    gap: 0.7rem;
+    padding-block: 0.05rem;
   }
 
   .pico-auth-rig {
@@ -1030,9 +1043,10 @@
 
   .auth-speech-bubble {
     flex: 1;
+    min-width: 0;
     width: auto;
     text-align: left;
-    padding: 0.55rem 0.75rem;
+    padding: 0.5rem 0.7rem;
   }
 
   .auth-speech-bubble::before {
@@ -1050,13 +1064,41 @@
     order: 2;
     width: 100%;
     padding: 1rem 1rem 1.25rem;
+    border-radius: 0 0 1.15rem 1.15rem;
     overflow-y: visible;
+  }
+
+  .auth-mode-tab {
+    min-height: 2.75rem;
+  }
+
+  .auth-input-wrap {
+    min-height: 2.85rem;
+  }
+
+  .auth-input-wrap input {
+    font-size: 1rem;
+  }
+
+  .auth-reveal {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-basis: 2.5rem;
+  }
+
+  .auth-submit {
+    min-height: 2.95rem;
   }
 }
 
 @media (max-width: 460px) {
   .auth-header {
-    padding-inline: 1rem;
+    padding-inline: 0.85rem;
+    gap: 0.5rem;
+  }
+
+  .auth-brand {
+    font-size: 1.05rem;
   }
 
   .auth-header-back {
@@ -1064,34 +1106,61 @@
     font-size: 0.78rem;
   }
 
-  .auth-stage__mascot {
-    flex-direction: column;
-    gap: 0.5rem;
+  .auth-stage,
+  .auth-split.is-mirrored .auth-stage {
+    padding: 0.7rem 0.85rem;
+    gap: 0.45rem;
+  }
+
+  .auth-stage h1 {
+    font-size: 1.28rem;
+    margin: 0.15rem auto 0;
   }
 
   .auth-split {
-    --auth-pico-size: clamp(144px, 20svh, 176px);
+    --auth-pico-size: clamp(72px, 19vw, 94px);
+  }
+
+  .auth-stage__mascot {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
   }
 
   .auth-speech-bubble {
-    width: 100%;
-    text-align: center;
+    padding: 0.45rem 0.65rem;
+    text-align: left;
+  }
+
+  .auth-speech-bubble strong {
+    font-size: 0.84rem;
+  }
+
+  .auth-speech-bubble p {
+    font-size: 0.76rem;
+    line-height: 1.35;
   }
 
   .auth-speech-bubble::before {
-    top: -7px;
-    left: 50%;
-    transform: translateX(-50%) rotate(45deg);
+    top: 50%;
+    left: -6px;
+    transform: translateY(-50%) rotate(-45deg);
   }
 
   .auth-socials {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
   }
 
   .auth-password-rules {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.65rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .auth-socials {
     grid-template-columns: 1fr;
-    gap: 0.28rem;
   }
 }
 

@@ -309,6 +309,20 @@ export function AuthPortal({ forcedMode = null }) {
   const [swapTick, setSwapTick] = useState(0);
   const [booped, setBooped] = useState(false);
   const [cooldown, setCooldown] = useAuthCooldown();
+  const [isDesktopSplit, setIsDesktopSplit] = useState(() => (
+    typeof window === 'undefined' || typeof window.matchMedia !== 'function'
+      ? true
+      : window.matchMedia('(min-width: 861px)').matches
+  ));
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const media = window.matchMedia('(min-width: 861px)');
+    const sync = () => setIsDesktopSplit(media.matches);
+    sync();
+    media.addEventListener?.('change', sync);
+    return () => media.removeEventListener?.('change', sync);
+  }, []);
 
   const celebrationTimerRef = useRef(null);
   const prevModeRef = useRef(mode);
@@ -519,7 +533,7 @@ export function AuthPortal({ forcedMode = null }) {
       <div className={`auth-split${isSignup ? ' is-mirrored' : ''}`}>
         {/* Interactive Stage (Left on Sign in, Mirrored Right on Create account) */}
         <motion.aside
-          layout="position"
+          layout={isDesktopSplit ? 'position' : false}
           transition={{ layout: MIRROR_SPRING }}
           className="auth-stage"
           aria-label="Metroad welcome stage"
@@ -577,7 +591,7 @@ export function AuthPortal({ forcedMode = null }) {
 
         {/* Form Panel (Right on Sign in, Mirrored Left on Create account) */}
         <motion.section
-          layout="position"
+          layout={isDesktopSplit ? 'position' : false}
           transition={{ layout: MIRROR_SPRING }}
           className="auth-form-panel"
           aria-label={isSignup ? 'Create account' : 'Sign in'}
@@ -618,9 +632,9 @@ export function AuthPortal({ forcedMode = null }) {
               <motion.div
                 key={mode}
                 className="auth-form-stage"
-                initial={{ opacity: 0, x: isSignup ? -16 : 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: isSignup ? 16 : -16 }}
+                initial={isDesktopSplit ? { opacity: 0, x: isSignup ? -16 : 16 } : { opacity: 0, y: 6 }}
+                animate={isDesktopSplit ? { opacity: 1, x: 0 } : { opacity: 1, y: 0 }}
+                exit={isDesktopSplit ? { opacity: 0, x: isSignup ? 16 : -16 } : { opacity: 0, y: -6 }}
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               >
                 <header className="auth-form-heading">

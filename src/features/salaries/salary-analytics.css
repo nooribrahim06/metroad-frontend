@@ -19,7 +19,7 @@
 .ci-copy { padding: clamp(1.25rem,3vw,2.6rem); }
 .ci-eyebrow,.ci-stat-label { font: 650 var(--ci-small)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .09em; color: var(--color-primary); }
 .ci-eyebrow { display: flex; align-items: center; gap: .65rem; margin: 0 0 .65rem; }
-.ci-eyebrow::before { content: ''; width: 1.8rem; height: 2px; background: currentColor; }
+
 .ci-copy h1 { margin: 0; font-size: clamp(2.65rem,4.8vw,4.7rem); line-height: 1.03; letter-spacing: -.065em; }
 .ci-copy h1 em { font-family: 'Playfair Display',Georgia,serif; font-weight: 500; color: var(--color-primary); letter-spacing: -.055em; }
 .ci-intro { max-width: 37ch; margin: 1rem 0; font-size: clamp(1rem,1.4vw,1.18rem); line-height: 1.55; color: #624e54; }
