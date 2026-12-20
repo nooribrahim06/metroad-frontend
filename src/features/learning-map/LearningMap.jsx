@@ -125,13 +125,16 @@ function StationDetails({ station, stationLines, activeLine, onOpenLine, onSelec
             <Clock size={13} aria-hidden="true" /> {durationText}
           </span>
         )}
+        {prerequisiteCount > 0 && (
+          <PrerequisiteRoadmap stationId={stationId} stationTitle={station.title} onSelectStation={onSelectStation} />
+        )}
       </div>
 
       {station.description && <p className="learning-map__station-desc">{station.description}</p>}
       {learningOutcomes.length > 0 && (
         <div className="learning-map__outcomes">
           <h3 className="learning-map__section-title">
-            <Target size={15} aria-hidden="true" /> Learning outcomes
+            <Target size={15} aria-hidden="true" /> What you’ll learn
           </h3>
           <ul className="learning-map__outcomes-list">
             {[...learningOutcomes].sort((a, b) => a.outcomeNumber - b.outcomeNumber).map(({ outcomeNumber, outcomeText }) => (
@@ -142,10 +145,6 @@ function StationDetails({ station, stationLines, activeLine, onOpenLine, onSelec
             ))}
           </ul>
         </div>
-      )}
-
-      {prerequisiteCount > 0 && (
-        <PrerequisiteRoadmap stationId={stationId} stationTitle={station.title} onSelectStation={onSelectStation} />
       )}
 
       {relatedLines.length > 0 && (

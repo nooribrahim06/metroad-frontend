@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Compass, Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowUpRight, Map as MapIcon, Compass, Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { useStationPrerequisites } from './hooks';
 import { LearningMapDialog } from './LearningMapDialog';
 import {
@@ -90,10 +90,10 @@ function RoadmapGraph({ graph, layout, onSelectStation }) {
     }
 
     const fitWidth = (availW - 24) / layout.width;
-    const initialZoom = clamp(Math.floor(Math.min(1, fitWidth) * 100) / 100, 0.55, 1);
+    const initialZoom = clamp(Math.floor(Math.min(1, fitWidth, (availH - 24) / layout.height) * 100) / 100, 0.55, 1);
     setZoom(initialZoom);
 
-    requestAnimationFrame(() => {
+    const frame = requestAnimationFrame(() => {
       const el = scrollRef.current;
       if (!el) return;
       const scaledHeight = layout.height * initialZoom;
@@ -101,6 +101,7 @@ function RoadmapGraph({ graph, layout, onSelectStation }) {
         el.scrollTop = scaledHeight - el.clientHeight;
       }
     });
+    return () => cancelAnimationFrame(frame);
   }, [layout]);
 
   function adjustZoom(delta) {
@@ -211,7 +212,7 @@ function RoadmapGraph({ graph, layout, onSelectStation }) {
               type="button"
               className="learning-map__dag-zoom-btn"
               aria-label="Fit prerequisite map to view"
-              title="Fit whole DAG"
+              title="Fit entire map"
               onClick={handleFitAll}
             >
               <Maximize2 size={14} aria-hidden="true" />
@@ -357,7 +358,7 @@ function RoadmapGraph({ graph, layout, onSelectStation }) {
 
       {graph.edges.length > 0 && (
         <p className="learning-map__dag-hint">
-          Hover a station to trace its prerequisite chain · Click any node to open it ({graph.nodes.length} stations)
+          Select a station to open it. Hover or focus to trace its path.
         </p>
       )}
     </div>
@@ -415,9 +416,10 @@ export function PrerequisiteRoadmap({ stationId, stationTitle, onSelectStation }
 
   return (
     <section className="learning-map__prerequisites" aria-label="Prerequisites">
-      <h3 className="learning-map__section-title"><Compass size={15} aria-hidden="true" /> Prerequisites</h3>
-      <button type="button" className="learning-map__action-button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button type="button" className="learning-map__map-trigger" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <span className="learning-map__trigger-icon"><MapIcon size={18} aria-hidden="true" /></span>
         View prerequisite map
+        <ArrowUpRight size={17} aria-hidden="true" />
       </button>
       {open && createPortal(
         <LearningMapDialog
