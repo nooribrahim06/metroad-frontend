@@ -57,6 +57,14 @@ const HERO_STATES = {
 };
 
 export function MetroHero({ career = DEFAULT_CAREER, onCycleCareer, onSelectCareer }) {
+  const [mobile, setMobile] = useState(() => window.matchMedia?.('(max-width: 650px)')?.matches ?? false);
+  useEffect(() => {
+    const query = window.matchMedia?.('(max-width: 650px)');
+    if (!query) return undefined;
+    const update = () => setMobile(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
   const section = useRef(null);
   const copy = useRef(null);
   const stage = useRef(null);
@@ -187,7 +195,7 @@ export function MetroHero({ career = DEFAULT_CAREER, onCycleCareer, onSelectCare
             </button>
           </div>
 
-          <div className="metro-hero__camera">
+          {!mobile && <div className="metro-hero__camera">
             <div className="metro-hero__stage-3d">
               <button
                 type="button"
@@ -214,7 +222,7 @@ export function MetroHero({ career = DEFAULT_CAREER, onCycleCareer, onSelectCare
                 </span>
               </button>
             </div>
-          </div>
+          </div>}
         </div>
 
 
