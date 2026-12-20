@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export function usePetPosition() {
+export function usePetPosition(preferLeft = false) {
   const ref = useRef(null);
   const drag = useRef(null);
   const moved = useRef(false);
@@ -32,10 +32,11 @@ export function usePetPosition() {
     moved.current = true;
     place(start.right + dx, start.bottom + dy, end);
   }
+  const dock = position ?? (preferLeft && viewport > 850 ? { right: viewport - 168, bottom: 48 } : null);
   return {
     ref, moved,
-    bubbleSide: viewport > 640 && position?.right > viewport / 2 - 72 ? 'right' : 'left',
-    style: position ? { '--pet-right': position.right + 'px', '--pet-bottom': position.bottom + 'px' } : {},
+    bubbleSide: viewport > 640 && dock?.right > viewport / 2 - 72 ? 'right' : 'left',
+    style: dock ? { '--pet-right': dock.right + 'px', '--pet-bottom': dock.bottom + 'px' } : {},
     handlers: {
       onPointerDown(event) {
         moved.current = false;

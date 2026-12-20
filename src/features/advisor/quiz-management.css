@@ -1,0 +1,75 @@
+.aq-page { container-type: inline-size; }
+.aq-layout { display:grid; grid-template-columns:minmax(15rem,30%) minmax(0,1fr); gap:1rem; align-items:start; }
+.aq-layout > * { background:white; border:1px solid #edd9df; border-radius:1rem; min-width:0; box-shadow:0 4px 16px #371c3006; }
+.aq-layout aside { padding:.85rem; position:sticky; top:1rem; }
+.aq-layout h2,.aq-dialog h2 { margin:0; font-size:1.22rem; letter-spacing:-.035em; }
+.aq-layout aside h2,.aq-content > header,.aq-controls,.aq-dialog header,.aq-dialog footer,.aq-question,.aq-question > div,.aq-question button,.aq-stations button,.aq-search,.aq-content li,.aq-choice,.aq-choice label {
+  display:flex; align-items:center; gap:.65rem;
+}
+.aq-layout aside h2,.aq-content > header,.aq-controls,.aq-dialog header { justify-content:space-between; }
+.aq-layout aside h2 { padding:.3rem .25rem; }
+.aq-layout aside h2 span,.aq-content > header > span { font:600 .8rem var(--font-mono); border-radius:2rem; padding:.28rem .65rem; background:#f9e9ee; color:#a71942; }
+.aq-page button,.aq-dialog button { cursor:pointer; }
+.aq-search { margin:.7rem 0; padding:.6rem; background:#fffbfc; color:#795965; border:1px solid #e6cfd7; border-radius:.65rem; }
+.aq-search:focus-within { outline:2px solid var(--color-primary); }
+.aq-search input { border:0; background:transparent; width:100%; min-width:0; font-size:.92rem; outline:none; }
+.aq-stations { max-height:clamp(14rem,60dvh,42rem); overflow:auto; scrollbar-width:thin; scrollbar-color:#d3aab7 transparent; }
+.aq-stations button { width:100%; border:1px solid transparent; padding:.72rem .5rem; border-radius:.65rem; background:white; color:#35212c; font-size:.92rem; font-weight:600; text-align:left; }
+.aq-stations button:hover { background:#fff7f9; }
+.aq-stations button[aria-pressed=true] { color:#96163e; background:#fbeaf0; border-color:#edbfce; }
+.aq-stations button:focus-visible { outline-offset:-3px; }
+.aq-stations svg,.aq-content li svg { flex:none; }
+.aq-stations button span { flex:1; overflow-wrap:anywhere; }
+.aq-stations small { display:block; margin-top:.2rem; color:#735e67; font-size:.77rem; font-weight:450; }
+.aq-content,.aq-empty { padding:1rem; }
+.aq-content > header { background:radial-gradient(ellipse at top right,#95385a,transparent 72%),#371c30; border-radius:.9rem .9rem 0 0; margin:-1rem -1rem 0; padding:1.25rem; color:#fffaf2; flex-wrap:wrap; overflow-wrap:anywhere; }
+.aq-content > header > span { color:#ffcf93; background:#ffffff15; }
+.aq-content > header small,.aq-dialog header small { display:block; font:600 .76rem var(--font-mono); color:#ffcf93; text-transform:uppercase; letter-spacing:.06em; margin-bottom:.3rem; }
+.aq-content > header h2 { color:inherit; font-size:1.42rem; }
+.aq-controls { color:#087268; font-size:.87rem; margin-top:.85rem; flex-wrap:wrap; }
+.aq-controls .button { min-height:2.5rem; }
+.aq-content article { border:1px solid #edd9df; padding:1rem; border-radius:.85rem; margin-top:.85rem; }
+.aq-question strong,.aq-choice span { padding:.35rem .5rem; border-radius:.45rem; font:600 .87rem var(--font-mono); background:#f9e9ee; color:#a71942; }
+.aq-question h3 { flex:1; margin:0; font-size:1rem; line-height:1.45; overflow-wrap:anywhere; }
+.aq-question > div { gap:.15rem; }
+.aq-question button,.aq-dialog header button { border:none; border-radius:.5rem; background:transparent; color:#a71942; min-height:2.35rem; padding:.45rem; font-weight:600; font-size:.87rem; }
+.aq-question button:hover,.aq-dialog header button:hover { background:#f9e9ee; }
+.aq-content ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; padding:0; margin:.85rem 0 0; }
+.aq-content li,.aq-choice { padding:.68rem; border:1px solid #ebe0e4; border-radius:.65rem; font-size:.9rem; color:#47343e; overflow-wrap:anywhere; }
+.aq-content li b { font:600 .85rem var(--font-mono); }
+.aq-content li svg { margin-left:auto; }
+.aq-content li[data-correct=true],.aq-choice[data-correct=true] { border-color:#9cd4c6; color:#075f55; background:#eaf8f3; }
+.aq-dialog { width:min(39rem,95vw); max-width:95vw; max-height:92dvh; overflow:auto; padding:0; background:white; color:#301c27; border:none; border-radius:1rem; box-shadow:0 18px 70px #371c3033; }
+.aq-dialog::backdrop { background:#2b14265e; }
+body:has(.aq-dialog[open]) { overflow:hidden; }
+.aq-dialog header,.aq-dialog footer { padding:1rem 1.2rem; background:#fff9fa; }
+.aq-dialog header small { color:#a71942; }
+.aq-dialog footer { justify-content:flex-end; flex-wrap:wrap; position:sticky; bottom:0; border-top:1px solid #edd9df; }
+.aq-dialog fieldset { border:none; padding:1.15rem; margin:0; min-width:0; }
+.aq-dialog fieldset > label,.aq-dialog h3 { display:block; font-weight:650; font-size:.97rem; }
+.aq-dialog textarea { width:100%; min-width:0; border:1px solid #e0cbd3; border-radius:.55rem; padding:.65rem; resize:vertical; background:white; font-size:.94rem; font-weight:400; line-height:1.4; }
+.aq-dialog fieldset > label textarea { margin-top:.45rem; }
+.aq-dialog h3 { margin:1rem 0 .15rem; }
+.aq-dialog p,.aq-feedback { margin:0; font-size:.86rem; color:#705864; }
+.aq-dialog form > p { padding:1.25rem; overflow-wrap:anywhere; }
+.aq-choice { margin-top:.55rem; padding:.45rem; }
+.aq-choice textarea { flex:1; border-color:transparent; }
+.aq-choice label { min-width:6.5rem; min-height:2.5rem; cursor:pointer; gap:.35rem; font-size:.81rem; font-weight:600; }
+.aq-choice input { accent-color:#087268; width:1rem; height:1rem; }
+.aq-choice[data-correct=true] span { background:#087268; color:white; }
+.aq-feedback { margin-top:.75rem; }
+@container (max-width: 46rem) {
+  .aq-layout { grid-template-columns:minmax(0,1fr); }
+  .aq-layout aside { position:static; }
+  .aq-stations { max-height:13.5rem; }
+  .aq-content ul { grid-template-columns:1fr; }
+  .aq-question { flex-wrap:wrap; }
+  .aq-question > div { width:100%; justify-content:flex-end; }
+  .aq-page { padding-bottom:10rem; }
+}
+@media(max-width:520px) {
+  .aq-dialog fieldset { padding:.75rem; }
+  .aq-choice { flex-wrap:wrap; gap:.2rem .4rem; }
+  .aq-choice label { width:100%; justify-content:flex-end; min-height:2rem; }
+  .aq-dialog footer { padding:.6rem; }
+}
