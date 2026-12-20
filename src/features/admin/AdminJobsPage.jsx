@@ -1,3 +1,4 @@
+import { RunSummary } from './RecordPanel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -132,9 +133,14 @@ export function AdminJobsPage() {
   const historyHeading = useRef(null);
   const sourceFilter = searchParams.get('source') || '';
   const statusFilter = searchParams.get('status') || '';
-  const overview = useQuery({ queryKey: ['admin', 'jobs', 'overview'], queryFn: ({ signal }) => getAdminJobsOverview({ signal }), retry: false, refetchInterval: queuedUntil > Date.now() ? 5000 : false, refetchIntervalInBackground: false });
-  const sources = useQuery({ queryKey: ['admin', 'jobs', 'sources'], queryFn: ({ signal }) => getAdminJobSources({ signal }), retry: false, refetchInterval: queuedUntil > Date.now() ? 5000 : false, refetchIntervalInBackground: false });
-  const runs = useInfiniteQuery({ queryKey: ['admin', 'jobs', 'runs', sourceFilter, statusFilter, runRefreshKey], queryFn: ({ pageParam, signal }) => getAdminJobRuns({ source: sourceFilter, status: statusFilter, limit: 20, before: pageParam }, { signal }), initialPageParam: undefined, getNextPageParam: (lastPage) => lastPage?.nextBefore || undefined, retry: false, refetchInterval: (query) => queuedUntil > Date.now() && (query.state.data?.pages?.length || 1) <= 1 ? 5000 : false, refetchIntervalInBackground: false });
+
+  const overview = useQuery({ queryKey: ['admin', 'jobs', 'overview'], queryFn: ({ signal }) => getAdminJobsOverview({ signal }), retry: false, refetchInterval: queuedUntil > Date.now() ? 5000 : queryClient.getQueryData(['admin', 'jobs', 'sources'])?.sources?.some(source => source.lastStatus === 'RUNNING') ? 15000 : false, refetchIntervalInBackground: false });
+  const sources = useQuery({ queryKey: ['admin', 'jobs', 'sources'], queryFn: ({ signal }) => getAdminJobSources({ signal }), retry: false, refetchInterval: query => queuedUntil > Date.now() ? 5000 : query.state.data?.sources?.some(source => source.lastStatus === 'RUNNING') ? 15000 : false, refetchIntervalInBackground: false });
+  const runs = useInfiniteQuery({ queryKey: ['admin', 'jobs', 'runs', sourceFilter, statusFilter, runRefreshKey], queryFn: ({ pageParam, signal }) => getAdminJobRuns({ source: sourceFilter, status: statusFilter, limit: 20, before: pageParam }, { signal }), initialPageParam: undefined, getNextPageParam: (lastPage) => lastPage?.nextBefore || undefined, retry: false, refetchInterval: (query) => {
+    const pages = query.state.data?.pages;
+    if (queuedUntil > Date.now() && (pages?.length || 1) <= 1) return 5000;
+    return pages?.some(page => page.runs?.some(run => run.status === 'RUNNING')) ? 15000 : false;
+  }, refetchIntervalInBackground: false });
   const runItems = useMemo(() => runs.data?.pages.flatMap((page) => page?.runs || []) || [], [runs.data]);
   const checkNewestRuns = useQuery({ queryKey: ['admin', 'jobs', 'runs-check', sourceFilter, statusFilter], queryFn: ({ signal }) => getAdminJobRuns({ source: sourceFilter, status: statusFilter, limit: 1 }, { signal }), enabled: queuedUntil > Date.now() && Boolean(runs.data?.pages.length > 1) && !newRunsAvailable, retry: false, refetchInterval: queuedUntil > Date.now() && !newRunsAvailable ? 5000 : false, refetchIntervalInBackground: false });
   const sourceMutation = useMutation({ mutationFn: ({ slug, enabled }) => setAdminJobSourceEnabled(slug, enabled), onSuccess: (response, variables) => {
@@ -254,6 +260,7 @@ export function AdminJobsPage() {
       {pollExpired && <div className="admin-job-poll-note" role="status">Queued request accepted. Check run history for updates.</div>}
       {newRunsAvailable && <div className="admin-job-new-runs"><span>New runs are available.</span><Button variant="secondary" onClick={refreshNewestRuns}>Show newest runs</Button></div>}
       {runs.isPending && !runs.data ? <SkeletonRows /> : !runs.data ? <ErrorNotice error={runs.error} onRetry={() => runs.refetch()} onReset={(runs.error?.status === 400 && (sourceFilter || statusFilter)) ? clearFilters : null} /> : <>{runs.error && <ErrorNotice error={runs.error} onRetry={() => runs.refetch()} onReset={(runs.error?.status === 400 && (sourceFilter || statusFilter)) ? clearFilters : null} />}{runItems.length ? <>
+        <RunSummary runs={runItems} />
         <Card className="admin-job-runs">
           <div className="admin-job-run-head"><span>Source</span><span>Started</span><span>Result</span><span>Added</span><span>Updated</span><span>Closed</span><span><span className="sr-only">Details</span></span></div>
           {runItems.map((run) => <div className="admin-job-run-row" key={`${run.syncId}-${run.attempt}`}><span className="admin-job-run-source">{SOURCES.find((source) => source.slug === run.source)?.name || run.source}</span><time className="admin-job-run-time" title={fullTime(run.startedAt)} aria-label={fullTime(run.startedAt)} tabIndex={0} dateTime={run.startedAt}>{clockTime(run.startedAt) || '—'}</time><Status status={run.status} /><span className="admin-job-run-count" data-label="Added"><span className="sr-only">Added </span>{integer.format(run.jobsInserted ?? 0)}</span><span className="admin-job-run-count" data-label="Updated"><span className="sr-only">Updated </span>{integer.format(run.jobsUpdated ?? 0)}</span><span className="admin-job-run-count" data-label="Closed"><span className="sr-only">Closed </span>{integer.format(run.jobsClosed ?? 0)}</span><button type="button" className="admin-icon-button admin-job-details-button" aria-label={`View ${SOURCES.find((source) => source.slug === run.source)?.name || run.source} run details`} onClick={(event) => { setDetailsTrigger(event.currentTarget); setSelectedRun(run); }}><ChevronRight size={17} /></button></div>)}
@@ -261,7 +268,7 @@ export function AdminJobsPage() {
         {runs.hasNextPage && <div className="admin-job-load-older"><Button variant="secondary" loading={runs.isFetchingNextPage} onClick={() => runs.fetchNextPage()}>Load older runs</Button></div>}
       </> : <EmptyState title={sourceFilter || statusFilter ? 'No runs match these filters' : 'No syncs recorded yet'} explanation={sourceFilter || statusFilter ? 'Try clearing the filters to see other run history.' : 'Sync attempts will appear here when a source runs.'} action={(sourceFilter || statusFilter) && <Button variant="secondary" onClick={clearFilters}>Reset filters</Button>} />}</>}
     </section>
-    {selectedRun && <RunDetails run={selectedRun} onClose={closeDetails} closeButtonRef={closeRef} />}
+    {selectedRun && <RunDetails run={runItems.find(run => run.syncId === selectedRun.syncId && run.attempt === selectedRun.attempt) ?? selectedRun} onClose={closeDetails} closeButtonRef={closeRef} />}
     {pauseTarget && <PauseDialog source={pauseTarget} onCancel={() => setPauseTarget(null)} onConfirm={submitPause} busy={sourceMutation.isPending} />}
   </div>;
 }

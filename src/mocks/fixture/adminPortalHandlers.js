@@ -1,3 +1,4 @@
+import { pendingResourceReviews } from './advisorPortalHandlers';
 import { http, HttpResponse } from 'msw';
 import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 import { fixtureData, fixtureScenario, readStored, selectedScenario, sessionKey } from './scenarios';
@@ -321,10 +322,7 @@ function deleteCareerRole(request, rawId) {
 }
 
 const reviewRoute = 'GET /api/v1/map/resource-reviews';
-const reviewDecisionRoute = (resourceId) => `POST /api/v1/map/resource-submissions/${resourceId}/decision`;
-const initialReviews = structuredClone(fixtureData.routes[reviewRoute].pendingQueue.body.submissions);
-let pendingReviews = initialReviews;
-const reviewedResources = new Set();
+
 
 function scenarioResponse(route) {
   const selected = selectedScenario(route);
@@ -362,39 +360,11 @@ function listResourceReviews(request) {
   if (scenario) return scenario;
   const url = new URL(request.url);
   const stationId = url.searchParams.get('stationId')?.trim().toLowerCase();
-  const filtered = pendingReviews.filter((item) => !stationId || item.station?.stationId?.toLowerCase() === stationId);
+  const pendingIds = new Set(pendingResourceReviews().map(item => item.resourceId));
+  const filtered = fixtureData.routes[reviewRoute].pendingQueue.body.submissions.filter(item =>
+    pendingIds.has(item.resourceId) && (!stationId || item.station?.stationId?.toLowerCase() === stationId));
   const result = pageResult(filtered, url);
   return HttpResponse.json({ submissions: result.items, pagination: result.pagination });
-}
-
-async function decideResourceReview(request, resourceId) {
-  const denied = mapPermissionError(request, 'RESOURCE_REVIEW_DECIDE');
-  if (denied) return denied;
-  const route = reviewDecisionRoute(resourceId);
-  const scenario = scenarioResponse(route);
-  if (scenario) return scenario;
-  const review = pendingReviews.find((item) => item.resourceId === resourceId);
-  if (!review) return reviewedResources.has(resourceId)
-    ? errorResponse(409, 'RESOURCE_ALREADY_REVIEWED', 'This resource has already been reviewed.')
-    : notFound('RESOURCE_SUBMISSION_NOT_FOUND', 'The resource submission was not found.');
-  const body = await request.json().catch(() => ({}));
-  if (body.decision === 'approved' && Object.keys(body).length === 1) {
-    // Valid approval request.
-  } else if (body.decision === 'rejected' && Object.keys(body).length === 2
-      && typeof body.reason === 'string' && body.reason.trim().length >= 10 && body.reason.trim().length <= 500) {
-    // Valid rejection request.
-  } else {
-    return errorResponse(400, 'VALIDATION_ERROR', 'Choose approve or reject and provide a valid rejection reason.');
-  }
-  pendingReviews = pendingReviews.filter((item) => item.resourceId !== resourceId);
-  reviewedResources.add(resourceId);
-  const session = readStored(sessionKey);
-  return HttpResponse.json({ submission: {
-    resourceId, stationId: review.station?.stationId, status: body.decision,
-    displayOrder: body.decision === 'approved' ? 1 : null,
-    rejectionReason: body.decision === 'rejected' ? body.reason.trim() : null,
-    reviewedBy: session.user.userId, reviewedAt: now,
-  } });
 }
 
 export const adminPortalFixtureHandlers = [
@@ -465,5 +435,4 @@ export const adminPortalFixtureHandlers = [
     return HttpResponse.json({ auditLog: { ...auditLog, target: { ...auditLog.target, ...(label ? { label } : {}) } } });
   }),
   http.get('*/api/v1/map/resource-reviews', ({ request }) => listResourceReviews(request)),
-  http.post('*/api/v1/map/resource-submissions/:resourceId/decision', ({ request, params }) => decideResourceReview(request, params.resourceId)),
 ];

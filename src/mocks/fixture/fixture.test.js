@@ -136,6 +136,7 @@ it('supports learner submissions and the supplied paginated advisor review contr
   const reviews = await getResourceSubmissions({ review: true });
   expect(reviews.pagination.total).toBe(1);
   expect((await decideResource(reviews.submissions[0].resourceId, 'approved')).status).toBe('approved');
+  expect((await getResourceSubmissions({ review: true })).pagination.total).toBe(0);
 });
 
 it('renders analytics data, suppressed values and empty technologies from the supplied scenarios', async () => {

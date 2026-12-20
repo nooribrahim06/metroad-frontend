@@ -213,3 +213,10 @@
   .account-choice {padding:.65rem}
   .user-record-footer {padding-block:.65rem max(.65rem,env(safe-area-inset-bottom))}
 }
+
+.company-picker .select-field__menu-wrap {position:static;margin-top:.4rem;max-height:none}
+.company-picker .select-field__menu {max-height:12rem}
+.company-picker .select-field__value {white-space:normal;overflow-wrap:anywhere;min-width:0}
+.company-picker .select-field__option-label {overflow-wrap:anywhere}
+.account-edit .company-remove {display:flex;align-items:center;gap:.55rem;font-size:.85rem;color:#702744;cursor:pointer}
+.company-remove input {accent-color:var(--wine)}

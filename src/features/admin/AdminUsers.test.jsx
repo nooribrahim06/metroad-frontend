@@ -3,10 +3,10 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../tests/renderWithProviders';
 import { AdminUsersPage } from './AdminPages';
-import { getUsers, getUser, setUserStatus } from './adminApi';
+import { getUsers, getUser, setUserStatus, getCompanies, assignRecruiterCompany } from './adminApi';
 
 vi.mock('./adminApi', () => ({
-  getUsers: vi.fn(), getUser: vi.fn(), setUserStatus: vi.fn(),
+  getUsers: vi.fn(), getUser: vi.fn(), setUserStatus: vi.fn(), getCompanies: vi.fn(), assignRecruiterCompany: vi.fn(),
 }));
 
 const account = { userId: '42', profile: { fullName: 'Nour Adel' }, role: 'recruiter', isActive: false, isGuest: false };
@@ -67,4 +67,25 @@ it('keeps directory totals across filters including zero-count roles', async () 
   await screen.findByText('35 matching');
   await user.click(group('Clear search'));
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Users$/);
+});
+
+it('searches all company pages and sends only the selected slug', async () => {
+  const user = userEvent.setup();
+  getUsers.mockResolvedValue({ users: [account] });
+  getUser.mockResolvedValue({ user: account });
+  getCompanies.mockImplementation(async ({page}) => ({
+    companies: [page === 1 ? {name:'Alpha', slug:'alpha'} : {name:'Nile Tech', slug:'nile-tech'}],
+    pagination: {totalPages: 2},
+  }));
+  renderWithProviders(<AdminUsersPage />);
+  const click = async name => user.click(await screen.findByRole('button', { name }));
+  await click('Details for Nour Adel');
+  await click('Manage account');
+  await click('Assign or unassign company');
+  expect(screen.getByRole('button', { name: 'Save assignment' })).toBeDisabled();
+  await user.click(await screen.findByRole('combobox', { name: 'Company' }));
+  await user.type(screen.getByLabelText('Search company'), 'Nile');
+  await user.click(screen.getByRole('option', { name: 'Nile Tech' }));
+  await click('Save assignment');
+  await waitFor(() => expect(assignRecruiterCompany).toHaveBeenCalledWith('42', { companySlug: 'nile-tech' }));
 });

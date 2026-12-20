@@ -94,7 +94,11 @@ export function AdminVisuals({ generatedAt, users, growth, monthly, admins, recr
         </div>
       </section>
       <Link to="/admin/resource-reviews" className="atlas-ticket">
-        <div><span className="atlas-kicker"><TicketCheck size={16}/> Pending reviews</span>
+        <div>
+          <span className="atlas-ticket-top">
+            <span className="atlas-kicker"><TicketCheck size={16}/> Pending reviews</span>
+            <span className={`atlas-ticket-tag${reviews === 0 ? ' is-zero' : ''}`}>{reviews === 0 ? 'Inbox zero' : 'Needs a look'}</span>
+          </span>
           <strong>{format(reviews)}</strong>
           <small>{age}</small>
           <b>Review resources <ArrowUpRight size={16}/></b>

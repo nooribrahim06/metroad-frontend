@@ -20,6 +20,9 @@ function initialState() {
   return { resources: structuredClone(seedResources), questions: structuredClone(questionSeeds), outcomes: structuredClone(outcomeSeeds), nextId: 4 };
 }
 function state() { return readStored(stateKey, initialState()); }
+export function pendingResourceReviews() {
+  return state().resources.filter(resource => resource.status === 'pending');
+}
 function save(value) { storeValue(stateKey, value); }
 function jsonError(status, code, message, details) { return HttpResponse.json({ error: { code, message, ...(details ? { details } : {}) } }, { status }); }
 function authorize(request) {
