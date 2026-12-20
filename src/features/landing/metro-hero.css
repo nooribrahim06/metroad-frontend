@@ -48,3 +48,9 @@
   .metro-hero { height: auto; }
   .metro-hero__stage { position: relative; top: auto; height: max(650px, calc(100svh - var(--hero-header))); }
 }
+
+@media (max-width: 650px) {
+  .metro-hero { height: auto; }
+  .metro-hero .metro-hero__stage { position: relative; top: auto; height: auto; }
+  .metro-hero .metro-hero__inner { height: auto; grid-template-rows: auto; padding-bottom: 5rem; }
+}
