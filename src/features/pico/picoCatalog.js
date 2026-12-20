@@ -253,9 +253,9 @@ export function getRoutePicoScene({ pathname, search, isAuthenticated, userName,
       state: 'progress_dashboard',
       careerSlug,
       title: 'Side-by-side comparison',
-      message: 'Compare median salaries, spread, and sample sizes across all four tech tracks.',
+      message: 'Compare two tracks by salary, open jobs and skills.',
       tips: [
-        'Switch survey years to see how sample sizes and medians changed.',
+        'Try Shared only to find skills that appear in both lists.',
         'Insufficient cohorts stay labeled honestly instead of guessing.',
       ],
       actions: [

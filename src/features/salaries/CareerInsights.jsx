@@ -74,7 +74,7 @@ export function CareerInsights({ careerSlug }) {
         <section className="salary-reading-notes" aria-label="Understanding this snapshot">
           <div><Globe2 size={20} aria-hidden="true" /><h3>Keep the context in view.</h3><p>{query.data.geographyLabel === 'Global' ? 'Global figures combine respondents across countries. They do not describe local or junior salaries.' : 'This view describes the selected geography and respondent group only.'}</p></div>
           <div><Info size={20} aria-hidden="true" /><h3>A median is a midpoint.</h3><p>Half the reported compensation values lie on each side of the median. It is not a personal salary estimate.</p></div>
-          <Link className="salary-context-link" to={`/salaries/compare${query.search}`}><span>See the wider picture<strong>Compare all four careers</strong></span><ArrowRight size={22} aria-hidden="true" /></Link>
+          <Link className="salary-context-link" to={`/salaries/compare?left=${career.learningLineSlug}`}><span>See the wider picture<strong>Compare two careers</strong></span><ArrowRight size={22} aria-hidden="true" /></Link>
         </section>
       </>}
     </SalaryRequestState>

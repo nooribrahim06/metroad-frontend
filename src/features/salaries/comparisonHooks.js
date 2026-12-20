@@ -1,33 +1,24 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { getCareerComparison } from './comparisonApi';
 
-const FILTER_KEYS = ['year', 'country'];
-
 export function useCareerComparison() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const filters = {
-    year: searchParams.get('year') ?? '',
-    country: searchParams.get('country') ?? '',
-  };
+  const [params, navigate] = useSearchParams();
+  const left = params.get('left') || 'backend';
+  const other = params.get('right');
+  const right = other && other !== left ? other : left === 'devops' ? 'frontend' : 'devops';
+  // Both orientations share a cache entry. Only track labels survive a pair change.
   const query = useQuery({
-    queryKey: ['salary-career-comparison', filters],
-    queryFn: ({ signal }) => getCareerComparison(filters, { signal }),
+    queryKey: ['career-comparison', ...[left, right].sort()],
+    queryFn: ({ signal }) => getCareerComparison({ left, right }, { signal }),
+    placeholderData: keepPreviousData,
     staleTime: 60_000,
+    retry: (attempt, error) => error.status !== 400 && attempt < 1,
   });
-
-  function applyFilters(values) {
-    const next = new URLSearchParams();
-    FILTER_KEYS.forEach((key) => {
-      if (values[key]) next.set(key, values[key]);
-    });
-    setSearchParams(next);
-  }
-
-  const search = new URLSearchParams();
-  FILTER_KEYS.forEach((key) => {
-    if (filters[key]) search.set(key, filters[key]);
-  });
-
-  return { ...query, filters, applyFilters, search: search.toString() ? `?${search}` : '' };
+  const data = query.isPlaceholderData ? null : query.data;
+  const sides = [left, right].map(slug => [data?.left, data?.right].find(item => item?.slug === slug));
+  return {
+    left, right, sides, tracks: query.data?.tracks ?? [], data, query,
+    change: (left, right) => navigate({ left, right }),
+  };
 }

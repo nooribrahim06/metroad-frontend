@@ -1,3 +1,4 @@
+import { comparisonFixture } from './comparisonFixture';
 import { delay, http, HttpResponse } from 'msw';
 import { insightFilterOptions, makeSalaryResponse, salaryFilters } from './fixtures';
 
@@ -31,6 +32,7 @@ const demoTechnologies = {
 };
 
 export const salaryHandlers = [
+  http.get('*/api/v1/insights/compare-careers', ({ request }) => HttpResponse.json(comparisonFixture(request))),
   http.get('*/api/v1/insights/filters', async () => {
     await delay(160);
     return HttpResponse.json(insightFilterOptions);
