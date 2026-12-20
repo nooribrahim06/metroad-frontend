@@ -1,6 +1,6 @@
 .admin-shell { display: grid; min-height: calc(100dvh - var(--header-height)); grid-template-columns: 16.5rem minmax(0, 1fr); background: #fff9fb; transition: grid-template-columns 180ms ease; }
 
-.admin-sidebar { position: sticky; top: var(--header-height); z-index: 30; display: flex; height: calc(100dvh - var(--header-height)); flex-direction: column; gap: .95rem; overflow-y: auto; overflow-x: hidden; padding: 1rem .85rem .95rem; border-right: 1px solid #eedce3; background: linear-gradient(180deg, #fff 0%, #fff9fb 60%, #fdf3f6 100%); scrollbar-width: thin; }
+.admin-sidebar { position: sticky; top: var(--header-height); z-index: 5; display: flex; height: calc(100dvh - var(--header-height)); flex-direction: column; gap: .95rem; overflow-y: auto; overflow-x: hidden; padding: 1rem .85rem .95rem; border-right: 1px solid #eedce3; background: linear-gradient(180deg, #fff 0%, #fff9fb 60%, #fdf3f6 100%); scrollbar-width: thin; }
 .admin-sidebar__top { display: flex; min-width: 0; width: 100%; align-items: center; gap: .45rem; }
 
 

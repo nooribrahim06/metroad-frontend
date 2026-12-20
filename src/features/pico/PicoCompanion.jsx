@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, ChevronRight, Lightbulb, MessageCircleMore, TrainFront, SquarePen, ArrowUp, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, Eye, EyeOff, ChevronRight, Lightbulb, MessageCircleMore, TrainFront, SquarePen, ArrowUp, Sparkles, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { useAuthSession } from '../../shared/auth/useAuthSession';
@@ -249,12 +249,12 @@ function PicoWidget({ profile, live, signedIn }) {
 
   return (
     <div className="pico-dock pet" data-open={drawerOpen} data-mini={minimized}
-      ref={pet.ref} style={pet.style} data-speech={showBubble ? pet.bubbleSide : undefined} aria-label="Pico interactive guide">
-      <button type="button" className="pet-avatar" {...pet.handlers}
+      ref={pet.ref} style={drawerOpen ? undefined : pet.style} data-speech={showBubble ? pet.bubbleSide : undefined} aria-label="Pico interactive guide">
+      {!minimized && <button type="button" className="pet-avatar" {...(drawerOpen ? {} : pet.handlers)}
         aria-expanded={drawerOpen} aria-controls={drawerOpen ? panelId : undefined}
         aria-label={drawerOpen ? 'Close Pico guide' : 'Open Pico guide'}
         onClick={event => {
-          if (event.detail && pet.moved.current) return;
+          if (!drawerOpen && event.detail && pet.moved.current) return;
           if (drawerOpen) setDrawerOpen(false);
           else openChat();
         }}>
@@ -262,11 +262,14 @@ function PicoWidget({ profile, live, signedIn }) {
           <PicoSprite state={waiting ? 'thinking' : drawerOpen && draft ? 'ai_coach' : !reaction && effectiveScrollDir === 'down' ? 'lets_go_running' : activeState}
             size={144} careerSlug={activeCareerSlug} decorative interactive />
         </span>
-      </button>
-      {!minimized && !drawerOpen && (
+      </button>}
+      {!drawerOpen && (
         <div className="pet-tools">
           <button title="Ask Pico" onClick={openChat}><MessageCircleMore /> Chat</button>
-          <button title="Minimize Pico" aria-label="Minimize Pico" onClick={() => setMinimized(true)}><ChevronDown /></button>
+          <button type="button" title={minimized ? 'Show Pico' : 'Hide Pico'}
+            aria-label={minimized ? 'Show Pico' : 'Hide Pico'} onClick={() => setMinimized(!minimized)}>
+            {minimized ? <Eye /> : <EyeOff />}
+          </button>
         </div>
       )}
       {showBubble && (

@@ -114,11 +114,13 @@ describe('Pico interactive character system', () => {
     await user.click(screen.getByRole('button', { name: 'Dismiss Pico message' }));
     expect(screen.queryByText('Perfect quiz score!')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Minimize Pico' }));
-    const restoredBtn = screen.getByRole('button', { name: 'Open Pico guide' });
+    await user.click(screen.getByRole('button', { name: 'Hide Pico' }));
+    expect(screen.queryByRole('button', { name: 'Open Pico guide' })).toBeNull();
+    expect(screen.getByTitle('Ask Pico')).toBeVisible();
     expect(window.localStorage.getItem('devatlas:pico-minimized')).toBe('true');
 
-    await user.click(restoredBtn);
+    await user.click(screen.getByRole('button', { name: 'Show Pico' }));
+    await user.click(screen.getByRole('button', { name: 'Open Pico guide' }));
     expect(window.localStorage.getItem('devatlas:pico-minimized')).toBe('false');
     expect(screen.getByRole('region', { name: 'Pico interactive guide panel' }).tagName).toBe('SECTION');
   });
