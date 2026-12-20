@@ -35,12 +35,12 @@ export function usePetPosition(preferLeft = false) {
   const dock = position ?? (preferLeft && viewport > 850 ? { right: viewport - 168, bottom: 48 } : null);
   return {
     ref, moved,
-    bubbleSide: viewport > 640 && dock?.right > viewport / 2 - 72 ? 'right' : 'left',
+    bubbleSide: Math.min(dock?.right ?? 12, viewport - 156) > viewport / 2 - 72 ? 'right' : 'left',
     style: dock ? { '--pet-right': dock.right + 'px', '--pet-bottom': dock.bottom + 'px' } : {},
     handlers: {
       onPointerDown(event) {
         moved.current = false;
-        if (event.button !== 0 || innerWidth <= 640) return;
+        if (event.button !== 0 || event.isPrimary === false) return;
         const box = ref.current.getBoundingClientRect();
         drag.current = { right: innerWidth - box.right, bottom: innerHeight - box.bottom, x: event.clientX, y: event.clientY };
         event.currentTarget.setPointerCapture?.(event.pointerId);

@@ -9,7 +9,11 @@
   bottom: clamp(12px, var(--pet-bottom, 24px), 100dvh - 330px);
   z-index: 80;
 }
-.pet[data-open=false] { --width: 144px; }
+.pet[data-open=false] {
+  --width: 144px;
+  /* Reserve the toolbar height and gap below the draggable mascot. */
+  padding-bottom: 62px;
+}
 .pet[data-open=true] { bottom: clamp(12px,var(--pet-bottom,24px),100dvh - 686px); }
 .pet[data-mini=true] { --width: 144px; bottom: clamp(12px,var(--pet-bottom,24px),100dvh - 156px); }
 .pet button {
@@ -29,6 +33,7 @@
 .pet button svg { vertical-align: middle; }
 .pet .pet-avatar { padding: 0; line-height: 0; touch-action: none; cursor: grab; margin-bottom: -9px; }
 .pet-avatar:active { cursor: grabbing; }
+.pet[data-open=true] .pet-avatar { cursor: pointer; }
 .pet-avatar img { pointer-events: none; }
 .pet-avatar .pico-sprite__halo { display: none; }
 .pet-tools, .pet-bubble, .pet-chat {
@@ -43,6 +48,9 @@
   font-family: var(--font-body, inherit);
 }
 .pet-tools {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
   display: flex;
   padding: 4px;
   gap: 4px;
@@ -114,7 +122,13 @@
   from { opacity: 0; transform: scale(.94) rotate(-2deg); }
 }
 @media (max-width: 640px) {
-  .pet-bubble { width: min(302px, 100vw - 174px); padding: 10px 12px; font-size: 13px; }
+  .pet-bubble {
+    width: min(302px, max(var(--pet-x), 100vw - 144px - var(--pet-x)) - 16px);
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .pet[data-speech] .pet-bubble { max-height: 145px; overflow-y: auto; overflow-wrap: anywhere; }
+  .pet[data-speech] .pet-bubble::before, .pet[data-speech] .pet-bubble::after { display: none; }
 }
 @media (max-height: 500px) {
   .pet-bubble { top: 10dvh; right: calc(50% + 12dvh); }
@@ -274,8 +288,15 @@
   .pet-ideas button:hover { color: var(--berry); }
 }
 @media (max-width: 640px) {
-  .pico-dock.pet { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
-  .pet[data-open=true] { width: calc(100% - 24px); }
+  .pico-dock.pet[data-open=false] {
+    --pet-x: clamp(12px, var(--pet-right, 12px), 100vw - 156px);
+    right: var(--pet-x);
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+  .pet[data-open=false] .pet-avatar { user-select: none; -webkit-touch-callout: none; }
+  .pet-tools button { min-width: 48px; min-height: 48px; }
+  .pet-tools { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .pico-dock.pet[data-open=true] { width: calc(100% - 24px); right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
   .pet-chat { height: min(560px,100dvh - 156px - max(12px, env(safe-area-inset-bottom))); }
   .pet-chat input { font-size: 16px; }
 }
