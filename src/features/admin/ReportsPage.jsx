@@ -193,7 +193,12 @@ export function ReportsPage({ embedded = false }) {
         ...tooltipStyle,
         padding: [9, 13],
         trigger: 'item',
-        confine: true,
+        confine: false,
+        appendToBody: true,
+        position: (_point, _params, _dom, _rect, size) => [
+          Math.round((size.viewSize[0] - size.contentSize[0]) / 2),
+          -(size.contentSize[1] - 16),
+        ],
         formatter: () => {
           const pctLabel = rate == null ? '—' : `${number(rate, 2)}%`;
           return `<div class="report-echart-tip"><div class="report-echart-tip__head"><span class="report-echart-tip__dot" style="background:#2c6f78"></span><strong>Activation rate</strong></div><div class="report-echart-tip__row"><span>Active</span><b>${escapeHtml(number(activeMetrics?.activeAccounts))}</b></div><div class="report-echart-tip__row"><span>Inactive</span><b>${escapeHtml(number(activeMetrics?.inactiveAccounts))}</b></div><div class="report-echart-tip__row"><span>Total</span><b>${escapeHtml(number(activeMetrics?.totalAccounts))}</b></div><small>${escapeHtml(pctLabel)} of registered accounts enabled</small></div>`;
