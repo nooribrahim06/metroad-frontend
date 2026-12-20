@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import './shared-components.css';
 
-export function Select({ id: suppliedId, label, value, defaultValue, options, onChange, helperText, error, disabled = false, name, className = '', searchable = false, ...props }) {
+export function Select({ id: suppliedId, label, value, defaultValue, options, onChange, helperText, error, disabled = false, name, className = '', searchable = false, fitViewport = false, ...props }) {
   const generatedId = useId();
   const id = suppliedId ?? `select-${generatedId}`;
   const [internalValue, setInternalValue] = useState(defaultValue ?? options[0]?.value);
@@ -17,6 +17,28 @@ export function Select({ id: suppliedId, label, value, defaultValue, options, on
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [filterText, setFilterText] = useState('');
+  const [placement, setPlacement] = useState({});
+  useEffect(() => {
+    if (!open || !fitViewport) return;
+    function measure() {
+      const rect = trigger.current.getBoundingClientRect();
+      const above = rect.top - 10;
+      const below = window.innerHeight - rect.bottom - 10;
+      const flip = below < 220 && above > below;
+      setPlacement({
+        top: flip ? 'auto' : 'calc(100% + 4px)',
+        bottom: flip ? 'calc(100% + 4px)' : 'auto',
+        maxHeight: Math.max(0, flip ? above : below),
+      });
+    }
+    measure();
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', measure, true);
+    return () => {
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', measure, true);
+    };
+  }, [fitViewport, open]);
   const selected = options.findIndex((option) => String(option.value) === String(currentValue));
   const visibleIndices = useMemo(() => options.map((option, index) => ({ option, index }))
     .filter(({ option }) => !searchable || !filterText || String(option.label).toLocaleLowerCase().includes(filterText.toLocaleLowerCase()))
@@ -40,8 +62,15 @@ export function Select({ id: suppliedId, label, value, defaultValue, options, on
   }, [open]);
 
   useEffect(() => {
-    if (open) document.getElementById(`${id}-option-${active}`)?.scrollIntoView?.({ block: 'nearest' });
-  }, [open, active, id]);
+    if (open && fitViewport) {
+      const item = document.getElementById(`${id}-option-${active}`);
+      const menu = item?.parentElement;
+      if (!menu) return;
+      const offset = item.getBoundingClientRect().top - menu.getBoundingClientRect().top;
+      if (offset < 0) menu.scrollTop += offset;
+      else if (offset + item.offsetHeight > menu.clientHeight) menu.scrollTop += offset + item.offsetHeight - menu.clientHeight;
+    } else if (open) document.getElementById(`${id}-option-${active}`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, active, id, fitViewport]);
 
   function choose(index) {
     if (unavailable || !options[index] || options[index].disabled) return;
@@ -102,7 +131,7 @@ export function Select({ id: suppliedId, label, value, defaultValue, options, on
     {name && <input type="hidden" name={name} value={currentValue ?? ''} disabled={disabled} />}
     {error && <p id={`${id}-error`} className="select-field__error">{error}</p>}
     {helperText && <p id={`${id}-help`} className="select-field__help">{helperText}</p>}
-    {open && <div className="select-field__menu-wrap">
+    {open && <div className="select-field__menu-wrap" style={fitViewport ? placement : undefined}>
       {searchable && <div className="select-field__search-wrap"><input ref={searchInput} type="search" className="select-field__search"
         aria-label={`Search ${label.toLowerCase()}`} placeholder={`Search ${label.toLowerCase()}…`} value={filterText}
         onChange={(event) => { setFilterText(event.target.value); const next = options.findIndex((option) => !option.disabled && String(option.label).toLocaleLowerCase().includes(event.target.value.toLocaleLowerCase())); if (next >= 0) setActive(next); }}

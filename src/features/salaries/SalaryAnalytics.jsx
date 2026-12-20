@@ -1,403 +1,96 @@
-import { useState } from 'react';
-import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, CalendarDays, ChevronDown, CircleDollarSign, Database, Layers3, SlidersHorizontal, TrendingUp, Users } from 'lucide-react';
-import {
-  Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, LabelList, Line,
-  ResponsiveContainer, Tooltip, XAxis, YAxis,
-} from 'recharts';
-import { EmptyState, ErrorState, LoadingState, PageContainer, Select } from '../../shared/components';
-import { formatNumber, formatSalary } from './format';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CalendarDays, Database, X } from 'lucide-react';
+import { EmptyState, ErrorState, LoadingState, PageContainer } from '../../shared/components';
 import { useSalaryAnalytics } from './analyticsHooks';
 import { useInsightFilters } from './insightFiltersHooks';
 import { makeInsightFilterOptions } from './insightFiltersApi';
-import { TechnologyIcon } from './components/TechnologyIcon';
-import { technologyIconUrl } from './components/technologyIconRegistry';
 import { usePico } from '../pico';
+import { getPicoAssetUrls } from '../pico/picoCatalog';
+import { formatSalary } from './format';
+import { AnalyticsToolbar } from './components/AnalyticsToolbar';
+import { Distribution, Experience, Technologies, Trend } from './components/AnalyticsCharts';
 import './salary-analytics.css';
 
-const shortSalary = (value) => typeof value !== 'number' || !Number.isFinite(value) ? ''
-  : value === 0 ? '$0' : `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(value / 1000)}k`;
+const jokes = ['Wait, you guys get paid?', 'I asked for a raise. They raised my workload.', 'My salary expectations? Somewhere between P75 and a private island.'];
 
-function salaryAxis(maxValue) {
-  const step = maxValue <= 30_000 ? 5_000 : maxValue <= 100_000 ? 10_000
-    : maxValue <= 200_000 ? 25_000 : maxValue <= 500_000 ? 50_000 : 100_000;
-  const max = Math.max(step, Math.ceil(maxValue / step) * step);
-  return { max, ticks: Array.from({ length: Math.floor(max / step) + 1 }, (_, index) => index * step) };
-}
-
-function percentageAxis(maxValue) {
-  const step = maxValue <= 25 ? 5 : maxValue <= 60 ? 10 : 20;
-  const max = Math.min(100, Math.max(step, Math.ceil(maxValue / step) * step));
-  return { max, ticks: Array.from({ length: Math.floor(max / step) + 1 }, (_, index) => index * step) };
-}
-
-function FilterPanel({ filters, options, onApply }) {
-  const [draft, setDraft] = useState(filters);
-  function changeFilter(key, value) {
-    setDraft((current) => ({ ...current, [key]: value }));
+function Hero({ joke, setJoke, years, onTell }) {
+  const last = useRef(null);
+  useEffect(() => {
+    if (!joke) return;
+    const timer = setTimeout(() => setJoke(null), 5000);
+    return () => clearTimeout(timer);
+  }, [joke, setJoke]);
+  function tellJoke() {
+    onTell();
+    const choices = jokes.filter(line => line !== last.current);
+    last.current = choices[Math.floor(Math.random()*choices.length)];
+    setJoke(last.current);
   }
-  const selectFields = [
-    { key: 'year', label: 'Survey year', options: options.year },
-    { key: 'country', label: 'Country', options: options.country },
-    { key: 'role', label: 'Career role', options: options.role },
-    { key: 'technology', label: 'Technology', options: options.technology },
-    { key: 'orgSize', label: 'Organization size', options: options.orgSize },
-  ];
-  return <form className="analytics-filters" onSubmit={(event) => { event.preventDefault(); onApply(draft); }}>
-    <div className="analytics-filters__top">
-      <div className="analytics-filters__heading"><span className="analytics-filters__icon"><SlidersHorizontal size={18} aria-hidden="true" /></span><div><h2>Filter the cohort</h2><p>Refine every chart and insight below.</p></div></div>
-      <div className="analytics-filter-actions">
-        <button type="button" className="analytics-filter-reset" disabled={!Object.values(draft).some(Boolean)} onClick={() => { const empty = Object.fromEntries(selectFields.map(({ key }) => [key, ''])); setDraft(empty); onApply(empty); }}>Reset</button>
-        <button type="submit"><SlidersHorizontal size={16} aria-hidden="true" /> Apply filters</button>
-      </div>
-    </div>
-    <div className="analytics-filter-grid">
-      {selectFields.map(({ key, label, options }) => <Select key={key} className="analytics-filter-select"
-        label={label} value={draft[key]} options={options} searchable onChange={(value) => changeFilter(key, value)} />)}
-    </div>
-  </form>;
-}
-
-function Panel({ title, subtitle, icon: Icon, className = '', children }) {
-  return <section className={`analytics-panel ${className}`}>
-    <div className="analytics-panel__heading"><div className="analytics-panel__icon"><Icon size={18} aria-hidden="true" /></div><div><h2>{title}</h2><p>{subtitle}</p></div></div>
-    {children}
-  </section>;
-}
-
-function ChartDetails({ id, children }) {
-  const [expanded, setExpanded] = useState(false);
-  return <>
-    <button type="button" className="analytics-details-toggle" aria-expanded={expanded} aria-controls={id}
-      onClick={() => setExpanded((value) => !value)}>
-      <span>{expanded ? 'Hide details' : 'Show details'}</span>
-      <ChevronDown size={16} aria-hidden="true" />
-    </button>
-    <div id={id} className={`analytics-details${expanded ? ' is-expanded' : ''}`} aria-hidden={!expanded}>
-      <div className="analytics-details__content">{children}</div>
-    </div>
-  </>;
-}
-
-function validTrendPoints(years = []) {
-  return years.filter((point) => !point.suppressed && Number.isFinite(point.medianSalary))
-    .slice().sort((a, b) => a.year - b.year);
-}
-
-function trendChange(points, selectedYear = '') {
-  const selectedIndex = selectedYear ? points.findIndex((point) => point.year === Number(selectedYear)) : -1;
-  if (selectedYear && selectedIndex <= 0) return null;
-  const first = selectedYear ? points[selectedIndex - 1] : points[0];
-  const last = selectedYear ? points[selectedIndex] : points.at(-1);
-  if (points.length < 2 || !first || !last || first.medianSalary <= 0) return null;
-  const change = ((last.medianSalary - first.medianSalary) / first.medianSalary) * 100;
-  return { first, last, change, up: change >= 0 };
-}
-
-function TrendSparkline({ points }) {
-  if (!points.length) return <div className="analytics-hero-card__chart-empty">Trend data will appear with the selected cohort.</div>;
-  const values = points.map((point) => point.medianSalary);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const spread = max - min || Math.max(1, max * .08);
-  const coordinates = points.map((point, index) => ({
-    x: points.length === 1 ? 166 : 12 + (index / (points.length - 1)) * 308,
-    y: 76 - ((point.medianSalary - min) / spread) * 52,
-  }));
-  const line = coordinates.reduce((path, point, index) => {
-    if (index === 0) return `M ${point.x} ${point.y}`;
-    const previous = coordinates[index - 1];
-    const controlOffset = (point.x - previous.x) / 3;
-    return `${path} C ${previous.x + controlOffset} ${previous.y}, ${point.x - controlOffset} ${point.y}, ${point.x} ${point.y}`;
-  }, '');
-  const area = `${line} L ${coordinates.at(-1).x} 86 L ${coordinates[0].x} 86 Z`;
-  return <svg className="analytics-hero-card__sparkline" viewBox="0 0 332 94" role="img" aria-label={`Median salary trend from ${points[0].year} through ${points.at(-1).year}`}>
-    <defs><linearGradient id="analytics-sparkline-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--color-primary)" stopOpacity=".28" /><stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0" /></linearGradient></defs>
-    <path d={area} fill="url(#analytics-sparkline-fill)" />
-    <path className="analytics-hero-card__sparkline-line" d={line} fill="none" stroke="var(--color-primary)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    {coordinates.map((point, index) => <circle key={points[index].year} cx={point.x} cy={point.y} r="5" fill="var(--color-primary)" stroke="white" strokeWidth="2.5"><title>{points[index].year}: {formatSalary(points[index].medianSalary)}</title></circle>)}
-  </svg>;
-}
-
-function AnalyticsHero({ data, selectedYear }) {
-  const median = data?.distribution && !data.distribution.suppressed && Number.isFinite(data.distribution.median)
-    ? data.distribution.median : null;
-  const trendPoints = validTrendPoints(data?.trend?.years ?? []);
-  const change = trendChange(trendPoints, selectedYear);
-  return <header className="analytics-hero">
-    <div className="analytics-hero__copy">
-      <p className="analytics-eyebrow"><span /> CAREER INSIGHTS</p>
+  return <header className="ci-hero">
+    <div className="ci-copy"><p className="ci-eyebrow">Career insights</p>
       <h1>Salary, with <em>context.</em></h1>
-      <p className="analytics-hero__description">Explore real compensation and technology trends from surveyed developers, and see how they change by role, experience and region.</p>
-      <div className="analytics-context">
-        <span><Database size={16} aria-hidden="true" /> Real survey data</span>
-        <span><Users size={16} aria-hidden="true" /> 50K+ respondents</span>
-        <span><CalendarDays size={16} aria-hidden="true" /> 2024–2026</span>
-      </div>
+      <p className="ci-intro">Explore how developer pay changes with experience, technology and location.</p>
+      <div className="ci-meta"><span><Database size={16}/> Developer survey</span>{years.length > 0 && <span><CalendarDays size={16}/>{Math.min(...years)}{years.length>1 && '–'+Math.max(...years)}</span>}</div>
     </div>
-    <div className="analytics-hero__visual" aria-label="Featured salary insight">
-      <article className="analytics-hero-card">
-        <div className="analytics-hero-card__header">
-          <span className="analytics-hero-card__icon"><TrendingUp size={23} aria-hidden="true" /></span>
-          <div className="analytics-hero-card__metric"><span>Median salary{selectedYear ? ` · ${selectedYear}` : ''}</span><strong className="analytics-hero-card__value">{median === null ? '—' : formatSalary(median)}</strong></div>
-          {change && <div className="analytics-hero-card__growth"><strong className={change.up ? '' : 'is-negative'}>{change.up ? '+' : '−'}{Math.abs(change.change).toFixed(1)}%</strong><span>vs. {change.first.year}</span></div>}
-        </div>
-        <TrendSparkline points={trendPoints} />
-      </article>
+    <div className="ci-stage">
+      <div className="ci-board" aria-hidden="true"><div className="ci-board-face"><div className="ci-board-rule"/><div className="ci-board-graphics">
+        <div className="ci-donut"/><div className="ci-board-bars">{[32,55,44,76,97].map(h => <i key={h} style={{height:h+'%'}}/>)}</div>
+      </div><div className="ci-board-lines"><i/><i/><i/></div></div></div>
+      <button className="ci-pico" aria-label="Hear a joke from Pico" onClick={tellJoke}><img src={getPicoAssetUrls('pointing',512).webp} alt="" /></button>
+      {joke && <div className="ci-joke"><span role="status">{joke}</span><button aria-label="Dismiss joke" onClick={() => setJoke(null)}><X size={16}/></button></div>}
     </div>
   </header>;
 }
 
-function SalaryTooltip({ active, payload, label }) {
-  if (!active || !payload?.length) return null;
-  const row = payload[0].payload;
-  return <div className="analytics-tooltip"><strong>{row.bracketLabel ? `Experience ${row.bracketLabel}` : `Survey ${label}`}</strong>
-    <span>{row.suppressed ? 'Insufficient data' : `${formatSalary(row.medianSalary ?? row.chartSalary)} median salary`}</span>
-    <small>{formatNumber(row.sampleSize)} respondents{row.suppressed ? ' · value suppressed' : ''}</small>
-  </div>;
-}
-
-function TechnologyTooltip({ active, payload }) {
-  if (!active || !payload?.length) return null;
-  const row = payload[0].payload;
-  return <div className="analytics-tooltip"><strong>{row.techName}</strong>
-    <span>{row.percentage}% of category respondents</span>
-    <small>{formatNumber(row.respondents)} respondents · {formatNumber(row.denominator)} answered</small>
-  </div>;
-}
-
-function PercentilePanel({ data }) {
-  const { p25, median, p75, sampleSize, suppressed } = data;
-  const hasPercentiles = p25 !== null && median !== null && p75 !== null;
-  const position = (value) => p75 > 0 && value !== null ? `${Math.max(0, Math.min(100, (value / p75) * 100))}%` : '0%';
-  const range = { left: position(p25), width: p75 > 0 && p25 !== null ? `${Math.max(0, 100 - (p25 / p75) * 100)}%` : '100%' };
-  return <Panel title="Salary distribution" subtitle="Annual compensation · USD" icon={CircleDollarSign} className="analytics-panel--distribution">
-    {suppressed ? <div className="analytics-suppressed"><strong>Not enough responses</strong><span>Reliable salary statistics are hidden for this cohort.</span></div>
-      : <div className="analytics-percentiles">
-        <div className="analytics-percentile-values"><div><span>25th percentile</span><strong>{formatSalary(p25)}</strong></div><div className="is-median"><span>Median</span><strong>{formatSalary(median)}</strong></div><div><span>75th percentile</span><strong>{formatSalary(p75)}</strong></div></div>
-        <div className="analytics-percentile-plot">{hasPercentiles ? <>
-          <div className="analytics-range" role="img" aria-label={`Interquartile range from ${formatSalary(p25)} to ${formatSalary(p75)}; median ${formatSalary(median)}`}>
-            <span className="analytics-range__line" style={{ left: range.left, width: range.width }} /><span className="analytics-range__median" style={{ left: position(median) }} />
-          </div>
-          <div className="analytics-range-labels"><span style={{ left: position(p25) }}>P25</span><span style={{ left: position(median) }}>Median</span><span style={{ left: '100%' }}>P75</span></div>
-          <div className="analytics-range-scale"><span>$0</span><span>{formatSalary(p75)}</span></div>
-        </> : <p className="analytics-range-note">Percentile plot unavailable for this response.</p>}</div>
-      </div>}
-    <ChartDetails id="distribution-chart-details">
-      <div className="analytics-detail-summary">
-        <span><Users size={15} aria-hidden="true" /><strong>{formatNumber(sampleSize)}</strong> respondents{suppressed ? ' · values suppressed for sample size' : ''}</span>
-      </div>
-    </ChartDetails>
-  </Panel>;
-}
-
-function KeyTakeawayPanel({ data }) {
-  const distribution = data.distribution;
-  const change = trendChange(validTrendPoints(data.trend?.years));
-  return <Panel title="Key takeaway" subtitle="What stands out in this cohort" icon={Activity} className="analytics-panel--takeaway">
-    {distribution.suppressed || distribution.median === null
-      ? <div className="analytics-takeaway__empty"><strong>Not enough responses</strong><span>Salary details are hidden until the cohort has enough responses.</span></div>
-      : <>
-        <p className="analytics-takeaway__lead">The cohort median is <strong>{formatSalary(distribution.median)}</strong>.</p>
-        {distribution.p25 !== null && distribution.p75 !== null && <p className="analytics-takeaway__range">The middle half of responses falls between <strong>{formatSalary(distribution.p25)}</strong> and <strong>{formatSalary(distribution.p75)}</strong>.</p>}
-        <ChartDetails id="takeaway-details">
-        <div className="analytics-detail-summary">
-          <span><Users size={15} aria-hidden="true" /><strong>{formatNumber(distribution.sampleSize)}</strong> respondents</span>
-          {change && <span className="analytics-change"><span className={`analytics-change__value ${change.up ? 'is-positive' : 'is-negative'}`}>{change.up ? <ArrowUpRight size={15} aria-hidden="true" /> : <ArrowDownRight size={15} aria-hidden="true" />}{Math.abs(change.change).toFixed(1)}%</span><small>from {change.first.year} to {change.last.year}</small></span>}
-        </div>
-        </ChartDetails>
-      </>}
-  </Panel>;
-}
-
-function ChartEmpty({ children = 'No data is available for these filters.' }) {
-  return <div className="analytics-chart-empty">{children}</div>;
-}
-
-function ExperiencePanel({ data }) {
-  const rows = data.groups.map((group) => ({ ...group, chartSalary: group.suppressed ? null : group.medianSalary }));
-  const axis = salaryAxis(Math.max(0, ...rows.map((row) => row.chartSalary ?? 0)));
-  const labelWidth = Math.max(58, ...rows.map((row) => String(row.bracketLabel).length * 8 + 16));
-  return <Panel title="Salary by experience" subtitle="Median annual USD by experience bracket" icon={BarChart3} className="analytics-panel--experience">
-    {rows.length ? <div className="analytics-chart">
-      <ResponsiveContainer width="100%" height={Math.max(200, rows.length * 40)}>
-        <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 62, left: 4, bottom: 0 }} barCategoryGap="34%">
-          <CartesianGrid horizontal={false} stroke="var(--color-border)" strokeDasharray="3 5" />
-          <XAxis type="number" domain={[0, axis.max]} ticks={axis.ticks} tickFormatter={shortSalary} tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }} axisLine={false} tickLine={false} />
-          <YAxis type="category" dataKey="bracketLabel" width={labelWidth} interval={0} reversed tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }} axisLine={false} tickLine={false} />
-          <Tooltip content={<SalaryTooltip />} />
-          <Bar dataKey="chartSalary" radius={[0, 5, 5, 0]} isAnimationActive animationDuration={650}>
-            {rows.map((row) => <Cell key={row.bracketId} fill={row.chartSalary === null ? 'var(--color-border-strong)' : 'var(--color-primary)'} />)}
-            <LabelList dataKey="chartSalary" position="right" formatter={(value) => value == null ? '' : shortSalary(value)} fill="var(--color-text)" fontSize={10} />
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    </div> : <ChartEmpty />}
-    {rows.length > 0 && <ChartDetails id="experience-chart-details">
-    <div className="analytics-data-list analytics-data-list--experience" aria-label="Experience group details">
-      {rows.map((row) => <div key={row.bracketId}>
-        <strong>{row.bracketLabel}{row.seniorityLabel ? ` · ${row.seniorityLabel}` : ''}</strong>
-        <span>{row.suppressed ? 'Insufficient data' : formatSalary(row.medianSalary)} · {formatNumber(row.sampleSize)} respondents</span>
-      </div>)}
-    </div>
-    </ChartDetails>}
-  </Panel>;
-}
-
-function TrendPanel({ data }) {
-  const rows = data.years.map((point) => ({ ...point, chartSalary: point.suppressed ? null : point.medianSalary }));
-  const axis = salaryAxis(Math.max(0, ...rows.map((row) => row.chartSalary ?? 0)));
-  const valueLabelInset = Math.max(14, ...rows.map((row) => shortSalary(row.chartSalary).length * 7 + 10));
-  return <Panel title="Salary trend" subtitle="Median annual compensation over survey years" icon={Activity} className="analytics-panel--trend">
-    {rows.length ? <div className="analytics-chart">
-      <ResponsiveContainer width="100%" height={220}>
-        <ComposedChart data={rows} margin={{ top: 26, right: 16, left: 2, bottom: 0 }}>
-          <defs>
-            <linearGradient id="salary-trend-area" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="#a51f49" stopOpacity=".26" />
-              <stop offset="100%" stopColor="#a51f49" stopOpacity=".035" />
-            </linearGradient>
-          </defs>
-          <CartesianGrid vertical={false} stroke="var(--color-border)" strokeDasharray="3 5" />
-          <XAxis dataKey="year" padding={{ left: valueLabelInset, right: 10 }} interval="preserveStartEnd" minTickGap={24} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
-          <YAxis width={52} domain={[0, axis.max]} ticks={axis.ticks} tickFormatter={shortSalary} tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }} axisLine={false} tickLine={false} />
-          <Tooltip content={<SalaryTooltip />} />
-          <Area type="monotone" dataKey="chartSalary" baseValue={0} stroke="none" fill="url(#salary-trend-area)" fillOpacity={1} connectNulls={false} isAnimationActive animationDuration={650} />
-          <Line type="monotone" dataKey="chartSalary" stroke="var(--color-primary)" strokeWidth={3} connectNulls={false} dot={{ r: 4, fill: 'var(--color-primary)' }} activeDot={{ r: 7 }} isAnimationActive animationDuration={700}>
-            <LabelList dataKey="chartSalary" position="top" offset={10} formatter={(value) => value == null ? '' : shortSalary(value)} fill="var(--color-text)" fontSize={11} />
-          </Line>
-        </ComposedChart>
-      </ResponsiveContainer>
-    </div> : <ChartEmpty />}
-    {rows.length > 0 && <ChartDetails id="salary-trend-details">
-    <div className="analytics-data-list analytics-data-list--years" aria-label="Salary trend details">
-      {rows.map((row) => <div key={row.year}>
-        <strong>{row.year}</strong>
-        <span>{row.suppressed ? 'Salary suppressed' : formatSalary(row.medianSalary)} · {formatNumber(row.sampleSize)} respondents</span>
-      </div>)}
-    </div>
-    </ChartDetails>}
-  </Panel>;
-}
-
-function wrapTechnologyLabel(value, maxLength = 14) {
-  const lines = [];
-  let line = '';
-  for (const word of String(value).trim().split(/\s+/)) {
-    if (word.length > maxLength) {
-      if (line) lines.push(line);
-      line = '';
-      for (let index = 0; index < word.length; index += maxLength) {
-        const chunk = word.slice(index, index + maxLength);
-        if (index + maxLength < word.length) lines.push(chunk);
-        else line = chunk;
-      }
-    } else if (line && line.length + word.length + 1 > maxLength) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = line ? `${line} ${word}` : word;
-    }
-  }
-  if (line) lines.push(line);
-  return lines.length ? lines : [String(value)];
-}
-
-function TechnologiesPanel({ data }) {
-  const rows = data.technologies;
-  const axis = percentageAxis(Math.max(0, ...rows.map((row) => row.percentage)));
-  const maxLabelLines = Math.max(1, ...rows.map((row) => wrapTechnologyLabel(row.techName).length));
-  const categoryHeight = Math.max(36, maxLabelLines * 16);
-  const TechnologyTick = ({ x, y, payload }) => {
-    const row = rows.find((item) => item.techName === payload.value);
-    const iconUrl = technologyIconUrl(row?.slug, payload.value);
-    const lines = wrapTechnologyLabel(payload.value);
-    return <g transform={`translate(${x},${y})`}>
-      <title>{payload.value}</title>
-      {iconUrl ? <image href={iconUrl} x={-128} y={-8} width={16} height={16} /> : <>
-        <circle cx={-120} cy={0} r={8} fill="var(--color-accent-soft)" />
-        <text x={-120} y={4} textAnchor="middle" fill="var(--color-primary)" fontSize={10}>{String(payload.value).slice(0, 1)}</text>
-      </>}
-      <text x={-104} y={4 - ((lines.length - 1) * 6)} textAnchor="start" fill="var(--color-text)" fontSize={11}>
-        {lines.map((line, index) => <tspan key={`${payload.value}-${index}`} x={-104} dy={index === 0 ? 0 : 12}>{line}</tspan>)}
-      </text>
-    </g>;
-  };
-  return <Panel title="Top technologies" subtitle="Respondents who have worked with each technology" icon={Layers3} className="analytics-panel--wide">
-    {rows.length ? <div className="analytics-chart analytics-chart--tech">
-      <ResponsiveContainer width="100%" height={Math.max(220, rows.length * categoryHeight)}>
-        <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 54, left: 8, bottom: 0 }} barCategoryGap="30%">
-          <CartesianGrid horizontal={false} stroke="var(--color-border)" strokeDasharray="3 5" />
-          <XAxis type="number" domain={[0, axis.max]} ticks={axis.ticks} tickFormatter={(value) => `${value}%`} tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }} axisLine={false} tickLine={false} />
-          <YAxis type="category" dataKey="techName" width={136} interval={0} tick={<TechnologyTick />} axisLine={false} tickLine={false} />
-          <Tooltip content={<TechnologyTooltip />} />
-          <Bar dataKey="percentage" fill="var(--color-primary)" radius={[0, 5, 5, 0]} isAnimationActive animationDuration={650}>
-            <LabelList dataKey="percentage" position="right" formatter={(value) => `${value}%`} fill="var(--color-text)" fontSize={11} />
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    </div> : <ChartEmpty>No technologies match this cohort.</ChartEmpty>}
-    {rows.length > 0 && <ChartDetails id="technology-chart-details">
-      <div className="analytics-data-list analytics-data-list--technologies" aria-label="Technology respondent counts">
-      {rows.map((item) => <div key={item.techId}>
-        <strong><TechnologyIcon slug={item.slug} name={item.techName} category={item.category} />{item.techName}</strong>
-        <span>{formatNumber(item.respondents)} / {formatNumber(item.denominator)} respondents</span>
-      </div>)}
-      </div>
-      <p className="analytics-caption"><strong>{formatNumber(data.cohortSize)}</strong> respondents in cohort. Percentages use category-specific denominators; hover over a bar for counts.</p>
-    </ChartDetails>}
-  </Panel>;
-}
-
-function AnalyticsContent({ data }) {
-  return <div className="analytics-grid">
-    <PercentilePanel data={data.distribution} />
-    <KeyTakeawayPanel data={data} />
-    <ExperiencePanel data={data.experience} />
-    <TrendPanel data={data.trend} />
-    <TechnologiesPanel data={data.technologies} />
-  </div>;
-}
-
-function AnalyticsState({ query }) {
-  if (query.isPending) return <LoadingState message="Loading salary and career analytics…" />;
-  if (query.error) return <ErrorState title="Analytics could not be loaded" message={query.error.message} error={query.error} onRetry={() => query.refetch()} />;
-  if (!query.data) return <EmptyState title="No analytics available" explanation="Try a different cohort or clear some filters." />;
-  return <AnalyticsContent data={query.data} />;
+function Section({ query, title, kind, children }) {
+  return <section className={'ci-panel ci-'+kind} aria-label={title} aria-busy={query.isFetching}>
+    {query.error ? <ErrorState title={title+' could not be loaded'} error={query.error} message={query.error.message} onRetry={query.refetch} />
+      : query.isPending ? <LoadingState message={'Loading '+title.toLowerCase()+'…'} />
+      : !query.data ? <EmptyState title="No data available" explanation="Try a different cohort." />
+      : children(query.data)}
+    {query.isPlaceholderData && <div className="ci-updating" role="status">Updating {title.toLowerCase()}…</div>}
+  </section>;
 }
 
 export function SalaryAnalytics() {
-  const query = useSalaryAnalytics();
-  const filterQuery = useInsightFilters();
-  const { react } = usePico();
-  const filterOptions = filterQuery.data ? makeInsightFilterOptions(filterQuery.data) : null;
-  const requestError = filterQuery.error ?? query.error;
+  const { filters, change, trend, distribution, experience, technologies } = useSalaryAnalytics();
+  const catalog = useInsightFilters();
+  const options = useMemo(() => catalog.data && makeInsightFilterOptions(catalog.data), [catalog.data]);
+  const years = catalog.data?.years ?? [];
+  const [joke, setJoke] = useState(null);
+  const { react, minimized, drawerOpen, reaction, clearReaction } = usePico();
+  const current = JSON.stringify(filters);
+  const announced = useRef(current);
+  const cooldown = useRef(0);
+  const median = distribution.data?.suppressed || distribution.isPlaceholderData || distribution.error ? null : distribution.data?.median;
+  const settling = [distribution, experience, technologies, trend].some(query => query.isFetching || query.isError);
+  useEffect(() => {
+    if (announced.current === current || settling) return;
+    if (joke || minimized || drawerOpen || reaction || !Number.isFinite(median) || Date.now() < cooldown.current) {
+      announced.current = current;
+      return;
+    }
+    const timer = setTimeout(() => {
+      announced.current = current;
+      cooldown.current = Date.now()+60_000;
+      react({ state: 'progress_dashboard', title: 'Cohort median', message: 'Half of this cohort earned '+formatSalary(median)+' or less per year.', durationMs: 4500 });
+    }, 750);
+    return () => clearTimeout(timer);
+  }, [current, settling, joke, minimized, drawerOpen, reaction, median, react]);
 
-  function applyAnalyticsFilters(nextFilters) {
-    query.applyFilters(nextFilters);
-    const activeCount = Object.values(nextFilters).filter(Boolean).length;
-    react({
-      state: activeCount ? 'progress_dashboard' : 'ai_coach',
-      title: activeCount ? `Applied ${activeCount} filter${activeCount > 1 ? 's' : ''}` : 'Cleared analytics filters',
-      message: activeCount
-        ? 'Charts and percentiles refreshed for your selected cohort.'
-        : 'Showing overall global developer survey figures.',
-      openBubble: false,
-      durationMs: 3800,
-    });
-  }
+  function toggle(key, value) { change(key, value === filters[key] ? '' : value); }
   return <PageContainer className="salary-analytics-page">
-    <AnalyticsHero data={query.data} selectedYear={query.filters.year} />
-    {requestError ? <ErrorState
-      title={filterQuery.error ? 'Filter options could not be loaded' : 'Analytics could not be loaded'}
-      message={requestError.message}
-      error={requestError}
-      onRetry={() => (filterQuery.error ? filterQuery.refetch() : query.refetch())}
-    /> : <>
-      {filterQuery.isPending && <LoadingState message="Loading available filters…" />}
-      {filterOptions && <FilterPanel key={JSON.stringify(query.filters)} filters={query.filters} options={filterOptions} onApply={applyAnalyticsFilters} />}
-      {query.isFetching && !query.isPending && <p className="analytics-refreshing" role="status">Updating analytics…</p>}
-      <AnalyticsState query={query} />
-    </>}
-    <p className="analytics-footnote">Survey statistics describe groups of respondents; they are not salary guarantees. Suppressed values remain hidden, and missing values are never shown as zero.</p>
+    <Hero years={years} joke={joke} setJoke={setJoke} onTell={() => {
+      if (reaction?.title === 'Cohort median') clearReaction();
+    }} />
+    {catalog.error ? <ErrorState title="Filter options could not be loaded" error={catalog.error} message={catalog.error.message} onRetry={catalog.refetch}/>
+      : options ? <AnalyticsToolbar filters={filters} options={options} change={change}/> : <LoadingState message="Loading cohort filters…" />}
+    <div className="ci-panels">
+      <Section query={trend} title="Salary trend" kind="trend">{data => <Trend data={data} years={years} selected={filters.year} choose={value => toggle('year',value)} />}</Section>
+      <Section query={distribution} title="Salary distribution" kind="distribution">{data => <Distribution data={data} />}</Section>
+      <Section query={experience} title="Salary by experience" kind="experience-panel">{data => <Experience data={data} median={median} />}</Section>
+      <Section query={technologies} title="Technology explorer" kind="technologies">{data => <Technologies data={data} selected={filters.technology} choose={value => toggle('technology',value)} />}</Section>
+    </div>
+    <p className="ci-footnote">Survey statistics describe groups of respondents. Individual salaries vary. Small samples are suppressed to protect respondents.</p>
   </PageContainer>;
 }

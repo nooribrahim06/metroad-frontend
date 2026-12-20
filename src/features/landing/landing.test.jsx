@@ -169,15 +169,22 @@ it('lets guests filter salary insights by role and experience level', async () =
   await user.click(salaries.getByRole('button', { name: 'Backend' }));
   expect(await salaries.findByText('$54,000')).toBeInTheDocument();
   expect(seenRoles).toContain('backend');
+  const marker = () => document.querySelector('#landing-salaries .salaries-feature__marker');
+  const overallPosition = marker().style.left;
 
   // Switch experience bracket
   await user.click(salaries.getByRole('button', { name: 'Senior' }));
   expect(salaries.getByText('$78,200')).toBeInTheDocument();
+  expect(marker().style.left).toBe('100%');
+  expect(marker().style.left).not.toBe(overallPosition);
   expect(salaries.getByText(/Senior \(6-10 years\)/)).toBeInTheDocument();
 
   // Suppressed bracket messaging
   await user.click(salaries.getByRole('button', { name: 'Experienced' }));
   expect(salaries.getByText('Not available')).toBeInTheDocument();
+  expect(marker()).toBeNull();
+  await user.click(salaries.getByRole('button', { name: 'All levels' }));
+  expect(marker().style.left).toBe(overallPosition);
 });
 
 it('uses role identifiers supplied by the public filters API', async () => {

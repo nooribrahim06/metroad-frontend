@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { fetchPicoSuggestions, picoContext, picoTargets, sendPicoMessage } from './picoApi';
 
 const signIn = { label: 'Sign in', to: '/sign-in' };
 
-export function usePicoApi({ live, signedIn, setMessages, setWaiting, setIdeas, messages, waiting }) {
-  const location = useLocation();
+export function usePicoApi({ location, live, signedIn, setMessages, setWaiting, setIdeas, messages, waiting }) {
   const navigate = useNavigate();
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
