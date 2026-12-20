@@ -52,6 +52,9 @@ export function PicoCompanion({ profile, live = import.meta.env.VITE_ENABLE_MOCK
   return <PicoWidget key={auth?.userId ?? 'guest'} profile={profile} live={live} signedIn={Boolean(auth?.accessToken)} />;
 }
 
+// Cohort selections stay on the same assistant page and use the same suggestions.
+const analyticsLocation = { pathname: '/salaries/analytics', search: '', key: 'salary-analytics' };
+
 function PicoWidget({ profile, live, signedIn }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -89,7 +92,8 @@ function PicoWidget({ profile, live, signedIn }) {
     preferredCareerSlug: contextCareerSlug,
   });
 
-  const routeKey = `${location.pathname}${location.search}`;
+  const assistantLocation = location.pathname === analyticsLocation.pathname ? analyticsLocation : location;
+  const routeKey = assistantLocation.pathname + assistantLocation.search;
   const activeCareerSlug = reaction?.careerSlug || routeScene.careerSlug || contextCareerSlug;
   const activeCareer = activeCareerSlug ? CAREER_ACCENTS[activeCareerSlug] : null;
   const coachPrompts = getPicoCoachPrompts(activeCareerSlug);
@@ -101,7 +105,9 @@ function PicoWidget({ profile, live, signedIn }) {
 
   const tips = routeScene.tips || [];
   const currentTip = tips.length ? tips[tipIndex % tips.length] : null;
-  const showToast = !minimized && !drawerOpen && Boolean(reaction?.openBubble) && bubbleDismissedKey !== String(reaction?.id);
+  const showToast = !minimized && !drawerOpen && Boolean(reaction?.openBubble)
+    && !(assistantLocation === analyticsLocation && bubbleDismissedKey === routeKey)
+    && bubbleDismissedKey !== String(reaction?.id);
   const effectiveScrollDir = minimized || drawerOpen ? 'idle' : scrollDir;
 
   useEffect(() => {
@@ -203,7 +209,7 @@ function PicoWidget({ profile, live, signedIn }) {
   const log = useRef(null);
   const input = useRef(null);
   const pet = usePetPosition();
-  const api = usePicoApi({ live, signedIn, setMessages, setWaiting, setIdeas, messages, waiting });
+  const api = usePicoApi({ location: assistantLocation, live, signedIn, setMessages, setWaiting, setIdeas, messages, waiting });
   const suggestions = live ? api.result?.shortcuts ?? [] : coachPrompts.filter(prompt => prompt.id !==
     (location.pathname.startsWith('/learning-map') ? 'salary-truth' : 'how-quizzes'));
   if (!live && location.pathname.startsWith('/jobs')) {

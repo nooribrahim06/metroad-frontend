@@ -63,13 +63,9 @@ export function SalariesFeatureSection() {
   const technologies = (query.data?.technologies?.technologies || []).slice(0, 4);
   const sample = import.meta.env.VITE_ENABLE_MOCKS === 'true';
 
-  const activeHeadlineSalary = activeGroup
-    ? activeGroup.suppressed || activeGroup.medianSalary == null
-      ? 'Not available'
-      : formatUsd(activeGroup.medianSalary)
-    : distribution?.suppressed || distribution?.median == null
-      ? 'Not available'
-      : formatUsd(distribution.median);
+  const median = activeGroup ? activeGroup.medianSalary : distribution?.median;
+  const isSuppressedView = (activeGroup ?? distribution)?.suppressed || !Number.isFinite(median);
+  const activeHeadlineSalary = isSuppressedView ? 'Not available' : formatUsd(median);
 
   const bracketUnit = activeGroup?.bracketLabel?.includes('year') ? activeGroup.bracketLabel : `${activeGroup?.bracketLabel} yrs`;
   const headlineSubtitle = activeGroup
@@ -83,15 +79,15 @@ export function SalariesFeatureSection() {
       : `Median annual compensation across ${distribution?.sampleSize ?? 0} responses`;
 
   const p25 = distribution?.p25;
-  const median = distribution?.median;
   const p75 = distribution?.p75;
-  const span = p75 != null && p25 != null && p75 > p25 ? p75 - p25 : 1;
-  const medianPercent = median != null && p25 != null && p75 != null
-    ? Math.max(8, Math.min(92, ((median - p25) / span) * 100))
-    : 50;
+  // Keep one scale per role, including bracket medians outside the middle 50%.
+  const bracketMedians = groups.filter(group => !group.suppressed && Number.isFinite(group.medianSalary))
+    .map(group => group.medianSalary);
+  const low = Math.min(p25, ...bracketMedians);
+  const high = Math.max(p75, ...bracketMedians);
+  const position = value => high === low ? '50%' : `${100 * (value - low) / (high - low)}%`;
   const normalizedRole = role === 'ml-engineer' ? 'ai' : role;
   const activeExhibit = exhibits[normalizedRole] || null;
-  const isSuppressedView = activeHeadlineSalary === 'Not available';
 
   return (
     <section
@@ -218,18 +214,18 @@ export function SalariesFeatureSection() {
                   {isSuppressedView
                     ? 'Rare cohort alert — DevAtlas hides tiny samples instead of guessing!'
                     : activeGroup
-                      ? 'Sweet spot insight — transparent numbers, zero crystal-ball math.'
+                      ? 'The dot shows this level’s median. The colored band covers the middle 50% across all levels.'
                       : 'Tap roles or brackets on the left to watch the salary pulse move!'}
                 </span>
               </div>
 
-              {!distribution?.suppressed && p25 != null && p75 != null && <div className="salaries-feature__range-box">
+              {!distribution?.suppressed && Number.isFinite(p25) && Number.isFinite(p75) && p25 <= p75 && <div className="salaries-feature__range-box">
                 <div className="salaries-feature__track" aria-hidden="true">
-                  <span className="salaries-feature__fill" />
-                  <span
+                  <span className="salaries-feature__fill" style={{ left: position(p25), right: `calc(100% - ${position(p75)})` }} />
+                  {!isSuppressedView && <span
                     className="salaries-feature__marker"
-                    style={{ left: `${medianPercent}%` }}
-                  />
+                    style={{ left: position(median) }}
+                  />}
                 </div>
                 <div className="salaries-feature__percentiles">
                   <span>
