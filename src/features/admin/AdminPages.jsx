@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Activity, ArrowUpRight, BriefcaseBusiness, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, LoaderCircle, Plus, RefreshCw, Search, ShieldCheck, UsersRound, X } from 'lucide-react';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowUpRight, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, LoaderCircle, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { Select } from '../../shared/components';
 import { ReportsPage } from './ReportsPage';
-import { getUserAccountReport } from './reportsApi';
+import { DirectoryControls, DirectoryTable, UserDetails, AccountManagement } from './UserDirectory';
+import { AdminVisuals } from './AdminVisuals';
+import { getPlatformGrowthReport, getUserAccountReport } from './reportsApi';
 import {
   assignRecruiterCompany, assignUserRole, createCareerRole, createCompany, createTechnology,
   decideResourceReview, deleteCareerRole, deleteTechnology, getCareerRoles, getCompanies,
@@ -107,36 +109,31 @@ export function AdminDashboard() {
   const oldestPendingDays = oldestPendingDate && Number.isFinite(Date.parse(oldestPendingDate))
     ? Math.max(0, Math.floor((Date.now() - Date.parse(oldestPendingDate)) / 86_400_000))
     : null;
-  const metricCards = [
-    { title: 'Total users', value: userMetrics?.totalRegisteredUsers, detail: userGrowthLabel, detailTone: userGrowthDirection, icon: UsersRound, loading: totalUsers.isPending },
-    { title: 'Active admins', value: activeAdmins.data?.pagination?.total, note: activeAdmins.isPending || adminAccounts.isPending ? 'Loading admin breakdown…' : activeAdmins.error || adminAccounts.error ? 'Admin breakdown unavailable' : `${activeAdmins.data?.pagination?.total ?? 0} active of ${adminAccounts.data?.pagination?.total ?? 0} admins`, icon: ShieldCheck, loading: activeAdmins.isPending },
-    { title: 'Recruiters', value: recruiters.data?.pagination?.total, note: activeRecruiters.isPending || recruiters.isPending ? 'Loading recruiter breakdown…' : activeRecruiters.error || recruiters.error ? 'Recruiter breakdown unavailable' : `${activeRecruiters.data?.pagination?.total ?? 0} active · ${Math.max(0, (recruiters.data?.pagination?.total ?? 0) - (activeRecruiters.data?.pagination?.total ?? 0))} inactive`, icon: BriefcaseBusiness, loading: recruiters.isPending },
-    { title: 'Pending reviews', value: pendingReviews.data?.pagination?.total, note: pendingReviews.isPending ? 'Loading review age…' : pendingReviews.error ? 'Review age unavailable' : oldestPendingDays == null ? 'No pending submissions' : `Oldest pending: ${oldestPendingDays} days`, icon: ClipboardCheck, loading: pendingReviews.isPending },
-  ];
+  const monthly = useQuery({
+    queryKey: ['admin', 'reports', ['platform-growth', '6m']],
+    queryFn: ({ signal }) => getPlatformGrowthReport({ period: '6m' }, { signal }),
+    retry: false, staleTime: 30_000,
+  });
   const dashboardError = [totalUsers, activeAdmins, adminAccounts, recruiters, activeRecruiters, pendingReviews].find((query) => query.error)?.error;
 
   return <div className="admin-page admin-dashboard-page">
-    <header className="admin-dashboard-banner">
-      <div className="admin-dashboard-banner__copy">
-        <div className="admin-breadcrumb"><span>DEVATLAS</span><b>/</b><span>ADMIN</span></div>
-        <h1>Admin dashboard</h1>
-        <p>A clear overview of platform activity, accounts, and learning operations.</p>
-      </div>
-      <div className="admin-dashboard-banner__status"><span><Activity size={17} /></span><div><strong>Workspace overview</strong><small>Live platform reporting</small></div></div>
+    <header className="atlas-heading">
+      <div className="admin-breadcrumb"><span>DEVATLAS</span><b>/</b><span>ADMIN</span></div>
+      <h1>Admin dashboard</h1>
     </header>
     {dashboardError && <ErrorNotice error={dashboardError} />}
-    <section className="admin-metrics" aria-label="Live platform summary">
-      {metricCards.map(({ title, value, detail, detailTone, note, icon: Icon, loading }, index) => <article className={`admin-metric-card admin-metric-card--${index + 1}`} key={title}><span className="admin-metric-card__icon"><Icon size={22} /></span><div className="admin-metric-card__copy"><span>{title}</span><strong>{loading && value == null ? '…' : value ?? '—'}</strong>{detail && <small className={`admin-metric-card__detail${detailTone ? ` is-${detailTone}` : ''}`}>{detail}</small>}{note && <small className="admin-metric-card__note">{note}</small>}</div></article>)}
-    </section>
+    <AdminVisuals generatedAt={totalUsersData?.generatedAt} users={userMetrics?.totalRegisteredUsers} growth={userGrowthLabel} monthly={monthly}
+      admins={{ active: activeAdmins.data?.pagination?.total, count: adminAccounts.data?.pagination?.total }}
+      recruiters={{ active: activeRecruiters.data?.pagination?.total, count: recruiters.data?.pagination?.total }}
+      reviews={pendingReviews.data?.pagination?.total}
+      age={pendingReviews.isPending ? 'Loading…' : pendingReviews.error ? 'Review age unavailable' : oldestPendingDays == null ? 'No pending submissions' : `Oldest pending: ${oldestPendingDays} days`} />
     <ReportsPage embedded />
   </div>;
 }
 
 export function AdminUsersPage() {
-  const [search, setSearch] = useState('');
-  const [role, setRole] = useState('');
-  const [active, setActive] = useState('');
-  const [guest, setGuest] = useState('');
+  const [filters, setFilters] = useState({ search: '', role: '', active: '', guest: '' });
+  const { search, role, active, guest } = filters;
   const [page, setPage] = useState(1);
   const [action, setAction] = useState(null);
   const [detailId, setDetailId] = useState('');
@@ -145,6 +142,20 @@ export function AdminUsersPage() {
   const debouncedSearch = useDebouncedValue(search);
   const params = useMemo(() => ({ search: debouncedSearch.trim() || undefined, role: role || undefined, isActive: active || undefined, isGuest: guest || undefined, page, limit: 20 }), [debouncedSearch, role, active, guest, page]);
   const users = useQuery({ queryKey: ['admin', 'users', params], queryFn: ({ signal }) => getUsers(params, { signal }) });
+  // Reuse the directory's first page for the overall count, including guests.
+  const countQueries = useQueries({
+    queries: ['', ...ROLES].map(id => {
+      const scope = id ? { role: id, page: 1, limit: 1 } : { page: 1, limit: 20 };
+      return {
+        queryKey: ['admin', 'users', scope],
+        queryFn: ({ signal }) => getUsers(scope, { signal }),
+        select: data => data.pagination?.total,
+        staleTime: 30_000,
+        retry: false,
+      };
+    }),
+  });
+  const counts = Object.fromEntries(['', ...ROLES].map((id, i) => [id, countQueries[i].data]));
   const detail = useQuery({ queryKey: ['admin', 'user', detailId], queryFn: ({ signal }) => getUser(detailId, { signal }), enabled: Boolean(detailId), retry: false });
   const mutation = useMutation({ mutationFn: async (input) => {
     if (input.type === 'role') return assignUserRole(input.user.userId, { role: input.role, reason: input.reason.trim() });
@@ -152,22 +163,43 @@ export function AdminUsersPage() {
     return assignRecruiterCompany(input.user.userId, { companySlug: input.companySlug.trim() || null });
   }, onSuccess: (_data, input) => { setAction(null); setDone('The user record was updated successfully.'); setDetailId(''); invalidate('users'); invalidate('user'); invalidate('companies'); invalidate('company'); if (input.type === 'role' || input.type === 'status') invalidate('identity'); } });
   const rows = users.data?.users || [];
-  const clearDone = () => setDone('');
-
-  return <div className="admin-page">
-    <PageHeading title="Users" description="Review account details and make controlled role, status, and recruiter assignment changes." />
+  function changeFilters(next) {
+    setFilters(next);
+    setPage(1);
+    setDone('');
+  }
+  function manage(user) {
+    mutation.reset();
+    setDetailId('');
+    setDone('');
+    setAction({ type: 'choose', user });
+  }
+  const busy = users.isFetching || search !== debouncedSearch;
+  return <div className="admin-page user-directory">
+    <DirectoryControls counts={counts} filters={filters} busy={busy} total={busy ? undefined : users.data?.pagination?.total}
+      update={(field, value) => changeFilters({ ...filters, [field]: value })}
+      reset={() => changeFilters({ search: '', role: '', guest: '', active: '' })}
+      refresh={() => invalidate('users')} />
     <SuccessNotice>{done}</SuccessNotice><ErrorNotice error={users.error} onRetry={() => users.refetch()} />
-    <section className="admin-panel"><div className="admin-toolbar"><SearchBox value={search} onChange={(value) => { setSearch(value); setPage(1); clearDone(); }} placeholder="Search by name or email" /><Select className="admin-toolbar__select" label="Role" value={role} onChange={(value) => { setRole(value); setPage(1); }} options={[{ value: '', label: 'All roles' }, ...ROLES.map((item) => ({ value: item, label: item }))]} /><Select className="admin-toolbar__select" label="Account status" value={active} onChange={(value) => { setActive(value); setPage(1); }} options={[{ value: '', label: 'Any status' }, { value: 'true', label: 'Active' }, { value: 'false', label: 'Inactive' }]} /><Select className="admin-toolbar__select" label="Account type" value={guest} onChange={(value) => { setGuest(value); setPage(1); }} options={[{ value: '', label: 'Guest and registered' }, { value: 'false', label: 'Registered' }, { value: 'true', label: 'Guest' }]} /><button className="admin-icon-button" type="button" onClick={() => users.refetch()} aria-label="Refresh users"><RefreshCw size={16} /></button></div>
-      {users.isPending ? <LoadingRows /> : <Table headings={['User', 'Role', 'Status', 'Account', 'Created', 'Actions']} empty={<EmptyState title="No users match these filters" />}>
-        {rows.map((user) => <tr key={user.userId}><td><strong>{nameOf(user)}</strong><small className="admin-cell-sub">{user.email || 'No email address'}</small></td><td><span className="admin-tag">{user.role}</span></td><td><StatusPill active={user.isActive} /></td><td>{user.isGuest ? <span className="admin-tag admin-tag--muted">Guest</span> : 'Registered'}</td><td>{dateOf(user.createdAt)}</td><td><div className="admin-row-actions"><button type="button" className="admin-text-button" onClick={() => { setDetailId(user.userId); setDone(''); }}>Details</button><button type="button" className="admin-icon-button" aria-label={`More actions for ${nameOf(user)}`} onClick={() => { setAction({ type: 'choose', user }); setDone(''); }}><span aria-hidden="true">•••</span></button></div></td></tr>)}
-      </Table>}
+    <section className="directory-results" aria-label="Directory results" aria-busy={busy}>
+      {users.isPending ? <LoadingRows /> : rows.length ? <DirectoryTable rows={rows} nameOf={nameOf} dateOf={dateOf}
+        onView={user => { setDetailId(user.userId); setDone(''); }} />
+        : !users.error && <EmptyState title="No users match these filters" detail="Try another name or reset the filters." />}
       {!users.isPending && <Pagination data={users.data?.pagination} page={page} onChange={setPage} />}
     </section>
-    {action?.type === 'choose' && <Dialog title={`Manage ${nameOf(action.user)}`} description="Choose a separate, confirmed account action." onClose={() => setAction(null)}><div className="admin-dialog__body admin-action-list"><button className="admin-action-choice" type="button" onClick={() => setAction({ ...action, type: 'role', role: action.user.role, reason: '' })}>Change account role <ArrowUpRight size={16} /></button><button className="admin-action-choice" type="button" onClick={() => setAction({ ...action, type: 'status', isActive: !action.user.isActive })}>{action.user.isActive ? 'Deactivate account' : 'Reactivate account'} <ArrowUpRight size={16} /></button>{action.user.role === 'recruiter' && <button className="admin-action-choice" type="button" onClick={() => setAction({ ...action, type: 'company', companySlug: '' })}>Assign or unassign company <ArrowUpRight size={16} /></button>}</div></Dialog>}
-    {action?.type === 'role' && <Dialog title="Change user role" description="Role changes are recorded in the audit log. A reason of at least 10 characters is required." onClose={() => !mutation.isPending && setAction(null)}><form className="admin-form" onSubmit={(event) => { event.preventDefault(); mutation.mutate(action); }}><Select className="admin-form__select" label="New role" value={action.role} onChange={(value) => setAction({ ...action, role: value })} options={ROLES.map((item) => ({ value: item, label: item }))} /><label>Reason<textarea required minLength={10} maxLength={500} value={action.reason} onChange={(event) => setAction({ ...action, reason: event.target.value })} /></label><ErrorNotice error={mutation.error} /><div className="admin-form__actions"><button className="admin-button admin-button--quiet" type="button" disabled={mutation.isPending} onClick={() => setAction(null)}>Cancel</button><button className="admin-button" type="submit" disabled={mutation.isPending || action.reason.trim().length < 10}>{mutation.isPending ? 'Saving…' : 'Confirm role change'}</button></div></form></Dialog>}
-    {action?.type === 'status' && <Dialog title={action.isActive ? 'Reactivate this account?' : 'Deactivate this account?'} description={action.isActive ? 'The user must sign in again to start a new session.' : 'This revokes the user’s active sessions. Their account history is retained.'} onClose={() => !mutation.isPending && setAction(null)}><div className="admin-dialog__body"><ErrorNotice error={mutation.error} /><div className="admin-form__actions"><button className="admin-button admin-button--quiet" type="button" disabled={mutation.isPending} onClick={() => setAction(null)}>Cancel</button><button className="admin-button admin-button--danger" type="button" disabled={mutation.isPending} onClick={() => mutation.mutate(action)}>{mutation.isPending ? 'Saving…' : action.isActive ? 'Confirm reactivation' : 'Confirm deactivation'}</button></div></div></Dialog>}
-    {action?.type === 'company' && <Dialog title="Recruiter company assignment" description="Leave this field blank to unassign the recruiter. The company slug is used for the API." onClose={() => !mutation.isPending && setAction(null)}><form className="admin-form" onSubmit={(event) => { event.preventDefault(); mutation.mutate(action); }}><label>Company slug<input value={action.companySlug} maxLength={150} onChange={(event) => setAction({ ...action, companySlug: event.target.value })} placeholder="example-company" /></label><ErrorNotice error={mutation.error} /><div className="admin-form__actions"><button className="admin-button admin-button--quiet" type="button" disabled={mutation.isPending} onClick={() => setAction(null)}>Cancel</button><button className="admin-button" type="submit" disabled={mutation.isPending}>{mutation.isPending ? 'Saving…' : 'Save assignment'}</button></div></form></Dialog>}
-    {detailId && <Dialog title="User details" description={detail.isPending ? 'Loading account…' : 'Account information returned by the backend.'} onClose={() => setDetailId('')} wide><div className="admin-dialog__body">{detail.error && <ErrorNotice error={detail.error} onRetry={() => detail.refetch()} />}{detail.data?.user && <dl className="admin-detail-grid">{Object.entries({ Name: nameOf(detail.data.user), Email: detail.data.user.email || '—', Role: detail.data.user.role, Status: detail.data.user.isActive ? 'Active' : 'Inactive', 'Guest account': detail.data.user.isGuest ? 'Yes' : 'No', 'Email verified': dateOf(detail.data.user.emailVerifiedAt), 'Last login': dateOf(detail.data.user.lastLoginAt), 'Created': dateOf(detail.data.user.createdAt), Country: detail.data.user.profile?.countryCode || '—', Major: detail.data.user.profile?.major || '—', Headline: detail.data.user.profile?.headline || '—', 'Years of experience': detail.data.user.profile?.yearsOfExperience ?? '—' }).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>}{detail.isPending && <LoadingRows />}</div></Dialog>}
+    {action && <Dialog title="Manage account" wide onClose={() => !mutation.isPending && setAction(null)}>
+      <AccountManagement action={action} name={nameOf(action.user)} pending={mutation.isPending}
+        onChange={setAction} onSave={() => mutation.mutate(action)}
+        onBack={() => manage(action.user)} onCancel={() => setAction(null)}
+        onDetails={() => { setAction(null); setDetailId(action.user.userId); }}
+        error={<ErrorNotice error={mutation.error} />} />
+    </Dialog>}
+    {detailId && <Dialog title="User details" onClose={() => setDetailId('')} wide>
+      {detail.error && <ErrorNotice error={detail.error} onRetry={() => detail.refetch()} />}
+      {detail.isPending && <LoadingRows />}
+      {detail.data?.user && <UserDetails user={detail.data.user} name={nameOf(detail.data.user)} dateOf={dateOf}
+        onManage={() => manage({ ...detail.data.user, userId: detailId })} />}
+    </Dialog>}
   </div>;
 }
 
@@ -182,7 +214,12 @@ function CompanyRecruitersEditor({ slug, fallbackName, onBusyChange, onSaved }) 
   const [actionError, setActionError] = useState(null);
   const detail = useQuery({ queryKey: ['admin', 'company', slug], queryFn: ({ signal }) => getCompany(slug, { signal }), retry: false });
   const userParams = useMemo(() => ({ search: debouncedSearch.trim() || undefined, isGuest: 'false', page: 1, limit: 20 }), [debouncedSearch]);
-  const candidates = useQuery({ queryKey: ['admin', 'users', 'recruiter-picker', userParams], queryFn: ({ signal }) => getUsers(userParams, { signal }) });
+  const candidates = useQuery({
+    queryKey: ['admin', 'users', 'recruiter-picker', userParams],
+    queryFn: ({ signal }) => getUsers(userParams, { signal }),
+    // Keep the inline form mounted if the debounced search starts while typing a reason.
+    placeholderData: previous => pending ? previous : undefined,
+  });
   const company = detail.data?.company;
   const companyName = company?.name || fallbackName || slug;
 

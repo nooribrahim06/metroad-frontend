@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Check, ChevronRight, CircleDashed, Clock3, LoaderCircle, Pause, Play, RotateCcw, X } from 'lucide-react';
-import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, Select, StatCard } from '../../shared/components';
+import { AlertCircle, Check, ChevronRight, CircleDashed, Clock3, LoaderCircle, Pause, RefreshCw, RotateCcw, X } from 'lucide-react';
+import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, Select } from '../../shared/components';
+import { JobActivity } from './AdminVisuals';
 import { getAdminJobRuns, getAdminJobsOverview, getAdminJobSources, requestAdminJobSourceSync, setAdminJobSourceEnabled } from './adminApi';
 import { formatAdminClockTime as clockTime, formatAdminDateTime as fullTime } from './adminDateTime';
 import './admin-jobs.css';
@@ -58,19 +59,22 @@ function SourceCard({ source, pending, onEnable, onSync, onSelect }) {
   const blockedUntil = source.blockedUntil ? new Date(source.blockedUntil).getTime() : 0;
   const blocked = blockedUntil > now;
   const running = source.lastStatus === 'RUNNING';
-  const availability = !source.isEnabled ? 'Paused' : blocked ? `Wait until ${clockTime(source.blockedUntil)}` : running ? 'Running' : 'Available';
+  const availability = !source.isEnabled ? 'Paused' : blocked ? `Wait until ${clockTime(source.blockedUntil)}` : running ? 'Running' : 'Ready to sync';
   const deadlines = [source.nextSyncAt, source.blockedUntil].filter(Boolean).map((date) => new Date(date).getTime()).filter(Number.isFinite);
   const dueAt = deadlines.length ? Math.max(...deadlines) : null;
   const due = dueAt == null ? 'No deadline set' : dueAt <= now ? 'Due' : `Due ${clockTime(new Date(dueAt).toISOString())}`;
   const frequency = source.syncIntervalMinutes ? source.syncIntervalMinutes % 60 === 0 ? `Every ${source.syncIntervalMinutes / 60} hr${source.syncIntervalMinutes === 60 ? '' : 's'}` : `Every ${source.syncIntervalMinutes} min` : 'Frequency unavailable';
   const locked = pending || !source.isEnabled || blocked || running;
   return <article className={`admin-job-source${source.selected ? ' is-selected' : ''}`}>
-    <div className="admin-job-source__name"><button type="button" className="admin-job-source__select" onClick={() => onSelect(source.slug)}>{source.displayName}<ChevronRight size={15} aria-hidden="true" /></button><small>{frequency}</small></div>
+    <div className="admin-job-source__name"><button type="button" className="admin-job-source__select" aria-pressed={source.selected} onClick={() => onSelect(source.slug)}>{source.displayName}<ChevronRight size={15} aria-hidden="true" /></button><small><Clock3 size={12} aria-hidden="true" />{frequency}</small></div>
     <div className="admin-job-source__cell"><span className="admin-job-mobile-label">Last run</span><Status status={source.lastStatus} /></div>
     <div className="admin-job-source__cell"><span className="admin-job-mobile-label">Last success</span>{timeLabel(source.lastSuccessAt)}</div>
-    <div className="admin-job-source__cell"><span className="admin-job-mobile-label">Next due</span><span title={dueAt == null ? '' : fullTime(new Date(dueAt).toISOString())}>{due}</span></div>
-    <div className="admin-job-source__availability"><span className="admin-job-mobile-label">Availability</span><span className={`admin-job-availability${!source.isEnabled ? ' is-paused' : blocked ? ' is-waiting' : ''}`}>{availability}</span></div>
-    <div className="admin-job-source__controls"><button type="button" role="switch" aria-checked={source.isEnabled} aria-label={`${source.isEnabled ? 'Pause' : 'Enable'} ${source.displayName}`} className="admin-job-switch" disabled={pending} onClick={() => onEnable(source)}><i aria-hidden="true" /></button><Button variant="secondary" className="admin-job-sync" leadingIcon={Play} loading={pending} disabled={locked} onClick={() => onSync(source)} title={locked && source.isEnabled ? availability : `Request ${source.displayName} sync`}>Sync now</Button></div>
+    <div className="admin-job-source__cell"><span className="admin-job-mobile-label">Next sync</span><span title={dueAt == null ? '' : fullTime(new Date(dueAt).toISOString())}>{due}</span></div>
+    <div className="admin-job-source__availability"><span className="admin-job-mobile-label">Sync readiness</span><span className={`admin-job-availability${!source.isEnabled ? ' is-paused' : blocked || running ? ' is-waiting' : ''}`}>{availability}</span></div>
+    <div className="admin-job-source__controls">
+      <button type="button" role="switch" aria-checked={source.isEnabled} aria-label={`${source.isEnabled ? 'Pause' : 'Enable'} ${source.displayName}`} className="admin-job-switch" disabled={pending} onClick={() => onEnable(source)}><i aria-hidden="true" /><span aria-hidden="true">{source.isEnabled ? 'On' : 'Off'}</span></button>
+      <Button variant="secondary" className="admin-job-sync" leadingIcon={RefreshCw} loading={pending} disabled={locked} onClick={() => onSync(source)} title={locked && source.isEnabled ? availability : `Request ${source.displayName} sync`}>Sync now</Button>
+    </div>
   </article>;
 }
 
@@ -231,17 +235,15 @@ export function AdminJobsPage() {
 
     <section className="admin-jobs-metrics" aria-label="Job metrics">
       {overview.isPending && !overview.data ? <div className="admin-job-state"><SkeletonRows message="Loading job metrics…" /></div> : !overview.data ? <ErrorNotice error={overview.error} onRetry={() => overview.refetch()} /> :
-        [['Active now', overview.data?.active, null], ['Added · 24h', overview.data?.added24h, null], ['Closed · 24h', overview.data?.closed24h, null], ['Failed runs · 24h', overview.data?.failedRuns24h, 'FAILED']].map(([label, value, filter]) => {
-          const onKeyDown = filter ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setFilter('status', statusFilter === filter ? '' : filter); } } : undefined;
-          return <StatCard key={label} label={label} value={value == null ? '—' : integer.format(value)} icon={filter && Number(value) > 0 ? AlertCircle : undefined} supportingText={filter ? 'Rolling 24 hours' : undefined} className={`admin-job-metric${filter && Number(value) > 0 ? ' is-alert' : ''}${filter && statusFilter === filter ? ' is-selected' : ''}`} role={filter ? 'button' : undefined} tabIndex={filter ? 0 : undefined} aria-label={filter ? `${integer.format(Number(value ?? 0))} failed runs in the last 24 hours. Filter all failed runs.` : undefined} onKeyDown={onKeyDown} onClick={filter ? () => setFilter('status', statusFilter === filter ? '' : filter) : undefined} />;
-        })}
+        <JobActivity data={overview.data} selected={statusFilter === 'FAILED'}
+          onFilter={() => setFilter('status', statusFilter === 'FAILED' ? '' : 'FAILED')} />}
     </section>
     {overview.data && overview.error && <ErrorNotice error={overview.error} onRetry={() => overview.refetch()} />}
 
     <section aria-labelledby="admin-jobs-sources-heading" className="admin-jobs-section">
-      <div className="admin-section-heading"><div><h2 id="admin-jobs-sources-heading">Sources</h2><p>Availability and most recent provider activity.</p></div></div>
+      <div className="admin-section-heading"><div><h2 id="admin-jobs-sources-heading">Sources</h2><p>Select a source to see its run history.</p></div></div>
       <Card className="admin-job-sources">
-        <div className="admin-job-source-head"><span>Source</span><span>Last run</span><span>Last success</span><span>Next due</span><span>Availability</span><span>Actions</span></div>
+        <div className="admin-job-source-head"><span>Source</span><span>Last run</span><span>Last success</span><span>Next sync</span><span>Sync readiness</span><span className="admin-job-action-head"><span>Enabled</span><span>Manual sync</span></span></div>
         {sources.isPending && !sources.data ? <SkeletonRows /> : !sources.data ? <ErrorNotice error={sources.error} onRetry={() => sources.refetch()} /> : <>{sources.error && <ErrorNotice error={sources.error} onRetry={() => sources.refetch()} />}{sources.data.sources?.length ? sources.data.sources.map((source) => <SourceCard key={source.slug} source={{ ...source, selected: sourceFilter === source.slug }} pending={sourceMutation.isPending && sourceMutation.variables?.slug === source.slug || syncMutation.isPending && syncMutation.variables === source.slug} onEnable={beginSourceChange} onSync={(item) => syncMutation.mutate(item.slug)} onSelect={selectSource} />) : <EmptyState title="No job sources registered yet" explanation="Registered sync sources will appear here." />}</>}
       </Card>
     </section>

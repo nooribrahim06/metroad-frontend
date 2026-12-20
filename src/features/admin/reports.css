@@ -90,7 +90,7 @@
 .report-growth-stat__value--no_baseline, .report-growth-stat__value--unchanged, .report-growth-stat__value--neutral { color: #76666d; }
 .report-role-layout { display: flex; min-height: 14.5rem; align-items: center; gap: 1rem; }
 .report-chart { min-width: 0; }
-.report-chart--donut { position: relative; width: 10rem; height: 10rem; flex: 0 0 10rem; }
+.report-chart--donut { position: relative; margin-top: 1.75rem; width: 10rem; height: 10rem; flex: 0 0 10rem; }
 .report-donut-total { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; pointer-events: none; }
 .report-donut-total strong { color: #33212a; font-size: 1.35rem; }
 .report-donut-total span { color: #79656f; font-size: .68rem; }
@@ -107,6 +107,7 @@
 .report-chart--companies { width: 100%; height: 10.5rem; margin-top: .7rem; }
 .report-chart--career { width: 100%; height: 14rem; margin-block: .7rem; }
 .report-chart-tooltip { display: grid; min-width: 10rem; gap: .25rem; padding: .75rem 1rem; border: 1px solid #e4cbd3; border-radius: .7rem; background: #fff; color: #291c23; box-shadow: 0 12px 32px #2b141e26; font-size: .82rem; line-height: 1.4; pointer-events: none; }
+.report-chart--donut .report-chart-tooltip { min-width: 0; padding: .35rem .45rem; text-align: center; gap: 0; }
 .report-chart-tooltip strong { color: #34232b; font-size: .83rem; font-weight: 700; }
 .report-chart-tooltip span { color: #503a44; }
 .report-chart-tooltip small { color: #806b74; font-size: .68rem; }
