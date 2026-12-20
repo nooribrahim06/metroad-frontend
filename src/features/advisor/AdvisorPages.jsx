@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Check, ExternalLink, Files, Search, Trash2, X } from 'lucide-react';
@@ -53,7 +54,15 @@ function RejectDialog({ mutation }) {
 }
 
 export function AdvisorResourceCatalog() {
-  const [status, setStatus] = useState('all'); const [stationId, setStationId] = useState(''); const [search, setSearch] = useState(''); const [submitterUserId, setSubmitterUserId] = useState(''); const [reviewerUserId, setReviewerUserId] = useState(''); const [page, setPage] = useState(1); const [selected, setSelected] = useState(null);
+  const [status, setStatus] = useState('all'); const [stationId, setStationId] = useState(''); const [search, setSearch] = useState(''); const [submitterUserId, setSubmitterUserId] = useState(''); const [reviewerUserId, setReviewerUserId] = useState(''); const [page, setPage] = useState(1);
+  const [params, setParams] = useSearchParams();
+  const selected = params.get('resource');
+  function setSelected(resourceId) {
+    const next = new URLSearchParams(params);
+    if (resourceId) next.set('resource', resourceId);
+    else next.delete('resource');
+    setParams(next, { replace: true });
+  }
   const map = useLearningMap();
   const query = useQuery({ queryKey: ['advisor', 'resources', status, stationId, search.trim(), submitterUserId.trim(), reviewerUserId.trim(), page], queryFn: ({ signal }) => getResourceCatalog({ status, stationId, search, submitterUserId: submitterUserId.trim(), reviewerUserId: reviewerUserId.trim(), page, limit: 20, signal }), retry: false, placeholderData: previous => previous });
   function setFilter(update) { setPage(1); update(); }
