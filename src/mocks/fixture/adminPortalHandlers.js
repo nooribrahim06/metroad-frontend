@@ -253,6 +253,23 @@ async function updateCompany(request, slug) {
   return HttpResponse.json({ company, changed });
 }
 
+function deleteCompany(request, rawSlug) {
+  const denied = adminError(request);
+  if (denied) return denied;
+  const companySlug = String(rawSlug || '').trim().toLowerCase();
+  if (companySlug.length < 1 || companySlug.length > 150 || !/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u.test(companySlug)) {
+    return errorResponse(400, 'VALIDATION_ERROR', 'Invalid company slug.', [{ path: 'params.companySlug', message: 'Company slug format is invalid.' }]);
+  }
+  const index = companies.findIndex((item) => item.slug === companySlug);
+  if (index < 0) return notFound('COMPANY_NOT_FOUND', 'The company was not found.');
+  refreshCompanyCounts();
+  const [company] = companies.splice(index, 1);
+  users.forEach((user) => {
+    if (user.companySlug === company.slug) delete user.companySlug;
+  });
+  return HttpResponse.json({ company, deleted: true });
+}
+
 async function createTechnology(request) {
   const denied = adminError(request);
   if (denied) return denied;
@@ -309,13 +326,47 @@ async function createCareerRole(request) {
   return HttpResponse.json({ careerRole }, { status: 201 });
 }
 
+async function updateCareerRole(request, rawId) {
+  const denied = adminError(request);
+  if (denied) return denied;
+  const id = Number(rawId);
+  if (!Number.isInteger(id) || id < 1) {
+    return errorResponse(400, 'VALIDATION_ERROR', 'Invalid career role ID.', [{ path: 'params.roleId', message: 'roleId must be a positive integer.' }]);
+  }
+  const careerRole = careerRoles.find((item) => item.roleId === id);
+  if (!careerRole) return notFound('CAREER_ROLE_NOT_FOUND', 'The career role was not found.');
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return errorResponse(400, 'INVALID_JSON', 'Request body must be a JSON object.');
+  const extraKeys = Object.keys(body).filter((key) => key !== 'name');
+  if (extraKeys.length > 0) {
+    return errorResponse(400, 'VALIDATION_ERROR', 'Invalid request body.', [{ path: 'body', message: `Unrecognized key(s): ${extraKeys.join(', ')}.` }]);
+  }
+  const name = typeof body.name === 'string' ? body.name.normalize('NFKC').replace(/\s+/g, ' ').trim() : '';
+  if (name.length < 2 || name.length > 150 || !/[\p{L}\p{N}]/u.test(name)) {
+    return errorResponse(400, 'VALIDATION_ERROR', 'Invalid request body.', [{ path: 'body.name', message: 'Name must be 2–150 characters and contain at least one letter or number.' }]);
+  }
+  if (name === careerRole.name) return HttpResponse.json({ careerRole, changed: false });
+  if ([5, 8].includes(id)) {
+    return errorResponse(409, 'CAREER_ROLE_IN_USE', 'Career role is referenced and cannot be renamed.', {
+      usage: { isReferenced: true, profiles: 2, surveyResponses: 0, mapLines: id === 5 ? 1 : 0, jobs: 1 },
+    });
+  }
+  const slug = name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+  if (careerRoles.some((item) => item !== careerRole && (item.name.toLowerCase() === name.toLowerCase() || item.slug === slug))) {
+    return errorResponse(409, 'CAREER_ROLE_ALREADY_EXISTS', 'Another career role already uses that name or slug.');
+  }
+  careerRole.name = name;
+  careerRole.slug = slug;
+  return HttpResponse.json({ careerRole, changed: true });
+}
+
 function deleteCareerRole(request, rawId) {
   const denied = adminError(request);
   if (denied) return denied;
   const id = Number(rawId);
   const index = careerRoles.findIndex((item) => item.roleId === id);
   if (!Number.isInteger(id) || id < 1 || index < 0) return notFound('CAREER_ROLE_NOT_FOUND', 'The career role was not found.');
-  if ([5, 8].includes(id)) return errorResponse(409, 'CAREER_ROLE_IN_USE', 'Career role cannot be deleted because it is referenced by existing data.', { usage: { isReferenced: true, profiles: true, surveyResponses: false, mapLines: id === 5 } });
+  if ([5, 8].includes(id)) return errorResponse(409, 'CAREER_ROLE_IN_USE', 'Career role cannot be deleted because it is referenced by existing data.', { usage: { isReferenced: true, profiles: true, surveyResponses: false, mapLines: id === 5, jobs: false } });
   const [careerRole] = careerRoles.splice(index, 1);
   return HttpResponse.json({ careerRole, deleted: true });
 }
@@ -422,12 +473,14 @@ export const adminPortalFixtureHandlers = [
   }),
   http.post(`${ADMIN}/companies`, ({ request }) => createCompany(request)),
   http.patch(`${ADMIN}/companies/:companySlug`, ({ request, params }) => updateCompany(request, params.companySlug)),
+  http.delete(`${ADMIN}/companies/:companySlug`, ({ request, params }) => deleteCompany(request, params.companySlug)),
   http.get(`${ADMIN}/technologies`, ({ request }) => listTechnologies(request)),
   http.post(`${ADMIN}/technologies`, ({ request }) => createTechnology(request)),
   http.patch(`${ADMIN}/technologies/:technologyId`, ({ request, params }) => updateTechnology(request, params.technologyId)),
   http.delete(`${ADMIN}/technologies/:technologyId`, ({ request, params }) => deleteTechnology(request, params.technologyId)),
   http.get(`${ADMIN}/career-roles`, ({ request }) => listCareerRoles(request)),
   http.post(`${ADMIN}/career-roles`, ({ request }) => createCareerRole(request)),
+  http.patch(`${ADMIN}/career-roles/:roleId`, ({ request, params }) => updateCareerRole(request, params.roleId)),
   http.delete(`${ADMIN}/career-roles/:roleId`, ({ request, params }) => deleteCareerRole(request, params.roleId)),
   http.get(`${ADMIN}/audit-logs/options`, ({ request }) => {
     const denied = adminError(request);

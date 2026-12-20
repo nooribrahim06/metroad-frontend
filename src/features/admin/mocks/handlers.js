@@ -57,6 +57,8 @@ function paginated(items, url) {
   return { items: items.slice((page - 1) * limit, page * limit), pagination: { page, limit, total: items.length, totalPages, hasNextPage: page < totalPages, hasPreviousPage: page > 1 } };
 }
 function slugify(value) { return value.trim().toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, ''); }
+function normalizeRoleName(value) { return typeof value === 'string' ? value.normalize('NFKC').replace(/\s+/g, ' ').trim() : ''; }
+const COMPANY_SLUG_PATTERN = /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u;
 function userSummary(user) { const { profileDetails: _profileDetails, ...summary } = user; return summary; }
 function companySummary(company) { const { recruiters: _recruiters, ...summary } = company; return summary; }
 function techSummary(technology) { const { inUse: _inUse, ...summary } = technology; return summary; }
@@ -143,6 +145,17 @@ export const adminHandlers = [
     Object.assign(company, body, { updatedAt: changed ? iso(0) : company.updatedAt });
     return HttpResponse.json({ company: companySummary(company), changed });
   })),
+  http.delete('*/v1/admin/companies/:companySlug', guarded(({ params }) => {
+    const companySlug = String(params.companySlug || '').trim().toLowerCase();
+    if (companySlug.length < 1 || companySlug.length > 150 || !COMPANY_SLUG_PATTERN.test(companySlug)) {
+      return apiError(400, 'VALIDATION_ERROR', 'Invalid company slug.', [{ path: 'params.companySlug', message: 'Company slug format is invalid.' }]);
+    }
+    const index = companies.findIndex((item) => item.slug === companySlug);
+    if (index < 0) return apiError(404, 'COMPANY_NOT_FOUND', 'Company was not found.');
+    const [company] = companies.splice(index, 1);
+    const recruiterCount = company.recruiterCount ?? company.recruiters?.length ?? 0;
+    return HttpResponse.json({ company: { ...companySummary(company), recruiterCount }, deleted: true });
+  })),
   http.get(TECHNOLOGIES, guarded(({ request }) => {
     const url = new URL(request.url); let records = [...technologies]; const search = url.searchParams.get('search')?.toLowerCase();
     if (search) records = records.filter((item) => `${item.name} ${item.slug}`.toLowerCase().includes(search));
@@ -182,10 +195,41 @@ export const adminHandlers = [
     const careerRole = { roleId: nextRoleId++, name: body.name, slug, inUse: false }; careerRoles.push(careerRole);
     return HttpResponse.json({ careerRole: roleSummary(careerRole) }, { status: 201 });
   })),
+  http.patch('*/v1/admin/career-roles/:roleId', guarded(async ({ params, request }) => {
+    const roleId = Number(params.roleId);
+    if (!Number.isInteger(roleId) || roleId < 1) {
+      return apiError(400, 'VALIDATION_ERROR', 'Invalid career role ID.', [{ path: 'params.roleId', message: 'roleId must be a positive integer.' }]);
+    }
+    const careerRole = careerRoles.find((item) => item.roleId === roleId);
+    if (!careerRole) return apiError(404, 'CAREER_ROLE_NOT_FOUND', 'Career role was not found.');
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return apiError(400, 'INVALID_JSON', 'Request body must be a JSON object.');
+    const extraKeys = Object.keys(body).filter((key) => key !== 'name');
+    if (extraKeys.length > 0) {
+      return apiError(400, 'VALIDATION_ERROR', 'Invalid request body.', [{ path: 'body', message: `Unrecognized key(s): ${extraKeys.join(', ')}.` }]);
+    }
+    const name = normalizeRoleName(body.name);
+    if (name.length < 2 || name.length > 150 || !/[\p{L}\p{N}]/u.test(name)) {
+      return apiError(400, 'VALIDATION_ERROR', 'Invalid request body.', [{ path: 'body.name', message: 'Name must be 2–150 characters and contain at least one letter or number.' }]);
+    }
+    if (name === careerRole.name) return HttpResponse.json({ careerRole: roleSummary(careerRole), changed: false });
+    if (careerRole.inUse) {
+      return apiError(409, 'CAREER_ROLE_IN_USE', 'Career role is referenced and cannot be renamed.', {
+        usage: { isReferenced: true, profiles: 2, surveyResponses: 0, mapLines: 1, jobs: 0 },
+      });
+    }
+    const slug = slugify(name);
+    if (careerRoles.some((item) => item !== careerRole && (item.name.toLowerCase() === name.toLowerCase() || item.slug === slug))) {
+      return apiError(409, 'CAREER_ROLE_ALREADY_EXISTS', 'A career role with that name or slug already exists.');
+    }
+    careerRole.name = name;
+    careerRole.slug = slug;
+    return HttpResponse.json({ careerRole: roleSummary(careerRole), changed: true });
+  })),
   http.delete('*/v1/admin/career-roles/:roleId', guarded(({ params }) => {
     const index = careerRoles.findIndex((item) => item.roleId === Number(params.roleId));
     if (index < 0) return apiError(404, 'CAREER_ROLE_NOT_FOUND', 'Career role was not found.');
-    if (careerRoles[index].inUse) return apiError(409, 'CAREER_ROLE_IN_USE', 'Career role cannot be deleted because it is referenced.', { usage: { isReferenced: true, profiles: true, surveyResponses: false, mapLines: true } });
+    if (careerRoles[index].inUse) return apiError(409, 'CAREER_ROLE_IN_USE', 'Career role cannot be deleted because it is referenced.', { usage: { isReferenced: true, profiles: true, surveyResponses: false, mapLines: true, jobs: false } });
     const [careerRole] = careerRoles.splice(index, 1); return HttpResponse.json({ careerRole: roleSummary(careerRole), deleted: true });
   })),
   http.get(RESOURCE_REVIEWS, guarded(({ request }) => {

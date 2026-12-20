@@ -45,6 +45,7 @@ export const getCompanies = (params, options = {}) => protectedRequest(`${ADMIN}
 export const getCompany = (slug, options = {}) => protectedRequest(`${ADMIN}/companies/${encodeURIComponent(slug)}`, options);
 export const createCompany = (body) => protectedRequest(`${ADMIN}/companies`, { method: 'POST', body });
 export const updateCompany = (slug, body) => protectedRequest(`${ADMIN}/companies/${encodeURIComponent(slug)}`, { method: 'PATCH', body });
+export const deleteCompany = (slug) => protectedRequest(`${ADMIN}/companies/${encodeURIComponent(slug)}`, { method: 'DELETE' });
 
 export const getTechnologies = (params, options = {}) => protectedRequest(`${ADMIN}/technologies${queryString(params)}`, options);
 export const createTechnology = (body) => protectedRequest(`${ADMIN}/technologies`, { method: 'POST', body });
@@ -53,6 +54,7 @@ export const deleteTechnology = (id) => protectedRequest(`${ADMIN}/technologies/
 
 export const getCareerRoles = (params, options = {}) => protectedRequest(`${ADMIN}/career-roles${queryString(params)}`, options);
 export const createCareerRole = (body) => protectedRequest(`${ADMIN}/career-roles`, { method: 'POST', body });
+export const updateCareerRole = (id, body) => protectedRequest(`${ADMIN}/career-roles/${encodeURIComponent(id)}`, { method: 'PATCH', body });
 export const deleteCareerRole = (id) => protectedRequest(`${ADMIN}/career-roles/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 export const getResourceReviews = (params, options = {}) => protectedRequest(`${MAP}/resource-reviews${queryString(params)}`, options);

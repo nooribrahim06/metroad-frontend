@@ -108,9 +108,12 @@
 .admin-empty__icon { display: grid; width: 2.6rem; height: 2.6rem; place-items: center; margin-bottom: .25rem; border-radius: 50%; background: #faeaf0; color: #a32143; }
 .admin-empty p { max-width: 24rem; margin: 0; color: #7b6871; font-size: .8rem; }
 .admin-notice { display: flex; align-items: flex-start; gap: .6rem; margin: 0 0 .8rem; padding: .75rem .9rem; border: 1px solid; border-radius: .65rem; font-size: .82rem; line-height: 1.45; }
-.admin-notice > div { display: grid; gap: .12rem; }
+.admin-notice > div { display: grid; gap: .18rem; }
 .admin-notice > div span { overflow-wrap: anywhere; }
+.admin-notice__list { margin: .15rem 0 0; padding-left: 1.1rem; display: grid; gap: .12rem; font-size: .78rem; }
+.admin-notice__meta { color: inherit; font-size: .78rem; opacity: .92; }
 .admin-notice--error { border-color: #f0c9cb; background: #fff3f3; color: #8e2229; }
+.admin-notice--warning { border-color: #ecd4aa; background: #fff9ef; color: #734b12; }
 .admin-notice--success { border-color: #cce7d6; background: #f0faf3; color: #256044; }
 .admin-notice .admin-icon-button { margin: -.25rem -.3rem -.25rem auto; }
 .admin-dialog-backdrop { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; overflow-y: auto; padding: 1rem; background: #29151f70; backdrop-filter: blur(3px); }
