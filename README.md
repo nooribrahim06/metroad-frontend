@@ -1,78 +1,83 @@
-# DevAtlas Frontend
+# Metroad · DevAtlas Frontend
 
-DevAtlas uses **React + Vite + JavaScript** with a feature-first structure. The approved light editorial/metro design is implemented across the homepage, shared components, and Salaries screens. The user authorized Stage 2 alongside the foundation work.
+![Metroad mascot Pico beside a metro train, with the tagline “Find your direction in tech.”](public/metroad-share.jpg)
 
-Salary and career analytics pages read their data from the DevAtlas API. The API must be running and connected to its database for those pages to load; the frontend does not fall back to demo data.
+Metroad turns a career path into a metro line. Each station represents a learning step. Explore Frontend, Backend, DevOps, or AI/ML, then compare salaries and browse jobs to see how those skills fit the market.
 
-## Run locally
+**[Open Metroad](https://metroad.uaenorth.cloudapp.azure.com/)** · [Quick start](#quick-start) · [Live API](#connect-to-the-live-api) · [Developer guide](#development) · [Backend repository](https://github.com/nooribrahim06/DevAtlas-api)
 
-1. Use a supported Node.js LTS release compatible with the installed dependencies (22.12+ or 24).
-2. Copy `.env.example` to `.env` if you need to change environment values.
-3. Run `npm install`.
-4. Run `npm run dev` and open the local URL printed by Vite.
+## Quick start
 
-Useful commands:
+Use **Node.js 22.12+ or 24** and **npm**. The demo runs with bundled sample data and requires no database.
 
-- `npm run dev` — start the development server.
-- `npm run build` — create a production build in `dist/`.
-- `npm run preview` — inspect the latest build locally.
-- `npm run lint` — check JavaScript/JSX for code issues.
-- `npm run test` — run component tests.
-- `npm run test:watch` — run tests while developing.
+```sh
+git clone https://github.com/nooribrahim06/DevAtlas-frontend.git
+cd DevAtlas-frontend
+npm ci
+npm run dev:mock
+```
 
-Development and production both use API responses. During local development Vite forwards `/api` requests to `http://localhost:3000`; start DevAtlas-api first. MSW fixtures remain available to automated frontend tests only.
+Open the local URL printed by Vite. If you already have the repository, start with `npm ci` in its directory.
 
-## Guest landing page with a real backend
+### Take a tour
 
-Start the backend with PostgreSQL and Redis available, then run `npm run dev:api`.
-This loads `.env.api`, disables mocks, and forwards `/api` to `http://127.0.0.1:3000`.
-For a different backend address, set `DEVATLAS_API_PROXY` in `.env.local` before
-starting Vite. Keep `VITE_API_BASE_URL=/api` and `VITE_ENABLE_MOCKS=false`.
-
-The guest page reads these public endpoints:
-
-- `GET /api/v1/map?line=<slug>` for station names, descriptions, and links.
-  The configured slugs are `frontend`, `backend`, `devops`, and `ml-engineer` (AI / ML).
-- `GET /api/v1/insights/filters` for available role identifiers and labels.
-- `GET /api/v1/insights/salary-distribution`, `/salary-by-experience`,
-  `/salary-trend`, and `/top-technologies` under the same insights prefix.
-
-The backend must contain the published map and survey data. An unpublished line
-shows an empty state; an empty or suppressed salary cohort shows `Not available`.
-The frontend never substitutes sample stations or salary figures in API mode.
-Personal job recommendations remain disabled until their authenticated endpoint
-is available; they are not required for guest browsing. Session checking uses
-`POST /api/v1/auth/refresh`; a guest without a refresh cookie should receive 401.
-
-Heading motion follows scrolling and stops when scrolling stops. The map and
-preview button also animate, with reduced-motion support. For a deployed build,
-configure the hosting server to forward `/api` to the backend; Vite's development
-proxy does not run in production.
-
-## Screens to try
-
-| Route | Purpose |
+| Open | Try |
 | --- | --- |
-| `/` | Homepage with an interactive four-career map |
-| `/salaries/backend` | Salary, professional experience, sample sizes, and filters |
-| `/salaries/frontend`, `/salaries/devops`, `/salaries/ai` | Other career snapshots |
-| `/salaries/compare` | Salary chart and exact-value comparison table |
-| `/salaries/sources` | Dataset context, definitions, proposed role mapping, limitations |
-| `/showcase` | Shared controls and their interactive states |
-| `/learning-playground` | Preserved original learning exercise |
+| `/` | Switch career lines and preview the stations on each route. |
+| `/learning-map` | Select a station and explore its learning resources. |
+| `/salaries/backend` | Change the survey year and check the sample size behind the salary figures. |
+| `/salaries/compare` | Compare two careers and read the exact values below the chart. |
+| `/jobs` | Filter the sample listings and open a job description. |
+| `/sign-in` | Use a [demo account](src/mocks/README.md#accounts) to explore the learner profile, advisor reviews, or admin workspace. |
 
-Try AI / ML in 2025 to see insufficient data. Change the year, refresh, and use Back to check URL persistence. The only demo geography is Global; no Egyptian salary estimates are implied.
+In mock mode, use **Mock scenarios** to test empty results and errors. **Reset mocks and sign out** clears the current tab’s selections and session. Sample jobs and salaries are for interface testing.
 
-## Documentation
+## Connect to the live API
 
-- [Frontend structure](docs/frontend-structure.md)
-- [Phase documentation](docs/phases/README.md)
-- [Phase 1 scope](docs/phases/phase-01-salaries-demographics.md)
-- [Implemented design and preview screenshots](docs/phases/phase-01-design-decisions.md)
-- [Local development, API modes, and tests](docs/development.md)
-- [Proposed salary API contract for the backend team](docs/salaries-api-contract.md)
-- [Arabic walkthrough of the implemented frontend](docs/salaries-walkthrough-ar.md)
+1. Follow the [DevAtlas API setup guide](https://github.com/nooribrahim06/DevAtlas-api#readme) to configure PostgreSQL, Redis, migrations, and seed data.
+2. Start the API and check [its health endpoint](http://localhost:3000/health).
+3. Run `npm run dev` in the frontend directory. The equivalent command is `npm run dev:api`.
 
-## Main rule
+Vite loads [`.env.api`](.env.api) and forwards `/api` to `http://127.0.0.1:3000`. To use another port, set the target in your shell before starting Vite. For example, in PowerShell run
 
-Pages compose features, features own business behavior, and shared code contains only genuinely reusable utilities or UI.
+```powershell
+$env:DEVATLAS_API_PROXY = "http://127.0.0.1:4000"
+npm run dev
+```
+
+Keep `VITE_API_BASE_URL=/api`. To direct only map requests to another server, set `DEVATLAS_MAP_API_PROXY`. Variables prefixed with `VITE_` are visible to the browser. Keep credentials on the server.
+
+### Troubleshooting live data
+
+| Symptom | What to check |
+| --- | --- |
+| Vite reports a proxy connection error | Check the API health endpoint and confirm the proxy port. Restart Vite after changing settings. |
+| A map line has no stations | Check `GET /api/v1/map?line=backend` and confirm that the line is published. Other slugs are `frontend`, `devops`, and `ml-engineer`. |
+| Salaries show **Not available** | Check `GET /api/v1/insights/filters` and try a broader cohort. Empty or suppressed results have no salary estimate. |
+| Session refresh returns 401 while signed out | A guest without a refresh cookie can receive this response from `POST /api/v1/auth/refresh`. |
+| Job recommendations return 404 | Check whether the API supports `/api/v1/jobs/recommendations`. The API development mode enables this feature by default. |
+
+## Development
+
+The app uses React 19, JavaScript, Vite, React Router, and TanStack Query. React Flow and ELK handle the learning map, and Recharts renders salary charts.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev:mock` | Start Vite with Mock Service Worker and the local dataset. |
+| `npm run dev` | Start Vite with live API requests. |
+| `npm run lint` | Check JavaScript and JSX with ESLint. |
+| `npm test` / `npm run test:watch` | Run Vitest once or rerun tests as files change. |
+| `npm run build` | Generate the production bundle in `dist/`. |
+| `npm run preview` | Serve the latest build locally for inspection. |
+
+**Deployment.** The production build uses production environment settings. Keep mocks disabled. When using `/api`, forward those requests to the backend before applying the single-page app fallback to `index.html`. This allows direct visits to routes such as `/jobs` and `/salaries/compare`.
+
+### Where to make changes
+
+Start with the [router](src/app/router.jsx) to find a page. [Pages](src/pages/) compose [features](src/features/), which own their UI and data access. Keep reusable components and utilities in [shared](src/shared/). For a new API interaction, check the [mock handlers and fixtures](src/mocks/) alongside the feature.
+
+- [Frontend structure](docs/frontend-structure.md) and [development guide](docs/development.md)
+- [Learning map integration](docs/metro-map-integration.md)
+- [Authentication flows](src/features/auth/README.md) and [admin portal](docs/admin-portal.md)
+- [Salary API proposal](docs/salaries-api-contract.md) and [salary walkthrough](docs/salaries-walkthrough.md)
+- [Design decisions and screenshots](docs/phases/phase-01-design-decisions.md) and [project phases](docs/phases/README.md)
