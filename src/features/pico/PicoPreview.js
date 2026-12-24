@@ -53,15 +53,13 @@ export function usePetPosition(preferLeft = false) {
 }
 
 export function mockReply(question, prompts) {
-  const ar = /[ء-ي]/.test(question);
   const routes = [
-    [/salary|salaries|pay|مرتب|مرتبات|راتب|رواتب/i, '/salaries/analytics', 'Salary analytics', 'Compare salaries by role and location. Start with the country you want to work in.', 'قارن المرتبات حسب التخصص والدولة. ابدأ بالدولة اللي حابب تشتغل فيها.'],
-    [/job|remote|hire|شغل|وظيف|وظائف|ريموت/i, '/jobs', 'Explore jobs', 'Try searching by a skill you use, then choose Remote under work mode.', 'جرّب تبحث بمهارة عندك، وبعدها اختار Remote من فلاتر طريقة العمل.'],
-    [/map|learn|study|خريط|اتعلم|أتعلم|ذاكر/i, '/learning-map', 'Career map', 'Choose a career line and open its first station to see the learning resources.', 'اختار مسار من الخريطة وافتح أول محطة عشان تشوف مصادر التعلّم.'],
+    [/salary|salaries|pay/i, '/salaries/analytics', 'Salary analytics', 'Compare salaries by role and location. Start with the country you want to work in.'],
+    [/job|remote|hire/i, '/jobs', 'Explore jobs', 'Try searching by a skill you use, then choose Remote under work mode.'],
+    [/map|learn|study/i, '/learning-map', 'Career map', 'Choose a career line and open its first station to see the learning resources.'],
   ];
   const match = routes.find(([pattern]) => pattern.test(question));
-  if (!match && !ar) return { ...prompts[0], question };
-  if (!match) return { question, title: 'Pico', answer: 'أهلاً! جرّب تسألني عن الوظائف أو المرتبات أو خريطة التعلّم.' };
-  const [, to, title, en, arabic] = match;
-  return { question, title, answer: ar ? arabic : en, action: { to, label: title } };
+  if (!match) return { ...prompts[0], question };
+  const [, to, title, answer] = match;
+  return { question, title, answer, action: { to, label: title } };
 }

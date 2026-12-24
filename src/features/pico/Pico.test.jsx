@@ -141,13 +141,13 @@ describe('Pico interactive character system', () => {
     const user = userEvent.setup();
     renderCompanion();
     await user.click(screen.getByTitle('Ask Pico'));
-    await user.type(screen.getByLabelText('Ask Pico'), 'عايز شغل{Enter}');
-    expect(await screen.findByText(/جرّب تبحث/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Ask Pico'), 'I need a job{Enter}');
+    expect(await screen.findByText(/Try searching by a skill/)).toBeInTheDocument();
     await user.click(screen.getByLabelText('Close Pico panel'));
     await user.click(screen.getByTitle('Ask Pico'));
-    expect(screen.getByText('عايز شغل')).toBeInTheDocument();
+    expect(screen.getByText('I need a job')).toBeInTheDocument();
     await user.click(screen.getByTitle('New chat'));
-    expect(screen.queryByText('عايز شغل')).not.toBeInTheDocument();
+    expect(screen.queryByText('I need a job')).not.toBeInTheDocument();
   });
 
   it('transitions Pico from thinking to coach answer when asking a quick prompt', async () => {
