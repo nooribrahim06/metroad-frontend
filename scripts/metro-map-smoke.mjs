@@ -3,9 +3,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const modulePath = process.env.DEVATLAS_PLAYWRIGHT_MODULE;
+const modulePath = process.env.METROAD_PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
-const baseURL = process.env.DEVATLAS_PREVIEW_URL || 'http://127.0.0.1:5177';
+const baseURL = process.env.METROAD_PREVIEW_URL || 'http://127.0.0.1:5177';
 const output = resolve('docs/design/previews');
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true });

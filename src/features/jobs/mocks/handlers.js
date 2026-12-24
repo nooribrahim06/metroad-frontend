@@ -118,7 +118,7 @@ function cursorOffset(cursor) {
   return match ? Number(match[1]) : -1;
 }
 
-const savedJobsStorageKey = 'devatlas:mock:saved-jobs';
+const savedJobsStorageKey = 'metroad:mock:saved-jobs';
 function readSavedJobs(userId) {
   try {
     const state = JSON.parse(sessionStorage.getItem(savedJobsStorageKey) || '{}');

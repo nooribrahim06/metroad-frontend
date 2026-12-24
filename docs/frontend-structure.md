@@ -3,7 +3,7 @@
 Use React, Vite, and JavaScript with a feature-first organization.
 
 ```text
-DevAtlas-frontend/
+metroad-frontend/
 ├── docs/                 # Architecture and phase documentation
 ├── public/               # Static files copied directly to the build
 └── src/

@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { exhibits } from './exhibits';
 
-const MODEL_URL = '/models/devatlas-train-v4.glb';
+const MODEL_URL = '/models/metroad-train-v4.glb';
 const RAIL_X = .83;
 const RAIL_HEIGHT = .07;
 const RAIL_Y = -.015;

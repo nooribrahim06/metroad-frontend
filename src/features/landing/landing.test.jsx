@@ -300,7 +300,7 @@ it('shows a recoverable profile error rather than treating a signed user as a gu
 
 it('separates API recommendations from resume history and keeps the global progress summary', async () => {
   await signIn();
-  localStorage.setItem(`devatlas:journey:v1:${data.actors.learner.userId}`, JSON.stringify({ line: 'frontend', lastOpened: { frontend: 'html' } }));
+  localStorage.setItem(`metroad:journey:v1:${data.actors.learner.userId}`, JSON.stringify({ line: 'frontend', lastOpened: { frontend: 'html' } }));
   const user = userEvent.setup();
   home();
   expect(await screen.findByText('3 of 76 quiz stations verified', {}, { timeout: 15000 })).toBeInTheDocument();

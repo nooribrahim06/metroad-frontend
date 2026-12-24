@@ -6,13 +6,13 @@ import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 
 const MOCK_DELAY_MS = 320;
 const MOCK_RESEND_SECONDS = 60;
-const MOCK_STATE_KEY = 'devatlas:mock-auth-state';
+const MOCK_STATE_KEY = 'metroad:mock-auth-state';
 const AUTH_BASE = '/v1/auth';
 export const isAuthMockEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS === 'true' && !fixtureMocksEnabled;
 const seedAccounts = [
-  ['returning@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false }],
-  ['unverified@example.com', { password: 'DevAtlas123!', verified: false, requiresOnboarding: true }],
-  ...(isAuthMockEnabled ? [['admin@example.com', { password: 'DevAtlas123!', verified: true, requiresOnboarding: false, role: 'administrator' }]] : []),
+  ['returning@example.com', { password: 'Metroad123!', verified: true, requiresOnboarding: false }],
+  ['unverified@example.com', { password: 'Metroad123!', verified: false, requiresOnboarding: true }],
+  ...(isAuthMockEnabled ? [['admin@example.com', { password: 'Metroad123!', verified: true, requiresOnboarding: false, role: 'administrator' }]] : []),
 ];
 
 function readMockState() {
@@ -241,13 +241,13 @@ export async function verifyEmail(token) {
   const verifiedAt = () => new Date().toISOString();
   if (token === 'demo-success') {
     const email = 'verified@example.com';
-    accounts.set(email, { password: 'DevAtlas123!', verified: true, requiresOnboarding: true });
+    accounts.set(email, { password: 'Metroad123!', verified: true, requiresOnboarding: true });
     persistMockState();
     return { emailVerified: true, verifiedAt: verifiedAt() };
   }
   if (token === 'demo-already-verified') {
     const email = 'already-verified@example.com';
-    accounts.set(email, { password: 'DevAtlas123!', verified: true, requiresOnboarding: false });
+    accounts.set(email, { password: 'Metroad123!', verified: true, requiresOnboarding: false });
     persistMockState();
     return { emailVerified: true, verifiedAt: verifiedAt() };
   }

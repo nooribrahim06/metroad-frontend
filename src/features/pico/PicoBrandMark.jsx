@@ -5,7 +5,7 @@ const BRAND_MASK_WEBP = '/assets/pico_auth/pico_brand_mask.webp';
 const BRAND_MASK_PNG = '/assets/pico_auth/pico_brand_mask.png';
 
 /**
- * Interactive Pico brand mark combining the studio-illustrated DevAtlas
+ * Interactive Pico brand mark combining the studio-illustrated Metroad
  * waving sparrow with smooth cursor-tracking pupils and periodic blinking.
  */
 export function PicoBrandMark({ size = 54, className = '', interactive = true }) {

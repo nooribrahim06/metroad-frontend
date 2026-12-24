@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 
-const modulePath = process.env.DEVATLAS_PLAYWRIGHT_MODULE;
+const modulePath = process.env.METROAD_PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
-const baseURL = process.env.DEVATLAS_PREVIEW_URL || 'http://127.0.0.1:5179';
+const baseURL = process.env.METROAD_PREVIEW_URL || 'http://127.0.0.1:5179';
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const errors = [];
 try {

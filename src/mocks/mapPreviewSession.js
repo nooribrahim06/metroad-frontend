@@ -1,6 +1,6 @@
 import { getAuthSession, setAuthSession } from '../shared/auth/session';
 
-const storageKey = 'devatlas:map-preview-role';
+const storageKey = 'metroad:map-preview-role';
 const learner = ['QUIZ_SUBMIT', 'PROGRESS_TRACK_OWN', 'RECOMMENDATION_VIEW_OWN', 'RESOURCE_SUBMIT', 'RESOURCE_SUBMISSION_VIEW_OWN'];
 const advisor = ['RESOURCE_REVIEW_QUEUE_VIEW', 'RESOURCE_REVIEW_DECIDE'];
 // These are mock personas for local previews, not a production authorization policy.

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PicoContext } from './PicoContext';
 import { CAREER_ACCENTS, PICO_POKES, PICO_STATES } from './picoCatalog';
 
-const MINIMIZED_KEY = 'devatlas:pico-minimized';
+const MINIMIZED_KEY = 'metroad:pico-minimized';
 
 function readMinimizedPreference() {
   try {

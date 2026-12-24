@@ -1,18 +1,18 @@
-# Metroad · DevAtlas Frontend
+# Metroad Frontend
 
 ![Metroad mascot Pico beside a metro train, with the tagline “Find your direction in tech.”](public/metroad-share.jpg)
 
 Metroad turns a career path into a metro line. Each station represents a learning step. Explore Frontend, Backend, DevOps, or AI/ML, then compare salaries and browse jobs to see how those skills fit the market.
 
-**[Open Metroad](https://metroad.uaenorth.cloudapp.azure.com/)** · [Quick start](#quick-start) · [Live API](#connect-to-the-live-api) · [Developer guide](#development) · [Backend repository](https://github.com/nooribrahim06/DevAtlas-api)
+**[Open Metroad](https://metroad.uaenorth.cloudapp.azure.com/)** · [Quick start](#quick-start) · [Live API](#connect-to-the-live-api) · [Developer guide](#development)
 
 ## Quick start
 
 Use **Node.js 22.12+ or 24** and **npm**. The demo runs with bundled sample data and requires no database.
 
 ```sh
-git clone https://github.com/nooribrahim06/DevAtlas-frontend.git
-cd DevAtlas-frontend
+git clone https://github.com/nooribrahim06/metroad-frontend.git
+cd metroad-frontend
 npm ci
 npm run dev:mock
 ```
@@ -34,18 +34,18 @@ In mock mode, use **Mock scenarios** to test empty results and errors. **Reset m
 
 ## Connect to the live API
 
-1. Follow the [DevAtlas API setup guide](https://github.com/nooribrahim06/DevAtlas-api#readme) to configure PostgreSQL, Redis, migrations, and seed data.
+1. Configure the Metroad API with PostgreSQL, Redis, migrations, and seed data.
 2. Start the API and check [its health endpoint](http://localhost:3000/health).
 3. Run `npm run dev` in the frontend directory. The equivalent command is `npm run dev:api`.
 
 Vite loads [`.env.api`](.env.api) and forwards `/api` to `http://127.0.0.1:3000`. To use another port, set the target in your shell before starting Vite. For example, in PowerShell run
 
 ```powershell
-$env:DEVATLAS_API_PROXY = "http://127.0.0.1:4000"
+$env:METROAD_API_PROXY = "http://127.0.0.1:4000"
 npm run dev
 ```
 
-Keep `VITE_API_BASE_URL=/api`. To direct only map requests to another server, set `DEVATLAS_MAP_API_PROXY`. Variables prefixed with `VITE_` are visible to the browser. Keep credentials on the server.
+Keep `VITE_API_BASE_URL=/api`. To direct only map requests to another server, set `METROAD_MAP_API_PROXY`. Variables prefixed with `VITE_` are visible to the browser. Keep credentials on the server.
 
 ### Troubleshooting live data
 

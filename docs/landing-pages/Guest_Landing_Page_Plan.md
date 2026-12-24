@@ -1,4 +1,4 @@
-# DevAtlas Guest Landing Page Plan
+# Metroad Guest Landing Page Plan
 
 Status: Product and frontend implementation plan. This document defines intended behavior; it does not mean every feature is already implemented.
 
@@ -6,11 +6,11 @@ Companion document: [Signed User Landing Page Plan](./Signed_User_Landing_Page_P
 
 ## 1. Purpose
 
-The guest landing page introduces DevAtlas and helps a visitor choose a technical career direction, explore a learning map, and try the learning experience before creating an account.
+The guest landing page introduces Metroad and helps a visitor choose a technical career direction, explore a learning map, and try the learning experience before creating an account.
 
 The page must answer these questions:
 
-1. What is DevAtlas?
+1. What is Metroad?
 2. Which career paths can I explore?
 3. What will learning through a map look like?
 4. What can I do without signing in?
@@ -60,7 +60,7 @@ The following sections appear in this order.
 
 Content:
 
-- DevAtlas logo linked to `/`.
+- Metroad logo linked to `/`.
 - Learning map: `/learning-map`.
 - Career insights: `/salaries/analytics`.
 - Compare careers: `/salaries/compare`.
@@ -135,7 +135,7 @@ Requirements:
 - Do not award account progress or present demonstration output as a submitted quiz result.
 - If the visitor chooses to submit an actual station quiz, ask them to sign in and preserve the station destination.
 
-### 5.6 How DevAtlas Works
+### 5.6 How Metroad Works
 
 Present a short sequence:
 

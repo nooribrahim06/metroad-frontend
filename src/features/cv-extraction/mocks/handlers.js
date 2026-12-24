@@ -4,9 +4,9 @@ const SIGNATURE_PATH = '*/api/v1/uploads/cv/signature';
 const EXTRACTIONS_PATH = '*/api/v1/cv-extractions';
 const CURRENT_EXTRACTION_PATH = '*/api/v1/cv-extractions/current';
 const APPLY_PATH = '*/api/v1/cv-extractions/:extractionId/apply';
-const CLOUDINARY_UPLOAD_URL = 'https://api.cloudinary.com/v1_1/devatlas-mock/raw/upload';
-const CV_STATE_KEY = 'devatlas:mock-cv-state';
-const PROFILE_STORAGE_KEY = 'devatlas:mock-profile';
+const CLOUDINARY_UPLOAD_URL = 'https://api.cloudinary.com/v1_1/metroad-mock/raw/upload';
+const CV_STATE_KEY = 'metroad:mock-cv-state';
+const PROFILE_STORAGE_KEY = 'metroad:mock-profile';
 
 export const CV_MOCK_STATE_KEY = CV_STATE_KEY;
 export const CV_MOCK_CLOUDINARY_URL = CLOUDINARY_UPLOAD_URL;
@@ -250,13 +250,13 @@ export function createCvExtractionHandlers({
     }
 
     const unique = globalThis.crypto?.randomUUID?.() ?? `mock-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-    const publicId = `devatlas/users/mock/cv/${unique}.${body.fileExtension}`;
+    const publicId = `metroad/users/mock/cv/${unique}.${body.fileExtension}`;
     const timestamp = Math.floor(Date.now() / 1000);
     state.pendingUpload = { publicId };
     saveState(state);
     return responseNoStore({
       uploadUrl: CLOUDINARY_UPLOAD_URL,
-      cloudName: 'devatlas-mock',
+      cloudName: 'metroad-mock',
       apiKey: 'mock-public-key',
       resourceType: 'raw',
       expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
@@ -292,7 +292,7 @@ export function createCvExtractionHandlers({
       public_id: publicId,
       version,
       signature,
-      secure_url: `https://res.cloudinary.com/devatlas-mock/raw/authenticated/${encodeURIComponent(publicId)}`,
+      secure_url: `https://res.cloudinary.com/metroad-mock/raw/authenticated/${encodeURIComponent(publicId)}`,
     };
     state.lastVersion = version;
     state.lastUpload = { publicId, version, signature };

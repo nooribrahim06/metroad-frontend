@@ -60,7 +60,7 @@ export async function uploadCvDirect(file, authorization) {
   let response;
   try {
     // Cloudinary accepts the signed multipart form directly. Never send the
-    // DevAtlas bearer token or manually set the multipart boundary.
+    // Metroad bearer token or manually set the multipart boundary.
     response = await fetch(authorization.uploadUrl, { method: 'POST', body: form });
   } catch (cause) {
     throw new ApiError('CV upload failed. Check your connection and try again.', { code: 'CV_UPLOAD_FAILED', cause });

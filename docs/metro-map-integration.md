@@ -1,6 +1,6 @@
 # Metro Map and Landing Page API Integration
 
-Backend reference: [DevAtlas-api main at 4b34ccd](https://github.com/nooribrahim06/DevAtlas-api/tree/4b34ccd).
+Integration was verified against Metroad API commit `4b34ccd`.
 
 Scope: Metro map and the guest/signed landing pages. Authentication and profile setup are exercised only as dependencies of the signed-user journey. Other feature modules are outside this verification scope.
 
@@ -11,7 +11,7 @@ Scope: Metro map and the guest/signed landing pages. Authentication and profile 
 - `npm run dev:mock`: the supplied fixture dataset and development scenario controls.
 - `npm run build`: production build with the normal production environment.
 
-The live development proxy forwards `/api` to `http://127.0.0.1:3000`. Override `DEVATLAS_API_PROXY` for another backend. Keep backend `FRONTEND_URL` aligned with the browser origin when configuring a different environment. Live mode deactivates and unregisters this project's old MSW worker so it cannot continue answering API requests after switching modes.
+The live development proxy forwards `/api` to `http://127.0.0.1:3000`. Override `METROAD_API_PROXY` for another backend. Keep backend `FRONTEND_URL` aligned with the browser origin when configuring a different environment. Live mode deactivates and unregisters this project's old MSW worker so it cannot continue answering API requests after switching modes.
 
 ## Metro map
 
@@ -81,4 +81,4 @@ Live integration was therefore verified with an explicitly isolated six-station 
 
 ## Repeat checks
 
-Run `npm test`, `npm run lint`, and `npm run build`. For browser validation against the isolated local API, run `node scripts/live-landing-map-smoke.mjs` with `DEVATLAS_PLAYWRIGHT_MODULE` set when Playwright is installed outside the project. The smoke test creates local test accounts and is limited to localhost. Its station-count assertions describe the isolated six-station dataset and must be updated when the full production seed becomes available.
+Run `npm test`, `npm run lint`, and `npm run build`. For browser validation against the isolated local API, run `node scripts/live-landing-map-smoke.mjs` with `METROAD_PLAYWRIGHT_MODULE` set when Playwright is installed outside the project. The smoke test creates local test accounts and is limited to localhost. Its station-count assertions describe the isolated six-station dataset and must be updated when the full production seed becomes available.

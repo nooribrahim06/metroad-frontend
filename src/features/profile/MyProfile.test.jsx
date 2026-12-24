@@ -6,7 +6,7 @@ import { server } from '../../mocks/server';
 import { renderWithProviders } from '../../tests/renderWithProviders';
 import { MyProfile } from './MyProfile';
 
-const STORAGE_KEY = 'devatlas:mock-profile';
+const STORAGE_KEY = 'metroad:mock-profile';
 const profile = {
   profileId: '8dd41096-51ad-4db4-9cf8-00ca1a08c3f9',
   fullName: 'Ahmed Hamdy',

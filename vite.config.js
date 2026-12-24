@@ -2,16 +2,16 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ mode }) => {
-  const { DEVATLAS_MAP_API_PROXY, DEVATLAS_API_PROXY } = loadEnv(mode, process.cwd(), 'DEVATLAS_');
+  const { METROAD_MAP_API_PROXY, METROAD_API_PROXY } = loadEnv(mode, process.cwd(), 'METROAD_');
   return {
     plugins: [react()],
     server: {
       proxy: {
-        ...(DEVATLAS_MAP_API_PROXY
-          ? { '/api/v1/map': { target: DEVATLAS_MAP_API_PROXY, changeOrigin: true } }
+        ...(METROAD_MAP_API_PROXY
+          ? { '/api/v1/map': { target: METROAD_MAP_API_PROXY, changeOrigin: true } }
           : {}),
         '/api': {
-          target: DEVATLAS_API_PROXY || 'http://localhost:3000',
+          target: METROAD_API_PROXY || 'http://localhost:3000',
           changeOrigin: true,
         },
       },

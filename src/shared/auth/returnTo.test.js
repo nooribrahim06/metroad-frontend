@@ -3,7 +3,7 @@ import { onboardingPath, safeReturnTo } from './returnTo';
 
 it('preserves the selected path and station through profile setup', () => {
   const returnTo = '/?line=frontend&station=css';
-  const path = new URL(onboardingPath(returnTo), 'https://devatlas.local');
+  const path = new URL(onboardingPath(returnTo), 'https://metroad.local');
   expect(path.pathname).toBe('/profile');
   expect(path.searchParams.get('line')).toBe('frontend');
   expect(path.searchParams.get('station')).toBe('css');

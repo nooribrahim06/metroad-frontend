@@ -1,6 +1,6 @@
 # Signed landing page | Backend QA
 
-Test the authenticated home at `/`. The local integration run used the DevAtlas API snapshot 4b34ccd with PostgreSQL, Redis and a published Frontend line. A checkout exposing only public map and insights routes cannot run this flow.
+Test the authenticated home at `/`. The local integration run used the Metroad API snapshot 4b34ccd with PostgreSQL, Redis and a published Frontend line. A checkout exposing only public map and insights routes cannot run this flow.
 
 ## Start the app
 
@@ -14,7 +14,7 @@ npm run dev:api -- --host 127.0.0.1 --port 5191 --strictPort
 
 3. Open [Sign in](http://127.0.0.1:5191/sign-in) in a fresh browser profile. After login, open [My journey](http://127.0.0.1:5191/). Complete onboarding if prompted. The sample route `/home-preview` and `dev:mock` are for fixtures only.
 
-Vite proxies `/api` to `http://127.0.0.1:3000`. For a different server set `DEVATLAS_API_PROXY=http://127.0.0.1:3037` in `.env.api.local` and restart Vite. Use only a trusted test API. Keep credentials out of VITE variables and shared files.
+Vite proxies `/api` to `http://127.0.0.1:3000`. For a different server set `METROAD_API_PROXY=http://127.0.0.1:3037` in `.env.api.local` and restart Vite. Use only a trusted test API. Keep credentials out of VITE variables and shared files.
 
 ## Verify in the Network tab
 
@@ -35,11 +35,11 @@ Open a station and return home. Continue learning should open that station indep
 
 ## Optional browser check
 
-Use Chrome and Playwright with a test learner who has a completed profile and a published Frontend line. Provide `DEVATLAS_TEST_EMAIL` and `DEVATLAS_TEST_PASSWORD` through your local process environment. The script signs in through the UI in a new browser context. It does not register users or submit quizzes.
+Use Chrome and Playwright with a test learner who has a completed profile and a published Frontend line. Provide `METROAD_TEST_EMAIL` and `METROAD_TEST_PASSWORD` through your local process environment. The script signs in through the UI in a new browser context. It does not register users or submit quizzes.
 
 ```sh
 npm install --no-save --package-lock=false playwright
 node scripts/signed-landing-smoke.mjs
 ```
 
-If Playwright is already installed elsewhere, set `DEVATLAS_PLAYWRIGHT_MODULE` to its absolute index.mjs path and skip the optional install. The check targets localhost only. Expected final output is `Signed landing and session restore passed.`
+If Playwright is already installed elsewhere, set `METROAD_PLAYWRIGHT_MODULE` to its absolute index.mjs path and skip the optional install. The check targets localhost only. Expected final output is `Signed landing and session restore passed.`

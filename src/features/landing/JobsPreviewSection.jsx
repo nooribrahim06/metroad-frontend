@@ -42,7 +42,7 @@ function MarketChart({ total, facets }) {
 }
 
 function JobPreview({ job, authQuery }) {
-  const destination = new URL(authQuery.get('returnTo') || '/', 'https://devatlas.local');
+  const destination = new URL(authQuery.get('returnTo') || '/', 'https://metroad.local');
   destination.searchParams.set('job', job.id);
   const query = new URLSearchParams({ returnTo: '/' + destination.search });
   return (

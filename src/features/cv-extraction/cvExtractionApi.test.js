@@ -67,8 +67,8 @@ beforeEach(() => {
 
 afterEach(() => {
   setAuthSession(null);
-  window.localStorage.removeItem('devatlas:mock-cv-state');
-  window.localStorage.removeItem('devatlas:mock-profile');
+  window.localStorage.removeItem('metroad:mock-cv-state');
+  window.localStorage.removeItem('metroad:mock-profile');
 });
 
 describe('CV file validation', () => {
@@ -116,7 +116,7 @@ describe('CV extraction API requests', () => {
         apiKey: 'public-cloudinary-key',
         resourceType: 'raw',
         expiresAt: '2026-12-17T16:00:00.000Z',
-        parameters: { allowed_formats: ['pdf'], overwrite: false, public_id: 'devatlas/users/u/cv/f.pdf', timestamp: 1797519600, type: 'authenticated', signature: 'auth-signature' },
+        parameters: { allowed_formats: ['pdf'], overwrite: false, public_id: 'metroad/users/u/cv/f.pdf', timestamp: 1797519600, type: 'authenticated', signature: 'auth-signature' },
       });
     }));
 
@@ -140,7 +140,7 @@ describe('CV extraction API requests', () => {
         ok: true,
         status: 200,
         json: async () => ({
-          public_id: 'devatlas/users/u/cv/f.pdf',
+          public_id: 'metroad/users/u/cv/f.pdf',
           version: 1797519601,
           signature: 'f'.repeat(64),
           secure_url: 'https://res.cloudinary.com/example/raw/authenticated/f.pdf',
@@ -155,7 +155,7 @@ describe('CV extraction API requests', () => {
       parameters: {
         allowed_formats: ['pdf', 'doc'],
         overwrite: false,
-        public_id: 'devatlas/users/u/cv/f.pdf',
+        public_id: 'metroad/users/u/cv/f.pdf',
         timestamp: 1797519600,
         type: 'authenticated',
         signature: 'auth-signature',
@@ -171,13 +171,13 @@ describe('CV extraction API requests', () => {
       ['api_key', 'public-cloudinary-key'],
       ['allowed_formats', 'pdf,doc'],
       ['overwrite', 'false'],
-      ['public_id', 'devatlas/users/u/cv/f.pdf'],
+      ['public_id', 'metroad/users/u/cv/f.pdf'],
       ['timestamp', '1797519600'],
       ['type', 'authenticated'],
       ['signature', 'auth-signature'],
     ]);
     expect(proof).toEqual({
-      publicId: 'devatlas/users/u/cv/f.pdf',
+      publicId: 'metroad/users/u/cv/f.pdf',
       version: 1797519601,
       signature: 'f'.repeat(64),
     });
@@ -196,7 +196,7 @@ describe('CV extraction API requests', () => {
     }));
 
     const result = await finalizeCvUpload({
-      publicId: 'devatlas/users/u/cv/f.pdf',
+      publicId: 'metroad/users/u/cv/f.pdf',
       version: 1797519601,
       signature: 'f'.repeat(64),
     });
@@ -204,7 +204,7 @@ describe('CV extraction API requests', () => {
     expect(captured.path).toMatch(/\/api\/v1\/cv-extractions$/);
     expect(captured.authorization).toBe('Bearer access-token-123');
     expect(captured.body).toEqual({
-      publicId: 'devatlas/users/u/cv/f.pdf',
+      publicId: 'metroad/users/u/cv/f.pdf',
       version: 1797519601,
       signature: 'f'.repeat(64),
     });

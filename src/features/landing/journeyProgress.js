@@ -3,7 +3,7 @@ import { getAuthSession } from '../../shared/auth/session';
 function key(profile) {
   if (!profile) return null;
   const id = getAuthSession()?.userId ?? profile.userId ?? profile.profileId;
-  return id == null ? null : 'devatlas:journey:v1:' + id;
+  return id == null ? null : 'metroad:journey:v1:' + id;
 }
 
 export function readJourney(profile) {

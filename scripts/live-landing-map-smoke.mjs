@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-const modulePath = process.env.DEVATLAS_PLAYWRIGHT_MODULE;
+const modulePath = process.env.METROAD_PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
-const base = process.env.DEVATLAS_PREVIEW_URL || 'http://127.0.0.1:5191';
+const base = process.env.METROAD_PREVIEW_URL || 'http://127.0.0.1:5191';
 if (!['127.0.0.1', 'localhost'].includes(new URL(base).hostname)) throw new Error('This smoke test creates test accounts and must target a local integration API.');
 const output = resolve('../output/api-integration');
 await mkdir(output, { recursive: true });
@@ -56,10 +56,10 @@ try {
   results.push('Guest landing uses the real map endpoint and handles an unseeded line');
 
   await page.locator('.landing-account .landing-button').click();
-  const email = `browser-metro-${Date.now()}@devatlas.test`;
+  const email = `browser-metro-${Date.now()}@metroad.test`;
   await page.getByLabel('Email address', { exact: true }).fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('DevAtlas123!');
-  await page.getByLabel('Confirm password', { exact: true }).fill('DevAtlas123!');
+  await page.getByLabel('Password', { exact: true }).fill('Metroad123!');
+  await page.getByLabel('Confirm password', { exact: true }).fill('Metroad123!');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await page.getByRole('heading', { name: /Set up your profile/ }).waitFor();
   await page.getByRole('textbox', { name: /Full name/ }).fill('Metro Live Learner');
@@ -108,7 +108,7 @@ try {
   results.push('Logout clears personal landing-page data');
   await page.goto(new URL('/sign-in', base).href);
   await page.getByLabel('Email address', { exact: true }).fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('DevAtlas123!');
+  await page.getByLabel('Password', { exact: true }).fill('Metroad123!');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.getByRole('heading', { name: /Welcome, Metro/ }).waitFor();
   await page.getByText('1 of 5 quiz stations verified', { exact: true }).waitFor();

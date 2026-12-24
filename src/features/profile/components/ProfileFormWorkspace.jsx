@@ -913,7 +913,7 @@ export function ProfileFormWorkspace({
         </div>
       </div>
 
-      {/* Right Sticky Rail: Live DevAtlas Passport + Pico's Booth */}
+      {/* Right Sticky Rail: Live Metroad Passport + Pico's Booth */}
       <aside className="p-form-studio__rail" aria-label="Live passport preview">
         <div className="p-mini-id">
           <div className="p-mini-id__top">

@@ -1,7 +1,7 @@
 {
   "asset": "public/images/metro-train-v2.png",
   "method": "Built-in image_gen tool",
-  "reference": "User-supplied DevAtlas train visual",
+  "reference": "User-supplied Metroad train visual",
   "prompt": "Standalone transparent-background cinematic 3D train render inspired by the supplied train. Preserve the streamlined rounded ivory nose, burgundy windshield surround, dark curved glass, gold trim and paired warm headlights. Change camera to a symmetric head-on view at headlights level. Show the entire train with transparent margins. Soft neutral studio lighting suitable for a warm off-white webpage. No tracks, station, route lines, text, logos, people or user interface.",
   "usage": "Decorative raster render, animated using CSS perspective and scroll-controlled depth. Not an interactive 3D model."
 }

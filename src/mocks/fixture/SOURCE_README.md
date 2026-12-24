@@ -1,12 +1,12 @@
-# DevAtlas Frontend Mock Data Guide
+# Metroad Frontend Mock Data Guide
 
-Use `DevAtlas_Frontend_Mock_Data.json` to develop and verify the DevAtlas frontend before every backend workflow is available in the development environment. The file contains request examples, successful responses, alternative UI states, and shared errors that follow the currently implemented API contract.
+Use `Metroad_Frontend_Mock_Data.json` to develop and verify the Metroad frontend before every backend workflow is available in the development environment. The file contains request examples, successful responses, alternative UI states, and shared errors that follow the currently implemented API contract.
 
 The fixture is frontend test data only. It is not a database seed, and its tokens, Cloudinary credentials, and signatures cannot access real services.
 
 ## Files
 
-- [`DevAtlas_Frontend_Mock_Data.json`](./DevAtlas_Frontend_Mock_Data.json) contains the mock accounts, request bodies, route responses, and shared errors.
+- [`Metroad_Frontend_Mock_Data.json`](./Metroad_Frontend_Mock_Data.json) contains the mock accounts, request bodies, route responses, and shared errors.
 - [`openapi-site/openapi.json`](../openapi-site/openapi.json) remains the source of truth for endpoint schemas and validation rules.
 
 If the README and the OpenAPI document disagree, follow the OpenAPI document and notify the backend team so the fixture can be updated.
@@ -22,7 +22,7 @@ If the README and the OpenAPI document disagree, follow the OpenAPI document and
 Example lookup:
 
 ```ts
-import mockData from "./DevAtlas_Frontend_Mock_Data.json";
+import mockData from "./Metroad_Frontend_Mock_Data.json";
 
 const scenario =
   mockData.routes["GET /api/v1/map/progress"].mixedProgress;
@@ -94,7 +94,7 @@ The scenario name is a frontend testing label. It is not returned by the API.
 
 ### `sharedErrors`
 
-These errors use the common DevAtlas response envelope:
+These errors use the common Metroad response envelope:
 
 ```json
 {
@@ -112,9 +112,9 @@ These errors use the common DevAtlas response envelope:
 
 | Actor | Email | Password | Role | Primary use |
 | --- | --- | --- | --- | --- |
-| Learner | `nour.learner@devatlas.test` | `DevAtlas123` | `learner` | Profile, map progress, quizzes, and resource submission |
-| Administrator | `admin@devatlas.test` | `AdminAtlas123` | `administrator` | Role assignment and privileged UI |
-| Advisor | `advisor@devatlas.test` | `AdvisorAtlas123` | `advisor` | Resource review and approval or rejection |
+| Learner | `nour.learner@metroad.test` | `Metroad123` | `learner` | Profile, map progress, quizzes, and resource submission |
+| Administrator | `admin@metroad.test` | `AdminAtlas123` | `administrator` | Role assignment and privileged UI |
+| Advisor | `advisor@metroad.test` | `AdvisorAtlas123` | `advisor` | Resource review and approval or rejection |
 
 These credentials exist only in the JSON fixture. Do not expect them to work against the real API or development database.
 
@@ -348,7 +348,7 @@ The administrator role-assignment response includes two valid outcomes:
 
 The role-assignment UI should not treat `changed: false` as an error. Both cases return HTTP `200`.
 
-DevAtlas roles are disjoint. A user has exactly one of:
+Metroad roles are disjoint. A user has exactly one of:
 
 ```text
 learner
@@ -398,7 +398,7 @@ Avoid selecting scenarios based on array position. Scenario names are more stabl
 
 ```ts
 import { http, HttpResponse } from "msw";
-import mockData from "./DevAtlas_Frontend_Mock_Data.json";
+import mockData from "./Metroad_Frontend_Mock_Data.json";
 
 const routes = mockData.routes;
 
