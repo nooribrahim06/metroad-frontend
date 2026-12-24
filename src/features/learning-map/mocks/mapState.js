@@ -1,7 +1,7 @@
 import { mapFixture, prerequisiteFixture } from './fixtures';
 import { quizDraftFixture } from './assessments';
 
-const storageKey = 'devatlas:mock-map:v3';
+const storageKey = 'metroad:mock-map:v3';
 let state;
 export function getMockMapState() {
   if (state) return state;

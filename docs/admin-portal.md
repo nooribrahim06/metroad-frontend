@@ -1,6 +1,6 @@
 # Admin portal implementation
 
-The Admin Portal follows `Backend_Messages/DevAtlas_Admin_Portal_Frontend_Contract.md` and uses only its documented endpoints.
+The Admin Portal follows `Backend_Messages/Metroad_Admin_Portal_Frontend_Contract.md` and uses only its documented endpoints.
 
 ## Access control
 
@@ -21,4 +21,4 @@ The Admin Portal follows `Backend_Messages/DevAtlas_Admin_Portal_Frontend_Contra
 
 ## Local mock preview
 
-When development browser mocks are enabled, use `admin@example.com` / `DevAtlas123!` to preview the admin workspace and its mock endpoints. The account and data exist only in development mock mode and are not real backend credentials.
+When development browser mocks are enabled, use `admin@example.com` / `Metroad123!` to preview the admin workspace and its mock endpoints. The account and data exist only in development mock mode and are not real backend credentials.

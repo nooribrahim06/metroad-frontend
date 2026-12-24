@@ -7,7 +7,7 @@ import './pages.css';
 
 export function LearningPlaygroundPage() {
 
-  const name ="dev atlas";
+  const name ="Metroad";
   function hanlestart(){
     setHasStarted(true);
   }

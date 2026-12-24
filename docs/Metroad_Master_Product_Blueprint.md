@@ -1,6 +1,6 @@
-# DevAtlas — Integrated Product Blueprint
+# Metroad — Integrated Product Blueprint
 
-**Working name:** DevAtlas / Navigo (final name undecided)  
+**Product name** Metroad
 **Document status:** Discussion draft v0.1 · 15 October 2026  
 **Initial audience:** Egyptian developers and students; international expansion planned  
 **Purpose:** One shared product document connecting the four existing features and the AI CV Data Extractor.
@@ -9,7 +9,7 @@
 
 ## 1. Product vision and central idea
 
-DevAtlas helps developers **explore a career path, understand what to learn, document what they already know, verify foundational skills, observe carefully scoped market signals, and find real practice or contribution opportunities** in one connected experience.
+Metroad helps developers **explore a career path, understand what to learn, document what they already know, verify foundational skills, observe carefully scoped market signals, and find real practice or contribution opportunities** in one connected experience.
 
 Its center is a **canonical learning graph**: career *lines* (such as Backend, Frontend, DevOps and AI), *stations* representing skills/concepts, and reviewed *prerequisites* between stations. The other features provide context or actions around this graph. A shared station exists once, even when it belongs to several lines.
 
@@ -73,7 +73,7 @@ The *profile*, the *career-line catalog*, and the *station catalog* provide cont
 - **Practice:** approved repositories that a learner can read, run and extend; show why the repo matches the station, an actionable exercise, difficulty, README/start link, maintenance and license signals.
 - **Contribute:** specific candidate GitHub issues; show title, repository, match reason, labels, assignee state, open state, contribution guidance and last verification time. “Good first issue” is a signal, **not** a guarantee of availability or suitability.
 
-**Initial proposed scope:** curate roughly 25–40 repositories across 15–20 practical stations, without forcing coverage for conceptual topics. Use GitHub REST metadata, local PostgreSQL matching and review, scheduled refreshes, and last-good cached results with stale warnings on failure. External code and issues stay on GitHub; DevAtlas does not automatically accept PRs as station verification.
+**Initial proposed scope:** curate roughly 25–40 repositories across 15–20 practical stations, without forcing coverage for conceptual topics. Use GitHub REST metadata, local PostgreSQL matching and review, scheduled refreshes, and last-good cached results with stale warnings on failure. External code and issues stay on GitHub; Metroad does not automatically accept PRs as station verification.
 
 **Integration point:** repositories/issues link to canonical `station_id` through curated many-to-many match records. The Metro card shows counts or an entry point; the dedicated hub shows full cards. A CV-extracted/self-reported skill may guide the user to a relevant station, but automatic individualized ranking is **not yet a committed MVP requirement**.
 
@@ -144,7 +144,7 @@ CVs contain personal data. Before implementation, define accepted file types/siz
 **Repository A — API / database**
 
 ```text
-devatlas-api/
+metroad-api/
   src/
     modules/
       identity-profile/
@@ -165,7 +165,7 @@ devatlas-api/
 **Repository B — web application**
 
 ```text
-devatlas-web/
+metroad-web/
   src/
     app/                  # routing, providers, app entry
     features/             # career-insights, metro, market, hub, cv
@@ -213,12 +213,12 @@ The roadmap is intentionally modular; if market-data feasibility or content cura
 
 ## 14. Source documents used
 
-- *Team8_Project_Proposal.pdf*, Idea 1: DevAtlas, pp. 2–4 — integrated product scope, learner/admin functions, and AI CV Extractor with user review and Self-Reported mapping.
-- *DevAtlas_Metro_Graph_Feature.md* — line/station graph, progress, quizzes and content safeguards.
-- *DevAtlas_Feature_02_Market_and_Trends_v2.md* — Hacker News dataset, measurement and trend methodology.
-- *DevAtlas_Feature_03_Salaries_and_Demographics.md* — sourced career-role salary statistics and survey guardrails.
-- *DevAtlas_Feature_04_Practical_Experience_Hub.md* — repository/issue recommendations and GitHub ingestion.
-- *DevAtlas — Project Phases Plan.pdf* and both *Phase 1* documents — development structure and previously proposed phase sequencing.
+- *Team8_Project_Proposal.pdf*, Idea 1: Metroad, pp. 2–4 — integrated product scope, learner/admin functions, and AI CV Extractor with user review and Self-Reported mapping.
+- *Metroad_Metro_Graph_Feature.md* — line/station graph, progress, quizzes and content safeguards.
+- *Metroad_Feature_02_Market_and_Trends_v2.md* — Hacker News dataset, measurement and trend methodology.
+- *Metroad_Feature_03_Salaries_and_Demographics.md* — sourced career-role salary statistics and survey guardrails.
+- *Metroad_Feature_04_Practical_Experience_Hub.md* — repository/issue recommendations and GitHub ingestion.
+- *Metroad — Project Phases Plan.pdf* and both *Phase 1* documents — development structure and previously proposed phase sequencing.
 - Four HTML feature demos — interaction prototypes; sample/demo data is **not** evidence that production data pipelines or the backend are implemented.
 
 **Status note:** This document consolidates the provided sources and current discussion. It is a product/architecture working draft, **not** a claim that any production service has already been deployed or that every design decision has been finalized.

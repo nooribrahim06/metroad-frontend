@@ -1,4 +1,4 @@
-# DevAtlas Signed User Landing Page Plan
+# Metroad Signed User Landing Page Plan
 
 Status: Product and frontend implementation plan. This document specifies intended behavior and separates existing integrations from proposed contracts.
 
@@ -124,7 +124,7 @@ Supported explanations can map existing reason codes to readable text, including
 
 ### Integration boundary
 
-The integration has been verified against DevAtlas-api `main` commit `4b34ccd`. The endpoint accepts every authenticated role:
+The integration has been verified against Metroad-api `main` commit `4b34ccd`. The endpoint accepts every authenticated role:
 
 ```text
 GET /api/v1/map/recommendations
@@ -152,7 +152,7 @@ The frontend joins station IDs to the full public map through a shared query cac
 
 ### Fixture development
 
-The supplied `DevAtlas_Frontend_Mock_Data2.json` does not contain a recommendation response, despite the backend availability described above. The separate `dashboardScenarios.js` fixture now matches the verified endpoint contract. Do not edit the original supplied JSON to imply that it already contained this data.
+The supplied `Metroad_Frontend_Mock_Data2.json` does not contain a recommendation response, despite the backend availability described above. The separate `dashboardScenarios.js` fixture now matches the verified endpoint contract. Do not edit the original supplied JSON to imply that it already contained this data.
 
 ### States
 

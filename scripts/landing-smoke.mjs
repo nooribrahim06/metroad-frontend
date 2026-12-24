@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
-const modulePath = process.env.DEVATLAS_PLAYWRIGHT_MODULE;
+const modulePath = process.env.METROAD_PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
-const base = process.env.DEVATLAS_PREVIEW_URL || 'http://127.0.0.1:5191';
-const output = resolve(process.env.DEVATLAS_SMOKE_OUTPUT || '../output/landing-pages');
+const base = process.env.METROAD_PREVIEW_URL || 'http://127.0.0.1:5191';
+const output = resolve(process.env.METROAD_SMOKE_OUTPUT || '../output/landing-pages');
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const errors = [];
@@ -44,7 +44,7 @@ try {
 
   await page.locator('.landing-account .landing-button').click();
   assert.equal(new URL(new URL(page.url()).searchParams.get('returnTo'), base).searchParams.get('line'), 'frontend');
-  await page.getByLabel('Email address', { exact: true }).fill('new.learner@devatlas.test');
+  await page.getByLabel('Email address', { exact: true }).fill('new.learner@metroad.test');
   await page.getByLabel('Password', { exact: true }).fill('NewLearner123');
   await page.getByLabel('Confirm password', { exact: true }).fill('NewLearner123');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();

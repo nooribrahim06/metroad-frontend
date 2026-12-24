@@ -1,4 +1,4 @@
-# DevAtlas — Frontend Team Assignment
+# Metroad — Frontend Team Assignment
 
 ## Stage 1: Establish the Frontend Foundation
 
@@ -37,7 +37,7 @@ The result should be a stable frontend foundation. In Stage 2, developers should
 
 Set up React, Vite, and JavaScript in the repository root. The folder structure has already been prepared; add the required implementation files inside the existing folders.
 
-Do not create another nested frontend project such as `DevAtlas-frontend/devatlas-app/`. Do not replace the provided feature-first structure with a flat `components`, `api`, and `hooks` structure.
+Do not create another nested frontend project such as `metroad-frontend/metroad-app/`. Do not replace the provided feature-first structure with a flat `components`, `api`, and `hooks` structure.
 
 Add only the packages needed for this stage:
 

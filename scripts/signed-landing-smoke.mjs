@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 
-const base = new URL(process.env.DEVATLAS_PREVIEW_URL || 'http://127.0.0.1:5191');
+const base = new URL(process.env.METROAD_PREVIEW_URL || 'http://127.0.0.1:5191');
 assert.ok(['localhost', '127.0.0.1'].includes(base.hostname), 'Use a local API-mode Vite server.');
-const { DEVATLAS_TEST_EMAIL: email, DEVATLAS_TEST_PASSWORD: password, DEVATLAS_PLAYWRIGHT_MODULE: modulePath } = process.env;
-assert.ok(email && password, 'Provide DEVATLAS_TEST_EMAIL and DEVATLAS_TEST_PASSWORD for a learner with a completed profile.');
+const { METROAD_TEST_EMAIL: email, METROAD_TEST_PASSWORD: password, METROAD_PLAYWRIGHT_MODULE: modulePath } = process.env;
+assert.ok(email && password, 'Provide METROAD_TEST_EMAIL and METROAD_TEST_PASSWORD for a learner with a completed profile.');
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {

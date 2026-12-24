@@ -19,12 +19,12 @@ function SavedJobControlHarness() {
 
 beforeEach(() => {
   setAuthSession(session);
-  window.sessionStorage.removeItem('devatlas:mock:saved-jobs');
+  window.sessionStorage.removeItem('metroad:mock:saved-jobs');
   server.use(...jobsFixtureHandlers);
 });
 
 afterEach(() => {
-  window.sessionStorage.removeItem('devatlas:mock:saved-jobs');
+  window.sessionStorage.removeItem('metroad:mock:saved-jobs');
 });
 
 describe('Saved jobs contract', () => {

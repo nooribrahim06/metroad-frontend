@@ -83,7 +83,7 @@ function resolveSpriteKey(mood) {
 }
 
 /**
- * Interactive Pico mascot combining the studio-illustrated DevAtlas Pico
+ * Interactive Pico mascot combining the studio-illustrated Metroad Pico
  * artwork with GSAP-driven eye tracking, natural blinking, and state motion.
  *
  * Interactive states:

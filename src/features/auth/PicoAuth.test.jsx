@@ -47,7 +47,7 @@ describe('AuthPortal and interactive Pico mascot', () => {
     const emailInput = screen.getByLabelText('Email address');
     await user.click(emailInput);
     expect(pico).toHaveAttribute('data-pico-mood', 'typing_email');
-    await user.type(emailInput, 'dev@devatlas.io');
+    await user.type(emailInput, 'dev@metroad.io');
 
     const passwordInput = screen.getByLabelText('Password');
     await user.click(passwordInput);
@@ -75,7 +75,7 @@ describe('AuthPortal and interactive Pico mascot', () => {
       })),
     );
 
-    await user.type(passwordInput, 'DevAtlas123!');
+    await user.type(passwordInput, 'Metroad123!');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => expect(pico).toHaveAttribute('data-pico-mood', 'loading'));
 
@@ -83,7 +83,7 @@ describe('AuthPortal and interactive Pico mascot', () => {
       resolveLogin(
         HttpResponse.json({
           accessToken: 'tok-1',
-          user: { userId: 'u-1', email: 'dev@devatlas.io', emailVerified: true, hasProfile: true, role: 'learner' },
+          user: { userId: 'u-1', email: 'dev@metroad.io', emailVerified: true, hasProfile: true, role: 'learner' },
         }),
       );
     });
@@ -126,7 +126,7 @@ describe('AuthPortal and interactive Pico mascot', () => {
     fireEvent.click(screen.getAllByRole('link', { name: 'Sign in' })[0]);
     const submit = await screen.findByRole('button', { name: 'Sign in' });
     fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'dev@example.com' } });
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'DevAtlas123!' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Metroad123!' } });
     fireEvent.click(submit);
     expect(await screen.findByText('Onboarding profile', {}, { timeout: 8000 })).toBeInTheDocument();
   });

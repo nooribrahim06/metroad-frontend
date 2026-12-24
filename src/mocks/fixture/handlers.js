@@ -14,9 +14,9 @@ const response = scenario => scenario.status === 204
 const error = name => response(data.sharedErrors[name]);
 const loginRoute = 'POST /api/v1/auth/login';
 const profileRoute = 'GET /api/v1/users/me/profile';
-const accountsKey = 'devatlas:fixture:accounts';
-const passwordOverridesKey = 'devatlas:fixture:password-overrides';
-const usedPasswordResetTokensKey = 'devatlas:fixture:used-password-reset-tokens';
+const accountsKey = 'metroad:fixture:accounts';
+const passwordOverridesKey = 'metroad:fixture:password-overrides';
+const usedPasswordResetTokensKey = 'metroad:fixture:used-password-reset-tokens';
 
 function currentSession(request) {
   const session = readStored(sessionKey);
@@ -347,7 +347,7 @@ export const fixtureHandlers = [
     signature: upload.parameters.signature,
     secure_url: '/mock-avatar.svg',
   })),
-  http.get('https://res.cloudinary.com/devatlas-test/*', () => new HttpResponse(
+  http.get('https://res.cloudinary.com/metroad-test/*', () => new HttpResponse(
     '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" fill="#e8590c"/><text x="64" y="82" text-anchor="middle" font-size="64" fill="white">N</text></svg>',
     { headers: { 'Content-Type': 'image/svg+xml' } },
   )),

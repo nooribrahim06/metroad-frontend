@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 
-const base = new URL(process.env.DEVATLAS_PREVIEW_URL || 'http://127.0.0.1:5173');
+const base = new URL(process.env.METROAD_PREVIEW_URL || 'http://127.0.0.1:5173');
 assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname), 'Use the local Vite dev:api URL.');
-const token = process.env.DEVATLAS_TEST_ACCESS_TOKEN;
+const token = process.env.METROAD_TEST_ACCESS_TOKEN;
 const domain = 'domain=TECHNICAL,UNKNOWN,NON_TECHNICAL';
 
 async function request(path, status, signed = false) {
@@ -42,5 +42,5 @@ if (token) {
     assert.match(detail.applyUrl, /^https?:\/\//i);
   }
 } else {
-  console.warn('Member checks skipped. Set DEVATLAS_TEST_ACCESS_TOKEN to a current test account access token.');
+  console.warn('Member checks skipped. Set METROAD_TEST_ACCESS_TOKEN to a current test account access token.');
 }

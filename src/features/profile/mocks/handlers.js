@@ -3,9 +3,9 @@ import { delay, http, HttpResponse } from 'msw';
 const PROFILE_PATH = '*/api/v1/users/me/profile';
 const OPTIONS_PATH = '*/api/v1/profile/options';
 const SIGNATURE_PATH = '*/api/v1/uploads/avatar/signature';
-const CLOUDINARY_UPLOAD_URL = 'https://api.cloudinary.com/v1_1/devatlas-mock/image/upload';
-const STORAGE_KEY = 'devatlas:mock-profile';
-const AVATAR_STORAGE_PREFIX = 'devatlas:mock-avatar:';
+const CLOUDINARY_UPLOAD_URL = 'https://api.cloudinary.com/v1_1/metroad-mock/image/upload';
+const STORAGE_KEY = 'metroad:mock-profile';
+const AVATAR_STORAGE_PREFIX = 'metroad:mock-avatar:';
 let lastMockAvatarVersion = 0;
 const EDITABLE_FIELDS = [
   'fullName', 'countryCode', 'careerRoleIds', 'technologyIds', 'major', 'headline', 'bio', 'yearsOfExperience',
@@ -24,7 +24,7 @@ function readProfile() {
   try {
     const serialized = globalThis.localStorage?.getItem(STORAGE_KEY);
     const profile = serialized ? JSON.parse(serialized) : null;
-    if (profile?.avatarUrl?.includes('res.cloudinary.com/devatlas-mock/')) {
+    if (profile?.avatarUrl?.includes('res.cloudinary.com/metroad-mock/')) {
       profile.avatarUrl = '/mock-avatar.svg';
       saveProfile(profile);
     }
@@ -161,9 +161,9 @@ export const profileHandlers = [
     const body = await request.clone().json().catch(() => null);
     if (body?.parametersToSign) return HttpResponse.json({ signature: 'mock-widget-upload-signature' });
     return HttpResponse.json({
-      uploadUrl: CLOUDINARY_UPLOAD_URL, cloudName: 'devatlas-mock', apiKey: 'mock-public-key', resourceType: 'image',
+      uploadUrl: CLOUDINARY_UPLOAD_URL, cloudName: 'metroad-mock', apiKey: 'mock-public-key', resourceType: 'image',
       expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-      parameters: { format: 'webp', invalidate: true, overwrite: true, public_id: 'devatlas/users/mock/avatar', timestamp: Math.floor(Date.now() / 1000), transformation: 'c_fill,g_auto,h_512,w_512', signature: 'mock-upload-signature' },
+      parameters: { format: 'webp', invalidate: true, overwrite: true, public_id: 'metroad/users/mock/avatar', timestamp: Math.floor(Date.now() / 1000), transformation: 'c_fill,g_auto,h_512,w_512', signature: 'mock-upload-signature' },
     });
   }),
   http.post(CLOUDINARY_UPLOAD_URL, async ({ request }) => {
@@ -173,7 +173,7 @@ export const profileHandlers = [
     const file = formData.get('file');
     const secureUrl = await createMockAvatarUrl(file instanceof Blob ? file : null);
     try { globalThis.localStorage?.setItem(`${AVATAR_STORAGE_PREFIX}${version}`, secureUrl); } catch { /* Use the default avatar if browser storage is unavailable. */ }
-    return HttpResponse.json({ public_id: 'devatlas/users/mock/avatar', version, signature: 'mock-result-signature', secure_url: secureUrl });
+    return HttpResponse.json({ public_id: 'metroad/users/mock/avatar', version, signature: 'mock-result-signature', secure_url: secureUrl });
   }),
   http.get(PROFILE_PATH, async () => {
     await delay(180);

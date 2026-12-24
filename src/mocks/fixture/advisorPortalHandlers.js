@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { fixtureData, readStored, sessionKey, storeValue } from './scenarios';
 
-const stateKey = 'devatlas:fixture:advisor-portal';
+const stateKey = 'metroad:fixture:advisor-portal';
 const mapRoute = 'GET /api/v1/map?line=frontend';
 const stationSeeds = fixtureData.routes[mapRoute].success.body.stations.map(({ stationId, slug, title, kind, archived = false }) => ({ stationId, slug, title, kind, archived }));
 const stationsById = Object.fromEntries(stationSeeds.map(station => [station.stationId, station]));

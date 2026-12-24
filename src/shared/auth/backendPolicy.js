@@ -1,4 +1,4 @@
-// UI capabilities aligned with DevAtlas-api main (4b34ccd).
+// UI capabilities aligned with Metroad-api main (4b34ccd).
 // The backend still enforces the current database role on every protected action.
 const roleCapabilities = {
   learner: ['RESOURCE_SUBMIT', 'RESOURCE_SUBMISSION_VIEW_OWN'],

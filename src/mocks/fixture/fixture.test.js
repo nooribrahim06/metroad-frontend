@@ -39,7 +39,7 @@ it.each(['learner', 'advisor', 'administrator'])('signs in and restores the fixt
 });
 
 it('rejects other credentials instead of falling back to the old demo accounts', async () => {
-  await expect(login({ email: 'returning@example.com', password: 'DevAtlas123!' })).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+  await expect(login({ email: 'returning@example.com', password: 'Metroad123!' })).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
   expect(getAuthSession()).toBeNull();
 });
 

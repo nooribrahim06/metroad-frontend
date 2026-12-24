@@ -1,4 +1,4 @@
-"""Build a streamlined 3D DevAtlas metro train and export it as public/models/devatlas-train.glb."""
+"""Build a streamlined 3D Metroad metro train and export it as public/models/metroad-train.glb."""
 
 import math
 from pathlib import Path
@@ -7,7 +7,7 @@ import bmesh
 from mathutils import Vector
 
 
-OUTPUT_PATH = Path(__file__).resolve().parents[1] / "public" / "models" / "devatlas-train.glb"
+OUTPUT_PATH = Path(__file__).resolve().parents[1] / "public" / "models" / "metroad-train.glb"
 
 
 def clear_scene():
@@ -131,7 +131,7 @@ def build_pantograph(y_center, dark_metal, gold_trim):
 def main():
     clear_scene()
 
-    # Materials matched to DevAtlas palette
+    # Materials matched to Metroad palette
     ivory_body = make_material("IvoryBody", (0.96, 0.94, 0.92), roughness=0.22, metallic=0.06)
     dark_chassis = make_material("DarkChassis", (0.09, 0.05, 0.07), roughness=0.55, metallic=0.25)
     steel_metal = make_material("SteelMetal", (0.58, 0.56, 0.58), roughness=0.28, metallic=0.88)
@@ -276,7 +276,7 @@ def main():
         export_yup=True,
         export_apply=True,
     )
-    print(f"Exported DevAtlas 3D metro train to: {OUTPUT_PATH}")
+    print(f"Exported Metroad 3D metro train to: {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# DevAtlas Frontend Documentation
+# Metroad Frontend Documentation
 
 This folder holds frontend decisions before implementation begins.
 

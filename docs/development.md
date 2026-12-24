@@ -4,7 +4,7 @@
 
 The application always requests live API responses. It does not start the browser mock worker or fall back to demo fixtures.
 
-In local development Vite proxies `/api` to `http://localhost:3000`. Start DevAtlas-api and make sure it is connected to its database before opening analytics pages.
+In local development Vite proxies `/api` to `http://localhost:3000`. Start Metroad-api and make sure it is connected to its database before opening analytics pages.
 
 Use `.env.local` or `.env` to select a real API:
 
@@ -23,10 +23,10 @@ To override the proxy target specifically for the live Metro Map in `.env.local`
 ```env
 VITE_API_BASE_URL=/api
 VITE_ENABLE_MOCKS=false
-DEVATLAS_MAP_API_PROXY=http://127.0.0.1:3000
+METROAD_MAP_API_PROXY=http://127.0.0.1:3000
 ```
 
-The proxy forwards `/api/v1/map` requests to the specified DevAtlas API origin (falling back to `/api -> http://localhost:3000`). It applies only to the Vite development server. Serve the production app and API behind the same origin or configure the API to allow the frontend origin.
+The proxy forwards `/api/v1/map` requests to the specified Metroad API origin (falling back to `/api -> http://localhost:3000`). It applies only to the Vite development server. Serve the production app and API behind the same origin or configure the API to allow the frontend origin.
 
 ## Shared HTTP client
 
@@ -50,7 +50,7 @@ For slower machines, use `npm test -- --pool=threads --maxWorkers=1`. The jsdom 
 
 `scripts/browser-smoke.mjs` uses Playwright and installed Chrome to review five screens at 1440, 390, and 320px. It checks page overflow, filter navigation, refresh/back behavior, missing-data labels, mobile menu dismissal, keyboard tabs, and example actions. Screenshots are written to `docs/design/previews/`.
 
-Run a development server on port 5175 (`npm run dev -- --host 127.0.0.1 --port 5175 --strictPort`) and then run `node scripts/browser-smoke.mjs` in another terminal. The optional script requires a locally available `playwright` package and Chrome. `DEVATLAS_PLAYWRIGHT_MODULE` can point to an existing absolute Playwright `index.mjs`; `DEVATLAS_PREVIEW_URL` changes the server URL. These optional browser tools are not required for ordinary app development or unit tests.
+Run a development server on port 5175 (`npm run dev -- --host 127.0.0.1 --port 5175 --strictPort`) and then run `node scripts/browser-smoke.mjs` in another terminal. The optional script requires a locally available `playwright` package and Chrome. `METROAD_PLAYWRIGHT_MODULE` can point to an existing absolute Playwright `index.mjs`; `METROAD_PREVIEW_URL` changes the server URL. These optional browser tools are not required for ordinary app development or unit tests.
 
 The smoke run uses reduced motion. Saved screenshots show demo data. Browser checks do not constitute a complete accessibility audit.
 

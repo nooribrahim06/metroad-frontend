@@ -5,7 +5,7 @@ import { getAuthSession, setAuthSession, subscribeAuthSession } from '../../shar
 import { getBackendMapCapabilities } from '../../shared/auth/backendPolicy';
 
 const AuthContext = createContext({ session: null, loading: false, adminVerified: false, error: null, retrySession: () => {}, setSession: () => {}, signOut: () => {} });
-const MOCK_SESSION_KEY = 'devatlas:mock-session';
+const MOCK_SESSION_KEY = 'metroad:mock-session';
 
 function readMockSession() {
   if (!isAuthMockEnabled || typeof window === 'undefined') return null;

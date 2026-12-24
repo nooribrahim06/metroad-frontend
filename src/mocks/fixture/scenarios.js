@@ -1,12 +1,12 @@
-import originalData from './DevAtlas_Frontend_Mock_Data2.json';
+import originalData from './Metroad_Frontend_Mock_Data2.json';
 import { dashboardScenarioRoutes } from './dashboardScenarios';
 
 const data = { ...originalData, routes: { ...originalData.routes, ...dashboardScenarioRoutes } };
 
 export const fixtureData = data;
-const settingsKey = 'devatlas:fixture:scenarios';
-export const sessionKey = 'devatlas:fixture:session';
-export const profileKey = 'devatlas:fixture:profile';
+const settingsKey = 'metroad:fixture:scenarios';
+export const sessionKey = 'metroad:fixture:session';
+export const profileKey = 'metroad:fixture:profile';
 
 export function readStored(key, fallback = null) {
   try { return JSON.parse(sessionStorage.getItem(key)) ?? fallback; }
@@ -39,7 +39,7 @@ export function fixtureScenario(route, fallback) {
 }
 
 export function resetFixtureMocks() {
-  for (const key of [settingsKey, sessionKey, profileKey, 'devatlas:fixture:accounts', 'devatlas:fixture:password-overrides', 'devatlas:fixture:used-password-reset-tokens', 'devatlas:fixture:advisor-portal']) {
+  for (const key of [settingsKey, sessionKey, profileKey, 'metroad:fixture:accounts', 'metroad:fixture:password-overrides', 'metroad:fixture:used-password-reset-tokens', 'metroad:fixture:advisor-portal']) {
     try { sessionStorage.removeItem(key); } catch { /* Storage is optional. */ }
   }
 }

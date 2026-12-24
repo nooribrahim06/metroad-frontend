@@ -77,12 +77,12 @@ function extraction(overrides = {}) {
 
 beforeEach(() => {
   window.localStorage.removeItem(CV_MOCK_STATE_KEY);
-  window.localStorage.removeItem('devatlas:mock-profile');
+  window.localStorage.removeItem('metroad:mock-profile');
 });
 
 afterEach(() => {
   window.localStorage.removeItem(CV_MOCK_STATE_KEY);
-  window.localStorage.removeItem('devatlas:mock-profile');
+  window.localStorage.removeItem('metroad:mock-profile');
 });
 
 describe('CvExtractionPanel', () => {
@@ -117,12 +117,12 @@ describe('CvExtractionPanel', () => {
         resourceType: 'raw',
         expiresAt: '2026-12-17T16:00:00.000Z',
         parameters: {
-          allowed_formats: ['pdf'], overwrite: false, public_id: 'devatlas/users/u/cv/resume.pdf',
+          allowed_formats: ['pdf'], overwrite: false, public_id: 'metroad/users/u/cv/resume.pdf',
           timestamp: 1797519600, type: 'authenticated', signature: 'auth-signature',
         },
       })),
       http.post('https://api.cloudinary.com/v1_1/example/raw/upload', () => HttpResponse.json({
-        public_id: 'devatlas/users/u/cv/resume.pdf', version: 1797519601, signature: 'f'.repeat(64),
+        public_id: 'metroad/users/u/cv/resume.pdf', version: 1797519601, signature: 'f'.repeat(64),
         secure_url: 'https://res.cloudinary.com/example/raw/authenticated/resume.pdf',
       })),
       http.post('*/api/v1/cv-extractions', () => {

@@ -121,7 +121,7 @@ function BulletLocomotiveSvg({ picoSprite, lit, spinning }) {
           opacity="0.78"
         />
 
-        {/* Rear Engine Louvers & DevAtlas Monogram */}
+        {/* Rear Engine Louvers & Metroad Monogram */}
         <g opacity="0.54">
           <rect x="16" y="18" width="44" height="3.2" rx="1.6" fill="#f5dcc7" />
           <rect x="16" y="24.5" width="35" height="2.4" rx="1.2" fill="#f5dcc7" />
@@ -188,7 +188,7 @@ function BulletLocomotiveSvg({ picoSprite, lit, spinning }) {
 }
 
 /**
- * Studio-grade Interactive DevAtlas CV Express Stage.
+ * Studio-grade Interactive Metroad CV Express Stage.
  * - Stage 1 ('boarding' / 'boarded'): Train parked at ST-01 Boarding Platform; cargo glass doors slide open for CV drop.
  * - Stage 2 ('departing' / 'scanning'): Train accelerates smoothly into ST-02 Extraction Tunnel with scanner beam, spinning bogies, pantograph sparks & collectible signals.
  * - Stage 3 ('arrived'): Train docks at ST-03 Review Terminal with doors unlocked and extracted fields ready below.
@@ -276,7 +276,7 @@ export function CvMetroTrainStage({
           <span className="cv-station-portal__sign">REVIEW</span>
         </div>
 
-        {/* Spring-Animated DevAtlas Express Train Rig */}
+        {/* Spring-Animated Metroad Express Train Rig */}
         <motion.div
           className="cv-train-rig"
           animate={reducedMotion ? undefined : {
@@ -380,7 +380,7 @@ export function CvMetroTrainStage({
               <span />
             </div>
 
-            {/* Front Aerodynamic DevAtlas Bullet Locomotive */}
+            {/* Front Aerodynamic Metroad Bullet Locomotive */}
             <BulletLocomotiveSvg
               picoSprite={picoSprite}
               lit={isBoarded}

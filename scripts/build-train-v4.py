@@ -1,4 +1,4 @@
-"""Build the DevAtlas train in Blender; export a web GLB and editable source.
+"""Build the Metroad train in Blender; export a web GLB and editable source.
 Run: blender --background --factory-startup --python scripts/build-train-v4.py
 No network assets or generated-image textures are used.
 """
@@ -8,8 +8,8 @@ import bpy
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'public/models/devatlas-train-v4.glb'
-SOURCE = ROOT / 'docs/design/devatlas-train-v4.blend'
+OUT = ROOT / 'public/models/metroad-train-v4.glb'
+SOURCE = ROOT / 'docs/design/metroad-train-v4.blend'
 PREVIEW = ROOT.parent / 'output/blender-train-review-v4'
 
 # This script runs in a dedicated background Blender, never the user's live scene.
@@ -215,7 +215,7 @@ for obj in objects:
     bpy.ops.mesh.normals_make_consistent(inside=False)
     bpy.ops.object.mode_set(mode='OBJECT')
     obj.select_set(False)
-root=bpy.data.objects.new('DevAtlasTrain',None)
+root=bpy.data.objects.new('MetroadTrain',None)
 bpy.context.collection.objects.link(root)
 for obj in objects: obj.parent=root;obj.select_set(True)
 root.select_set(True)

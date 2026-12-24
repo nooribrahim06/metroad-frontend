@@ -1,16 +1,16 @@
 # Frontend mock development
 
-Run `npm run dev:mock`. Vite uses `.env.mock`, enables MSW and loads the supplied dataset from `fixture/DevAtlas_Frontend_Mock_Data2.json`. No backend is needed. `npm run dev` and `npm run dev:api` use `.env.api` with mocks disabled; `npm run build` uses the normal production configuration.
+Run `npm run dev:mock`. Vite uses `.env.mock`, enables MSW and loads the supplied dataset from `fixture/Metroad_Frontend_Mock_Data2.json`. No backend is needed. `npm run dev` and `npm run dev:api` use `.env.api` with mocks disabled; `npm run build` uses the normal production configuration.
 
-The imported JSON and `fixture/SOURCE_README.md` are unchanged copies of the provided files. The guide refers to an older JSON filename; this project imports `DevAtlas_Frontend_Mock_Data2.json`.
+The fixture and account examples use Metroad branding. The guide refers to an older JSON filename; this project imports `Metroad_Frontend_Mock_Data2.json`.
 
 ## Accounts
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Learner | nour.learner@devatlas.test | DevAtlas123 |
-| Advisor | advisor@devatlas.test | AdvisorAtlas123 |
-| Administrator | admin@devatlas.test | AdminAtlas123 |
+| Learner | nour.learner@metroad.test | Metroad123 |
+| Advisor | advisor@metroad.test | AdvisorAtlas123 |
+| Administrator | admin@metroad.test | AdminAtlas123 |
 
 Open `/sign-in` and use these accounts. Login, refresh and logout go through the mocked API, including the map session and role permissions. A refresh restores the current tab's fixture session. Invalid credentials return the supplied error. Administrator and advisor login responses reuse the supplied login shape with the actor's ID, email and role. Their sample profile is the supplied learner profile snapshot.
 
@@ -41,4 +41,4 @@ Signed users see My journey with authoritative global progress, the station retu
 
 The job card and its accessible details dialog support `GET /api/v1/jobs/recommendations?limit=3` and `GET /api/v1/jobs/{id}` with source attribution, work mode, and match explanations. `jobRecommendationsApi.js` owns validation and formatting; UI components do not import mock data. Configure `VITE_JOB_RECOMMENDATIONS_ENABLED` and `VITE_JOB_RECOMMENDATIONS_PATH` as documented in `.env.example`.
 
-The station and job scenario selectors include ready, empty/insufficient-profile and error states. Original fixture bytes are preserved. Production job recommendations remain unavailable until explicitly configured. Run `scripts/landing-smoke.mjs` against `npm run dev:mock` for registration continuity, privacy, keyboard, and desktop/mobile checks; provide `DEVATLAS_PLAYWRIGHT_MODULE` when Playwright is installed outside the project.
+The station and job scenario selectors include ready, empty/insufficient-profile and error states. Original fixture bytes are preserved. Production job recommendations remain unavailable until explicitly configured. Run `scripts/landing-smoke.mjs` against `npm run dev:mock` for registration continuity, privacy, keyboard, and desktop/mobile checks; provide `METROAD_PLAYWRIGHT_MODULE` when Playwright is installed outside the project.

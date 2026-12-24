@@ -52,7 +52,7 @@ Example response, with one illustrative row for brevity:
   "salaryPeriod": "ANNUAL",
   "importedAt": null,
   "source": {
-    "name": "DevAtlas illustrative dataset",
+    "name": "Metroad illustrative dataset",
     "url": null,
     "note": "Fictional development examples."
   },

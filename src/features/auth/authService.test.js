@@ -56,7 +56,7 @@ describe('authentication and learning map integration', () => {
       }),
     );
 
-    await login({ email: user.email, password: 'DevAtlas123!' });
+    await login({ email: user.email, password: 'Metroad123!' });
     expect(getAuthSession()).toMatchObject({ userId: user.userId, source: 'backend' });
     expect(getAuthSession().permissions).toContain('QUIZ_SUBMIT');
     expect(getAuthSession().permissions).not.toContain('LEARNING_MAP_MANAGE');
@@ -70,7 +70,7 @@ describe('authentication and learning map integration', () => {
       http.post(apiUrl('/v1/auth/login'), () => HttpResponse.json({ accessToken: 'first-token', user })),
       http.post(apiUrl('/v1/auth/logout'), () => HttpResponse.json({ loggedOut: true })),
     );
-    await login({ email: user.email, password: 'DevAtlas123!' });
+    await login({ email: user.email, password: 'Metroad123!' });
     await logout();
     expect(getAuthSession()).toBeNull();
     await expect(apiClient('/v1/map/progress', { authenticated: true })).rejects.toMatchObject({ status: 401 });

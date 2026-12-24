@@ -44,7 +44,7 @@ function apiError(status, code, message, details = null) {
   return HttpResponse.json({ error: { code, message, details } }, { status });
 }
 function readMockSession() {
-  try { return JSON.parse(globalThis.sessionStorage?.getItem('devatlas:mock-session') || 'null'); }
+  try { return JSON.parse(globalThis.sessionStorage?.getItem('metroad:mock-session') || 'null'); }
   catch { return null; }
 }
 function hasAdmin() { return readMockSession()?.user?.role === 'administrator'; }

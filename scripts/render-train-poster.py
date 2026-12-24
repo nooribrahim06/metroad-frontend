@@ -4,7 +4,7 @@ import bpy
 from mathutils import Vector
 
 root = Path(__file__).resolve().parents[1]
-bpy.ops.wm.open_mainfile(filepath=str(root / 'docs/design/devatlas-train-v4.blend'))
+bpy.ops.wm.open_mainfile(filepath=str(root / 'docs/design/metroad-train-v4.blend'))
 scene = bpy.context.scene
 scene.frame_set(1)
 scene.render.resolution_x = 700

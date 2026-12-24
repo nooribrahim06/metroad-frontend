@@ -1,4 +1,4 @@
-/* DevAtlas Career Passport & Bento Profile Workspace */
+/* Metroad Career Passport & Bento Profile Workspace */
 
 .p-page {
   position: relative;
@@ -2173,7 +2173,7 @@
 .p-form__bar-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .p-form__bar-actions .button { margin: 0; }
 
-/* Live DevAtlas Mini Passport (Edit Studio Right Rail) */
+/* Live Metroad Mini Passport (Edit Studio Right Rail) */
 .p-mini-id {
   position: relative;
   display: grid;

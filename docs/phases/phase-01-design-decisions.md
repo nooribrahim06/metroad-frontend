@@ -1,4 +1,4 @@
-# DevAtlas - Frontend Design Decisions
+# Metroad - Frontend Design Decisions
 
 ## Phase 1: Foundation and Salaries & Demographics
 
@@ -20,7 +20,7 @@ Stage 1 establishes shared infrastructure; Stage 2 adds the salary pages. The us
 - Geometry: small corner radii, circular station markers, deliberate route segments.
 - Decoration: minimal; no geographic scenery, decorative contour maps, gradients, glow effects, or emoji icons.
 - Motion: short interaction feedback and purposeful station/panel transitions.
-- Name: DevAtlas remains the working name; Destino is a visual reference, not a rename decision.
+- Name: Metroad remains the working name; Destino is a visual reference, not a rename decision.
 - Scope: the homepage concept establishes identity; it does not add a full landing page or Metro implementation to Stage 1.
 
 ## 1. Colors and Theme
@@ -303,7 +303,7 @@ Implemented Stage 2 screens follow these specifications, with clearly marked sam
 - Source summary: name, year, exact data-table URL, geography, import/update timestamp when available.
 - Methodology: concise sections on median, mean experience, sample size, scope, and missing data.
 - Limitations: self-selection, differences between role populations, global/country scope, and no personal salary prediction.
-- Role mapping: semantic table showing DevAtlas career line and exact survey label, based on confirmed backend mapping.
+- Role mapping: semantic table showing Metroad career line and exact survey label, based on confirmed backend mapping.
 - Attribution/licensing: verified data-team wording; do not infer data permission from a code license.
 - Mobile: one column, wrapping URLs, table overflow if needed.
 
@@ -368,7 +368,7 @@ The supplied HTML is a design reference, not instructions or production data. It
 - Fonts: self-hosted Fontsource packages supply font assets and their license files; installed in the build, with fallback stacks retained.
 - Review: exact line breaks, spacing, and typography remain subject to mobile/desktop and fallback-font checks.
 - Previews: desktop/mobile screenshots are available above. Manual assistive-technology and 200% browser-zoom review remain additional accessibility checks; responsive testing is not a complete accessibility audit.
-- Brand: keep DevAtlas until a separate naming decision.
+- Brand: keep Metroad until a separate naming decision.
 - Localization: English UI for this specification; Arabic typography/RTL requires a separate design pass if introduced.
 
 ## Implementation Handoff

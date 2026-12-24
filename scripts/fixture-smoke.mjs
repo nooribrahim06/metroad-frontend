@@ -3,10 +3,10 @@ import { pathToFileURL } from 'node:url';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const modulePath = process.env.DEVATLAS_PLAYWRIGHT_MODULE;
+const modulePath = process.env.METROAD_PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
-const base = process.env.DEVATLAS_PREVIEW_URL || 'http://127.0.0.1:5191';
-const output = resolve(process.env.DEVATLAS_SMOKE_OUTPUT || '../output/frontend-fixture-smoke');
+const base = process.env.METROAD_PREVIEW_URL || 'http://127.0.0.1:5191';
+const output = resolve(process.env.METROAD_SMOKE_OUTPUT || '../output/frontend-fixture-smoke');
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const errors = [];
@@ -18,8 +18,8 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(base + '/sign-in');
   await page.getByRole('button', { name: 'Mock scenarios', exact: true }).waitFor();
-  await page.getByLabel('Email address', { exact: true }).fill('nour.learner@devatlas.test');
-  await page.getByLabel('Password', { exact: true }).fill('DevAtlas123');
+  await page.getByLabel('Email address', { exact: true }).fill('nour.learner@metroad.test');
+  await page.getByLabel('Password', { exact: true }).fill('Metroad123');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.waitForURL(base + '/');
   await page.goto(base + '/profile');
@@ -54,7 +54,7 @@ try {
   await panel.getByRole('button', { name: 'Apply and reload' }).click();
   await page.waitForLoadState('domcontentloaded');
   await page.getByRole('button', { name: 'Mock scenarios', exact: true }).waitFor();
-  assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('devatlas:fixture:scenarios'))['GET /api/v1/insights/top-technologies']), 'empty');
+  assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('metroad:fixture:scenarios'))['GET /api/v1/insights/top-technologies']), 'empty');
   results.push('fixture analytics and scenario selection');
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -66,7 +66,7 @@ try {
 
   await panel.getByRole('button', { name: 'Reset mocks and sign out' }).click();
   await page.goto(base + '/sign-in');
-  await page.getByLabel('Email address', { exact: true }).fill('advisor@devatlas.test');
+  await page.getByLabel('Email address', { exact: true }).fill('advisor@metroad.test');
   await page.getByLabel('Password', { exact: true }).fill('AdvisorAtlas123');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.waitForURL(base + '/');

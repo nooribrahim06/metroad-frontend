@@ -14,7 +14,7 @@ const adminSession = {
   accessToken: 'mock.jwt.access-token.admin-test',
   userId: '10000000-0000-4000-8000-000000000005',
   permissions: [],
-  user: { userId: '10000000-0000-4000-8000-000000000005', email: 'admin@devatlas.test', role: 'administrator' },
+  user: { userId: '10000000-0000-4000-8000-000000000005', email: 'admin@metroad.test', role: 'administrator' },
 };
 
 beforeEach(() => {
