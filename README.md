@@ -11,7 +11,7 @@
   <strong><a href="https://metroad.uaenorth.cloudapp.azure.com/">Explore Metroad ↗</a></strong>
   &nbsp; · &nbsp; <a href="docs/product/README.md">Full product catalog</a>
   &nbsp; · &nbsp; <a href="#quick-start">Quick start</a>
-  &nbsp; · &nbsp; <a href="#the-lost-ticket">Play with Pico</a>
+  &nbsp; · &nbsp; <a href="https://metroad-pico-express.ampleanchovy512.chatgpt.site/">Play with Pico</a>
 </p>
 
 **Metroad maps tech careers like metro lines.** Follow a route to learn new skills, compare salaries and find jobs that use what you know.
@@ -29,7 +29,9 @@
 
 ### The lost ticket
 
-**[Play the interactive story](public/pico-express.html)** · On GitHub, download the HTML file and open it in your browser. Pick a lead, help Pico catch the train and punch your ticket.
+**[Play the interactive story](https://metroad-pico-express.ampleanchovy512.chatgpt.site/)** · [Offline HTML file](public/pico-express.html)
+
+Pick a lead, help Pico catch the train and punch your ticket.
 
 Or try the case here. The title is missing. **Where do you look for Python?**
 
