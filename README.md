@@ -1,14 +1,38 @@
-# Metroad Frontend
+<p align="center">
+  <a href="https://metroad.uaenorth.cloudapp.azure.com/">
+    <img src="public/metroad-share.jpg" width="760" alt="Metroad — Find your direction in tech. Pico waves beside a metro train.">
+  </a>
+</p>
 
-![Metroad mascot Pico beside a metro train, with the tagline “Find your direction in tech.”](public/metroad-share.jpg)
+<h1 align="center">Metroad Frontend</h1>
 
-Metroad turns a career path into a metro line. Each station represents a learning step. Explore Frontend, Backend, DevOps, or AI/ML, then compare salaries and browse jobs to see how those skills fit the market.
+<p align="center">
+  Explore a tech career one station at a time.<br>
+  Follow a learning path, check salary trends, and find jobs that use the skills you learn.
+</p>
 
-**[Open Metroad](https://metroad.uaenorth.cloudapp.azure.com/)** · [Quick start](#quick-start) · [Live API](#connect-to-the-live-api) · [Developer guide](#development)
+<p align="center">
+  <strong><a href="https://metroad.uaenorth.cloudapp.azure.com/">Open Metroad ↗</a></strong>
+  &nbsp; · &nbsp; <a href="#product-tour">Product tour</a>
+  &nbsp; · &nbsp; <a href="#quick-start">Quick start</a>
+  &nbsp; · &nbsp; <a href="docs/README.md">Developer docs</a>
+  &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+
+## Product tour
+
+Say you want to become a frontend developer. Open the learning map to see how HTML connects to CSS and JavaScript. Then use Career Insights to explore pay by experience and location, and search the jobs board for roles that mention JavaScript.
+
+| Learning map | Career insights | Jobs board |
+| :--- | :--- | :--- |
+| [![Learning map with the Frontend Developer line and its stations](docs/screenshots/map.jpg)](docs/screenshots/map.jpg) | [![Salary trends, survey filters and a distribution chart](docs/screenshots/analytics.jpg)](docs/screenshots/analytics.jpg) | [![Job listings with filters for skills, location and work mode](docs/screenshots/jobs.jpg)](docs/screenshots/jobs.jpg) |
+| Search for a station, explore prerequisites, and open learning resources. | Filter by year, country, role, and technology. Check sample sizes alongside salary figures. | Search by keyword, narrow the results by skill or work mode, and open a job description. |
+
+*Select a screenshot to enlarge it. These previews use sample data.*
 
 ## Quick start
 
-Use **Node.js 22.12+ or 24** and **npm**. The demo runs with bundled sample data and requires no database.
+Use Node.js **22.12+ on the 22.x line** or **24.x**, with npm. The local demo includes its own data and runs without a backend.
 
 ```sh
 git clone https://github.com/nooribrahim06/metroad-frontend.git
@@ -17,67 +41,33 @@ npm ci
 npm run dev:mock
 ```
 
-Open the local URL printed by Vite. If you already have the repository, start with `npm ci` in its directory.
+Open the URL printed by Vite. Try `/learning-map`, `/salaries/analytics`, and `/jobs` as a guest. To try a signed-in session, open `/sign-in` and choose a [demo account](src/mocks/README.md#accounts).
 
-### Take a tour
+> [!NOTE]
+> The sample dataset covers selected API endpoints. Use a compatible live API for `/salaries/compare`. The demo shows an error on that page because the comparison response is missing.
 
-| Open | Try |
-| --- | --- |
-| `/` | Switch career lines and preview the stations on each route. |
-| `/learning-map` | Select a station and explore its learning resources. |
-| `/salaries/backend` | Change the survey year and check the sample size behind the salary figures. |
-| `/salaries/compare` | Compare two careers and read the exact values below the chart. |
-| `/jobs` | Filter the sample listings and open a job description. |
-| `/sign-in` | Use a [demo account](src/mocks/README.md#accounts) to explore the learner profile, advisor reviews, or admin workspace. |
+## Connect to the API
 
-In mock mode, use **Mock scenarios** to test empty results and errors. **Reset mocks and sign out** clears the current tab’s selections and session. Sample jobs and salaries are for interface testing.
-
-## Connect to the live API
-
-1. Configure the Metroad API with PostgreSQL, Redis, migrations, and seed data.
-2. Start the API and check [its health endpoint](http://localhost:3000/health).
-3. Run `npm run dev` in the frontend directory. The equivalent command is `npm run dev:api`.
-
-Vite loads [`.env.api`](.env.api) and forwards `/api` to `http://127.0.0.1:3000`. To use another port, set the target in your shell before starting Vite. For example, in PowerShell run
-
-```powershell
-$env:METROAD_API_PROXY = "http://127.0.0.1:4000"
-npm run dev
-```
-
-Keep `VITE_API_BASE_URL=/api`. To direct only map requests to another server, set `METROAD_MAP_API_PROXY`. Variables prefixed with `VITE_` are visible to the browser. Keep credentials on the server.
-
-### Troubleshooting live data
-
-| Symptom | What to check |
-| --- | --- |
-| Vite reports a proxy connection error | Check the API health endpoint and confirm the proxy port. Restart Vite after changing settings. |
-| A map line has no stations | Check `GET /api/v1/map?line=backend` and confirm that the line is published. Other slugs are `frontend`, `devops`, and `ml-engineer`. |
-| Salaries show **Not available** | Check `GET /api/v1/insights/filters` and try a broader cohort. Empty or suppressed results have no salary estimate. |
-| Session refresh returns 401 while signed out | A guest without a refresh cookie can receive this response from `POST /api/v1/auth/refresh`. |
-| Job recommendations return 404 | Check whether the API supports `/api/v1/jobs/recommendations`. The API development mode enables this feature by default. |
-
-## Development
-
-The app uses React 19, JavaScript, Vite, React Router, and TanStack Query. React Flow and ELK handle the learning map, and Recharts renders salary charts.
+Start the Metroad API, then run `npm run dev` from this directory. Vite forwards `/api` requests to `http://127.0.0.1:3000` by default. See [local development](docs/development.md) for proxy overrides, environment settings, and deployment.
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev:mock` | Start Vite with Mock Service Worker and the local dataset. |
-| `npm run dev` | Start Vite with live API requests. |
+| `npm run dev:mock` | Explore the app with local fixtures and Mock Service Worker. |
+| `npm run dev` | Use the live API with browser mocks disabled. |
 | `npm run lint` | Check JavaScript and JSX with ESLint. |
-| `npm test` / `npm run test:watch` | Run Vitest once or rerun tests as files change. |
-| `npm run build` | Generate the production bundle in `dist/`. |
-| `npm run preview` | Serve the latest build locally for inspection. |
+| `npm test` | Run the Vitest suite once. Use `npm run test:watch` while editing. |
+| `npm run build` | Create the production bundle in `dist/`. |
+| `npm run preview` | Inspect the latest build locally. |
 
-**Deployment.** The production build uses production environment settings. Keep mocks disabled. When using `/api`, forward those requests to the backend before applying the single-page app fallback to `index.html`. This allows direct visits to routes such as `/jobs` and `/salaries/compare`.
+## Inside the frontend
 
-### Where to make changes
+React 19 and React Router handle screens and navigation. TanStack Query manages server data. React Flow and ELK lay out the learning map, Recharts renders salary charts, and Three.js powers the train on the landing page.
 
-Start with the [router](src/app/router.jsx) to find a page. [Pages](src/pages/) compose [features](src/features/), which own their UI and data access. Keep reusable components and utilities in [shared](src/shared/). For a new API interaction, check the [mock handlers and fixtures](src/mocks/) alongside the feature.
+| Start here | Find |
+| --- | --- |
+| [Routes](src/app/router.jsx) and [pages](src/pages/) | How a URL opens a screen |
+| [Features](src/features/) | Learning paths, salary analytics, jobs, Pico, and role-specific workspaces |
+| [Shared code](src/shared/) and [design tokens](src/styles/tokens.css) | Reusable UI, HTTP requests, and styling |
+| [Mock data](src/mocks/README.md) and [test setup](src/tests/setup.js) | Demo accounts, response scenarios, and test behavior |
 
-- [Frontend structure](docs/frontend-structure.md) and [development guide](docs/development.md)
-- [Learning map integration](docs/metro-map-integration.md)
-- [Authentication flows](src/features/auth/README.md) and [admin portal](docs/admin-portal.md)
-- [Salary API proposal](docs/salaries-api-contract.md) and [salary walkthrough](docs/salaries-walkthrough.md)
-- [Design decisions and screenshots](docs/phases/phase-01-design-decisions.md) and [project phases](docs/phases/README.md)
+Explore the [architecture guide](docs/frontend-structure.md), [map integration notes](docs/metro-map-integration.md), and [salary walkthrough](docs/salaries-walkthrough.md).

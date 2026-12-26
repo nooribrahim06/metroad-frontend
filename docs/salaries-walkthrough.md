@@ -22,7 +22,7 @@ The [router](../src/app/router.jsx) maps `/salaries/backend` to CareerInsightsPa
 
 1. The page selects a career and filters.
 2. [Query hooks](../src/features/salaries/hooks.js) use TanStack Query to track loading, errors, and cached results.
-3. The [salary API module](../src/features/salaries/api.js) selects endpoints and checks response shapes.
+3. The [salary API module](../src/features/salaries/analyticsApi.js) selects endpoints and checks response shapes.
 4. The [HTTP client](../src/shared/api/client.js) sends requests and handles network errors consistently.
 
 In mock mode, [Mock Service Worker](../src/mocks/README.md) intercepts requests and returns sample responses. In live mode, check the available survey years and geographic coverage against the server responses. The [salary API proposal](salaries-api-contract.md) documents the intended contract.

@@ -1,6 +1,22 @@
+# Dependencies and generated output
 node_modules/
 dist/
-.env
-.env.local
 coverage/
 .vite/
+*.log
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Local environment settings. Keep the shared API and mock modes in Git.
+.env
+.env.local
+.env.*.local
+
+# Operating system and editor metadata
+.DS_Store
+[Dd]esktop.ini
+Thumbs.db
+.idea/
+*.swp
+*.blend[0-9]

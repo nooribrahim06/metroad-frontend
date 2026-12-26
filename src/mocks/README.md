@@ -2,7 +2,7 @@
 
 Run `npm run dev:mock`. Vite uses `.env.mock`, enables MSW and loads the supplied dataset from `fixture/Metroad_Frontend_Mock_Data2.json`. No backend is needed. `npm run dev` and `npm run dev:api` use `.env.api` with mocks disabled; `npm run build` uses the normal production configuration.
 
-The fixture and account examples use Metroad branding. The guide refers to an older JSON filename; this project imports `Metroad_Frontend_Mock_Data2.json`.
+See the [fixture guide](fixture/SOURCE_README.md) for request examples and response scenarios.
 
 ## Accounts
 
@@ -41,4 +41,4 @@ Signed users see My journey with authoritative global progress, the station retu
 
 The job card and its accessible details dialog support `GET /api/v1/jobs/recommendations?limit=3` and `GET /api/v1/jobs/{id}` with source attribution, work mode, and match explanations. `jobRecommendationsApi.js` owns validation and formatting; UI components do not import mock data. Configure `VITE_JOB_RECOMMENDATIONS_ENABLED` and `VITE_JOB_RECOMMENDATIONS_PATH` as documented in `.env.example`.
 
-The station and job scenario selectors include ready, empty/insufficient-profile and error states. Original fixture bytes are preserved. Production job recommendations remain unavailable until explicitly configured. Run `scripts/landing-smoke.mjs` against `npm run dev:mock` for registration continuity, privacy, keyboard, and desktop/mobile checks; provide `METROAD_PLAYWRIGHT_MODULE` when Playwright is installed outside the project.
+The station and job scenario selectors include ready, empty/insufficient-profile and error states. Production job recommendations remain unavailable until explicitly configured. Run `scripts/landing-smoke.mjs` against `npm run dev:mock` for registration continuity, privacy, keyboard, and desktop/mobile checks; provide `METROAD_PLAYWRIGHT_MODULE` when Playwright is installed outside the project.

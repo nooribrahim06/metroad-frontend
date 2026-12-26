@@ -1,13 +1,13 @@
 # Metroad Frontend Mock Data Guide
 
-Use `Metroad_Frontend_Mock_Data.json` to develop and verify the Metroad frontend before every backend workflow is available in the development environment. The file contains request examples, successful responses, alternative UI states, and shared errors that follow the currently implemented API contract.
+Use `Metroad_Frontend_Mock_Data2.json` to develop and verify the Metroad frontend before every backend workflow is available in the development environment. The file contains request examples, successful responses, alternative UI states, and shared errors that follow the currently implemented API contract.
 
 The fixture is frontend test data only. It is not a database seed, and its tokens, Cloudinary credentials, and signatures cannot access real services.
 
 ## Files
 
-- [`Metroad_Frontend_Mock_Data.json`](./Metroad_Frontend_Mock_Data.json) contains the mock accounts, request bodies, route responses, and shared errors.
-- [`openapi-site/openapi.json`](../openapi-site/openapi.json) remains the source of truth for endpoint schemas and validation rules.
+- [`Metroad_Frontend_Mock_Data2.json`](./Metroad_Frontend_Mock_Data2.json) contains the mock accounts, request bodies, route responses, and shared errors.
+- Check the OpenAPI specification in the backend repository for current schemas and validation rules.
 
 If the README and the OpenAPI document disagree, follow the OpenAPI document and notify the backend team so the fixture can be updated.
 
@@ -22,7 +22,7 @@ If the README and the OpenAPI document disagree, follow the OpenAPI document and
 Example lookup:
 
 ```ts
-import mockData from "./Metroad_Frontend_Mock_Data.json";
+import mockData from "./Metroad_Frontend_Mock_Data2.json";
 
 const scenario =
   mockData.routes["GET /api/v1/map/progress"].mixedProgress;
@@ -398,7 +398,7 @@ Avoid selecting scenarios based on array position. Scenario names are more stabl
 
 ```ts
 import { http, HttpResponse } from "msw";
-import mockData from "./Metroad_Frontend_Mock_Data.json";
+import mockData from "./Metroad_Frontend_Mock_Data2.json";
 
 const routes = mockData.routes;
 

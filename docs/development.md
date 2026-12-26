@@ -1,32 +1,43 @@
-# Local API and test infrastructure
+# Local development
+
+[Documentation](README.md) · [Quick start](../README.md#quick-start) · [Architecture](frontend-structure.md)
+
+Run **npm ci** from the repository root. Choose a data source before starting Vite.
+
+| Mode | Command | Configuration |
+| --- | --- | --- |
+| Local demo | `npm run dev:mock` | [Mock settings](../.env.mock) and the [fixture dataset](../src/mocks/README.md) |
+| Live API | `npm run dev` or `npm run dev:api` | [API settings](../.env.api) |
+| Map preview | `npm run preview:map` | Local MSW data with map preview controls on port 5179 |
+
+## Local demo
+
+Start with `/learning-map?path=frontend&station=web-fundamentals` for a station with a quiz and prerequisites. Use the [learner login](../src/mocks/README.md#accounts) to test submissions. Select **Mock scenarios** to try a different response, then **Apply and reload**. To start over, choose **Reset mocks and sign out**.
+
+Salary analytics use fixed snapshots. A 501 response with `MOCK_SCENARIO_NOT_AVAILABLE` means the fixture lacks that response. The comparison page requires a compatible API. Switch modes by stopping Vite and restarting with the other command.
 
 ## Live API
 
-The application always requests live API responses. It does not start the browser mock worker or fall back to demo fixtures.
+Start the API and check [its default health endpoint](http://127.0.0.1:3000/health). The browser calls `/api` on the Vite origin. The [Vite proxy](../vite.config.js) forwards the request to `http://127.0.0.1:3000`. No local environment file is needed with these defaults.
 
-In local development Vite proxies `/api` to `http://localhost:3000`. Start Metroad-api and make sure it is connected to its database before opening analytics pages.
+For a different port, create `.env.api.local` in the project root. For example, to run the API on port 4000 and the map service on port 4100, use the following settings.
 
-Use `.env.local` or `.env` to select a real API:
-
-```env
-VITE_API_BASE_URL=http://localhost:3000/api
+```dotenv
+METROAD_API_PROXY=http://127.0.0.1:4000
+METROAD_MAP_API_PROXY=http://127.0.0.1:4100
 ```
 
-The default `VITE_API_BASE_URL=/api` uses the Vite proxy, so no local environment file is needed unless you are targeting another API host. Restart Vite after environment changes. The backend must allow the frontend origin through CORS when they use different origins. Nothing connects the React browser directly to PostgreSQL.
+Omit the second line if all endpoints share a server. Restart Vite after editing the file. Keep `VITE_API_BASE_URL=/api` when using these proxies. An absolute API base URL bypasses Vite and requires the API to allow the frontend origin and any necessary credentials.
 
-Production builds use live requests by default and exclude the mock bundle. Setting `VITE_ENABLE_MOCKS=true` during the build creates a demo build with public fixture data. Environment values prefixed `VITE_` are public.
+### Common symptoms
 
-The Learning Map uses `/v1/map` relative to this base URL. The initial response supplies the map and station details. The prerequisite graph (`/v1/map/stations/:stationId/prerequisites-map`) and quiz questions (`/v1/map/stations/:stationId/quiz`) load when opened. Quiz submission supports the documented pass/fail result and displays the score and missed questions when the server returns their IDs. The demo provides detailed feedback.
-
-To override the proxy target specifically for the live Metro Map in `.env.local`, set:
-
-```env
-VITE_API_BASE_URL=/api
-VITE_ENABLE_MOCKS=false
-METROAD_MAP_API_PROXY=http://127.0.0.1:3000
-```
-
-The proxy forwards `/api/v1/map` requests to the specified Metroad API origin (falling back to `/api -> http://localhost:3000`). It applies only to the Vite development server. Serve the production app and API behind the same origin or configure the API to allow the frontend origin.
+| Symptom | Check |
+| --- | --- |
+| Connection refused | Confirm the backend port and the active Vite mode. |
+| Session refresh returns 401 on a guest visit | A signed-out visitor may have no refresh cookie. Retry after signing in if the problem persists. |
+| No map stations | Check that the requested line has been published and contains stations. |
+| Salary figures unavailable | Check filters, cohort size, and suppression rules before interpreting missing values. |
+| Recommendations return 404 | Check endpoint support and the feature flags in [the environment example](../.env.example). |
 
 ## Shared HTTP client
 
@@ -38,7 +49,7 @@ The shared QueryClient retries transient failures once; it does not retry 4xx er
 
 ## Tests
 
-MSW fixtures are used only by automated tests. The test setup starts the MSW server with unexpected requests treated as errors, resets handlers after every test, and closes the server at the end. Use `server.use(...)` for per-test response overrides.
+The test setup starts the MSW server with unexpected requests treated as errors, resets handlers after every test, and closes the server at the end. Use `server.use(...)` for per-test response overrides.
 
 `renderWithProviders(ui, { initialEntries: ['/desired/path'] })` gives each render a fresh QueryClient and MemoryRouter. Queries do not retry in tests. Do not wrap this helper in another router. Route-dependent pages can be rendered inside `Routes`/`Route` elements passed to the helper.
 
@@ -54,6 +65,8 @@ Run a development server on port 5175 (`npm run dev -- --host 127.0.0.1 --port 5
 
 The smoke run uses reduced motion. Saved screenshots show demo data. Browser checks do not constitute a complete accessibility audit.
 
-Verified on 24 October 2026: lint passed; all 36 tests across four files passed; production build passed; Chrome smoke checks passed for all 15 screen/viewport combinations and the listed interactions with no console/runtime errors. The chart loads separately from the initial application bundle.
+## Production build
 
-Static hosting must rewrite application paths such as `/salaries/backend` to `index.html` for direct links and refresh to work. No hosting deployment is included in this task.
+Run `npm run build` and serve the generated `dist/` directory. Use `npm run preview` for a local inspection. The default production build uses live data. Keep `VITE_ENABLE_MOCKS=false` and keep secrets out of every `VITE_` variable because those values are visible to the browser.
+
+On the deployed host, forward `/api` requests to the backend before applying the single-page app fallback. Serve static assets directly and rewrite application routes to `index.html`. Check a direct visit and a refresh at `/learning-map` after deployment.
