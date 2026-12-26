@@ -1,85 +1,69 @@
 <p align="center">
   <a href="https://metroad.uaenorth.cloudapp.azure.com/">
-    <img src="docs/screenshots/metroad.webp" width="100%" alt="Metroad — Find your direction in tech. Pico waves beside a train at sunset.">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/product/assets/night-line.webp">
+      <img src="docs/product/assets/night-ride.webp" width="100%" alt="Metroad — Find your direction in tech. Pico misses the night train, finds your ticket and offers three stops to learn skills, compare pay or find jobs.">
+    </picture>
   </a>
 </p>
 
 <p align="center">
-  <strong>Metroad Frontend</strong> · Follow a learning path, explore salary trends, and find jobs that match your skills.
+  <strong><a href="https://metroad.uaenorth.cloudapp.azure.com/">Explore Metroad ↗</a></strong>
+  &nbsp; · &nbsp; <a href="docs/product/README.md">Full product catalog</a>
+  &nbsp; · &nbsp; <a href="#quick-start">Quick start</a>
+  &nbsp; · &nbsp; <a href="#the-lost-ticket">Play with Pico</a>
 </p>
 
-<p align="center">
-  <strong><a href="https://metroad.uaenorth.cloudapp.azure.com/">Open Metroad ↗</a></strong>
-  &nbsp; · &nbsp; <a href="#product-tour">Product tour</a>
-  &nbsp; · &nbsp; <a href="#quick-start">Quick start</a>
-  &nbsp; · &nbsp; <a href="docs/README.md">Developer docs</a>
-  &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Contribute</a>
-</p>
+**Metroad maps tech careers like metro lines.** Follow a route to learn new skills, compare salaries and find jobs that use what you know.
+
+![Metroad home with its interactive train on desktop and mobile](docs/product/assets/arrival.webp)
 
 ## Product tour
 
-Explore a learning path, read a salary chart, and find jobs that fit your skills. These short demos use sample data. Select a demo to open a still image.
+<p align="center">
+  <a href="docs/product/README.md#first-ride"><img width="168" src="docs/product/assets/stop-1.webp" alt="Home"></a> <a href="docs/product/README.md#learning-map"><img width="168" src="docs/product/assets/stop-2.webp" alt="Learning map"></a> <a href="docs/product/README.md#career-insights"><img width="168" src="docs/product/assets/stop-3.webp" alt="Salary insights"></a> <a href="docs/product/README.md#compare-careers"><img width="168" src="docs/product/assets/stop-4.webp" alt="Compare"></a><br>
+  <a href="docs/product/README.md#job-board"><img width="168" src="docs/product/assets/stop-5.webp" alt="Job board"></a> <a href="docs/product/README.md#pico"><img width="168" src="docs/product/assets/stop-6.webp" alt="Ask Pico"></a> <a href="docs/product/README.md#profile-and-progress"><img width="168" src="docs/product/assets/stop-7.webp" alt="My profile"></a> <a href="docs/product/README.md#mobile"><img width="168" src="docs/product/assets/stop-8.webp" alt="Mobile"></a>
+</p>
 
-### 01 · Learning map
+<p align="center"><sub><a href="docs/product/README.md#account-access">Account access</a> &nbsp; · &nbsp; <a href="docs/product/README.md#advisor-workspace">Advisors</a> &nbsp; · &nbsp; <a href="docs/product/README.md#administration">Administration</a></sub></p>
 
-Choose the **Frontend** line and select a station. **Web Foundations** explains how a browser loads a page, **HTML** covers its structure, and **CSS** shows how to adapt it to different screens.
+### The lost ticket
 
-<a href="docs/screenshots/map.webp">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/map.webp">
-    <img src="docs/screenshots/map.gif" width="100%" alt="Selecting Web Foundations, HTML, and CSS updates the learning goals below the map.">
-  </picture>
-</a>
+**[Play the interactive story](public/pico-express.html)** · On GitHub, download the HTML file and open it in your browser. Pick a lead, help Pico catch the train and punch your ticket.
 
-Try **Open station** on Web Foundations to see its prerequisites and take the five-question quiz. Four correct answers earn a pass.
+Or try the case here. The title is missing. **Where do you look for Python?**
 
-### 02 · Career insights
+<details>
+<summary>Check Pico’s bag</summary>
 
-Open **How percentiles work** to interpret the salary range. In the sample distribution, half of the reported salaries fall between **$28,500 and $73,500**. The median is **$47,200**.
+“You rang?” Pip pokes his head out. Right python, wrong kind. Try the Skills filter.
 
-<a href="docs/screenshots/analytics.webp">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/analytics.webp">
-    <img src="docs/screenshots/analytics.gif" width="100%" alt="The salary dashboard explains percentiles, then shows annual medians and response counts for 2024 through 2026.">
-  </picture>
-</a>
+[Meet Pico](docs/product/README.md#pico)
 
-Open **View yearly data** to check the sample behind each point on the chart. The 2026 median draws on 448 responses, compared with 390 in 2024.
+</details>
 
-### 03 · Jobs board
+<details>
+<summary>Search the job board by skill</summary>
 
-Start with 21 sample listings. Select **Docker** to see four matches. Add **Git** and the list grows to seven because a listing can match either skill.
+In the product tour, **Python** narrows 135,553 listings to **15,352**. Flip the ticket over. It says *SQL, JavaScript, turn leads into sales*. Which role fits?
 
-<a href="docs/screenshots/jobs.webp">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/jobs.webp">
-    <img src="docs/screenshots/jobs.gif" width="100%" alt="Selecting Docker and then Git changes the job count from 21 to four to seven. Clear all restores the full list.">
-  </picture>
-</a>
+<details>
+<summary>Reveal the destination</summary>
 
-Check the location on each card. A remote role may still require you to live in a specific country.
+**GTM Engineer (Sales Ops).** The posting mentions Python, SQL and JavaScript. Search for “Python developer” in the title and you could miss it.
 
-### 04 · Pico, your in-app guide
+[Read the job posting](docs/product/README.md#check-the-fine-print) · [Ask Pico about similar roles](docs/product/README.md#pico)
 
-Open **Chat** on the jobs board and choose **How can I find remote jobs?** Pico suggests a skill search and shows where to find the **Remote** filter.
+</details>
 
-<a href="docs/screenshots/pico.webp">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/pico.webp">
-    <img src="docs/screenshots/pico.gif" width="100%" alt="Pico opens on the jobs board and recommends selecting Remote under Work mode after searching by skill.">
-  </picture>
-</a>
-
-### More to explore
-
-| Feature | What you can do |
-| --- | --- |
-| Compare careers | Pick two career paths to compare median pay, junior openings, remote jobs, and shared skills. This screen requires the live API. |
-| Learner workspace | Track station progress, take quizzes, and suggest learning resources for review. |
-| Advisor workspace | Review suggested resources and manage learning outcomes and quiz questions. |
-| Admin portal | Manage user access and permissions. See the [admin guide](docs/admin-portal.md) for details. |
+</details>
 
 ## Quick start
+
+[Developer documentation](docs/README.md) · [Contributing](CONTRIBUTING.md)
+
+<details>
+<summary>Run Metroad locally, connect the API and explore the frontend</summary>
 
 Use Node.js **22.12+ on the 22.x line** or **24.x**, with npm. Run these commands from the frontend repository root to start the demo without a backend.
 
@@ -118,3 +102,5 @@ React 19 and React Router handle screens and navigation. TanStack Query manages 
 | [Mock data](src/mocks/README.md) and [test setup](src/tests/setup.js) | Demo accounts, response scenarios, and test behavior |
 
 Explore the [architecture guide](docs/frontend-structure.md), [map integration notes](docs/metro-map-integration.md), and [salary walkthrough](docs/salaries-walkthrough.md).
+
+</details>
