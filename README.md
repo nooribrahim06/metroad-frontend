@@ -1,14 +1,11 @@
 <p align="center">
   <a href="https://metroad.uaenorth.cloudapp.azure.com/">
-    <img src="public/metroad-share.jpg" width="760" alt="Metroad — Find your direction in tech. Pico waves beside a metro train.">
+    <img src="docs/screenshots/metroad.webp" width="100%" alt="Metroad — Find your direction in tech. Pico waves beside a train at sunset.">
   </a>
 </p>
 
-<h1 align="center">Metroad Frontend</h1>
-
 <p align="center">
-  Explore a tech career one station at a time.<br>
-  Follow a learning path, check salary trends, and find jobs that use the skills you learn.
+  <strong>Metroad Frontend</strong> · Follow a learning path, explore salary trends, and find jobs that match your skills.
 </p>
 
 <p align="center">
@@ -21,22 +18,31 @@
 
 ## Product tour
 
-Say you want to become a frontend developer. Open the learning map to see how HTML connects to CSS and JavaScript. Then use Career Insights to explore pay by experience and location, and search the jobs board for roles that mention JavaScript.
+These screenshots use sample data from the local demo. Select any image to see it at full size.
 
-| Learning map | Career insights | Jobs board |
-| :--- | :--- | :--- |
-| [![Learning map with the Frontend Developer line and its stations](docs/screenshots/map.jpg)](docs/screenshots/map.jpg) | [![Salary trends, survey filters and a distribution chart](docs/screenshots/analytics.jpg)](docs/screenshots/analytics.jpg) | [![Job listings with filters for skills, location and work mode](docs/screenshots/jobs.jpg)](docs/screenshots/jobs.jpg) |
-| Search for a station, explore prerequisites, and open learning resources. | Filter by year, country, role, and technology. Check sample sizes alongside salary figures. | Search by keyword, narrow the results by skill or work mode, and open a job description. |
+### 01 · Learning map
 
-*Select a screenshot to enlarge it. These previews use sample data.*
+Follow the Frontend line from Web Foundations to CSS. Select a station to see what you’ll learn, then open its guide to check prerequisites and try a quiz.
+
+[![The six stops on the Frontend line, with the CSS station selected and its learning goals visible.](docs/screenshots/map.webp)](docs/screenshots/map.webp)
+
+### 02 · Career insights
+
+Compare median salaries across survey years. Check the number of responses and the range earned by the middle 50% of respondents.
+
+[![The 2024–2026 salary trend and distribution, with a sample median of $47,200 from 448 respondents in 2026.](docs/screenshots/analytics.webp)](docs/screenshots/analytics.webp)
+
+### 03 · Jobs board
+
+Select **Docker** to find roles that use it. Compare the required skills, remote work options, and salary ranges before opening a listing.
+
+[![The Docker filter returns four sample jobs. Two remote roles show their skill tags and annual salary ranges.](docs/screenshots/jobs.webp)](docs/screenshots/jobs.webp)
 
 ## Quick start
 
-Use Node.js **22.12+ on the 22.x line** or **24.x**, with npm. The local demo includes its own data and runs without a backend.
+Use Node.js **22.12+ on the 22.x line** or **24.x**, with npm. Run these commands from the frontend repository root to start the demo without a backend.
 
 ```sh
-git clone https://github.com/nooribrahim06/metroad-frontend.git
-cd metroad-frontend
 npm ci
 npm run dev:mock
 ```
